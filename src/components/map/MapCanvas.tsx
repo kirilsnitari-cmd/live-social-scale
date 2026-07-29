@@ -148,5 +148,9 @@ export default function MapCanvas({
     if (target) map.flyTo({ center: [target.lng, target.lat], zoom: 15.5, duration: 1200 });
   }, [focusId, markers]);
 
-  return <div ref={containerRef} className="absolute inset-0" />;
+  return (
+    <div className="absolute inset-0">
+      <div ref={containerRef} className="size-full" />
+    </div>
+  );
 }
