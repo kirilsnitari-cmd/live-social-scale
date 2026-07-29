@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 
+import { BrandMark } from "@/components/brand/BrandMark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -91,11 +92,12 @@ function AuthPage() {
   return (
     <div className="mx-auto flex min-h-[100dvh] w-full max-w-lg flex-col justify-between px-5 pt-[max(2rem,env(safe-area-inset-top))] pb-8">
       <header className="pt-6">
-        <span className="glass inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs text-muted-foreground">
+        <BrandMark className="size-16" glow alt="" />
+        <span className="glass mt-5 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs text-muted-foreground">
           <Sparkles className="size-3.5 text-live" aria-hidden />
           Живые намерения вместо подписчиков
         </span>
-        <h1 className="mt-5 text-4xl leading-tight font-bold">
+        <h1 className="mt-4 text-4xl leading-tight font-bold">
           <span className="text-gradient-live">Live</span> Social
         </h1>
         <p className="mt-3 text-sm text-muted-foreground">
@@ -227,8 +229,8 @@ function AuthPage() {
 
       <p className="mt-8 text-center text-xs text-muted-foreground">
         Продолжая, вы соглашаетесь с правилами сообщества.{" "}
-        <Link to="/" className="text-social">
-          Посмотреть карту
+        <Link to="/welcome" className="text-social">
+          Как это работает
         </Link>
       </p>
     </div>
