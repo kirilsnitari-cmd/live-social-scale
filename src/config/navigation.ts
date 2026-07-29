@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { Compass, Map, Radio, Store, User } from "lucide-react";
+import { Compass, Map, MessageCircle, Search, User } from "lucide-react";
 
 export type NavItem = {
   to: string;
@@ -13,11 +13,18 @@ export type NavItem = {
 /**
  * Single navigation registry. New modules register here and appear
  * in the bottom tab bar without touching the shell.
+ * The center Live action is rendered separately (see BottomNav).
  */
 export const primaryNav: NavItem[] = [
   { to: "/", label: "Карта", icon: Map, accent: "social" },
-  { to: "/communities", label: "Сообщества", icon: Compass, accent: "social" },
-  { to: "/live", label: "Live", icon: Radio, accent: "live", requiresAuth: true },
-  { to: "/places", label: "Места", icon: Store, accent: "social" },
+  { to: "/communities", label: "Discover", icon: Search, accent: "social" },
+  { to: "/places", label: "Места", icon: Compass, accent: "social" },
   { to: "/profile", label: "Профиль", icon: User, accent: "live", requiresAuth: true },
 ];
+
+/** Center "+" action — entry point into the Live Status flow. */
+export const liveAction = {
+  to: "/live",
+  label: "Live",
+  icon: MessageCircle,
+};
