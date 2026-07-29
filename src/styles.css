@@ -212,3 +212,118 @@
 @utility pulse-ring {
   animation: pulse-ring 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
+
+/* ---- MapLibre canvas + Live Social markers ---- */
+.maplibregl-ctrl-attrib,
+.maplibregl-ctrl-group {
+  background: color-mix(in oklab, var(--surface) 70%, transparent) !important;
+  color: var(--foreground) !important;
+  border-radius: 14px !important;
+  border: 1px solid var(--border) !important;
+  backdrop-filter: blur(12px);
+}
+.maplibregl-ctrl-attrib a {
+  color: color-mix(in oklab, var(--foreground) 60%, transparent) !important;
+}
+.maplibregl-ctrl-bottom-right {
+  margin-bottom: 8.5rem;
+  margin-right: 0.25rem;
+}
+.maplibregl-ctrl-group button span {
+  filter: invert(1);
+}
+
+.ls-marker {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ls-marker:active {
+  transform: scale(0.9);
+}
+.ls-marker__pulse {
+  position: absolute;
+  inset: 0.4rem;
+  border-radius: 999px;
+  background: var(--accent);
+  opacity: 0.45;
+  animation: pulse-ring 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.ls-marker--place .ls-marker__pulse,
+.ls-marker--community .ls-marker__pulse {
+  animation-duration: 4.2s;
+  opacity: 0.25;
+}
+.ls-marker__avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  overflow: hidden;
+  border-radius: 999px;
+  border: 2px solid var(--accent);
+  background: color-mix(in oklab, var(--surface) 85%, transparent);
+  box-shadow: 0 8px 22px color-mix(in oklab, var(--accent) 45%, transparent);
+}
+.ls-marker__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ls-marker__initials {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+.ls-marker__badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 1rem;
+  color: var(--accent);
+  border: 1px solid color-mix(in oklab, var(--accent) 45%, transparent);
+  background: color-mix(in oklab, var(--surface) 82%, transparent);
+  backdrop-filter: blur(10px);
+}
+.ls-marker__badge svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+.ls-marker__you {
+  position: absolute;
+  bottom: -0.15rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  font-size: 0.55rem;
+  font-weight: 600;
+  color: var(--live-foreground);
+  background-image: var(--gradient-live);
+}
+
+@keyframes ls-marker-drop {
+  0% {
+    transform: translateY(-40px) scale(0.4);
+    opacity: 0;
+  }
+  60% {
+    transform: translateY(4px) scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+.ls-marker--new {
+  animation: ls-marker-drop 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}

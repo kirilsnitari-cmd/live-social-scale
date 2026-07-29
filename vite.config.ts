@@ -12,4 +12,8 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  vite: {
+    // maplibre-gl ships its own web worker; pre-bundling breaks the worker URL in dev.
+    optimizeDeps: { exclude: ["maplibre-gl"] },
+  },
 });

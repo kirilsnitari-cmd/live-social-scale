@@ -1,18 +1,10 @@
+import { Bookmark, Compass, MessageCircle, Share2, UserPlus, Users } from "lucide-react";
+
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
-import { Bookmark, MessageCircle, Share2, UserPlus, Users } from "lucide-react";
+import { formatDistance, formatRemaining, type MapMarker } from "@/lib/geo";
+import { distanceMeters } from "@/lib/geo";
 import { cn } from "@/lib/utils";
-
-export type MapMarker = {
-  id: string;
-  kind: "person" | "place" | "community" | "event";
-  title: string;
-  subtitle: string;
-  meta?: string;
-  accent: "live" | "social";
-  top: number;
-  left: number;
-};
 
 const kindLabel: Record<MapMarker["kind"], string> = {
   person: "Человек в эфире",
@@ -24,11 +16,16 @@ const kindLabel: Record<MapMarker["kind"], string> = {
 /** Quick-action bottom sheet — opens on any marker tap. */
 export function MarkerSheet({
   marker,
+  origin,
   onOpenChange,
 }: {
   marker: MapMarker | null;
+  origin: { lat: number; lng: number };
   onOpenChange: (open: boolean) => void;
 }) {
+  const distance = marker ? formatDistance(distanceMeters(origin, marker)) : null;
+  const remaining = formatRemaining(marker?.expiresAt);
+
   return (
     <Drawer open={Boolean(marker)} onOpenChange={onOpenChange}>
       <DrawerContent className="glass mx-auto max-w-lg rounded-t-[2rem] border-border px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
@@ -37,30 +34,44 @@ export function MarkerSheet({
             <div className="flex items-center gap-3">
               <span
                 className={cn(
-                  "grid size-14 shrink-0 place-items-center rounded-2xl text-base font-semibold",
+                  "grid size-16 shrink-0 place-items-center overflow-hidden rounded-2xl text-base font-semibold",
                   marker.accent === "live"
                     ? "bg-live/15 text-live glow-live"
                     : "bg-social/15 text-social glow-social",
                 )}
                 aria-hidden
               >
-                {marker.title.slice(0, 2).toUpperCase()}
+                {marker.image ? (
+                  <img src={marker.image} alt="" className="size-full object-cover" />
+                ) : (
+                  marker.title.slice(0, 2).toUpperCase()
+                )}
               </span>
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <DrawerTitle className="truncate text-base">{marker.title}</DrawerTitle>
-                <p className="truncate text-sm text-muted-foreground">{marker.subtitle}</p>
-                {marker.meta ? (
-                  <p className="mt-0.5 truncate text-xs text-muted-foreground">{marker.meta}</p>
-                ) : null}
+                <p className="truncate text-sm text-muted-foreground">{marker.activity}</p>
+                <p className="truncate text-xs text-muted-foreground">{marker.intention}</p>
               </div>
               <span
                 className={cn(
-                  "ml-auto shrink-0 rounded-full px-2.5 py-1 text-[0.6rem] font-medium",
+                  "shrink-0 self-start rounded-full px-2.5 py-1 text-[0.6rem] font-medium",
                   marker.accent === "live" ? "bg-live/15 text-live" : "bg-social/15 text-social",
                 )}
               >
                 {kindLabel[marker.kind]}
               </span>
+            </div>
+
+            <div className="flex flex-wrap gap-2 text-[0.7rem] text-muted-foreground">
+              <span className="glass inline-flex items-center gap-1.5 rounded-full px-3 py-1">
+                <Compass className="size-3.5 text-social" aria-hidden /> {distance}
+              </span>
+              {remaining ? (
+                <span className="glass inline-flex items-center gap-1.5 rounded-full px-3 py-1">
+                  <span className="bg-live size-1.5 animate-pulse rounded-full" aria-hidden />
+                  {remaining}
+                </span>
+              ) : null}
             </div>
 
             <div className="grid grid-cols-2 gap-2">
@@ -73,14 +84,10 @@ export function MarkerSheet({
             </div>
 
             <div className="grid grid-cols-3 gap-2">
-              <SheetAction icon={UserPlus} label="Пригласить" />
+              <SheetAction icon={UserPlus} label="Профиль" />
               <SheetAction icon={Share2} label="Поделиться" />
               <SheetAction icon={Bookmark} label="Сохранить" />
             </div>
-
-            <Button variant="glass" className="w-full">
-              Открыть профиль
-            </Button>
           </div>
         ) : null}
       </DrawerContent>
