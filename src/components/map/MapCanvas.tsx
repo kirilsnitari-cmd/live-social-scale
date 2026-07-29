@@ -74,11 +74,60 @@ export default function MapCanvas({
       container: containerRef.current,
       style: STYLE_URL,
       center: [LIMASSOL.lng, LIMASSOL.lat],
-      zoom: 12.8,
-      pitch: 40,
+      zoom: 13.2,
+      pitch: 52,
+      bearing: -10,
+      maxPitch: 70,
       attributionControl: { compact: true },
     });
     mapRef.current = map;
+
+    // Extra detail: 3D buildings + brighter street/POI labels on the dark basemap.
+    map.on("load", () => {
+      const style = map.getStyle();
+      const source = style.layers?.find(
+        (l) => "source-layer" in l && (l as { "source-layer"?: string })["source-layer"] === "building",
+      );
+      const sourceId = (source as { source?: string } | undefined)?.source ?? "carto";
+      if (map.getSource(sourceId) && !map.getLayer("ls-buildings")) {
+        try {
+          map.addLayer({
+            id: "ls-buildings",
+            type: "fill-extrusion",
+            source: sourceId,
+            "source-layer": "building",
+            minzoom: 13,
+            paint: {
+              "fill-extrusion-color": "#1b2130",
+              "fill-extrusion-opacity": 0.85,
+              "fill-extrusion-base": 0,
+              "fill-extrusion-height": [
+                "interpolate",
+                ["linear"],
+                ["zoom"],
+                13,
+                0,
+                16,
+                ["coalesce", ["get", "render_height"], ["get", "height"], 12],
+              ],
+            },
+          });
+        } catch {
+          /* style without building layer — skip silently */
+        }
+      }
+
+      for (const layer of style.layers ?? []) {
+        if (layer.type === "symbol" && /label|poi|place|road/i.test(layer.id)) {
+          try {
+            map.setPaintProperty(layer.id, "text-halo-width", 1.2);
+            map.setPaintProperty(layer.id, "text-opacity", 1);
+          } catch {
+            /* ignore layers without text paint props */
+          }
+        }
+      }
+    });
 
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
 
