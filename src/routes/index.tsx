@@ -4,6 +4,9 @@ import { BottomNav } from "@/components/layout/BottomNav";
 import { LiveMap } from "@/components/map/LiveMap";
 
 export const Route = createFileRoute("/")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    live: typeof search.live === "string" ? search.live : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Live Social — карта живых намерений" },
@@ -23,9 +26,10 @@ export const Route = createFileRoute("/")({
 });
 
 function MapHome() {
+  const { live } = Route.useSearch();
   return (
     <div className="relative mx-auto w-full max-w-lg">
-      <LiveMap />
+      <LiveMap focusId={live ?? null} />
       <BottomNav />
     </div>
   );
