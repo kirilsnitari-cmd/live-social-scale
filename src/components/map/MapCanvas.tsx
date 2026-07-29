@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
-import maplibregl, { type Map as MapLibreMap, type Marker as MapLibreMarker } from "maplibre-gl";
+import * as maplibregl from "maplibre-gl";
+import type { Map as MapLibreMap, Marker as MapLibreMarker, GeolocateControl } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 
 import { LIMASSOL, type MapMarker } from "@/lib/geo";
@@ -62,7 +63,7 @@ export default function MapCanvas({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const markersRef = useRef<Map<string, MapLibreMarker>>(new Map());
-  const geolocateRef = useRef<maplibregl.GeolocateControl | null>(null);
+  const geolocateRef = useRef<GeolocateControl | null>(null);
   const selectRef = useRef(onSelect);
   selectRef.current = onSelect;
 
