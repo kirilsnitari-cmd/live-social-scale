@@ -1,130 +1,308 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { ArrowLeft, Check, ChevronRight, Clock, MapPin, Radio, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
-import { AppShell } from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { EmptyState, GlassCard, Section } from "@/components/ui/section";
+import { Switch } from "@/components/ui/switch";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import { activities, durations, findActivity, visibilities } from "@/config/activities";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/live")({
   head: () => ({
     meta: [
-      { title: "Live-статус — Live Social" },
+      { title: "Go Live — Live Social" },
       {
         name: "description",
-        content: "Поделитесь своим живым намерением и найдите людей рядом с таким же настроением.",
+        content: "Выберите активность, сценарий и длительность — и появитесь на карте за 20 секунд.",
       },
-      { property: "og:title", content: "Live-статус — Live Social" },
+      { property: "og:title", content: "Go Live — Live Social" },
       {
         property: "og:description",
-        content: "Расскажите, чем заняты в ближайшие часы, и найдите компанию рядом.",
+        content: "Поделитесь живым намерением и найдите людей рядом прямо сейчас.",
       },
     ],
   }),
-  component: LivePage,
+  component: LiveFlow,
 });
 
-const categories = ["Кофе", "Спорт", "Работа", "Прогулка", "Музыка", "Нетворкинг"];
+type Step = 0 | 1 | 2;
 
-function LivePage() {
+function LiveFlow() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [intention, setIntention] = useState("");
-  const [category, setCategory] = useState<string>(categories[0]);
 
-  const statuses = useQuery({
-    queryKey: ["live-statuses"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("live_statuses")
-        .select("id, intention, category, expires_at, user_id")
-        .gt("expires_at", new Date().toISOString())
-        .order("created_at", { ascending: false })
-        .limit(30);
-      if (error) throw error;
-      return data;
-    },
-  });
+  const [step, setStep] = useState<Step>(0);
+  const [activityId, setActivityId] = useState<string | null>(null);
+  const [scenarioId, setScenarioId] = useState<string | null>(null);
+  const [durationId, setDurationId] = useState<string>("60");
+  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [geoState, setGeoState] = useState<"idle" | "loading" | "ready" | "denied">("loading");
+  const [manualPlace, setManualPlace] = useState("");
+  const [note, setNote] = useState("");
+  const [visibility, setVisibility] = useState("public");
+  const [notify, setNotify] = useState(true);
+  const [remind, setRemind] = useState(false);
 
-  const createStatus = useMutation({
+  const activity = findActivity(activityId);
+  const scenario = activity?.scenarios.find((s) => s.id === scenarioId) ?? null;
+  const duration = durations.find((d) => d.id === durationId)!;
+
+  useEffect(() => {
+    if (!("geolocation" in navigator)) return setGeoState("denied");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        setGeoState("ready");
+      },
+      () => setGeoState("denied"),
+      { enableHighAccuracy: true, timeout: 8000 },
+    );
+  }, []);
+
+  const goLive = useMutation({
     mutationFn: async () => {
+      const expires = new Date(Date.now() + duration.minutes * 60_000).toISOString();
+      const intention = [activity?.label, scenario?.label].filter(Boolean).join(" · ");
       const { error } = await supabase.from("live_statuses").insert({
         user_id: user!.id,
-        intention,
-        category,
+        intention: note.trim() ? `${intention} — ${note.trim()}` : intention,
+        category: activity?.label ?? null,
+        expires_at: expires,
+        lat: coords?.lat ?? null,
+        lng: coords?.lng ?? null,
       });
       if (error) throw error;
     },
     onSuccess: () => {
-      setIntention("");
-      toast.success("Ваше намерение теперь живое");
-      queryClient.invalidateQueries({ queryKey: ["live-statuses"] });
+      toast.success("Вы в эфире — вас видно на карте");
+      queryClient.invalidateQueries({ queryKey: ["map", "markers"] });
+      navigate({ to: "/" });
     },
     onError: (error: Error) => toast.error(error.message),
   });
 
+  const back = () => (step === 0 ? navigate({ to: "/" }) : setStep((s) => (s - 1) as Step));
+
   return (
-    <AppShell title="Live" subtitle="Намерения на ближайшие часы">
-      <Section title="Ваше намерение">
-        <GlassCard className="space-y-4">
-          <Input
-            value={intention}
-            onChange={(e) => setIntention(e.target.value)}
-            placeholder="Например: ищу компанию на кофе в центре"
-            maxLength={140}
-          />
-          <div className="flex flex-wrap gap-2">
-            {categories.map((item) => (
-              <Button
-                key={item}
-                type="button"
-                size="sm"
-                variant={category === item ? "social" : "glass"}
-                onClick={() => setCategory(item)}
-              >
-                {item}
-              </Button>
-            ))}
-          </div>
-          <Button
-            variant="live"
-            className="w-full"
-            disabled={!intention.trim() || createStatus.isPending}
-            onClick={() => createStatus.mutate()}
-          >
-            Запустить Live-статус
-          </Button>
-        </GlassCard>
-      </Section>
-
-      <Section title="Живёт прямо сейчас" hint={statuses.isLoading ? "Загрузка…" : undefined}>
-        <div className="grid gap-3">
-          {(statuses.data ?? []).map((status) => (
-            <GlassCard key={status.id} className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-sm font-semibold">{status.intention}</p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {status.category ?? "Намерение"}
-                </p>
-              </div>
-              <span className="bg-live/15 text-live shrink-0 rounded-full px-2.5 py-1 text-[0.65rem]">
-                live
-              </span>
-            </GlassCard>
-          ))}
-
-          {!statuses.isLoading && (statuses.data?.length ?? 0) === 0 ? (
-            <EmptyState
-              title="Пока тихо"
-              description="Никто не поделился намерением — станьте первым, и вас увидят люди рядом."
-            />
-          ) : null}
+    <div className="relative mx-auto flex min-h-[100dvh] w-full max-w-lg flex-col px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+      <header className="flex items-center gap-3 py-2">
+        <button
+          type="button"
+          onClick={back}
+          aria-label="Назад"
+          className="glass grid size-10 shrink-0 place-items-center rounded-2xl"
+        >
+          <ArrowLeft className="size-4" aria-hidden />
+        </button>
+        <div className="min-w-0 flex-1">
+          <p className="text-[0.65rem] tracking-wide text-muted-foreground uppercase">
+            Шаг {step + 1} из 3
+          </p>
+          <h1 className="truncate text-lg font-semibold">
+            {step === 0 ? "Чем вы заняты?" : step === 1 ? "Выберите сценарий" : "Проверьте и в эфир"}
+          </h1>
         </div>
-      </Section>
-    </AppShell>
+      </header>
+
+      <div className="mb-4 flex gap-1.5" aria-hidden>
+        {[0, 1, 2].map((i) => (
+          <span
+            key={i}
+            className={cn(
+              "h-1 flex-1 rounded-full transition-all duration-500",
+              i <= step ? "bg-gradient-live" : "bg-muted",
+            )}
+          />
+        ))}
+      </div>
+
+      <div className="flex-1 pb-4">
+        {step === 0 ? (
+          <div className="grid grid-cols-2 gap-3">
+            {activities.map((item) => {
+              const Icon = item.icon;
+              const active = item.id === activityId;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setActivityId(item.id);
+                    setScenarioId(null);
+                    setStep(1);
+                  }}
+                  className={cn(
+                    "glass flex flex-col items-start gap-3 rounded-3xl p-4 text-left transition-all duration-300 active:scale-[0.98]",
+                    active &&
+                      (item.accent === "live" ? "border-live/50 glow-live" : "border-social/50"),
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "grid size-10 place-items-center rounded-2xl",
+                      item.accent === "live" ? "bg-live/15 text-live" : "bg-social/15 text-social",
+                    )}
+                  >
+                    <Icon className="size-5" aria-hidden />
+                  </span>
+                  <span className="text-sm font-semibold">{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
+
+        {step === 1 && activity ? (
+          <div className="space-y-2.5">
+            {activity.scenarios.map((item) => {
+              const active = item.id === scenarioId;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setScenarioId(item.id);
+                    setStep(2);
+                  }}
+                  className={cn(
+                    "glass flex w-full items-center gap-3 rounded-2xl px-4 py-3.5 text-left transition-all duration-300 active:scale-[0.99]",
+                    active && "border-live/50",
+                  )}
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold">{item.label}</p>
+                    <p className="truncate text-xs text-muted-foreground">{item.hint}</p>
+                  </div>
+                  <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
+
+        {step === 2 && activity && scenario ? (
+          <div className="space-y-4">
+            <div className="glass rounded-3xl p-4">
+              <div className="flex items-center gap-3">
+                <span className="bg-gradient-live grid size-11 place-items-center rounded-2xl">
+                  <Radio className="size-5 text-live-foreground" aria-hidden />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold">{activity.label}</p>
+                  <p className="text-xs text-muted-foreground">{scenario.label}</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="glass space-y-3 rounded-3xl p-4">
+              <div className="flex items-center gap-2 text-sm font-semibold">
+                <MapPin className="size-4 text-social" aria-hidden /> Где вы
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {geoState === "ready"
+                  ? "Используем ваше текущее местоположение (GPS)"
+                  : geoState === "loading"
+                    ? "Определяем местоположение…"
+                    : "Не удалось получить GPS — укажите место вручную"}
+              </p>
+              <Input
+                value={manualPlace}
+                onChange={(e) => setManualPlace(e.target.value)}
+                placeholder="Изменить место (необязательно)"
+              />
+            </div>
+
+            <div className="glass space-y-3 rounded-3xl p-4">
+              <div className="flex items-center gap-2 text-sm font-semibold">
+                <Clock className="size-4 text-live" aria-hidden /> Насколько долго
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {durations.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setDurationId(item.id)}
+                    className={cn(
+                      "rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-300",
+                      durationId === item.id
+                        ? "bg-gradient-live text-live-foreground"
+                        : "glass text-muted-foreground",
+                    )}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <Collapsible className="glass rounded-3xl px-4 py-3">
+              <CollapsibleTrigger className="flex w-full items-center gap-2 text-sm font-semibold">
+                <Sparkles className="size-4 text-social" aria-hidden /> Расширенные настройки
+                <ChevronRight className="ml-auto size-4 text-muted-foreground" aria-hidden />
+              </CollapsibleTrigger>
+              <CollapsibleContent className="space-y-4 pt-4">
+                <div className="space-y-2">
+                  <p className="text-xs text-muted-foreground">Кто видит статус</p>
+                  <div className="flex flex-wrap gap-2">
+                    {visibilities.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setVisibility(item.id)}
+                        className={cn(
+                          "rounded-full px-3 py-1.5 text-xs transition-all duration-300",
+                          visibility === item.id
+                            ? "bg-social/15 text-social"
+                            : "text-muted-foreground",
+                        )}
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <Input
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  maxLength={120}
+                  placeholder="Заметка (необязательно)"
+                />
+                <label className="flex items-center justify-between text-sm">
+                  Уведомлять людей рядом
+                  <Switch checked={notify} onCheckedChange={setNotify} />
+                </label>
+                <label className="flex items-center justify-between text-sm">
+                  Напомнить за 10 минут
+                  <Switch checked={remind} onCheckedChange={setRemind} />
+                </label>
+              </CollapsibleContent>
+            </Collapsible>
+          </div>
+        ) : null}
+      </div>
+
+      {step === 2 ? (
+        <Button
+          variant="live"
+          size="lg"
+          className="w-full"
+          disabled={goLive.isPending}
+          onClick={() => goLive.mutate()}
+        >
+          <Check className="size-4" /> Go Live
+        </Button>
+      ) : null}
+    </div>
   );
 }
