@@ -74,9 +74,9 @@ export default function MapCanvas({
       container: containerRef.current,
       style: STYLE_URL,
       center: [LIMASSOL.lng, LIMASSOL.lat],
-      zoom: 13.7,
+      zoom: 13.2,
       pitch: 52,
-      bearing: -18,
+      bearing: -10,
       maxPitch: 70,
       attributionControl: { compact: true },
     });
