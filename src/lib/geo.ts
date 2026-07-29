@@ -1,7 +1,7 @@
 /** Geography helpers shared by the map canvas, the overlay UI and the Live flow. */
 
 /** Limassol, Cyprus — the launch city of Live Social. */
-export const LIMASSOL: { lat: number; lng: number } = { lat: 34.7071, lng: 33.0226 };
+export const LIMASSOL: { lat: number; lng: number } = { lat: 34.6885, lng: 33.0365 };
 
 export type MarkerKind = "person" | "event" | "community" | "place";
 
