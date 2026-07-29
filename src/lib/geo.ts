@@ -59,7 +59,7 @@ export function formatRemaining(expiresAt?: string | null): string | null {
 export function scatterAround(
   seed: string,
   base: { lat: number; lng: number } = LIMASSOL,
-  radiusKm = 2.2,
+  radiusKm = 1.4,
 ): { lat: number; lng: number } {
   let hash = 7;
   for (let i = 0; i < seed.length; i += 1) hash = (hash * 31 + seed.charCodeAt(i)) % 100003;
