@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { BrandMark } from "@/components/brand/BrandMark";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { cn } from "@/lib/utils";
 
@@ -22,7 +23,8 @@ export function AppShell({ title, subtitle, action, children, bleed }: AppShellP
       {title ? (
         <header className="sticky top-0 z-40 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3">
           <div className="glass flex items-center justify-between gap-3 rounded-3xl px-4 py-3">
-            <div className="min-w-0">
+            <BrandMark className="size-8" alt="" />
+            <div className="min-w-0 flex-1">
               <h1 className="truncate text-lg font-semibold">{title}</h1>
               {subtitle ? (
                 <p className="truncate text-xs text-muted-foreground">{subtitle}</p>
