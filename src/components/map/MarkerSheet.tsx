@@ -1,19 +1,12 @@
-import { useNavigate } from "@tanstack/react-router";
-import { Bookmark, Compass, Flag, Hand, MessageCircle, Share2, ShieldBan, Users } from "lucide-react";
+import { Compass, Flag, Share2, ShieldBan } from "lucide-react";
 import { toast } from "sonner";
 
 import { interestLabel } from "@/config/interests";
 
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
-import { Button } from "@/components/ui/button";
+import { InteractionActions } from "@/components/social/InteractionActions";
 import { useAuth } from "@/hooks/useAuth";
-import {
-  useBlockUser,
-  useConnectionWith,
-  usePendingWith,
-  useReportUser,
-  useSendRequest,
-} from "@/lib/social";
+import { useBlockUser, useReportUser } from "@/lib/social";
 import { formatDistance, formatRemaining, type MapMarker } from "@/lib/geo";
 import { distanceMeters } from "@/lib/geo";
 import { cn } from "@/lib/utils";
@@ -36,43 +29,11 @@ export function MarkerSheet({
   origin: { lat: number; lng: number };
   onOpenChange: (open: boolean) => void;
 }) {
-  const navigate = useNavigate();
   const { user } = useAuth();
   const peerId = marker?.kind === "person" ? (marker.userId ?? null) : null;
-  const connection = useConnectionWith(user?.id, peerId);
-  const pending = usePendingWith(user?.id, peerId);
-  const outgoingPending = pending?.direction === "outgoing";
-  const incomingPending = pending?.direction === "incoming";
-  const sendRequest = useSendRequest(user?.id);
   const block = useBlockUser(user?.id);
   const report = useReportUser(user?.id);
-  const busy = sendRequest.isPending;
 
-  const act = (kind: "hi" | "join") => {
-    if (!peerId || busy) return;
-    sendRequest.mutate(
-      {
-        recipient: peerId,
-        kind,
-        liveStatusId: marker?.kind === "person" ? marker.id : null,
-      },
-      {
-        onSuccess: (result) => {
-          if (result?.status === "accepted") {
-            toast.success("Взаимно! Чат открыт", {
-              description: "Найдите его во «Входящих».",
-            });
-          } else {
-            toast.success(
-              kind === "hi" ? "Привет отправлен" : "Запрос на присоединение отправлен",
-              { description: "Ответ придёт во «Входящие»." },
-            );
-          }
-        },
-        onError: (error: Error) => toast.error(error.message),
-      },
-    );
-  };
 
   // Person markers carry a deliberately fuzzed position, so distance is approximate.
   const distance = marker
