@@ -86,10 +86,9 @@ export const activities: Activity[] = [
 ];
 
 export const durations = [
-  { id: "30", label: "30 мин", minutes: 30 },
   { id: "60", label: "1 час", minutes: 60 },
   { id: "120", label: "2 часа", minutes: 120 },
-  { id: "240", label: "Пока я здесь", minutes: 240 },
+  { id: "240", label: "4 часа", minutes: 240 },
 ];
 
 export const visibilities = [
