@@ -151,8 +151,11 @@ export function useRealtimeInbox(userId: string | null | undefined) {
   const queryClient = useQueryClient();
   useEffect(() => {
     if (!userId) return;
+    // Unique topic per hook instance: several components subscribe at once
+    // and Supabase refuses new listeners on an already-subscribed channel.
     const channel = supabase
-      .channel(`inbox-${userId}`)
+      .channel(`inbox-${userId}-${Math.random().toString(36).slice(2, 8)}`)
+
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "connection_requests" },
