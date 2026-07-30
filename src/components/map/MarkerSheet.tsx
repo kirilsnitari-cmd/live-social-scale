@@ -148,47 +148,18 @@ export function MarkerSheet({
 
             {marker.kind === "person" && peerId && peerId !== user?.id ? (
               <>
-                {connection ? (
-                  <Button
-                    variant="social"
-                    className="w-full"
-                    onClick={() => {
-                      onOpenChange(false);
-                      void navigate({
-                        to: "/chat/$connectionId",
-                        params: { connectionId: connection.id },
-                      });
-                    }}
-                  >
-                    <MessageCircle className="size-4" /> Открыть чат
-                  </Button>
-                ) : (
-                  <div className="grid grid-cols-2 gap-2">
-                    <Button
-                      variant="live"
-                      className="w-full"
-                      disabled={busy || outgoingPending}
-                      onClick={() => act("hi")}
-                    >
-                      <Hand className="size-4" />
-                      {incomingPending ? "Привет в ответ" : outgoingPending ? "Отправлено" : "Say Hi"}
-                    </Button>
-                    <Button
-                      variant="social"
-                      className="w-full"
-                      disabled={busy || outgoingPending}
-                      onClick={() => act("join")}
-                    >
-                      <Users className="size-4" /> Присоединиться
-                    </Button>
-                  </div>
-                )}
+                <InteractionActions
+                  peerId={peerId}
+                  liveStatusId={marker.id}
+                  onNavigateAway={() => onOpenChange(false)}
+                />
                 <p className="text-[0.65rem] text-muted-foreground">
                   Точные координаты не передаются. Место встречи можно отправить в чате после
                   взаимного согласия.
                 </p>
               </>
             ) : null}
+
 
             <div className="grid grid-cols-3 gap-2">
               <SheetAction
