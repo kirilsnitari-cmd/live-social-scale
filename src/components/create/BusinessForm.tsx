@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import { BadgePercent, ChevronRight, LocateFixed, MapPin, Store, Ticket } from "lucide-react";
 import { toast } from "sonner";
 
@@ -11,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { placeCategories } from "@/config/liveActivities";
 import { useAuth } from "@/hooks/useAuth";
-import { geocodeAddress } from "@/lib/geocode.functions";
+import { geocodeAddress } from "@/lib/geocode";
 import { supabase } from "@/integrations/supabase/client";
 
 
@@ -117,7 +116,6 @@ function VenueForm({ onDone, onBack }: { onDone: () => void; onBack: () => void 
   const { user } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const geocode = useServerFn(geocodeAddress);
   const [name, setName] = useState("");
   const [category, setCategory] = useState<string | null>(null);
   const [address, setAddress] = useState("");
@@ -147,7 +145,7 @@ function VenueForm({ onDone, onBack }: { onDone: () => void; onBack: () => void 
   };
 
   const resolveAddress = useMutation({
-    mutationFn: async () => geocode({ data: { query: address.trim() } }),
+    mutationFn: async () => geocodeAddress(address.trim()),
     onSuccess: (result) => {
       if (!result) {
         toast.error("Адрес не найден — уточните его или используйте текущее местоположение");
