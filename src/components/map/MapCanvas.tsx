@@ -124,8 +124,8 @@ export default function MapCanvas({
       antialias: false,
       cooperativeGestures: false,
       attributionControl: false,
-      // Mobile performance: cap DPR on very dense screens.
-      pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+
+
     });
     mapRef.current = map;
     map.touchZoomRotate.enableRotation();
