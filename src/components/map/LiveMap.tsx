@@ -190,6 +190,15 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
           <Search className="size-4 text-muted-foreground" aria-hidden />
         </div>
 
+        {demoMode ? (
+          <div className="glass pointer-events-auto flex items-center gap-2 rounded-2xl border-amber-400/40 px-3 py-1.5 text-[0.65rem] font-semibold tracking-wide text-amber-300 uppercase">
+            <span className="size-1.5 animate-pulse rounded-full bg-amber-300" aria-hidden />
+            demo mode · демо-город симулятора
+          </div>
+        ) : null}
+
+
+
         <div className="pointer-events-auto flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none]">
           {layers.map((item) => (
             <button
