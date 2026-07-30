@@ -83,6 +83,7 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
         statuses: statuses.data ?? [],
         communities: communities.data ?? [],
         places: places.data ?? [],
+        events: events.data ?? [],
         profiles: profiles.data ?? [],
         avatars,
       };
