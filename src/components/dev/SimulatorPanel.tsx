@@ -6,7 +6,7 @@
  * and keeps an event log of everything it wrote to the database.
  */
 import { useMemo, useState } from "react";
-import { FlaskConical, Play, Power, RotateCcw, X } from "lucide-react";
+import { CheckCircle2, FlaskConical, Play, Power, RotateCcw, Stethoscope, X, XCircle } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,7 @@ import {
   useDemoBots,
   useDemoCity,
   useDemoCityMode,
+  useDemoDiagnostics,
   useDemoEvents,
   useDemoHappyPath,
   useDemoPersonas,
