@@ -151,6 +151,7 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
           <MapCanvas
             markers={visible}
             focusId={focusId ?? null}
+            selectedId={selected?.id ?? null}
             onSelect={setSelected}
             onReady={handleReady}
             onUserPosition={setOrigin}
