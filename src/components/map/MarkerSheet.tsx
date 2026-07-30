@@ -1,10 +1,19 @@
-import { Bookmark, Compass, Hand, Share2, UserPlus, Users } from "lucide-react";
+import { useNavigate } from "@tanstack/react-router";
+import { Bookmark, Compass, Flag, Hand, MessageCircle, Share2, ShieldBan, Users } from "lucide-react";
 import { toast } from "sonner";
 
 import { interestLabel } from "@/config/interests";
 
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/useAuth";
+import {
+  useBlockUser,
+  useConnectionWith,
+  usePendingWith,
+  useReportUser,
+  useSendRequest,
+} from "@/lib/social";
 import { formatDistance, formatRemaining, type MapMarker } from "@/lib/geo";
 import { distanceMeters } from "@/lib/geo";
 import { cn } from "@/lib/utils";
@@ -15,6 +24,7 @@ const kindLabel: Record<MapMarker["kind"], string> = {
   community: "Сообщество",
   event: "Событие",
 };
+
 
 /** Quick-action bottom sheet — opens on any marker tap. */
 export function MarkerSheet({
