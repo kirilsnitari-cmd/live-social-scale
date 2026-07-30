@@ -14,6 +14,27 @@ export type Database = {
   }
   public: {
     Tables: {
+      blocks: {
+        Row: {
+          blocked_id: string
+          blocker_id: string
+          created_at: string
+          id: string
+        }
+        Insert: {
+          blocked_id: string
+          blocker_id: string
+          created_at?: string
+          id?: string
+        }
+        Update: {
+          blocked_id?: string
+          blocker_id?: string
+          created_at?: string
+          id?: string
+        }
+        Relationships: []
+      }
       communities: {
         Row: {
           category: string | null
@@ -97,6 +118,95 @@ export type Database = {
           },
         ]
       }
+      connection_requests: {
+        Row: {
+          created_at: string
+          expires_at: string
+          id: string
+          kind: Database["public"]["Enums"]["request_kind"]
+          live_status_id: string | null
+          message: string | null
+          recipient_id: string
+          responded_at: string | null
+          sender_id: string
+          status: Database["public"]["Enums"]["request_status"]
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["request_kind"]
+          live_status_id?: string | null
+          message?: string | null
+          recipient_id: string
+          responded_at?: string | null
+          sender_id: string
+          status?: Database["public"]["Enums"]["request_status"]
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["request_kind"]
+          live_status_id?: string | null
+          message?: string | null
+          recipient_id?: string
+          responded_at?: string | null
+          sender_id?: string
+          status?: Database["public"]["Enums"]["request_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "connection_requests_live_status_id_fkey"
+            columns: ["live_status_id"]
+            isOneToOne: false
+            referencedRelation: "live_statuses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      connections: {
+        Row: {
+          created_at: string
+          id: string
+          last_message_at: string | null
+          meeting_label: string | null
+          meeting_lat: number | null
+          meeting_lng: number | null
+          meeting_shared_by: string | null
+          updated_at: string
+          user_a: string
+          user_b: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          last_message_at?: string | null
+          meeting_label?: string | null
+          meeting_lat?: number | null
+          meeting_lng?: number | null
+          meeting_shared_by?: string | null
+          updated_at?: string
+          user_a: string
+          user_b: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          last_message_at?: string | null
+          meeting_label?: string | null
+          meeting_lat?: number | null
+          meeting_lng?: number | null
+          meeting_shared_by?: string | null
+          updated_at?: string
+          user_a?: string
+          user_b?: string
+        }
+        Relationships: []
+      }
       live_statuses: {
         Row: {
           approx_lat: number | null
@@ -156,6 +266,41 @@ export type Database = {
             columns: ["place_id"]
             isOneToOne: false
             referencedRelation: "places"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      messages: {
+        Row: {
+          body: string
+          connection_id: string
+          created_at: string
+          id: string
+          read_at: string | null
+          sender_id: string
+        }
+        Insert: {
+          body: string
+          connection_id: string
+          created_at?: string
+          id?: string
+          read_at?: string | null
+          sender_id: string
+        }
+        Update: {
+          body?: string
+          connection_id?: string
+          created_at?: string
+          id?: string
+          read_at?: string | null
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "connections"
             referencedColumns: ["id"]
           },
         ]
@@ -259,6 +404,33 @@ export type Database = {
         }
         Relationships: []
       }
+      reports: {
+        Row: {
+          created_at: string
+          details: string | null
+          id: string
+          reason: string
+          reported_id: string
+          reporter_id: string
+        }
+        Insert: {
+          created_at?: string
+          details?: string | null
+          id?: string
+          reason: string
+          reported_id: string
+          reporter_id: string
+        }
+        Update: {
+          created_at?: string
+          details?: string | null
+          id?: string
+          reason?: string
+          reported_id?: string
+          reporter_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -285,12 +457,71 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      expire_connection_requests: { Args: never; Returns: undefined }
+      respond_connection_request: {
+        Args: {
+          _id: string
+          _status: Database["public"]["Enums"]["request_status"]
+        }
+        Returns: {
+          created_at: string
+          expires_at: string
+          id: string
+          kind: Database["public"]["Enums"]["request_kind"]
+          live_status_id: string | null
+          message: string | null
+          recipient_id: string
+          responded_at: string | null
+          sender_id: string
+          status: Database["public"]["Enums"]["request_status"]
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "connection_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      send_connection_request: {
+        Args: {
+          _kind?: Database["public"]["Enums"]["request_kind"]
+          _live_status_id?: string
+          _message?: string
+          _recipient: string
+        }
+        Returns: {
+          created_at: string
+          expires_at: string
+          id: string
+          kind: Database["public"]["Enums"]["request_kind"]
+          live_status_id: string | null
+          message: string | null
+          recipient_id: string
+          responded_at: string | null
+          sender_id: string
+          status: Database["public"]["Enums"]["request_status"]
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "connection_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
     }
     Enums: {
       account_type: "user" | "business"
       app_role: "user" | "business" | "admin"
       community_visibility: "public" | "private"
+      request_kind: "hi" | "join"
+      request_status:
+        | "pending"
+        | "accepted"
+        | "declined"
+        | "cancelled"
+        | "expired"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -421,6 +652,14 @@ export const Constants = {
       account_type: ["user", "business"],
       app_role: ["user", "business", "admin"],
       community_visibility: ["public", "private"],
+      request_kind: ["hi", "join"],
+      request_status: [
+        "pending",
+        "accepted",
+        "declined",
+        "cancelled",
+        "expired",
+      ],
     },
   },
 } as const

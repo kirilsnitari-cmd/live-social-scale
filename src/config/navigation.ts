@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { Compass, Map, MessageCircle, Search, User } from "lucide-react";
+import { Inbox, Map, MessageCircle, Search, User } from "lucide-react";
 
 export type NavItem = {
   to: string;
@@ -18,7 +18,7 @@ export type NavItem = {
 export const primaryNav: NavItem[] = [
   { to: "/", label: "Карта", icon: Map, accent: "social" },
   { to: "/communities", label: "Discover", icon: Search, accent: "social" },
-  { to: "/places", label: "Места", icon: Compass, accent: "social" },
+  { to: "/inbox", label: "Входящие", icon: Inbox, accent: "live", requiresAuth: true },
   { to: "/profile", label: "Профиль", icon: User, accent: "live", requiresAuth: true },
 ];
 
