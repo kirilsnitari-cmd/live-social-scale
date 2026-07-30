@@ -27,6 +27,9 @@ export type MapMarker = {
   userId?: string | null;
   /** Produced by the development simulator — always rendered with a badge. */
   isDemo?: boolean;
+  /** Owner-only place awaiting moderation — rendered muted with a "На модерации" badge. */
+  pending?: boolean;
+
 };
 
 const EARTH_RADIUS_M = 6_371_000;
