@@ -159,7 +159,9 @@ export function useDemoEvents(userId: string | null | undefined) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("demo_events")
-        .select("id, actor, actor_id, target_id, action, prev_state, next_state, record, created_at")
+        .select(
+          "id, actor, actor_id, target_id, action, prev_state, next_state, record, created_at",
+        )
         .order("created_at", { ascending: false })
         .limit(60);
       if (error) throw error;

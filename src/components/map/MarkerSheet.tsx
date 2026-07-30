@@ -19,7 +19,6 @@ const kindLabel: Record<MapMarker["kind"], string> = {
   event: "Событие",
 };
 
-
 /** Quick-action bottom sheet — opens on any marker tap. */
 export function MarkerSheet({
   marker,
@@ -35,13 +34,11 @@ export function MarkerSheet({
   const block = useBlockUser(user?.id);
   const report = useReportUser(user?.id);
 
-
   // Person markers carry a deliberately fuzzed position, so distance is approximate.
   const distance = marker
     ? `${marker.kind === "person" ? "~" : ""}${formatDistance(distanceMeters(origin, marker))}`
     : null;
   const remaining = formatRemaining(marker?.expiresAt);
-
 
   return (
     <Drawer open={Boolean(marker)} onOpenChange={onOpenChange}>
@@ -94,9 +91,7 @@ export function MarkerSheet({
               ) : null}
             </div>
 
-            {marker.bio ? (
-              <p className="text-sm text-muted-foreground">{marker.bio}</p>
-            ) : null}
+            {marker.bio ? <p className="text-sm text-muted-foreground">{marker.bio}</p> : null}
 
             {marker.interests?.length ? (
               <div className="flex flex-wrap gap-1.5">
@@ -135,8 +130,6 @@ export function MarkerSheet({
               </>
             ) : null}
 
-
-
             <div className="grid grid-cols-3 gap-2">
               <SheetAction
                 icon={Share2}
@@ -172,7 +165,6 @@ export function MarkerSheet({
                 }}
               />
             </div>
-
           </div>
         ) : null}
       </DrawerContent>
@@ -202,5 +194,4 @@ function SheetAction({
       {label}
     </button>
   );
-
 }

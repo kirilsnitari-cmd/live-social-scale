@@ -9,13 +9,7 @@ import { DemoBadge } from "@/components/dev/DemoBadge";
 
 import { GlassCard } from "@/components/ui/section";
 import { useAuth } from "@/hooks/useAuth";
-import {
-  useBlockUser,
-  useChat,
-  useInbox,
-  useReportUser,
-  useShareMeetingPoint,
-} from "@/lib/social";
+import { useBlockUser, useChat, useInbox, useReportUser, useShareMeetingPoint } from "@/lib/social";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/chat/$connectionId")({
@@ -167,22 +161,16 @@ function ChatPage() {
         ) : null}
       </header>
 
-
       <main className="flex-1 space-y-2 overflow-y-auto px-4 pb-4">
         {messages.data?.length ? (
           messages.data.map((m) => {
             const mine = m.sender_id === user?.id;
             return (
-              <div
-                key={m.id}
-                className={cn("flex", mine ? "justify-end" : "justify-start")}
-              >
+              <div key={m.id} className={cn("flex", mine ? "justify-end" : "justify-start")}>
                 <p
                   className={cn(
                     "max-w-[78%] rounded-3xl px-4 py-2.5 text-sm",
-                    mine
-                      ? "bg-gradient-live text-live-foreground"
-                      : "glass text-foreground",
+                    mine ? "bg-gradient-live text-live-foreground" : "glass text-foreground",
                   )}
                 >
                   {m.body}

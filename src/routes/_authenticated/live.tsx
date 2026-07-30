@@ -7,11 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { activities, durations, findActivity, visibilities } from "@/config/activities";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -23,7 +19,8 @@ export const Route = createFileRoute("/_authenticated/live")({
       { title: "Go Live — Live Social" },
       {
         name: "description",
-        content: "Выберите активность, сценарий и длительность — и появитесь на карте за 20 секунд.",
+        content:
+          "Выберите активность, сценарий и длительность — и появитесь на карте за 20 секунд.",
       },
       { property: "og:title", content: "Go Live — Live Social" },
       {
@@ -117,7 +114,11 @@ function LiveFlow() {
             Шаг {step + 1} из 3
           </p>
           <h1 className="truncate text-lg font-semibold">
-            {step === 0 ? "Чем вы заняты?" : step === 1 ? "Выберите сценарий" : "Проверьте и в эфир"}
+            {step === 0
+              ? "Чем вы заняты?"
+              : step === 1
+                ? "Выберите сценарий"
+                : "Проверьте и в эфир"}
           </h1>
         </div>
       </header>

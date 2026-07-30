@@ -102,9 +102,7 @@ function ProfilePage() {
             ))}
           </div>
 
-          {profile?.bio ? (
-            <p className="text-sm text-muted-foreground">{profile.bio}</p>
-          ) : null}
+          {profile?.bio ? <p className="text-sm text-muted-foreground">{profile.bio}</p> : null}
 
           {profile?.interests?.length ? (
             <div className="flex flex-wrap gap-1.5">
@@ -145,7 +143,10 @@ function ProfilePage() {
               const when = formatMeetingTime(c.meeting_at);
               return (
                 <GlassCard key={c.id} className="flex items-center gap-3">
-                  <span className="bg-social/15 grid size-10 place-items-center rounded-2xl text-lg" aria-hidden>
+                  <span
+                    className="bg-social/15 grid size-10 place-items-center rounded-2xl text-lg"
+                    aria-hidden
+                  >
                     {meeting.activity?.emoji ?? "📍"}
                   </span>
                   <div className="min-w-0">

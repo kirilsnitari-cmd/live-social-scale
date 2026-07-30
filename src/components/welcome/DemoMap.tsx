@@ -6,13 +6,17 @@ import { cn } from "@/lib/utils";
 
 type Layer = "people" | "communities" | "events" | "places";
 
-export const demoLayers: { id: Layer; label: string; icon: typeof Radio; accent: "live" | "social" }[] =
-  [
-    { id: "people", label: "Люди", icon: Radio, accent: "live" },
-    { id: "communities", label: "Сообщества", icon: Users, accent: "social" },
-    { id: "events", label: "События", icon: CalendarHeart, accent: "live" },
-    { id: "places", label: "Места", icon: Store, accent: "social" },
-  ];
+export const demoLayers: {
+  id: Layer;
+  label: string;
+  icon: typeof Radio;
+  accent: "live" | "social";
+}[] = [
+  { id: "people", label: "Люди", icon: Radio, accent: "live" },
+  { id: "communities", label: "Сообщества", icon: Users, accent: "social" },
+  { id: "events", label: "События", icon: CalendarHeart, accent: "live" },
+  { id: "places", label: "Места", icon: Store, accent: "social" },
+];
 
 type Pin = {
   id: string;
@@ -25,14 +29,78 @@ type Pin = {
 };
 
 const pins: Pin[] = [
-  { id: "p1", layer: "people", top: 26, left: 24, title: "Аня ищет кофе", meta: "5 мин · 300 м", delay: 0 },
-  { id: "p2", layer: "people", top: 62, left: 18, title: "Пробежка в 19:00", meta: "Сейчас · 1.2 км", delay: 0.6 },
-  { id: "p3", layer: "communities", top: 34, left: 66, title: "Ночной велоклуб", meta: "248 участников", delay: 1.1 },
-  { id: "p4", layer: "communities", top: 76, left: 58, title: "Digital Nomads", meta: "1 240 участников", delay: 1.6 },
-  { id: "p5", layer: "events", top: 15, left: 55, title: "Джем на крыше", meta: "Через 2 часа", delay: 0.9 },
-  { id: "p6", layer: "events", top: 52, left: 42, title: "Кинопоказ во дворе", meta: "Сегодня 21:00", delay: 1.4 },
-  { id: "p7", layer: "places", top: 44, left: 82, title: "Bar Signal", meta: "Оживлённо сейчас", delay: 0.3 },
-  { id: "p8", layer: "places", top: 84, left: 30, title: "Coffee Loop", meta: "12 человек рядом", delay: 1.9 },
+  {
+    id: "p1",
+    layer: "people",
+    top: 26,
+    left: 24,
+    title: "Аня ищет кофе",
+    meta: "5 мин · 300 м",
+    delay: 0,
+  },
+  {
+    id: "p2",
+    layer: "people",
+    top: 62,
+    left: 18,
+    title: "Пробежка в 19:00",
+    meta: "Сейчас · 1.2 км",
+    delay: 0.6,
+  },
+  {
+    id: "p3",
+    layer: "communities",
+    top: 34,
+    left: 66,
+    title: "Ночной велоклуб",
+    meta: "248 участников",
+    delay: 1.1,
+  },
+  {
+    id: "p4",
+    layer: "communities",
+    top: 76,
+    left: 58,
+    title: "Digital Nomads",
+    meta: "1 240 участников",
+    delay: 1.6,
+  },
+  {
+    id: "p5",
+    layer: "events",
+    top: 15,
+    left: 55,
+    title: "Джем на крыше",
+    meta: "Через 2 часа",
+    delay: 0.9,
+  },
+  {
+    id: "p6",
+    layer: "events",
+    top: 52,
+    left: 42,
+    title: "Кинопоказ во дворе",
+    meta: "Сегодня 21:00",
+    delay: 1.4,
+  },
+  {
+    id: "p7",
+    layer: "places",
+    top: 44,
+    left: 82,
+    title: "Bar Signal",
+    meta: "Оживлённо сейчас",
+    delay: 0.3,
+  },
+  {
+    id: "p8",
+    layer: "places",
+    top: 84,
+    left: 30,
+    title: "Coffee Loop",
+    meta: "12 человек рядом",
+    delay: 1.9,
+  },
 ];
 
 /**

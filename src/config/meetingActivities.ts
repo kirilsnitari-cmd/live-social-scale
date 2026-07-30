@@ -20,12 +20,54 @@ export type MeetingActivity = {
 };
 
 export const meetingActivities: MeetingActivity[] = [
-  { id: "coffee", label: "Кофе", emoji: "☕", icon: Coffee, accent: "social", placeHint: "Starbucks Molos" },
-  { id: "drink", label: "Напиток", emoji: "🍺", icon: Beer, accent: "live", placeHint: "Bar Anexartisias" },
-  { id: "walk", label: "Прогулка", emoji: "🚶", icon: Footprints, accent: "social", placeHint: "Набережная Molos" },
-  { id: "tennis", label: "Теннис", emoji: "🎾", icon: Trophy, accent: "live", placeHint: "Корты Limassol Sporting" },
-  { id: "beach", label: "Пляж", emoji: "🏖", icon: Waves, accent: "social", placeHint: "Dasoudi Beach" },
-  { id: "event", label: "Событие", emoji: "🎉", icon: CalendarHeart, accent: "live", placeHint: "Startup Meetup" },
+  {
+    id: "coffee",
+    label: "Кофе",
+    emoji: "☕",
+    icon: Coffee,
+    accent: "social",
+    placeHint: "Starbucks Molos",
+  },
+  {
+    id: "drink",
+    label: "Напиток",
+    emoji: "🍺",
+    icon: Beer,
+    accent: "live",
+    placeHint: "Bar Anexartisias",
+  },
+  {
+    id: "walk",
+    label: "Прогулка",
+    emoji: "🚶",
+    icon: Footprints,
+    accent: "social",
+    placeHint: "Набережная Molos",
+  },
+  {
+    id: "tennis",
+    label: "Теннис",
+    emoji: "🎾",
+    icon: Trophy,
+    accent: "live",
+    placeHint: "Корты Limassol Sporting",
+  },
+  {
+    id: "beach",
+    label: "Пляж",
+    emoji: "🏖",
+    icon: Waves,
+    accent: "social",
+    placeHint: "Dasoudi Beach",
+  },
+  {
+    id: "event",
+    label: "Событие",
+    emoji: "🎉",
+    icon: CalendarHeart,
+    accent: "live",
+    placeHint: "Startup Meetup",
+  },
 ];
 
 const SEPARATOR = " · ";

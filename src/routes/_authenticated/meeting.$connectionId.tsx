@@ -43,7 +43,11 @@ function MeetingPage() {
   const connection = inbox.data?.connections.find((c) => c.id === connectionId) ?? null;
   const meeting = parseMeetingLabel(connection?.meeting_label);
   const when = formatMeetingTime(connection?.meeting_at);
-  const peerId = connection ? (connection.user_a === user?.id ? connection.user_b : connection.user_a) : null;
+  const peerId = connection
+    ? connection.user_a === user?.id
+      ? connection.user_b
+      : connection.user_a
+    : null;
   const chatUnlocked = connection ? connection.meeting_status !== "none" : false;
 
   return (
@@ -70,7 +74,10 @@ function MeetingPage() {
       <Section title="Встреча">
         <GlassCard className="space-y-3">
           <div className="flex items-center gap-3">
-            <span className="bg-live/15 grid size-12 place-items-center rounded-2xl text-2xl" aria-hidden>
+            <span
+              className="bg-live/15 grid size-12 place-items-center rounded-2xl text-2xl"
+              aria-hidden
+            >
               {meeting.activity?.emoji ?? "📍"}
             </span>
             <div className="min-w-0">
@@ -122,8 +129,8 @@ function MeetingPage() {
             </Link>
           ) : (
             <p className="flex items-center gap-2 text-[0.68rem] text-muted-foreground">
-              <MapPin className="size-3.5" aria-hidden /> Чат откроется вместе с приглашением —
-              Live Social ведёт к встрече, а не к переписке.
+              <MapPin className="size-3.5" aria-hidden /> Чат откроется вместе с приглашением — Live
+              Social ведёт к встрече, а не к переписке.
             </p>
           )}
         </GlassCard>

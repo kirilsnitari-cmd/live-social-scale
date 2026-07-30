@@ -165,7 +165,10 @@ export function resolveInteraction(input: {
       status: "Вас приглашают на встречу",
       primary: A("accept_meeting", "Принять приглашение", "live"),
       secondary: A("open_meeting", "Детали", "social"),
-      tertiary: [A("message", "Уточнить детали", "ghost"), A("decline_meeting", "Отклонить", "ghost")],
+      tertiary: [
+        A("message", "Уточнить детали", "ghost"),
+        A("decline_meeting", "Отклонить", "ghost"),
+      ],
       chatUnlocked: true,
       meeting,
     };
@@ -177,7 +180,10 @@ export function resolveInteraction(input: {
       status: "Встреча подтверждена",
       primary: A("navigate", "Маршрут", "live"),
       secondary: A("open_meeting", "Карточка встречи", "social"),
-      tertiary: [A("message", "Логистика", "ghost"), A("mark_completed", "Мы встретились", "ghost")],
+      tertiary: [
+        A("message", "Логистика", "ghost"),
+        A("mark_completed", "Мы встретились", "ghost"),
+      ],
       chatUnlocked: true,
       meeting,
     };
@@ -191,7 +197,9 @@ export function resolveInteraction(input: {
         : `Встреч состоялось: ${connection.meetings_completed}`,
       primary: A("meet_again", "Встретиться снова", "live"),
       secondary: A("open_meeting", "История встреч", "social"),
-      tertiary: connection.is_permanent ? [] : [A("make_permanent", "Оставить в контактах", "ghost")],
+      tertiary: connection.is_permanent
+        ? []
+        : [A("make_permanent", "Оставить в контактах", "ghost")],
       chatUnlocked: true,
       meeting,
     };
@@ -210,7 +218,6 @@ export function resolveInteraction(input: {
     meeting: status === "declined" ? null : meeting,
   };
 }
-
 
 export function formatMeetingTime(at: string | null | undefined): string | null {
   if (!at) return null;

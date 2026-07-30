@@ -48,7 +48,6 @@ export function BottomNav() {
     );
   };
 
-
   return (
     <nav
       aria-label="Основная навигация"

@@ -110,10 +110,7 @@ export function SimulatorPanel() {
                 size="sm"
                 disabled={toggle.isPending || seed.isPending}
                 onClick={() =>
-                  run(
-                    enabled ? "Симулятор уже включён" : "Симулятор включён",
-                    seed.mutateAsync(),
-                  )
+                  run(enabled ? "Симулятор уже включён" : "Симулятор включён", seed.mutateAsync())
                 }
               >
                 <Power className="size-3.5" aria-hidden /> ON
@@ -137,8 +134,8 @@ export function SimulatorPanel() {
             </div>
             <p className="text-[0.65rem] text-muted-foreground">
               Демо-жители помечены значком «Демо», не имеют аккаунтов и видны только вам, пока
-              симулятор включён. Статус: {enabled ? "ON" : "OFF"} ·{" "}
-              {personas.data?.length ?? 0} персон.
+              симулятор включён. Статус: {enabled ? "ON" : "OFF"} · {personas.data?.length ?? 0}{" "}
+              персон.
             </p>
 
             {/* Persona picker */}
@@ -176,8 +173,7 @@ export function SimulatorPanel() {
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold">{selected.display_name}</p>
                     <p className="truncate text-xs text-muted-foreground">
-                      {selected.activity_label} · {selected.intention} · {selected.duration_min}{" "}
-                      мин
+                      {selected.activity_label} · {selected.intention} · {selected.duration_min} мин
                     </p>
                     <p className="truncate text-[0.65rem] text-muted-foreground">
                       Сценарий: {scenarioLabel[selected.scenario] ?? selected.scenario} ·{" "}
@@ -195,9 +191,7 @@ export function SimulatorPanel() {
                   size="sm"
                   className="w-full"
                   disabled={happyPath.isPending}
-                  onClick={() =>
-                    run("Happy path выполнен", happyPath.mutateAsync(selected.id))
-                  }
+                  onClick={() => run("Happy path выполнен", happyPath.mutateAsync(selected.id))}
                 >
                   <Play className="size-3.5" aria-hidden /> Run full happy path
                 </Button>
@@ -254,8 +248,7 @@ export function SimulatorPanel() {
                     · {event.actor} → {event.target_id?.slice(0, 8) ?? "—"} ·{" "}
                     <span className="text-foreground">{event.action}</span>
                     <br />
-                    {event.prev_state ?? "—"} → {event.next_state ?? "—"} ·{" "}
-                    {event.record ?? "—"}
+                    {event.prev_state ?? "—"} → {event.next_state ?? "—"} · {event.record ?? "—"}
                   </div>
                 ))}
                 {!events.data?.length ? (

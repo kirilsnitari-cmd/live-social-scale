@@ -115,7 +115,15 @@ export function InteractionActions({
       primaryCta: resolution.primary.label,
       secondaryCta: resolution.secondary?.label ?? null,
     });
-  }, [isSelf, isDemo, peerId, user?.id, resolution.state, resolution.primary.label, resolution.secondary?.label]);
+  }, [
+    isSelf,
+    isDemo,
+    peerId,
+    user?.id,
+    resolution.state,
+    resolution.primary.label,
+    resolution.secondary?.label,
+  ]);
 
   if (isSelf) return null;
 

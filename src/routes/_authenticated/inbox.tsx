@@ -207,7 +207,10 @@ function InboxPage() {
               <GlassCard key={r.id} className="flex items-center gap-3">
                 <Avatar peer={r.peer} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm">{r.peer?.display_name ?? "Пользователь"}{r.peer?.is_demo ? <DemoBadge className="ml-1.5" /> : null}</p>
+                  <p className="truncate text-sm">
+                    {r.peer?.display_name ?? "Пользователь"}
+                    {r.peer?.is_demo ? <DemoBadge className="ml-1.5" /> : null}
+                  </p>
                   <p className="truncate text-xs text-muted-foreground">
                     {requestKindLabel[r.kind]} · {requestStatusLabel[r.status]}
                   </p>
