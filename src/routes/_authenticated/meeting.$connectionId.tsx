@@ -125,7 +125,7 @@ function MeetingPage() {
               params={{ connectionId: connection.id }}
               className="glass flex items-center justify-center gap-2 rounded-2xl px-3 py-2.5 text-xs text-muted-foreground"
             >
-              <MessageCircle className="size-3.5" aria-hidden /> Чат для логистики встречи
+              <MessageCircle className="size-3.5" aria-hidden /> Уточнить детали — короткий чат
             </Link>
           ) : (
             <p className="flex items-center gap-2 text-[0.68rem] text-muted-foreground">
