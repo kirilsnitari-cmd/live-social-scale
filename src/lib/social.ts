@@ -59,7 +59,6 @@ export type Connection = {
   peer: PeerProfile | null;
 };
 
-
 export type ChatMessage = {
   id: string;
   connection_id: string;
@@ -73,10 +72,7 @@ const PROFILE_COLUMNS = "id, display_name, avatar_url, bio, interests, is_demo";
 async function loadPeers(ids: string[]): Promise<Map<string, PeerProfile>> {
   const unique = [...new Set(ids.filter(Boolean))];
   if (!unique.length) return new Map();
-  const { data, error } = await supabase
-    .from("profiles")
-    .select(PROFILE_COLUMNS)
-    .in("id", unique);
+  const { data, error } = await supabase.from("profiles").select(PROFILE_COLUMNS).in("id", unique);
   if (error) throw error;
   const avatars = await resolveAvatars((data ?? []).map((p) => p.avatar_url));
   return new Map(
@@ -117,7 +113,6 @@ export function useInbox(userId: string | null | undefined) {
           )
           .order("created_at", { ascending: false })
           .limit(60),
-
       ]);
       if (requests.error) throw requests.error;
       if (connections.error) throw connections.error;
@@ -168,15 +163,11 @@ export function useRealtimeInbox(userId: string | null | undefined) {
     const channel = supabase
       .channel(`inbox-${userId}-${Math.random().toString(36).slice(2, 8)}`)
 
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "connection_requests" },
-        () => queryClient.invalidateQueries({ queryKey: ["inbox", userId] }),
+      .on("postgres_changes", { event: "*", schema: "public", table: "connection_requests" }, () =>
+        queryClient.invalidateQueries({ queryKey: ["inbox", userId] }),
       )
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "connections" },
-        () => queryClient.invalidateQueries({ queryKey: ["inbox", userId] }),
+      .on("postgres_changes", { event: "*", schema: "public", table: "connections" }, () =>
+        queryClient.invalidateQueries({ queryKey: ["inbox", userId] }),
       )
       .subscribe();
     return () => {
@@ -191,9 +182,7 @@ export function useConnectionWith(userId: string | null | undefined, peerId?: st
   return useMemo(
     () =>
       peerId
-        ? (inbox.data?.connections.find(
-            (c) => c.user_a === peerId || c.user_b === peerId,
-          ) ?? null)
+        ? (inbox.data?.connections.find((c) => c.user_a === peerId || c.user_b === peerId) ?? null)
         : null,
     [inbox.data, peerId],
   );
@@ -297,7 +286,6 @@ export function useUnblockUser(userId: string | null | undefined) {
     },
   });
 }
-
 
 export function useReportUser(userId: string | null | undefined) {
   return useMutation({
@@ -426,7 +414,6 @@ export function useMakePermanent(userId: string | null | undefined) {
 }
 
 export function useShareMeetingPoint(userId: string | null | undefined) {
-
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (input: {

@@ -105,9 +105,7 @@ export default function MapCanvas({
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
-    const token = import.meta.env.VITE_LOVABLE_CONNECTOR_MAPBOX_PUBLIC_TOKEN as
-      | string
-      | undefined;
+    const token = import.meta.env.VITE_LOVABLE_CONNECTOR_MAPBOX_PUBLIC_TOKEN as string | undefined;
     if (!token) {
       console.error("Mapbox public token is not configured");
       return;
@@ -125,8 +123,6 @@ export default function MapCanvas({
       antialias: false,
       cooperativeGestures: false,
       attributionControl: false,
-
-
     });
     mapRef.current = map;
     map.touchZoomRotate.enableRotation();
@@ -187,9 +183,7 @@ export default function MapCanvas({
           });
           store.set(
             key,
-            new mapboxgl.Marker({ element: el, anchor: "center" })
-              .setLngLat([lng, lat])
-              .addTo(map),
+            new mapboxgl.Marker({ element: el, anchor: "center" }).setLngLat([lng, lat]).addTo(map),
           );
           continue;
         }
@@ -308,9 +302,7 @@ export default function MapCanvas({
     syncRef.current();
     renderedRef.current.forEach((instance, key) => {
       if (!key.startsWith("p:")) return;
-      instance
-        .getElement()
-        .classList.toggle("ls-marker--selected", key === `p:${selectedId}`);
+      instance.getElement().classList.toggle("ls-marker--selected", key === `p:${selectedId}`);
     });
   }, [selectedId]);
 

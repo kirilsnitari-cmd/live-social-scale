@@ -65,9 +65,7 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
             .in("id", authorIds)
         : { data: [] };
 
-      const avatars = await resolveAvatars(
-        (profiles.data ?? []).map((p) => p.avatar_url),
-      );
+      const avatars = await resolveAvatars((profiles.data ?? []).map((p) => p.avatar_url));
 
       return {
         statuses: statuses.data ?? [],
@@ -80,9 +78,7 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
   });
 
   const markers = useMemo<MapMarker[]>(() => {
-    const profileById = new Map(
-      (data.data?.profiles ?? []).map((p) => [p.id, p] as const),
-    );
+    const profileById = new Map((data.data?.profiles ?? []).map((p) => [p.id, p] as const));
     const avatars = data.data?.avatars ?? new Map<string, string>();
 
     const live: MapMarker[] = (data.data?.statuses ?? []).map((row) => {
@@ -110,7 +106,6 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
         ...coords,
       };
     });
-
 
     const comms: MapMarker[] = (data.data?.communities ?? []).map((row) => ({
       id: row.id,

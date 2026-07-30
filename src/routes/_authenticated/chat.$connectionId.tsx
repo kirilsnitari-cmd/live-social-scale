@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, MapPin, Send, ShieldBan, Flag } from "lucide-react";
+import { ArrowLeft, CalendarCheck, MapPin, Send, ShieldBan, Flag } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -9,13 +9,7 @@ import { DemoBadge } from "@/components/dev/DemoBadge";
 
 import { GlassCard } from "@/components/ui/section";
 import { useAuth } from "@/hooks/useAuth";
-import {
-  useBlockUser,
-  useChat,
-  useInbox,
-  useReportUser,
-  useShareMeetingPoint,
-} from "@/lib/social";
+import { useBlockUser, useChat, useInbox, useReportUser, useShareMeetingPoint } from "@/lib/social";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/chat/$connectionId")({
@@ -75,6 +69,27 @@ function ChatPage() {
     );
   };
 
+  // Chat is a logistics tool, not the product: it stays locked until an
+  // activity invitation exists between the two users.
+  if (connection && connection.meeting_status === "none") {
+    return (
+      <div className="mx-auto w-full max-w-lg px-4 pt-[max(1rem,env(safe-area-inset-top))]">
+        <GlassCard className="space-y-3 text-center">
+          <p className="text-sm font-semibold">Чат пока закрыт</p>
+          <p className="text-sm text-muted-foreground">
+            Live Social помогает встретиться в реальной жизни. Выберите активность — чат откроется
+            вместе с приглашением, чтобы согласовать детали.
+          </p>
+          <Link to="/inbox">
+            <Button variant="live" className="w-full">
+              <CalendarCheck className="size-4" aria-hidden /> Выбрать активность
+            </Button>
+          </Link>
+        </GlassCard>
+      </div>
+    );
+  }
+
   return (
     <div className="relative mx-auto flex h-[100dvh] w-full max-w-lg flex-col">
       <header className="sticky top-0 z-40 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3">
@@ -100,8 +115,8 @@ function ChatPage() {
             </p>
             <p className="truncate text-xs text-muted-foreground">
               {connection?.meeting_label
-                ? `Точка встречи: ${connection.meeting_label}`
-                : "Связь подтверждена"}
+                ? `Встреча: ${connection.meeting_label}`
+                : "Логистика встречи"}
             </p>
           </div>
           <button
@@ -138,27 +153,24 @@ function ChatPage() {
         </div>
         {connection?.peer?.id ? (
           <div className="mx-auto max-w-lg px-4 pb-3">
-            <InteractionActions peerId={connection.peer.id} />
+            <InteractionActions
+              peerId={connection.peer.id}
+              peerName={connection.peer.display_name}
+            />
           </div>
         ) : null}
       </header>
-
 
       <main className="flex-1 space-y-2 overflow-y-auto px-4 pb-4">
         {messages.data?.length ? (
           messages.data.map((m) => {
             const mine = m.sender_id === user?.id;
             return (
-              <div
-                key={m.id}
-                className={cn("flex", mine ? "justify-end" : "justify-start")}
-              >
+              <div key={m.id} className={cn("flex", mine ? "justify-end" : "justify-start")}>
                 <p
                   className={cn(
                     "max-w-[78%] rounded-3xl px-4 py-2.5 text-sm",
-                    mine
-                      ? "bg-gradient-live text-live-foreground"
-                      : "glass text-foreground",
+                    mine ? "bg-gradient-live text-live-foreground" : "glass text-foreground",
                   )}
                 >
                   {m.body}
@@ -169,8 +181,8 @@ function ChatPage() {
         ) : (
           <GlassCard>
             <p className="text-sm text-muted-foreground">
-              Чат открыт. Точные координаты по-прежнему скрыты — место встречи появится,
-              только если вы отправите его сами.
+              Короткие сообщения только для логистики встречи. Точные координаты скрыты — место
+              появится, только если вы отправите его сами.
             </p>
           </GlassCard>
         )}

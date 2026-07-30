@@ -19,7 +19,8 @@ export const Route = createFileRoute("/welcome")({
       { property: "og:title", content: "Live Social — живые намерения рядом с вами" },
       {
         property: "og:description",
-        content: "Карта живых намерений: люди, сообщества, события и места, которые активны прямо сейчас.",
+        content:
+          "Карта живых намерений: люди, сообщества, события и места, которые активны прямо сейчас.",
       },
     ],
   }),

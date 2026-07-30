@@ -19,7 +19,6 @@ const kindLabel: Record<MapMarker["kind"], string> = {
   event: "Событие",
 };
 
-
 /** Quick-action bottom sheet — opens on any marker tap. */
 export function MarkerSheet({
   marker,
@@ -35,13 +34,11 @@ export function MarkerSheet({
   const block = useBlockUser(user?.id);
   const report = useReportUser(user?.id);
 
-
   // Person markers carry a deliberately fuzzed position, so distance is approximate.
   const distance = marker
     ? `${marker.kind === "person" ? "~" : ""}${formatDistance(distanceMeters(origin, marker))}`
     : null;
   const remaining = formatRemaining(marker?.expiresAt);
-
 
   return (
     <Drawer open={Boolean(marker)} onOpenChange={onOpenChange}>
@@ -94,9 +91,7 @@ export function MarkerSheet({
               ) : null}
             </div>
 
-            {marker.bio ? (
-              <p className="text-sm text-muted-foreground">{marker.bio}</p>
-            ) : null}
+            {marker.bio ? <p className="text-sm text-muted-foreground">{marker.bio}</p> : null}
 
             {marker.interests?.length ? (
               <div className="flex flex-wrap gap-1.5">
@@ -115,6 +110,7 @@ export function MarkerSheet({
               <>
                 <InteractionActions
                   peerId={peerId}
+                  peerName={marker.title}
                   liveStatusId={marker.id}
                   onNavigateAway={() => onOpenChange(false)}
                   onReport={() => {
@@ -128,13 +124,11 @@ export function MarkerSheet({
                   }}
                 />
                 <p className="text-[0.65rem] text-muted-foreground">
-                  Точные координаты не передаются. Место встречи можно отправить в чате после
-                  взаимного согласия.
+                  Точные координаты не передаются. После взаимного привета вы выбираете активность —
+                  Live Social ведёт к встрече офлайн, а не к переписке.
                 </p>
               </>
             ) : null}
-
-
 
             <div className="grid grid-cols-3 gap-2">
               <SheetAction
@@ -171,7 +165,6 @@ export function MarkerSheet({
                 }}
               />
             </div>
-
           </div>
         ) : null}
       </DrawerContent>
@@ -201,5 +194,4 @@ function SheetAction({
       {label}
     </button>
   );
-
 }

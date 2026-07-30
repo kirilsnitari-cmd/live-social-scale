@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Clock, Hand, ShieldBan, Users } from "lucide-react";
+import { CalendarCheck, Clock, Hand, ShieldBan, Users } from "lucide-react";
 import { toast } from "sonner";
 
 import { AppShell } from "@/components/layout/AppShell";
@@ -9,6 +9,8 @@ import { DemoBadge } from "@/components/dev/DemoBadge";
 import { Button } from "@/components/ui/button";
 import { GlassCard, Section } from "@/components/ui/section";
 import { useAuth } from "@/hooks/useAuth";
+import { parseMeetingLabel } from "@/config/meetingActivities";
+import { formatMeetingTime } from "@/lib/interaction";
 import {
   requestKindLabel,
   requestStatusLabel,
@@ -24,16 +26,16 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/inbox")({
   head: () => ({
     meta: [
-      { title: "Входящие — Live Social" },
+      { title: "Связи — Live Social" },
       {
         name: "description",
         content:
-          "Приветы, запросы на присоединение и подтверждённые связи Live Social в одном месте.",
+          "Приветы, приглашения на активности и подтверждённые встречи Live Social в одном месте.",
       },
-      { property: "og:title", content: "Входящие — Live Social" },
+      { property: "og:title", content: "Связи — Live Social" },
       {
         property: "og:description",
-        content: "Отвечайте на приветы и открывайте чат с новыми знакомыми.",
+        content: "Отвечайте на приветы и договаривайтесь о встрече в реальной жизни.",
       },
     ],
   }),
@@ -78,8 +80,8 @@ function InboxPage() {
     );
 
   return (
-    <AppShell title="Входящие" subtitle="Приветы, запросы и связи">
-      <Section title="Новые запросы">
+    <AppShell title="Связи" subtitle="Приветы, приглашения и встречи">
+      <Section title="Новые приветы">
         {data?.incoming.length ? (
           <div className="space-y-2">
             {data.incoming.map((r) => (
@@ -123,42 +125,65 @@ function InboxPage() {
         ) : (
           <GlassCard>
             <p className="text-sm text-muted-foreground">
-              Пока тихо. Отправьте «Привет» кому-нибудь с карты — ответ придёт сюда.
+              Пока тихо. Отправьте «Привет» кому-нибудь с карты — и договоритесь о встрече.
             </p>
           </GlassCard>
         )}
       </Section>
 
-      <Section title="Связи">
+      <Section title="Встречи и связи">
         {data?.connections.length ? (
           <div className="space-y-2">
-            {data.connections.map((c) => (
-              <GlassCard key={c.id} className="space-y-3">
-                <div className="flex items-center gap-3">
-                  <Avatar peer={c.peer} />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold">
-                      {c.peer?.display_name ?? "Пользователь"}
-                      {c.peer?.is_demo ? <DemoBadge className="ml-1.5" /> : null}
-                    </p>
-                    <p className="truncate text-xs text-muted-foreground">
-                      {c.is_permanent ? "Постоянная связь" : "Чат открыт"}
-                    </p>
-                  </div>
-                </div>
-                <InteractionActions peerId={c.user_a === user?.id ? c.user_b : c.user_a} />
-              </GlassCard>
-            ))}
+            {data.connections
+              .slice()
+              .sort((a, b) => meetingRank(b) - meetingRank(a))
+              .map((c) => {
+                const meeting = parseMeetingLabel(c.meeting_label);
+                const when = formatMeetingTime(c.meeting_at);
+                const hasMeeting = c.meeting_status !== "none";
+                return (
+                  <GlassCard key={c.id} className="space-y-3">
+                    <div className="flex items-center gap-3">
+                      <Avatar peer={c.peer} />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-semibold">
+                          {c.peer?.display_name ?? "Пользователь"}
+                          {c.peer?.is_demo ? <DemoBadge className="ml-1.5" /> : null}
+                        </p>
+                        <p className="truncate text-xs text-muted-foreground">
+                          {hasMeeting
+                            ? `${meeting.activity?.emoji ?? "📍"} ${meeting.title}${when ? ` · ${when}` : ""}`
+                            : "Выберите активность для встречи"}
+                        </p>
+                      </div>
+                      {hasMeeting ? (
+                        <Link
+                          to="/meeting/$connectionId"
+                          params={{ connectionId: c.id }}
+                          aria-label="Карточка встречи"
+                          className="hover:text-live grid size-9 shrink-0 place-items-center rounded-2xl text-muted-foreground"
+                        >
+                          <CalendarCheck className="size-4" aria-hidden />
+                        </Link>
+                      ) : null}
+                    </div>
+                    <InteractionActions
+                      peerId={c.user_a === user?.id ? c.user_b : c.user_a}
+                      peerName={c.peer?.display_name}
+                    />
+                  </GlassCard>
+                );
+              })}
           </div>
         ) : (
           <GlassCard>
             <p className="text-sm text-muted-foreground">
-              Чат открывается только после взаимного согласия — так безопаснее для обеих сторон.
+              Взаимный привет открывает не чат, а выбор активности — Live Social доводит знакомство
+              до встречи офлайн.
             </p>
           </GlassCard>
         )}
       </Section>
-
 
       {data?.outgoing.length ? (
         <Section title="Отправленные">
@@ -176,13 +201,16 @@ function InboxPage() {
       ) : null}
 
       {data?.history.length ? (
-        <Section title="История">
+        <Section title="История приветов">
           <div className="space-y-2">
             {data.history.slice(0, 12).map((r) => (
               <GlassCard key={r.id} className="flex items-center gap-3">
                 <Avatar peer={r.peer} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm">{r.peer?.display_name ?? "Пользователь"}{r.peer?.is_demo ? <DemoBadge className="ml-1.5" /> : null}</p>
+                  <p className="truncate text-sm">
+                    {r.peer?.display_name ?? "Пользователь"}
+                    {r.peer?.is_demo ? <DemoBadge className="ml-1.5" /> : null}
+                  </p>
                   <p className="truncate text-xs text-muted-foreground">
                     {requestKindLabel[r.kind]} · {requestStatusLabel[r.status]}
                   </p>
@@ -194,6 +222,18 @@ function InboxPage() {
       ) : null}
     </AppShell>
   );
+}
+
+const meetingOrder: Record<string, number> = {
+  proposed: 3,
+  accepted: 4,
+  none: 1,
+  declined: 0,
+  completed: 2,
+};
+
+function meetingRank(c: { meeting_status: string }) {
+  return meetingOrder[c.meeting_status] ?? 0;
 }
 
 function RequestHeader({ request }: { request: ConnectionRequest }) {

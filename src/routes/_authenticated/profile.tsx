@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { EyeOff, LogOut, Pencil, ShieldCheck, Store, UserRound } from "lucide-react";
+import { CalendarCheck, EyeOff, LogOut, Pencil, ShieldCheck, Store, UserRound } from "lucide-react";
 import { toast } from "sonner";
 
 import { Switch } from "@/components/ui/switch";
@@ -13,6 +13,9 @@ import { AppShell } from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
 import { GlassCard, Section } from "@/components/ui/section";
 import { useAuth } from "@/hooks/useAuth";
+import { parseMeetingLabel } from "@/config/meetingActivities";
+import { formatMeetingTime } from "@/lib/interaction";
+import { useInbox } from "@/lib/social";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({
@@ -34,6 +37,11 @@ function ProfilePage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [avatar, setAvatar] = useState<string | null>(null);
+  const inbox = useInbox(user?.id);
+  const meetings = (inbox.data?.connections ?? []).filter(
+    (c) => c.meeting_status === "completed" || c.meetings_completed > 0,
+  );
+  const meetingsTotal = meetings.reduce((sum, c) => sum + Math.max(c.meetings_completed, 1), 0);
 
   useEffect(() => {
     void resolveAvatar(profile?.avatar_url).then(setAvatar);
@@ -94,9 +102,7 @@ function ProfilePage() {
             ))}
           </div>
 
-          {profile?.bio ? (
-            <p className="text-sm text-muted-foreground">{profile.bio}</p>
-          ) : null}
+          {profile?.bio ? <p className="text-sm text-muted-foreground">{profile.bio}</p> : null}
 
           {profile?.interests?.length ? (
             <div className="flex flex-wrap gap-1.5">
@@ -119,6 +125,50 @@ function ProfilePage() {
             <Pencil className="size-4" /> Редактировать профиль
           </Button>
         </GlassCard>
+      </Section>
+
+      <Section title="История встреч">
+        {meetings.length ? (
+          <div className="space-y-2">
+            <GlassCard className="flex items-center gap-3">
+              <span className="bg-live/15 text-live grid size-10 place-items-center rounded-2xl">
+                <CalendarCheck className="size-4" aria-hidden />
+              </span>
+              <p className="text-sm">
+                Встреч в реальной жизни: <span className="font-semibold">{meetingsTotal}</span>
+              </p>
+            </GlassCard>
+            {meetings.map((c) => {
+              const meeting = parseMeetingLabel(c.meeting_label);
+              const when = formatMeetingTime(c.meeting_at);
+              return (
+                <GlassCard key={c.id} className="flex items-center gap-3">
+                  <span
+                    className="bg-social/15 grid size-10 place-items-center rounded-2xl text-lg"
+                    aria-hidden
+                  >
+                    {meeting.activity?.emoji ?? "📍"}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium">
+                      {meeting.title} с {c.peer?.display_name ?? "друг"}
+                    </p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {[meeting.place, when].filter(Boolean).join(" · ") || "Состоялась"}
+                    </p>
+                  </div>
+                </GlassCard>
+              );
+            })}
+          </div>
+        ) : (
+          <GlassCard>
+            <p className="text-sm text-muted-foreground">
+              Пока ни одной встречи. Скажите «Привет» на карте и предложите активность — здесь
+              появится, например, «☕ Кофе с Анной».
+            </p>
+          </GlassCard>
+        )}
       </Section>
 
       <Section title="Приватность">
