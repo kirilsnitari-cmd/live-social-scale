@@ -99,6 +99,8 @@ export type Database = {
       }
       live_statuses: {
         Row: {
+          approx_lat: number | null
+          approx_lng: number | null
           category: string | null
           community_id: string | null
           created_at: string
@@ -112,6 +114,8 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          approx_lat?: number | null
+          approx_lng?: number | null
           category?: string | null
           community_id?: string | null
           created_at?: string
@@ -125,6 +129,8 @@ export type Database = {
           user_id: string
         }
         Update: {
+          approx_lat?: number | null
+          approx_lng?: number | null
           category?: string | null
           community_id?: string | null
           created_at?: string
@@ -210,9 +216,12 @@ export type Database = {
           city: string | null
           created_at: string
           display_name: string | null
+          hide_from_map: boolean
           id: string
+          interests: string[]
           last_lat: number | null
           last_lng: number | null
+          onboarding_completed: boolean
           updated_at: string
           username: string | null
         }
@@ -223,9 +232,12 @@ export type Database = {
           city?: string | null
           created_at?: string
           display_name?: string | null
+          hide_from_map?: boolean
           id: string
+          interests?: string[]
           last_lat?: number | null
           last_lng?: number | null
+          onboarding_completed?: boolean
           updated_at?: string
           username?: string | null
         }
@@ -236,9 +248,12 @@ export type Database = {
           city?: string | null
           created_at?: string
           display_name?: string | null
+          hide_from_map?: boolean
           id?: string
+          interests?: string[]
           last_lat?: number | null
           last_lng?: number | null
+          onboarding_completed?: boolean
           updated_at?: string
           username?: string | null
         }
