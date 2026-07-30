@@ -7,6 +7,7 @@ import { BrandMark } from "@/components/brand/BrandMark";
 import { MarkerSheet } from "@/components/map/MarkerSheet";
 import type { MapApi } from "@/components/map/MapCanvas";
 import { supabase } from "@/integrations/supabase/client";
+import { resolveAvatars } from "@/lib/avatar";
 import { demoMarkers, LIMASSOL, scatterAround, type MapMarker } from "@/lib/geo";
 import { cn } from "@/lib/utils";
 
