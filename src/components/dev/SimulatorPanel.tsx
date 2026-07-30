@@ -60,8 +60,10 @@ export function SimulatorPanel() {
   const toggle = useDemoToggle(user?.id);
   const action = useDemoAction(user?.id);
   const happyPath = useDemoHappyPath(user?.id);
+  const cityMode = useDemoCityMode(user?.id);
 
   const enabled = Boolean(session.data?.enabled);
+  const mode = session.data?.cityMode ?? "normal";
   useDemoBots(user?.id, enabled);
   const city = useDemoCity(user?.id, enabled);
 
