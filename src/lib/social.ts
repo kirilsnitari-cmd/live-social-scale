@@ -245,6 +245,22 @@ export function useRespondRequest(userId: string | null | undefined) {
   });
 }
 
+/** Ids the current user has blocked — drives the "blocked" interaction state. */
+export function useBlockedIds(userId: string | null | undefined) {
+  return useQuery({
+    queryKey: ["blocks", userId],
+    enabled: Boolean(userId),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("blocks")
+        .select("blocked_id")
+        .eq("blocker_id", userId!);
+      if (error) throw error;
+      return (data ?? []).map((row) => row.blocked_id);
+    },
+  });
+}
+
 export function useBlockUser(userId: string | null | undefined) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -254,9 +270,31 @@ export function useBlockUser(userId: string | null | undefined) {
         .insert({ blocker_id: userId!, blocked_id: peerId });
       if (error && error.code !== "23505") throw error;
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["inbox", userId] }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["inbox", userId] });
+      void queryClient.invalidateQueries({ queryKey: ["blocks", userId] });
+    },
   });
 }
+
+export function useUnblockUser(userId: string | null | undefined) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (peerId: string) => {
+      const { error } = await supabase
+        .from("blocks")
+        .delete()
+        .eq("blocker_id", userId!)
+        .eq("blocked_id", peerId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["inbox", userId] });
+      void queryClient.invalidateQueries({ queryKey: ["blocks", userId] });
+    },
+  });
+}
+
 
 export function useReportUser(userId: string | null | undefined) {
   return useMutation({
