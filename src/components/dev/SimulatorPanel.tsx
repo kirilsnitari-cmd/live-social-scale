@@ -19,6 +19,7 @@ import {
   SIMULATOR_AVAILABLE,
   useDemoAction,
   useDemoBots,
+  useDemoCity,
   useDemoEvents,
   useDemoHappyPath,
   useDemoPersonas,
@@ -60,6 +61,7 @@ export function SimulatorPanel() {
 
   const enabled = Boolean(session.data?.enabled);
   useDemoBots(user?.id, enabled);
+  const city = useDemoCity(user?.id, enabled);
 
   const selected = useMemo(
     () => personas.data?.find((p) => p.id === selectedId) ?? null,
