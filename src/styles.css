@@ -213,25 +213,15 @@
   animation: pulse-ring 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
-/* ---- MapLibre canvas + Live Social markers ---- */
-.maplibregl-ctrl-attrib,
-.maplibregl-ctrl-group {
-  background: color-mix(in oklab, var(--surface) 70%, transparent) !important;
-  color: var(--foreground) !important;
-  border-radius: 14px !important;
-  border: 1px solid var(--border) !important;
-  backdrop-filter: blur(12px);
-}
-.maplibregl-ctrl-attrib a {
-  color: color-mix(in oklab, var(--foreground) 60%, transparent) !important;
-}
-.maplibregl-ctrl-bottom-right {
+/* ---- Mapbox canvas + Live Social markers ---- */
+.mapboxgl-ctrl-bottom-right {
   margin-bottom: 8.5rem;
   margin-right: 0.25rem;
 }
-.maplibregl-ctrl-group button span {
-  filter: invert(1);
+.mapboxgl-ctrl-bottom-left {
+  margin-bottom: 5.5rem;
 }
+
 
 .ls-marker {
   position: relative;
