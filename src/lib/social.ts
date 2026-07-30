@@ -110,10 +110,11 @@ export function useInbox(userId: string | null | undefined) {
         supabase
           .from("connections")
           .select(
-            "id, user_a, user_b, meeting_label, meeting_lat, meeting_lng, meeting_shared_by, last_message_at, created_at",
+            "id, user_a, user_b, meeting_label, meeting_lat, meeting_lng, meeting_shared_by, meeting_status, meeting_at, meeting_proposed_by, meetings_completed, is_permanent, last_message_at, created_at",
           )
           .order("created_at", { ascending: false })
           .limit(60),
+
       ]);
       if (requests.error) throw requests.error;
       if (connections.error) throw connections.error;
