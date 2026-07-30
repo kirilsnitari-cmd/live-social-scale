@@ -1,7 +1,9 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
+import { useState } from "react";
 
-import { primaryNav, liveAction } from "@/config/navigation";
+import { CreateSheet } from "@/components/create/CreateSheet";
+import { primaryNav } from "@/config/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import { usePendingCount } from "@/lib/social";
 import { cn } from "@/lib/utils";
@@ -10,8 +12,10 @@ export function BottomNav() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { user } = useAuth();
   const pending = usePendingCount(user?.id);
+  const [createOpen, setCreateOpen] = useState(false);
   const left = primaryNav.slice(0, 2);
   const right = primaryNav.slice(2);
+
 
   const renderItem = (item: (typeof primaryNav)[number]) => {
     const active = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
