@@ -315,6 +315,124 @@ export function useDemoCity(userId: string | null | undefined, enabled: boolean)
   });
 }
 
+export type DemoCheck = {
+  id: string;
+  label: string;
+  ok: boolean;
+  detail: string;
+};
+
+export type DemoDiagnostics = {
+  checkedAt: string;
+  checks: DemoCheck[];
+};
+
+/**
+ * "Проверить Demo Mode" — a one-shot self-test of the simulator: personas,
+ * the demo_tick scheduler, live demo statuses and whether the map query
+ * actually returns those rows to the current session.
+ */
+export function useDemoDiagnostics(userId: string | null | undefined) {
+  return useMutation({
+    mutationFn: async (): Promise<DemoDiagnostics> => {
+      const checks: DemoCheck[] = [];
+      const nowIso = new Date().toISOString();
+
+      // 1. Demo personas present
+      const personas = await supabase
+        .from("demo_personas")
+        .select("id", { count: "exact", head: true });
+      const personaCount = personas.count ?? 0;
+      checks.push({
+        id: "personas",
+        label: "demo_personas в базе",
+        ok: !personas.error && personaCount > 0,
+        detail: personas.error ? personas.error.message : `${personaCount} персон`,
+      });
+
+      // 2. Simulator session
+      const session = await supabase
+        .from("demo_sim")
+        .select("enabled, city_mode")
+        .eq("user_id", userId!)
+        .maybeSingle();
+      const enabled = Boolean(session.data?.enabled);
+      checks.push({
+        id: "session",
+        label: "Demo Mode включён",
+        ok: enabled,
+        detail: session.error
+          ? session.error.message
+          : enabled
+            ? `ON · сценарий ${session.data?.city_mode ?? "normal"}`
+            : "OFF — демо-жители скрыты RLS",
+      });
+
+      // 3. demo_tick alive
+      const tick = await supabase.rpc("demo_tick");
+      const tickData = tick.data as {
+        active?: number;
+        appeared?: number;
+        expired?: number;
+        moved?: number;
+        enabled?: boolean;
+      } | null;
+      checks.push({
+        id: "tick",
+        label: "demo_tick отвечает",
+        ok: !tick.error && Boolean(tickData?.enabled),
+        detail: tick.error
+          ? tick.error.message
+          : `active ${tickData?.active ?? 0} · +${tickData?.appeared ?? 0} · −${tickData?.expired ?? 0} · move ${tickData?.moved ?? 0}`,
+      });
+
+      // 4. Active demo statuses
+      const statuses = await supabase
+        .from("live_statuses")
+        .select("id", { count: "exact", head: true })
+        .eq("is_demo", true)
+        .gt("expires_at", nowIso);
+      const activeCount = statuses.count ?? 0;
+      checks.push({
+        id: "statuses",
+        label: "Активные демо-статусы",
+        ok: !statuses.error && activeCount > 0,
+        detail: statuses.error ? statuses.error.message : `${activeCount} активных сейчас`,
+      });
+
+      // 5. Map query parity — exactly what LiveMap asks for
+      const mapRows = await supabase
+        .from("live_statuses")
+        .select("id, user_id, intention, category, expires_at, approx_lat, approx_lng, is_demo")
+        .gt("expires_at", nowIso)
+        .order("created_at", { ascending: false })
+        .limit(40);
+      const rows = mapRows.data ?? [];
+      const demoRows = rows.filter((r) => r.is_demo);
+      const withCoords = demoRows.filter((r) => r.approx_lat != null && r.approx_lng != null);
+      const authorIds = [...new Set(demoRows.map((r) => r.user_id))];
+      const profiles = authorIds.length
+        ? await supabase.from("profiles").select("id").in("id", authorIds)
+        : { data: [], error: null };
+      const namedCount = profiles.data?.length ?? 0;
+      checks.push({
+        id: "map",
+        label: "Карта видит демо-жителей",
+        ok:
+          !mapRows.error &&
+          demoRows.length > 0 &&
+          withCoords.length === demoRows.length &&
+          namedCount === authorIds.length,
+        detail: mapRows.error
+          ? mapRows.error.message
+          : `${demoRows.length}/${rows.length} демо в выборке · ${withCoords.length} с координатами · ${namedCount}/${authorIds.length} профилей`,
+      });
+
+      return { checkedAt: new Date().toISOString(), checks };
+    },
+  });
+}
+
 const BEHAVIOR_DELAY: Record<string, number | null> = {
   instant: 1200,
   accept: 2500,

@@ -6,7 +6,7 @@
  * and keeps an event log of everything it wrote to the database.
  */
 import { useMemo, useState } from "react";
-import { FlaskConical, Play, Power, RotateCcw, X } from "lucide-react";
+import { CheckCircle2, FlaskConical, Play, Power, RotateCcw, Stethoscope, X, XCircle } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,7 @@ import {
   useDemoBots,
   useDemoCity,
   useDemoCityMode,
+  useDemoDiagnostics,
   useDemoEvents,
   useDemoHappyPath,
   useDemoPersonas,
@@ -61,6 +62,7 @@ export function SimulatorPanel() {
   const action = useDemoAction(user?.id);
   const happyPath = useDemoHappyPath(user?.id);
   const cityMode = useDemoCityMode(user?.id);
+  const diagnostics = useDemoDiagnostics(user?.id);
 
   const enabled = Boolean(session.data?.enabled);
   const mode = session.data?.cityMode ?? "normal";
@@ -157,6 +159,55 @@ export function SimulatorPanel() {
             >
               <RotateCcw className="size-3.5" aria-hidden /> Обновить город
             </Button>
+
+            {/* Demo Mode self-test */}
+            <div className="space-y-2">
+              <Button
+                variant="secondary"
+                size="sm"
+                className="w-full"
+                disabled={diagnostics.isPending}
+                onClick={() =>
+                  diagnostics.mutate(undefined, {
+                    onSuccess: (result) => {
+                      const failed = result.checks.filter((c) => !c.ok).length;
+                      if (failed) toast.error(`Demo Mode: проблем — ${failed}`);
+                      else toast.success("Demo Mode: всё работает");
+                    },
+                    onError: (error: Error) => toast.error(error.message),
+                  })
+                }
+              >
+                <Stethoscope className="size-3.5" aria-hidden />
+                {diagnostics.isPending ? "Проверяем…" : "Проверить Demo Mode"}
+              </Button>
+
+              {diagnostics.data ? (
+                <div className="glass space-y-2 rounded-2xl p-3">
+                  <p className="text-[0.6rem] tracking-wide text-muted-foreground uppercase">
+                    Результат проверки ·{" "}
+                    {new Date(diagnostics.data.checkedAt).toLocaleTimeString("ru-RU")}
+                  </p>
+                  {diagnostics.data.checks.map((check) => (
+                    <div key={check.id} className="flex items-start gap-2">
+                      {check.ok ? (
+                        <CheckCircle2 className="text-social mt-0.5 size-3.5 shrink-0" aria-hidden />
+                      ) : (
+                        <XCircle className="text-live mt-0.5 size-3.5 shrink-0" aria-hidden />
+                      )}
+                      <div className="min-w-0">
+                        <p className="text-xs font-medium">{check.label}</p>
+                        <p className="font-mono text-[0.6rem] break-words text-muted-foreground">
+                          {check.detail}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+
+
 
             {/* City scenario picker */}
             <div className="space-y-1.5">
