@@ -123,6 +123,7 @@ export type Database = {
           created_at: string
           expires_at: string
           id: string
+          is_demo: boolean
           kind: Database["public"]["Enums"]["request_kind"]
           live_status_id: string | null
           message: string | null
@@ -136,6 +137,7 @@ export type Database = {
           created_at?: string
           expires_at?: string
           id?: string
+          is_demo?: boolean
           kind?: Database["public"]["Enums"]["request_kind"]
           live_status_id?: string | null
           message?: string | null
@@ -149,6 +151,7 @@ export type Database = {
           created_at?: string
           expires_at?: string
           id?: string
+          is_demo?: boolean
           kind?: Database["public"]["Enums"]["request_kind"]
           live_status_id?: string | null
           message?: string | null
@@ -172,6 +175,7 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          is_demo: boolean
           is_permanent: boolean
           last_message_at: string | null
           meeting_at: string | null
@@ -190,6 +194,7 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          is_demo?: boolean
           is_permanent?: boolean
           last_message_at?: string | null
           meeting_at?: string | null
@@ -208,6 +213,7 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
+          is_demo?: boolean
           is_permanent?: boolean
           last_message_at?: string | null
           meeting_at?: string | null
@@ -225,6 +231,123 @@ export type Database = {
         }
         Relationships: []
       }
+      demo_events: {
+        Row: {
+          action: string
+          actor: string
+          actor_id: string | null
+          created_at: string
+          id: string
+          next_state: string | null
+          owner_id: string
+          prev_state: string | null
+          record: string | null
+          target_id: string | null
+        }
+        Insert: {
+          action: string
+          actor: string
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          next_state?: string | null
+          owner_id: string
+          prev_state?: string | null
+          record?: string | null
+          target_id?: string | null
+        }
+        Update: {
+          action?: string
+          actor?: string
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          next_state?: string | null
+          owner_id?: string
+          prev_state?: string | null
+          record?: string | null
+          target_id?: string | null
+        }
+        Relationships: []
+      }
+      demo_personas: {
+        Row: {
+          activity: string
+          activity_label: string
+          avatar_url: string
+          behavior: string
+          bio: string
+          created_at: string
+          display_name: string
+          duration_min: number
+          id: string
+          intention: string
+          interests: string[]
+          lat: number
+          lng: number
+          reply: string
+          scenario: string
+          sort: number
+        }
+        Insert: {
+          activity: string
+          activity_label: string
+          avatar_url: string
+          behavior: string
+          bio: string
+          created_at?: string
+          display_name: string
+          duration_min: number
+          id: string
+          intention: string
+          interests?: string[]
+          lat: number
+          lng: number
+          reply: string
+          scenario: string
+          sort: number
+        }
+        Update: {
+          activity?: string
+          activity_label?: string
+          avatar_url?: string
+          behavior?: string
+          bio?: string
+          created_at?: string
+          display_name?: string
+          duration_min?: number
+          id?: string
+          intention?: string
+          interests?: string[]
+          lat?: number
+          lng?: number
+          reply?: string
+          scenario?: string
+          sort?: number
+        }
+        Relationships: []
+      }
+      demo_sim: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       live_statuses: {
         Row: {
           approx_lat: number | null
@@ -235,6 +358,7 @@ export type Database = {
           expires_at: string
           id: string
           intention: string
+          is_demo: boolean
           lat: number | null
           lng: number | null
           place_id: string | null
@@ -250,6 +374,7 @@ export type Database = {
           expires_at?: string
           id?: string
           intention: string
+          is_demo?: boolean
           lat?: number | null
           lng?: number | null
           place_id?: string | null
@@ -265,6 +390,7 @@ export type Database = {
           expires_at?: string
           id?: string
           intention?: string
+          is_demo?: boolean
           lat?: number | null
           lng?: number | null
           place_id?: string | null
@@ -294,6 +420,7 @@ export type Database = {
           connection_id: string
           created_at: string
           id: string
+          is_demo: boolean
           read_at: string | null
           sender_id: string
         }
@@ -302,6 +429,7 @@ export type Database = {
           connection_id: string
           created_at?: string
           id?: string
+          is_demo?: boolean
           read_at?: string | null
           sender_id: string
         }
@@ -310,6 +438,7 @@ export type Database = {
           connection_id?: string
           created_at?: string
           id?: string
+          is_demo?: boolean
           read_at?: string | null
           sender_id?: string
         }
@@ -382,6 +511,7 @@ export type Database = {
           hide_from_map: boolean
           id: string
           interests: string[]
+          is_demo: boolean
           last_lat: number | null
           last_lng: number | null
           onboarding_completed: boolean
@@ -398,6 +528,7 @@ export type Database = {
           hide_from_map?: boolean
           id: string
           interests?: string[]
+          is_demo?: boolean
           last_lat?: number | null
           last_lng?: number | null
           onboarding_completed?: boolean
@@ -414,6 +545,7 @@ export type Database = {
           hide_from_map?: boolean
           id?: string
           interests?: string[]
+          is_demo?: boolean
           last_lat?: number | null
           last_lng?: number | null
           onboarding_completed?: boolean
@@ -476,12 +608,19 @@ export type Database = {
     }
     Functions: {
       complete_past_meetings: { Args: never; Returns: undefined }
+      demo_action: { Args: { _action: string; _demo: string }; Returns: string }
+      demo_happy_path: { Args: { _demo: string }; Returns: string }
+      demo_reset: { Args: never; Returns: number }
+      demo_seed: { Args: never; Returns: number }
+      demo_set_enabled: { Args: { _enabled: boolean }; Returns: boolean }
+      demo_state: { Args: { _demo: string; _owner: string }; Returns: string }
       expire_connection_requests: { Args: never; Returns: undefined }
       make_connection_permanent: {
         Args: { _connection_id: string }
         Returns: {
           created_at: string
           id: string
+          is_demo: boolean
           is_permanent: boolean
           last_message_at: string | null
           meeting_at: string | null
@@ -515,6 +654,7 @@ export type Database = {
         Returns: {
           created_at: string
           id: string
+          is_demo: boolean
           is_permanent: boolean
           last_message_at: string | null
           meeting_at: string | null
@@ -546,6 +686,7 @@ export type Database = {
           created_at: string
           expires_at: string
           id: string
+          is_demo: boolean
           kind: Database["public"]["Enums"]["request_kind"]
           live_status_id: string | null
           message: string | null
@@ -570,6 +711,7 @@ export type Database = {
         Returns: {
           created_at: string
           id: string
+          is_demo: boolean
           is_permanent: boolean
           last_message_at: string | null
           meeting_at: string | null
@@ -603,6 +745,7 @@ export type Database = {
           created_at: string
           expires_at: string
           id: string
+          is_demo: boolean
           kind: Database["public"]["Enums"]["request_kind"]
           live_status_id: string | null
           message: string | null
