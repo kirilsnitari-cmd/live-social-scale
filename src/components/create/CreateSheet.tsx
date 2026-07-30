@@ -144,7 +144,7 @@ export function CreateSheet({
           </div>
         ) : (
           <div className="space-y-3 pb-2">
-            {mode !== "live" ? null : null}
+
             <button
               type="button"
               onClick={() => setMode("menu")}
