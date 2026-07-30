@@ -190,11 +190,9 @@ function ProfilePage() {
         </GlassCard>
       </Section>
 
-      {isBusiness ? (
-        <Section title="Бизнес-пространство">
-          <MyPlaces userId={user?.id} />
-        </Section>
-      ) : null}
+      <Section title="Мои места">
+        <MyPlaces userId={user?.id} isBusiness={isBusiness} />
+      </Section>
 
       {isAdmin ? (
         <Section title="Администрирование">
