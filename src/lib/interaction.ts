@@ -63,7 +63,7 @@ export type InteractionResolution = {
    */
   chatUnlocked: boolean;
   /** Meeting details worth surfacing, when there are any. */
-  chatUnlocked: false,
+
   meeting: {
     label: string | null;
     at: string | null;
