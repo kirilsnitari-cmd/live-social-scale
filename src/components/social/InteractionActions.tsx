@@ -6,10 +6,12 @@
  * Share / Block / Report live outside this component and never replace the
  * primary CTA row.
  */
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import {
+  CalendarCheck,
   Check,
+  Clock,
   Flag,
   Hand,
   MapPin,
@@ -25,6 +27,8 @@ import type { LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { InviteSheet } from "@/components/social/InviteSheet";
+import { parseMeetingLabel } from "@/config/meetingActivities";
 import { useAuth } from "@/hooks/useAuth";
 import { formatMeetingTime, resolveInteraction, type ActionDescriptor } from "@/lib/interaction";
 import {
@@ -52,6 +56,7 @@ const icons: Partial<Record<ActionDescriptor["id"], LucideIcon>> = {
   meet_again: Repeat2,
   make_permanent: Star,
   mark_completed: Check,
+  open_meeting: CalendarCheck,
   unblock: ShieldCheck,
   report: Flag,
 };
@@ -59,6 +64,7 @@ const icons: Partial<Record<ActionDescriptor["id"], LucideIcon>> = {
 export function InteractionActions({
   peerId,
   liveStatusId,
+  peerName,
   className,
   onNavigateAway,
   onViewProfile,
@@ -67,12 +73,14 @@ export function InteractionActions({
   /** Null for demo pins that have no real account behind them. */
   peerId: string | null | undefined;
   liveStatusId?: string | null;
+  peerName?: string | null;
   className?: string;
   onNavigateAway?: () => void;
   onViewProfile?: () => void;
   onReport?: () => void;
 }) {
   const navigate = useNavigate();
+  const [inviteOpen, setInviteOpen] = useState(false);
   const { user } = useAuth();
   const connection = useConnectionWith(user?.id, peerId);
   const pending = usePendingWith(user?.id, peerId);
@@ -124,24 +132,20 @@ export function InteractionActions({
 
   const openChat = () => {
     if (!connection) return;
+    if (!resolution.chatUnlocked) {
+      toast.info("Чат откроется после приглашения", {
+        description: "Live Social ведёт к встрече офлайн — сначала выберите активность.",
+      });
+      return;
+    }
     onNavigateAway?.();
     void navigate({ to: "/chat/$connectionId", params: { connectionId: connection.id } });
   };
 
-  const proposeFlow = () => {
+  const openMeeting = () => {
     if (!connection) return;
-    const label = window.prompt("Где встречаемся? Например: «Кофейня Nero, Anexartisias»");
-    if (!label?.trim()) return;
-    const when = window.prompt("Когда? Например: 2026-07-31 19:00 (можно пропустить)");
-    const parsed = when?.trim() ? new Date(when.replace(" ", "T")) : null;
-    proposeMeeting.mutate(
-      {
-        connectionId: connection.id,
-        label,
-        at: parsed && !Number.isNaN(parsed.getTime()) ? parsed.toISOString() : null,
-      },
-      { onSuccess: () => toast.success("Предложение встречи отправлено"), onError: fail },
-    );
+    onNavigateAway?.();
+    void navigate({ to: "/meeting/$connectionId", params: { connectionId: connection.id } });
   };
 
   const run = (id: ActionDescriptor["id"]) => {
@@ -162,7 +166,7 @@ export function InteractionActions({
             onSuccess: (result) =>
               toast.success(
                 result?.status === "accepted"
-                  ? "Взаимно! Чат открыт"
+                  ? "Взаимно! Выберите активность для встречи"
                   : id === "say_hi"
                     ? "Привет отправлен"
                     : "Запрос отправлен",
@@ -183,7 +187,7 @@ export function InteractionActions({
             onSuccess: () =>
               toast.success(
                 status === "accepted"
-                  ? "Связь создана — чат открыт"
+                  ? "Взаимно! Выберите активность для встречи"
                   : status === "declined"
                     ? "Запрос отклонён"
                     : "Запрос отменён",
@@ -203,10 +207,14 @@ export function InteractionActions({
         return;
       case "propose_meeting":
       case "meet_again":
-        proposeFlow();
+        if (!connection) return;
+        setInviteOpen(true);
         return;
       case "message":
         openChat();
+        return;
+      case "open_meeting":
+        openMeeting();
         return;
       case "accept_meeting":
       case "decline_meeting":
@@ -298,10 +306,22 @@ export function InteractionActions({
 
       {resolution.meeting?.label ? (
         <div className="glass flex items-start gap-2 rounded-2xl px-3 py-2.5 text-xs">
-          <MapPin className="text-social mt-0.5 size-3.5 shrink-0" aria-hidden />
-          <span className="min-w-0">
-            <span className="block truncate font-medium">{resolution.meeting.label}</span>
-            {meetingTime ? <span className="text-muted-foreground">{meetingTime}</span> : null}
+          <span className="text-base leading-none" aria-hidden>
+            {parseMeetingLabel(resolution.meeting.label).activity?.emoji ?? "📍"}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate font-medium">
+              {parseMeetingLabel(resolution.meeting.label).title}
+              {parseMeetingLabel(resolution.meeting.label).place
+                ? ` · ${parseMeetingLabel(resolution.meeting.label).place}`
+                : ""}
+            </span>
+            {meetingTime ? (
+              <span className="inline-flex items-center gap-1 text-muted-foreground">
+                <Clock className="size-3" aria-hidden />
+                {meetingTime}
+              </span>
+            ) : null}
           </span>
         </div>
       ) : null}
@@ -324,6 +344,27 @@ export function InteractionActions({
             </button>
           ))}
         </div>
+      ) : null}
+
+      {connection ? (
+        <InviteSheet
+          open={inviteOpen}
+          onOpenChange={setInviteOpen}
+          peerName={peerName ?? "собеседник"}
+          busy={proposeMeeting.isPending}
+          onSubmit={({ label, at }) => {
+            proposeMeeting.mutate(
+              { connectionId: connection.id, label, at },
+              {
+                onSuccess: () => {
+                  setInviteOpen(false);
+                  toast.success("Приглашение отправлено");
+                },
+                onError: fail,
+              },
+            );
+          }}
+        />
       ) : null}
     </div>
   );
