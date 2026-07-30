@@ -19,7 +19,6 @@ import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedMeetingsRouteImport } from './routes/_authenticated/meetings'
 import { Route as AuthenticatedLiveRouteImport } from './routes/_authenticated/live'
-import { Route as AuthenticatedInboxRouteImport } from './routes/_authenticated/inbox'
 import { Route as AuthenticatedMeetingConnectionIdRouteImport } from './routes/_authenticated/meeting.$connectionId'
 import { Route as AuthenticatedChatConnectionIdRouteImport } from './routes/_authenticated/chat.$connectionId'
 
@@ -72,11 +71,6 @@ const AuthenticatedLiveRoute = AuthenticatedLiveRouteImport.update({
   path: '/live',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedInboxRoute = AuthenticatedInboxRouteImport.update({
-  id: '/inbox',
-  path: '/inbox',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedMeetingConnectionIdRoute =
   AuthenticatedMeetingConnectionIdRouteImport.update({
     id: '/meeting/$connectionId',
@@ -96,7 +90,6 @@ export interface FileRoutesByFullPath {
   '/communities': typeof CommunitiesRoute
   '/places': typeof PlacesRoute
   '/welcome': typeof WelcomeRoute
-  '/inbox': typeof AuthenticatedInboxRoute
   '/live': typeof AuthenticatedLiveRoute
   '/meetings': typeof AuthenticatedMeetingsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
@@ -110,7 +103,6 @@ export interface FileRoutesByTo {
   '/communities': typeof CommunitiesRoute
   '/places': typeof PlacesRoute
   '/welcome': typeof WelcomeRoute
-  '/inbox': typeof AuthenticatedInboxRoute
   '/live': typeof AuthenticatedLiveRoute
   '/meetings': typeof AuthenticatedMeetingsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
@@ -126,7 +118,6 @@ export interface FileRoutesById {
   '/communities': typeof CommunitiesRoute
   '/places': typeof PlacesRoute
   '/welcome': typeof WelcomeRoute
-  '/_authenticated/inbox': typeof AuthenticatedInboxRoute
   '/_authenticated/live': typeof AuthenticatedLiveRoute
   '/_authenticated/meetings': typeof AuthenticatedMeetingsRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
@@ -142,7 +133,6 @@ export interface FileRouteTypes {
     | '/communities'
     | '/places'
     | '/welcome'
-    | '/inbox'
     | '/live'
     | '/meetings'
     | '/onboarding'
@@ -156,7 +146,6 @@ export interface FileRouteTypes {
     | '/communities'
     | '/places'
     | '/welcome'
-    | '/inbox'
     | '/live'
     | '/meetings'
     | '/onboarding'
@@ -171,7 +160,6 @@ export interface FileRouteTypes {
     | '/communities'
     | '/places'
     | '/welcome'
-    | '/_authenticated/inbox'
     | '/_authenticated/live'
     | '/_authenticated/meetings'
     | '/_authenticated/onboarding'
@@ -261,13 +249,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLiveRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/inbox': {
-      id: '/_authenticated/inbox'
-      path: '/inbox'
-      fullPath: '/inbox'
-      preLoaderRoute: typeof AuthenticatedInboxRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/meeting/$connectionId': {
       id: '/_authenticated/meeting/$connectionId'
       path: '/meeting/$connectionId'
@@ -286,7 +267,6 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
-  AuthenticatedInboxRoute: typeof AuthenticatedInboxRoute
   AuthenticatedLiveRoute: typeof AuthenticatedLiveRoute
   AuthenticatedMeetingsRoute: typeof AuthenticatedMeetingsRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
@@ -296,7 +276,6 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
-  AuthenticatedInboxRoute: AuthenticatedInboxRoute,
   AuthenticatedLiveRoute: AuthenticatedLiveRoute,
   AuthenticatedMeetingsRoute: AuthenticatedMeetingsRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
@@ -319,13 +298,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
