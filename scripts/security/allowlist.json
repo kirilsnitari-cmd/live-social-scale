@@ -1,0 +1,14 @@
+{
+  "policies": [
+    {
+      "table": "profiles",
+      "policy": "Profiles are viewable by authenticated users",
+      "reason": "Каталог профилей намеренно открыт авторизованным пользователям (карта и Live-статусы). Чувствительные поля last_lat/last_lng закрыты column-level REVOKE.",
+      "reviewed": "2026-07-30"
+    }
+  ],
+  "systemObjects": [
+    "create trigger on_auth_user_created"
+  ],
+  "systemObjectsReason": "Стандартный Supabase-триггер создания профиля и роли при регистрации."
+}

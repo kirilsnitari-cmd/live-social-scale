@@ -9,7 +9,11 @@
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "security": "bun run security:migrations && bun run security:secrets",
+    "security:migrations": "node scripts/security/check-migrations.mjs",
+    "security:secrets": "node scripts/security/check-client-secrets.mjs",
+    "security:db": "node scripts/security/check-live-db.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
