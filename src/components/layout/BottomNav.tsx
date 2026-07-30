@@ -35,7 +35,7 @@ export function BottomNav() {
             <Icon className="size-5" strokeWidth={active ? 2.4 : 1.8} aria-hidden />
             {badge > 0 ? (
               <span
-                aria-label={`Новых запросов: ${badge}`}
+                aria-label={`Новых приглашений: ${badge}`}
                 className="bg-gradient-live text-live-foreground absolute -right-2.5 -top-1.5 grid min-w-4 place-items-center rounded-full px-1 text-[0.55rem] font-bold leading-4"
               >
                 {badge > 9 ? "9+" : badge}

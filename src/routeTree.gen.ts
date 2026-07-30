@@ -19,6 +19,7 @@ import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedLiveRouteImport } from './routes/_authenticated/live'
 import { Route as AuthenticatedInboxRouteImport } from './routes/_authenticated/inbox'
+import { Route as AuthenticatedMeetingConnectionIdRouteImport } from './routes/_authenticated/meeting.$connectionId'
 import { Route as AuthenticatedChatConnectionIdRouteImport } from './routes/_authenticated/chat.$connectionId'
 
 const WelcomeRoute = WelcomeRouteImport.update({
@@ -70,6 +71,12 @@ const AuthenticatedInboxRoute = AuthenticatedInboxRouteImport.update({
   path: '/inbox',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedMeetingConnectionIdRoute =
+  AuthenticatedMeetingConnectionIdRouteImport.update({
+    id: '/meeting/$connectionId',
+    path: '/meeting/$connectionId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedChatConnectionIdRoute =
   AuthenticatedChatConnectionIdRouteImport.update({
     id: '/chat/$connectionId',
@@ -88,6 +95,7 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/chat/$connectionId': typeof AuthenticatedChatConnectionIdRoute
+  '/meeting/$connectionId': typeof AuthenticatedMeetingConnectionIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -100,6 +108,7 @@ export interface FileRoutesByTo {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/chat/$connectionId': typeof AuthenticatedChatConnectionIdRoute
+  '/meeting/$connectionId': typeof AuthenticatedMeetingConnectionIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -114,6 +123,7 @@ export interface FileRoutesById {
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/chat/$connectionId': typeof AuthenticatedChatConnectionIdRoute
+  '/_authenticated/meeting/$connectionId': typeof AuthenticatedMeetingConnectionIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -128,6 +138,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/profile'
     | '/chat/$connectionId'
+    | '/meeting/$connectionId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -140,6 +151,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/profile'
     | '/chat/$connectionId'
+    | '/meeting/$connectionId'
   id:
     | '__root__'
     | '/'
@@ -153,6 +165,7 @@ export interface FileRouteTypes {
     | '/_authenticated/onboarding'
     | '/_authenticated/profile'
     | '/_authenticated/chat/$connectionId'
+    | '/_authenticated/meeting/$connectionId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -236,6 +249,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedInboxRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/meeting/$connectionId': {
+      id: '/_authenticated/meeting/$connectionId'
+      path: '/meeting/$connectionId'
+      fullPath: '/meeting/$connectionId'
+      preLoaderRoute: typeof AuthenticatedMeetingConnectionIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/chat/$connectionId': {
       id: '/_authenticated/chat/$connectionId'
       path: '/chat/$connectionId'
@@ -252,6 +272,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedChatConnectionIdRoute: typeof AuthenticatedChatConnectionIdRoute
+  AuthenticatedMeetingConnectionIdRoute: typeof AuthenticatedMeetingConnectionIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -260,6 +281,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedChatConnectionIdRoute: AuthenticatedChatConnectionIdRoute,
+  AuthenticatedMeetingConnectionIdRoute: AuthenticatedMeetingConnectionIdRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
