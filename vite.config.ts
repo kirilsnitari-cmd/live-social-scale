@@ -14,6 +14,6 @@ export default defineConfig({
   },
   vite: {
     // mapbox-gl ships a CJS bundle — pre-bundle it so the default export resolves.
-    optimizeDeps: { include: ["mapbox-gl"] },
+    optimizeDeps: { include: ["mapbox-gl/esm"] },
   },
 });
