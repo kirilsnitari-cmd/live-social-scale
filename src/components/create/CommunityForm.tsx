@@ -1,9 +1,11 @@
 import { useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import { ImagePlus, Users } from "lucide-react";
 import { toast } from "sonner";
 
 import { Chip, Field, FormCard } from "@/components/create/primitives";
+import { LocationField, type Coords } from "@/components/create/LocationField";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -16,6 +18,7 @@ import { uploadAvatar } from "@/lib/avatar";
 export function CommunityForm({ onDone }: { onDone: () => void }) {
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const fileRef = useRef<HTMLInputElement>(null);
 
   const [name, setName] = useState("");
@@ -23,26 +26,39 @@ export function CommunityForm({ onDone }: { onDone: () => void }) {
   const [description, setDescription] = useState("");
   const [cover, setCover] = useState<File | null>(null);
   const [coverPreview, setCoverPreview] = useState<string | null>(null);
+  const [visibility, setVisibility] = useState<"public" | "private">("public");
+  const [address, setAddress] = useState("");
+  const [coords, setCoords] = useState<Coords | null>(null);
+  const [coordsLabel, setCoordsLabel] = useState<string | null>(null);
 
   const create = useMutation({
     mutationFn: async () => {
       let coverPath: string | null = null;
       if (cover) coverPath = await uploadAvatar(user!.id, cover);
-      const { error } = await supabase.from("communities").insert({
-        owner_id: user!.id,
-        name: name.trim(),
-        category,
-        description: description.trim() || null,
-        cover_url: coverPath,
-        city: "Лимассол",
-        visibility: "public",
-      });
+      const { data, error } = await supabase
+        .from("communities")
+        .insert({
+          owner_id: user!.id,
+          name: name.trim(),
+          category,
+          description: description.trim() || null,
+          cover_url: coverPath,
+          city: "Лимассол",
+          visibility,
+          lat: coords?.lat ?? null,
+          lng: coords?.lng ?? null,
+        })
+        .select("id")
+        .single();
       if (error) throw error;
+      return data;
     },
-    onSuccess: async () => {
+    onSuccess: async (community) => {
       toast.success("Сообщество создано", { description: name.trim() });
       await queryClient.invalidateQueries({ queryKey: ["communities"] });
+      await queryClient.invalidateQueries({ queryKey: ["map", "markers"] });
       onDone();
+      navigate({ to: "/", search: { live: community.id } });
     },
     onError: (error: Error) => toast.error(error.message),
   });
@@ -81,6 +97,32 @@ export function CommunityForm({ onDone }: { onDone: () => void }) {
             placeholder="Кто вы, что делаете и как присоединиться"
           />
         </Field>
+        <Field label="Доступ">
+          <div className="flex flex-wrap gap-2">
+            <Chip
+              accent="social"
+              active={visibility === "public"}
+              onClick={() => setVisibility("public")}
+            >
+              Открытое
+            </Chip>
+            <Chip active={visibility === "private"} onClick={() => setVisibility("private")}>
+              По заявке
+            </Chip>
+          </div>
+        </Field>
+        <LocationField
+          label="Где вы собираетесь"
+          placeholder="Molos Promenade, Limassol"
+          address={address}
+          onAddressChange={setAddress}
+          coords={coords}
+          coordsLabel={coordsLabel}
+          onResolved={(next, label) => {
+            setCoords(next);
+            setCoordsLabel(label);
+          }}
+        />
         <Field label="Обложка" hint="Необязательно · JPG или PNG">
           <button
             type="button"
