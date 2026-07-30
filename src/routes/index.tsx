@@ -32,6 +32,7 @@ function MapHome() {
     <div className="relative mx-auto w-full max-w-lg">
       <LiveMap focusId={live ?? null} />
       <BottomNav />
+      <SimulatorPanel />
     </div>
   );
 }
