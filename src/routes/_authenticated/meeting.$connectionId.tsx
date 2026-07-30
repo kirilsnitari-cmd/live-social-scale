@@ -1,0 +1,139 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowLeft, CalendarCheck, Clock, MapPin, MessageCircle, Navigation } from "lucide-react";
+
+import { InteractionActions } from "@/components/social/InteractionActions";
+import { DemoBadge } from "@/components/dev/DemoBadge";
+import { Button } from "@/components/ui/button";
+import { GlassCard, Section } from "@/components/ui/section";
+import { parseMeetingLabel } from "@/config/meetingActivities";
+import { useAuth } from "@/hooks/useAuth";
+import { formatMeetingTime } from "@/lib/interaction";
+import { useInbox } from "@/lib/social";
+
+export const Route = createFileRoute("/_authenticated/meeting/$connectionId")({
+  head: () => ({
+    meta: [
+      { title: "Карточка встречи — Live Social" },
+      {
+        name: "description",
+        content: "Активность, время и место вашей встречи в реальной жизни.",
+      },
+      { property: "og:title", content: "Карточка встречи — Live Social" },
+      {
+        property: "og:description",
+        content: "Live Social доводит знакомство до встречи офлайн, а не до переписки.",
+      },
+    ],
+  }),
+  component: MeetingPage,
+});
+
+const statusLabel: Record<string, string> = {
+  none: "Активность ещё не выбрана",
+  proposed: "Приглашение отправлено",
+  accepted: "Встреча подтверждена",
+  declined: "Приглашение отклонено",
+  completed: "Встреча состоялась",
+};
+
+function MeetingPage() {
+  const { connectionId } = Route.useParams();
+  const { user } = useAuth();
+  const inbox = useInbox(user?.id);
+  const connection = inbox.data?.connections.find((c) => c.id === connectionId) ?? null;
+  const meeting = parseMeetingLabel(connection?.meeting_label);
+  const when = formatMeetingTime(connection?.meeting_at);
+  const peerId = connection ? (connection.user_a === user?.id ? connection.user_b : connection.user_a) : null;
+  const chatUnlocked = connection ? connection.meeting_status !== "none" : false;
+
+  return (
+    <div className="mx-auto w-full max-w-lg px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-24">
+      <header className="glass mb-4 flex items-center gap-3 rounded-3xl px-3 py-3">
+        <Link
+          to="/inbox"
+          aria-label="Назад к связям"
+          className="grid size-9 shrink-0 place-items-center rounded-2xl text-muted-foreground"
+        >
+          <ArrowLeft className="size-4" aria-hidden />
+        </Link>
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate text-sm font-semibold">
+            {connection?.peer?.display_name ?? "Встреча"}
+            {connection?.peer?.is_demo ? <DemoBadge className="ml-1.5" /> : null}
+          </h1>
+          <p className="truncate text-xs text-muted-foreground">
+            {statusLabel[connection?.meeting_status ?? "none"]}
+          </p>
+        </div>
+      </header>
+
+      <Section title="Встреча">
+        <GlassCard className="space-y-3">
+          <div className="flex items-center gap-3">
+            <span className="bg-live/15 grid size-12 place-items-center rounded-2xl text-2xl" aria-hidden>
+              {meeting.activity?.emoji ?? "📍"}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-base font-semibold">{meeting.title}</p>
+              <p className="truncate text-xs text-muted-foreground">
+                {meeting.place ?? "Место ещё не выбрано"}
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 text-xs">
+            <span className="glass inline-flex items-center gap-2 rounded-2xl px-3 py-2">
+              <Clock className="text-social size-3.5" aria-hidden />
+              {when ?? "Время не задано"}
+            </span>
+            <span className="glass inline-flex items-center gap-2 rounded-2xl px-3 py-2">
+              <CalendarCheck className="text-live size-3.5" aria-hidden />
+              Встреч: {connection?.meetings_completed ?? 0}
+            </span>
+          </div>
+
+          {connection?.meeting_status === "accepted" ? (
+            <Button
+              variant="live"
+              className="w-full"
+              onClick={() => {
+                const query =
+                  connection.meeting_lat != null && connection.meeting_lng != null
+                    ? `${connection.meeting_lat},${connection.meeting_lng}`
+                    : (meeting.place ?? meeting.title);
+                window.open(
+                  `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(query)}`,
+                  "_blank",
+                  "noopener,noreferrer",
+                );
+              }}
+            >
+              <Navigation className="size-4" aria-hidden /> Построить маршрут
+            </Button>
+          ) : null}
+
+          {chatUnlocked && connection ? (
+            <Link
+              to="/chat/$connectionId"
+              params={{ connectionId: connection.id }}
+              className="glass flex items-center justify-center gap-2 rounded-2xl px-3 py-2.5 text-xs text-muted-foreground"
+            >
+              <MessageCircle className="size-3.5" aria-hidden /> Чат для логистики встречи
+            </Link>
+          ) : (
+            <p className="flex items-center gap-2 text-[0.68rem] text-muted-foreground">
+              <MapPin className="size-3.5" aria-hidden /> Чат откроется вместе с приглашением —
+              Live Social ведёт к встрече, а не к переписке.
+            </p>
+          )}
+        </GlassCard>
+      </Section>
+
+      <Section title="Действия">
+        <GlassCard>
+          <InteractionActions peerId={peerId} peerName={connection?.peer?.display_name} />
+        </GlassCard>
+      </Section>
+    </div>
+  );
+}
