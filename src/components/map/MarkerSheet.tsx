@@ -36,11 +36,50 @@ export function MarkerSheet({
   origin: { lat: number; lng: number };
   onOpenChange: (open: boolean) => void;
 }) {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const peerId = marker?.kind === "person" ? (marker.userId ?? null) : null;
+  const connection = useConnectionWith(user?.id, peerId);
+  const pending = usePendingWith(user?.id, peerId);
+  const outgoingPending = pending?.direction === "outgoing";
+  const incomingPending = pending?.direction === "incoming";
+  const sendRequest = useSendRequest(user?.id);
+  const block = useBlockUser(user?.id);
+  const report = useReportUser(user?.id);
+  const busy = sendRequest.isPending;
+
+  const act = (kind: "hi" | "join") => {
+    if (!peerId || busy) return;
+    sendRequest.mutate(
+      {
+        recipient: peerId,
+        kind,
+        liveStatusId: marker?.kind === "person" ? marker.id : null,
+      },
+      {
+        onSuccess: (result) => {
+          if (result?.status === "accepted") {
+            toast.success("Взаимно! Чат открыт", {
+              description: "Найдите его во «Входящих».",
+            });
+          } else {
+            toast.success(
+              kind === "hi" ? "Привет отправлен" : "Запрос на присоединение отправлен",
+              { description: "Ответ придёт во «Входящие»." },
+            );
+          }
+        },
+        onError: (error: Error) => toast.error(error.message),
+      },
+    );
+  };
+
   // Person markers carry a deliberately fuzzed position, so distance is approximate.
   const distance = marker
     ? `${marker.kind === "person" ? "~" : ""}${formatDistance(distanceMeters(origin, marker))}`
     : null;
   const remaining = formatRemaining(marker?.expiresAt);
+
 
   return (
     <Drawer open={Boolean(marker)} onOpenChange={onOpenChange}>
