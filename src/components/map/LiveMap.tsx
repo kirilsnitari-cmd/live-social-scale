@@ -35,6 +35,9 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
   const [selected, setSelected] = useState<MapMarker | null>(null);
   const [origin, setOrigin] = useState(LIMASSOL);
   const apiRef = useRef<MapApi | null>(null);
+  const { user } = useAuth();
+  const demoSession = useDemoSession(user?.id);
+  const demoMode = SIMULATOR_AVAILABLE && Boolean(demoSession.data?.enabled);
 
   const data = useQuery({
     queryKey: ["map", "markers"],
@@ -175,7 +178,10 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
           <BrandMark className="size-8" alt="" />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold">Лимассол · рядом сейчас</p>
-            <p className="text-xs text-muted-foreground">{visible.length} активных точек</p>
+            <p className="text-xs text-muted-foreground">
+              {visible.length} активных точек
+              {demoMode ? " · демо-город" : ""}
+            </p>
           </div>
           <span className="text-live flex items-center gap-1.5 text-[0.65rem] font-semibold tracking-wide uppercase">
             <span className="bg-live size-1.5 animate-pulse rounded-full" aria-hidden />
