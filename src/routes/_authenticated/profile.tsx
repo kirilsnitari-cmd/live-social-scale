@@ -1,17 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import {
-  CalendarCheck,
-  CalendarX,
-  EyeOff,
-  LogOut,
-  Pencil,
-  ShieldCheck,
-  Store,
-  Trash2,
-  UserRound,
-} from "lucide-react";
+import { CalendarCheck, EyeOff, LogOut, Pencil, ShieldCheck, Store, UserRound } from "lucide-react";
 import { toast } from "sonner";
 
 import { Switch } from "@/components/ui/switch";
@@ -26,13 +16,6 @@ import { useAuth } from "@/hooks/useAuth";
 import { parseMeetingLabel } from "@/config/meetingActivities";
 import { formatMeetingTime } from "@/lib/interaction";
 import { useInbox } from "@/lib/social";
-import {
-  useCommunities,
-  useEventMutations,
-  useMyEvents,
-  useMyPlaces,
-  usePlaceMutations,
-} from "@/lib/objects";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({
@@ -211,14 +194,6 @@ function ProfilePage() {
         <MyPlaces userId={user?.id} isBusiness={isBusiness} />
       </Section>
 
-      <Section title="Мои события">
-        <MyEvents userId={user?.id} />
-      </Section>
-
-      <Section title="Мои сообщества">
-        <MyCommunities userId={user?.id} />
-      </Section>
-
       {isAdmin ? (
         <Section title="Администрирование">
           <GlassCard className="text-sm text-muted-foreground">
@@ -251,8 +226,19 @@ const placeStatusLabel: Record<string, string> = {
 
 /** Owner-side list of registered venues, including the ones awaiting moderation. */
 function MyPlaces({ userId, isBusiness }: { userId?: string; isBusiness: boolean }) {
-  const places = useMyPlaces(userId);
-  const { update, remove } = usePlaceMutations();
+  const places = useQuery({
+    queryKey: ["places", "mine", userId],
+    enabled: Boolean(userId),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("places")
+        .select("id, name, category, address, city, status")
+        .eq("owner_id", userId!)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+  });
 
   if (!places.data?.length) {
     return (
@@ -267,177 +253,19 @@ function MyPlaces({ userId, isBusiness }: { userId?: string; isBusiness: boolean
   return (
     <div className="space-y-2">
       {places.data.map((place) => (
-        <GlassCard key={place.id} className="space-y-3">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold">{place.name}</p>
-              <p className="mt-1 truncate text-xs text-muted-foreground">
-                {place.category ?? "Место"} · {place.address ?? place.city ?? "Лимассол"}
-              </p>
-            </div>
-            <span
-              className={`glass shrink-0 rounded-full px-2.5 py-1 text-[0.65rem] ${
-                place.status === "approved" ? "text-social" : "text-muted-foreground"
-              }`}
-            >
-              {placeStatusLabel[place.status] ?? place.status}
-            </span>
-          </div>
-          <div className="flex gap-2">
-            <Button
-              variant="glass"
-              size="sm"
-              className="flex-1"
-              disabled={update.isPending}
-              onClick={() => {
-                const name = window.prompt("Название места", place.name)?.trim();
-                if (!name) return;
-                const description = window.prompt("Описание", place.description ?? "") ?? "";
-                update.mutate(
-                  { id: place.id, patch: { name, description: description.trim() || null } },
-                  { onSuccess: () => toast.success("Место обновлено") },
-                );
-              }}
-            >
-              <Pencil className="size-4" aria-hidden /> Изменить
-            </Button>
-            <Button
-              variant="glass"
-              size="sm"
-              className="flex-1"
-              disabled={remove.isPending}
-              onClick={() => {
-                if (!window.confirm(`Удалить «${place.name}»?`)) return;
-                remove.mutate(place.id, { onSuccess: () => toast.success("Место удалено") });
-              }}
-            >
-              <Trash2 className="size-4" aria-hidden /> Удалить
-            </Button>
-          </div>
-        </GlassCard>
-      ))}
-    </div>
-  );
-}
-
-/** Events hosted by the current user with the full owner toolkit. */
-function MyEvents({ userId }: { userId?: string }) {
-  const events = useMyEvents(userId);
-  const { update, cancel, remove } = useEventMutations(userId);
-
-  if (!events.data?.length) {
-    return (
-      <GlassCard className="text-sm text-muted-foreground">
-        Пока нет событий. Создайте первое через «+» — оно появится на карте и в разделе «События».
-      </GlassCard>
-    );
-  }
-
-  return (
-    <div className="space-y-2">
-      {events.data.map((event) => (
-        <GlassCard key={event.id} className="space-y-3">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold">{event.name}</p>
-              <p className="mt-1 truncate text-xs text-muted-foreground">
-                {new Date(event.starts_at).toLocaleString("ru-RU", {
-                  day: "numeric",
-                  month: "short",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}{" "}
-                · {event.place}
-              </p>
-            </div>
-            <span
-              className={`glass shrink-0 rounded-full px-2.5 py-1 text-[0.65rem] ${
-                event.status === "active" ? "text-social" : "text-muted-foreground"
-              }`}
-            >
-              {event.status === "active" ? `${event.participants} участн.` : "Отменено"}
-            </span>
-          </div>
-          <div className="flex gap-2">
-            <Button
-              variant="glass"
-              size="sm"
-              className="flex-1"
-              disabled={update.isPending}
-              onClick={() => {
-                const name = window.prompt("Название события", event.name)?.trim();
-                if (!name) return;
-                const place = window.prompt("Место", event.place)?.trim();
-                update.mutate(
-                  { id: event.id, patch: { name, place: place || event.place } },
-                  { onSuccess: () => toast.success("Событие обновлено") },
-                );
-              }}
-            >
-              <Pencil className="size-4" aria-hidden /> Изменить
-            </Button>
-            {event.status === "active" ? (
-              <Button
-                variant="glass"
-                size="sm"
-                className="flex-1"
-                disabled={cancel.isPending}
-                onClick={() =>
-                  cancel.mutate(event.id, { onSuccess: () => toast.success("Событие отменено") })
-                }
-              >
-                <CalendarX className="size-4" aria-hidden /> Отменить
-              </Button>
-            ) : (
-              <Button
-                variant="glass"
-                size="sm"
-                className="flex-1"
-                disabled={remove.isPending}
-                onClick={() => {
-                  if (!window.confirm(`Удалить «${event.name}»?`)) return;
-                  remove.mutate(event.id, { onSuccess: () => toast.success("Событие удалено") });
-                }}
-              >
-                <Trash2 className="size-4" aria-hidden /> Удалить
-              </Button>
-            )}
-          </div>
-        </GlassCard>
-      ))}
-    </div>
-  );
-}
-
-/** Communities the user owns or belongs to, with pending requests highlighted. */
-function MyCommunities({ userId }: { userId?: string }) {
-  const communities = useCommunities(userId);
-  const mine = (communities.data ?? []).filter((c) => c.isOwner || c.membership);
-
-  if (!mine.length) {
-    return (
-      <GlassCard className="text-sm text-muted-foreground">
-        Вы пока не состоите в сообществах. Найдите своё в разделе «Сообщества».
-      </GlassCard>
-    );
-  }
-
-  return (
-    <div className="space-y-2">
-      {mine.map((community) => (
-        <GlassCard key={community.id} className="flex items-start justify-between gap-3">
+        <GlassCard key={place.id} className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold">{community.name}</p>
+            <p className="truncate text-sm font-semibold">{place.name}</p>
             <p className="mt-1 truncate text-xs text-muted-foreground">
-              {community.member_count} участников · {community.category ?? "Сообщество"}
+              {place.category ?? "Место"} · {place.address ?? place.city ?? "Лимассол"}
             </p>
           </div>
-          <span className="glass shrink-0 rounded-full px-2.5 py-1 text-[0.65rem] text-muted-foreground">
-            {community.isOwner
-              ? "Владелец"
-              : community.membership === "pending"
-                ? "Заявка"
-                : "Участник"}
+          <span
+            className={`glass shrink-0 rounded-full px-2.5 py-1 text-[0.65rem] ${
+              place.status === "approved" ? "text-social" : "text-muted-foreground"
+            }`}
+          >
+            {placeStatusLabel[place.status] ?? place.status}
           </span>
         </GlassCard>
       ))}

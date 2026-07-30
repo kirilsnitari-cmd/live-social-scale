@@ -63,7 +63,6 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
         supabase
           .from("events")
           .select("id, name, place, city, starts_at, capacity, lat, lng")
-          .eq("status", "active")
           .gt("starts_at", new Date().toISOString())
           .order("starts_at", { ascending: true })
           .limit(12),
