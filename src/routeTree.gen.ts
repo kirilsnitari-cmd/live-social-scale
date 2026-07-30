@@ -21,7 +21,6 @@ import { Route as AuthenticatedMeetingsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedLiveRouteImport } from './routes/_authenticated/live'
 import { Route as AuthenticatedMeetingConnectionIdRouteImport } from './routes/_authenticated/meeting.$connectionId'
 import { Route as AuthenticatedCoordinateConnectionIdRouteImport } from './routes/_authenticated/coordinate.$connectionId'
-import { Route as AuthenticatedChatConnectionIdRouteImport } from './routes/_authenticated/chat.$connectionId'
 
 const WelcomeRoute = WelcomeRouteImport.update({
   id: '/welcome',
@@ -84,12 +83,6 @@ const AuthenticatedCoordinateConnectionIdRoute =
     path: '/coordinate/$connectionId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedChatConnectionIdRoute =
-  AuthenticatedChatConnectionIdRouteImport.update({
-    id: '/chat/$connectionId',
-    path: '/chat/$connectionId',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -101,7 +94,6 @@ export interface FileRoutesByFullPath {
   '/meetings': typeof AuthenticatedMeetingsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/profile': typeof AuthenticatedProfileRoute
-  '/chat/$connectionId': typeof AuthenticatedChatConnectionIdRoute
   '/coordinate/$connectionId': typeof AuthenticatedCoordinateConnectionIdRoute
   '/meeting/$connectionId': typeof AuthenticatedMeetingConnectionIdRoute
 }
@@ -115,7 +107,6 @@ export interface FileRoutesByTo {
   '/meetings': typeof AuthenticatedMeetingsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/profile': typeof AuthenticatedProfileRoute
-  '/chat/$connectionId': typeof AuthenticatedChatConnectionIdRoute
   '/coordinate/$connectionId': typeof AuthenticatedCoordinateConnectionIdRoute
   '/meeting/$connectionId': typeof AuthenticatedMeetingConnectionIdRoute
 }
@@ -131,7 +122,6 @@ export interface FileRoutesById {
   '/_authenticated/meetings': typeof AuthenticatedMeetingsRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
-  '/_authenticated/chat/$connectionId': typeof AuthenticatedChatConnectionIdRoute
   '/_authenticated/coordinate/$connectionId': typeof AuthenticatedCoordinateConnectionIdRoute
   '/_authenticated/meeting/$connectionId': typeof AuthenticatedMeetingConnectionIdRoute
 }
@@ -147,7 +137,6 @@ export interface FileRouteTypes {
     | '/meetings'
     | '/onboarding'
     | '/profile'
-    | '/chat/$connectionId'
     | '/coordinate/$connectionId'
     | '/meeting/$connectionId'
   fileRoutesByTo: FileRoutesByTo
@@ -161,7 +150,6 @@ export interface FileRouteTypes {
     | '/meetings'
     | '/onboarding'
     | '/profile'
-    | '/chat/$connectionId'
     | '/coordinate/$connectionId'
     | '/meeting/$connectionId'
   id:
@@ -176,7 +164,6 @@ export interface FileRouteTypes {
     | '/_authenticated/meetings'
     | '/_authenticated/onboarding'
     | '/_authenticated/profile'
-    | '/_authenticated/chat/$connectionId'
     | '/_authenticated/coordinate/$connectionId'
     | '/_authenticated/meeting/$connectionId'
   fileRoutesById: FileRoutesById
@@ -276,13 +263,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCoordinateConnectionIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/chat/$connectionId': {
-      id: '/_authenticated/chat/$connectionId'
-      path: '/chat/$connectionId'
-      fullPath: '/chat/$connectionId'
-      preLoaderRoute: typeof AuthenticatedChatConnectionIdRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
   }
 }
 
@@ -291,7 +271,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMeetingsRoute: typeof AuthenticatedMeetingsRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
-  AuthenticatedChatConnectionIdRoute: typeof AuthenticatedChatConnectionIdRoute
   AuthenticatedCoordinateConnectionIdRoute: typeof AuthenticatedCoordinateConnectionIdRoute
   AuthenticatedMeetingConnectionIdRoute: typeof AuthenticatedMeetingConnectionIdRoute
 }
@@ -301,7 +280,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedMeetingsRoute: AuthenticatedMeetingsRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
-  AuthenticatedChatConnectionIdRoute: AuthenticatedChatConnectionIdRoute,
   AuthenticatedCoordinateConnectionIdRoute:
     AuthenticatedCoordinateConnectionIdRoute,
   AuthenticatedMeetingConnectionIdRoute: AuthenticatedMeetingConnectionIdRoute,
@@ -321,13 +299,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
