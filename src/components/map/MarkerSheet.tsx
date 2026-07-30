@@ -233,14 +233,27 @@ export function MarkerSheet({
   );
 }
 
-function SheetAction({ icon: Icon, label }: { icon: typeof Share2; label: string }) {
+function SheetAction({
+  icon: Icon,
+  label,
+  onClick,
+  disabled,
+}: {
+  icon: typeof Share2;
+  label: string;
+  onClick?: () => void;
+  disabled?: boolean;
+}) {
   return (
     <button
       type="button"
-      className="glass flex flex-col items-center gap-1.5 rounded-2xl py-3 text-[0.68rem] text-muted-foreground transition-colors duration-300 hover:text-foreground"
+      onClick={onClick}
+      disabled={disabled}
+      className="glass flex flex-col items-center gap-1.5 rounded-2xl py-3 text-[0.68rem] text-muted-foreground transition-colors duration-300 hover:text-foreground disabled:opacity-40"
     >
       <Icon className="size-4" aria-hidden />
       {label}
     </button>
   );
+
 }
