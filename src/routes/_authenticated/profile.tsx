@@ -192,10 +192,7 @@ function ProfilePage() {
 
       {isBusiness ? (
         <Section title="Бизнес-пространство">
-          <GlassCard className="text-sm text-muted-foreground">
-            Инструменты для площадок — управление местами, аудиторией и объявлениями — появятся в
-            следующем модуле.
-          </GlassCard>
+          <MyPlaces userId={user?.id} />
         </Section>
       ) : null}
 
