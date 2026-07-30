@@ -37,7 +37,9 @@ function buildElement(marker: MapMarker, isFocus: boolean) {
   const el = document.createElement("button");
   el.type = "button";
   el.setAttribute("aria-label", marker.title);
-  el.className = `ls-marker ls-marker--${marker.kind} ${isFocus ? "ls-marker--new" : ""}`;
+  el.className = `ls-marker ls-marker--${marker.kind} ${isFocus ? "ls-marker--new" : ""} ${
+    marker.pending ? "ls-marker--pending" : ""
+  }`;
   el.style.setProperty("--accent", marker.accent === "live" ? "var(--live)" : "var(--social)");
 
   if (marker.kind === "person") {
@@ -49,10 +51,13 @@ function buildElement(marker: MapMarker, isFocus: boolean) {
       marker.isMine ? `<span class="ls-marker__you">Вы</span>` : ""
     }`;
   } else {
-    el.innerHTML = `<span class="ls-marker__pulse"></span><span class="ls-marker__badge">${icons[marker.kind]}</span>`;
+    el.innerHTML = `<span class="ls-marker__pulse"></span><span class="ls-marker__badge">${icons[marker.kind]}</span>${
+      marker.pending ? `<span class="ls-marker__you">На проверке</span>` : ""
+    }`;
   }
   return el;
 }
+
 
 function buildCluster(count: number) {
   const el = document.createElement("button");

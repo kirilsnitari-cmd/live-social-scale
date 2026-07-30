@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BadgePercent, ChevronRight, Store, Ticket } from "lucide-react";
+import { useNavigate } from "@tanstack/react-router";
+import { BadgePercent, ChevronRight, LocateFixed, MapPin, Store, Ticket } from "lucide-react";
 import { toast } from "sonner";
 
 import { Chip, Field, FormCard } from "@/components/create/primitives";
@@ -9,7 +10,9 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { placeCategories } from "@/config/liveActivities";
 import { useAuth } from "@/hooks/useAuth";
+import { geocodeAddress } from "@/lib/geocode";
 import { supabase } from "@/integrations/supabase/client";
+
 
 type BusinessMode = "menu" | "venue" | "offer" | "promo";
 
@@ -111,28 +114,83 @@ function BackLink({ onBack }: { onBack: () => void }) {
 
 function VenueForm({ onDone, onBack }: { onDone: () => void; onBack: () => void }) {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [name, setName] = useState("");
   const [category, setCategory] = useState<string | null>(null);
   const [address, setAddress] = useState("");
   const [description, setDescription] = useState("");
+  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [coordsLabel, setCoordsLabel] = useState<string | null>(null);
+  const [locating, setLocating] = useState(false);
+
+  const useCurrentLocation = () => {
+    if (!navigator.geolocation) {
+      toast.error("Геолокация недоступна в этом браузере");
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        setCoordsLabel("Текущее местоположение");
+        setLocating(false);
+      },
+      () => {
+        toast.error("Не удалось получить местоположение");
+        setLocating(false);
+      },
+      { enableHighAccuracy: true, timeout: 10_000 },
+    );
+  };
+
+  const resolveAddress = useMutation({
+    mutationFn: async () => geocodeAddress(address.trim()),
+    onSuccess: (result) => {
+      if (!result) {
+        toast.error("Адрес не найден — уточните его или используйте текущее местоположение");
+        return;
+      }
+      setCoords({ lat: result.lat, lng: result.lng });
+      setCoordsLabel(result.label);
+    },
+    onError: (error: Error) => toast.error(error.message),
+  });
 
   const create = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from("places").insert({
-        owner_id: user!.id,
-        name: name.trim(),
-        category,
-        address: address.trim() || null,
-        description: description.trim() || null,
-        city: "Лимассол",
-      });
+      const { data, error } = await supabase
+        .from("places")
+        .insert({
+          owner_id: user!.id,
+          name: name.trim(),
+          category,
+          address: address.trim() || null,
+          description: description.trim() || null,
+          city: "Лимассол",
+          lat: coords!.lat,
+          lng: coords!.lng,
+        })
+        .select("id, owner_id, status, lat, lng")
+        .single();
       if (error) throw error;
+      return data;
     },
-    onSuccess: async () => {
-      toast.success("Место отправлено на модерацию", { description: name.trim() });
+    onSuccess: async (place) => {
+      // TODO(debug): temporary tracing for the place visibility flow.
+      console.debug("[places:create]", {
+        id: place.id,
+        owner_id: place.owner_id,
+        status: place.status,
+        lat: place.lat,
+        lng: place.lng,
+        includedInMapQuery: place.lat != null && place.lng != null,
+      });
+      toast.success("Место отправлено на проверку", { description: name.trim() });
       await queryClient.invalidateQueries({ queryKey: ["places"] });
+      await queryClient.invalidateQueries({ queryKey: ["map", "markers"] });
       onDone();
+      navigate({ to: "/", search: { live: place.id } });
     },
     onError: (error: Error) => toast.error(error.message),
   });
@@ -167,9 +225,42 @@ function VenueForm({ onDone, onBack }: { onDone: () => void; onBack: () => void 
           <Input
             value={address}
             maxLength={140}
-            onChange={(e) => setAddress(e.target.value)}
+            onChange={(e) => {
+              setAddress(e.target.value);
+              setCoords(null);
+              setCoordsLabel(null);
+            }}
             placeholder="Anexartisias 82, Лимассол"
           />
+        </Field>
+        <Field
+          label="Точка на карте"
+          hint={
+            coords
+              ? `${coordsLabel ?? "Координаты"} · ${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)}`
+              : "Без координат место не появится на карте"
+          }
+        >
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="glass"
+              size="sm"
+              disabled={address.trim().length < 3 || resolveAddress.isPending}
+              onClick={() => resolveAddress.mutate()}
+            >
+              <MapPin className="size-4" aria-hidden /> Найти по адресу
+            </Button>
+            <Button
+              type="button"
+              variant="glass"
+              size="sm"
+              disabled={locating}
+              onClick={useCurrentLocation}
+            >
+              <LocateFixed className="size-4" aria-hidden /> Я здесь
+            </Button>
+          </div>
         </Field>
         <Field label="Описание">
           <Textarea
@@ -185,7 +276,7 @@ function VenueForm({ onDone, onBack }: { onDone: () => void; onBack: () => void 
         variant="live"
         size="lg"
         className="w-full"
-        disabled={name.trim().length < 2 || !category || create.isPending}
+        disabled={name.trim().length < 2 || !category || !coords || create.isPending}
         onClick={() => create.mutate()}
       >
         <Store className="size-4" aria-hidden /> Зарегистрировать место
@@ -193,6 +284,7 @@ function VenueForm({ onDone, onBack }: { onDone: () => void; onBack: () => void 
     </div>
   );
 }
+
 
 function OfferForm({
   kind,
