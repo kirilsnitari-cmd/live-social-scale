@@ -331,7 +331,61 @@ export function useChat(connectionId: string) {
   return { messages, send };
 }
 
+/** Propose a meeting point (and optional time) inside an existing connection. */
+export function useProposeMeeting(userId: string | null | undefined) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: {
+      connectionId: string;
+      label: string;
+      at?: string | null;
+      lat?: number | null;
+      lng?: number | null;
+    }) => {
+      const { error } = await supabase.rpc("propose_meeting", {
+        _connection_id: input.connectionId,
+        _label: input.label,
+        _at: input.at ?? undefined,
+        _lat: input.lat ?? undefined,
+        _lng: input.lng ?? undefined,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["inbox", userId] }),
+  });
+}
+
+/** Accept, decline or complete a proposed meeting. */
+export function useRespondMeeting(userId: string | null | undefined) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { connectionId: string; status: MeetingStatus }) => {
+      const { error } = await supabase.rpc("respond_meeting", {
+        _connection_id: input.connectionId,
+        _status: input.status,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["inbox", userId] }),
+  });
+}
+
+/** Turn a one-off match into a permanent connection. */
+export function useMakePermanent(userId: string | null | undefined) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (connectionId: string) => {
+      const { error } = await supabase.rpc("make_connection_permanent", {
+        _connection_id: connectionId,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["inbox", userId] }),
+  });
+}
+
 export function useShareMeetingPoint(userId: string | null | undefined) {
+
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (input: {
