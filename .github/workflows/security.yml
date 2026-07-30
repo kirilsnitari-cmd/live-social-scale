@@ -1,0 +1,50 @@
+name: Security checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  db-security:
+    name: RLS, схемы и доступы
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Статический аудит миграций (RLS, GRANT, политики)
+        run: bun run security:migrations
+
+      - name: Проверка утечки серверных ключей в клиентский код
+        run: bun run security:secrets
+
+      - name: Живая проверка базы (RLS/гранты/функции)
+        env:
+          DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+          bun run security:db
+
+  dependencies:
+    name: Уязвимости зависимостей
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - name: bun audit
+        run: bun audit --audit-level=high
