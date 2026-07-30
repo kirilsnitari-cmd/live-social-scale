@@ -144,7 +144,20 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
         : scatterAround(row.id)),
     }));
 
-    return [...demoMarkers, ...live, ...comms, ...spots];
+    const happenings: MapMarker[] = (data.data?.events ?? []).map((row) => ({
+      id: row.id,
+      kind: "event" as const,
+      title: row.name,
+      activity: "Событие",
+      intention: [row.place, row.city].filter(Boolean).join(" · ") || "Рядом",
+      accent: "live" as const,
+      expiresAt: row.starts_at,
+      ...(row.lat != null && row.lng != null
+        ? { lat: row.lat, lng: row.lng }
+        : scatterAround(row.id)),
+    }));
+
+    return [...demoMarkers, ...live, ...comms, ...spots, ...happenings];
   }, [data.data, focusId]);
 
   const visible = useMemo(() => {
