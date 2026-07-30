@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import mapboxgl from "mapbox-gl";
 import type { GeoJSONSource, Map as MapboxMap, Marker as MapboxMarker } from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
+import type { FeatureCollection, Point } from "geojson";
 
 import { LIMASSOL, type MapMarker } from "@/lib/geo";
 
@@ -64,7 +65,7 @@ function buildCluster(count: number) {
   return el;
 }
 
-function toCollection(markers: MapMarker[]): GeoJSON.FeatureCollection<GeoJSON.Point> {
+function toCollection(markers: MapMarker[]): FeatureCollection<Point> {
   return {
     type: "FeatureCollection",
     features: markers.map((m) => ({
@@ -156,8 +157,12 @@ export default function MapCanvas({
       const seen = new Set<string>();
 
       for (const feature of features) {
-        const props = feature.properties ?? {};
-        const geometry = feature.geometry as GeoJSON.Point;
+        const raw = feature as unknown as {
+          properties?: Record<string, unknown>;
+          geometry?: Point;
+        };
+        const props = raw.properties ?? {};
+        const geometry = raw.geometry;
         if (geometry?.type !== "Point") continue;
         const [lng, lat] = geometry.coordinates as [number, number];
 
