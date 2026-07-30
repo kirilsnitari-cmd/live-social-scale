@@ -45,7 +45,7 @@ function LiveFlow() {
   const [step, setStep] = useState<Step>(0);
   const [activityId, setActivityId] = useState<string | null>(null);
   const [scenarioId, setScenarioId] = useState<string | null>(null);
-  const [durationId, setDurationId] = useState<string>("60");
+  const [durationId, setDurationId] = useState<string>("120");
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [geoState, setGeoState] = useState<"idle" | "loading" | "ready" | "denied">("loading");
   const [manualPlace, setManualPlace] = useState("");
@@ -218,7 +218,7 @@ function LiveFlow() {
               </div>
               <p className="text-xs text-muted-foreground">
                 {geoState === "ready"
-                  ? "Используем ваше текущее местоположение (GPS)"
+                  ? "Используем ваше местоположение. Другие увидят только приблизительную зону — точные координаты не передаются"
                   : geoState === "loading"
                     ? "Определяем местоположение…"
                     : "Не удалось получить GPS — укажите место вручную"}
