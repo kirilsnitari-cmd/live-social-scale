@@ -13,7 +13,7 @@ export default defineConfig({
     server: { entry: "server" },
   },
   vite: {
-    // maplibre-gl ships its own web worker; pre-bundling breaks the worker URL in dev.
-    optimizeDeps: { exclude: ["maplibre-gl"] },
+    // mapbox-gl ships a CJS bundle — pre-bundle it so the default export resolves.
+    optimizeDeps: { include: ["mapbox-gl/esm"] },
   },
 });

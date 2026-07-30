@@ -1,12 +1,14 @@
 import { useEffect, useRef } from "react";
-import * as maplibregl from "maplibre-gl";
-import type { Map as MapLibreMap, Marker as MapLibreMarker, GeolocateControl } from "maplibre-gl";
-import "maplibre-gl/dist/maplibre-gl.css";
+import * as mapboxgl from "mapbox-gl/esm";
+import type { GeoJSONSource, Map as MapboxMap, Marker as MapboxMarker } from "mapbox-gl/esm";
+import "mapbox-gl/dist/mapbox-gl.css";
+import type { FeatureCollection, Point } from "geojson";
 
 import { LIMASSOL, type MapMarker } from "@/lib/geo";
 
-/** Dark premium basemap (no account or token required). */
-const STYLE_URL = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
+/** Premium dark Mapbox basemap. */
+const STYLE_URL = "mapbox://styles/mapbox/dark-v11";
+const SOURCE_ID = "ls-points";
 
 export type MapApi = {
   locate: () => void;
@@ -20,6 +22,8 @@ type Props = {
   onUserPosition?: (pos: { lat: number; lng: number }) => void;
   /** Marker that just went live — gets a drop-in animation and a fly-to. */
   focusId?: string | null;
+  /** Currently opened marker — rendered highlighted. */
+  selectedId?: string | null;
 };
 
 const icons: Record<MapMarker["kind"], string> = {
@@ -34,9 +38,7 @@ function buildElement(marker: MapMarker, isFocus: boolean) {
   el.type = "button";
   el.setAttribute("aria-label", marker.title);
   el.className = `ls-marker ls-marker--${marker.kind} ${isFocus ? "ls-marker--new" : ""}`;
-
-  const accent = marker.accent === "live" ? "var(--live)" : "var(--social)";
-  el.style.setProperty("--accent", accent);
+  el.style.setProperty("--accent", marker.accent === "live" ? "var(--live)" : "var(--social)");
 
   if (marker.kind === "person") {
     const initials = marker.title.slice(0, 2).toUpperCase();
@@ -52,89 +54,92 @@ function buildElement(marker: MapMarker, isFocus: boolean) {
   return el;
 }
 
-/** Real interactive MapLibre canvas. Rendered only in the browser. */
+function buildCluster(count: number) {
+  const el = document.createElement("button");
+  el.type = "button";
+  el.className = "ls-cluster";
+  el.setAttribute("aria-label", `${count} точек рядом`);
+  el.innerHTML = `<span class="ls-cluster__ring"></span><span class="ls-cluster__count">${count}</span>`;
+  if (count > 25) el.classList.add("ls-cluster--lg");
+  else if (count > 9) el.classList.add("ls-cluster--md");
+  return el;
+}
+
+function toCollection(markers: MapMarker[]): FeatureCollection<Point> {
+  return {
+    type: "FeatureCollection",
+    features: markers.map((m) => ({
+      type: "Feature",
+      id: undefined,
+      properties: { id: m.id },
+      geometry: { type: "Point", coordinates: [m.lng, m.lat] },
+    })),
+  };
+}
+
+/** Real interactive Mapbox GL canvas. Rendered only in the browser. */
 export default function MapCanvas({
   markers,
   onSelect,
   onReady,
   onUserPosition,
   focusId,
+  selectedId,
 }: Props) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const mapRef = useRef<MapLibreMap | null>(null);
-  const markersRef = useRef<Map<string, MapLibreMarker>>(new Map());
-  const geolocateRef = useRef<GeolocateControl | null>(null);
+  const mapRef = useRef<MapboxMap | null>(null);
+  const loadedRef = useRef(false);
+  /** Rendered HTML markers keyed by `p:<id>` or `c:<clusterId>`. */
+  const renderedRef = useRef<Map<string, MapboxMarker>>(new Map());
+  const geolocateRef = useRef<InstanceType<typeof mapboxgl.GeolocateControl> | null>(null);
+  const dataRef = useRef<MapMarker[]>(markers);
+  dataRef.current = markers;
   const selectRef = useRef(onSelect);
   selectRef.current = onSelect;
+  const focusRef = useRef(focusId);
+  focusRef.current = focusId;
+  const selectedRef = useRef(selectedId);
+  selectedRef.current = selectedId;
+  const syncRef = useRef<() => void>(() => {});
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
-    const map = new maplibregl.Map({
+    const token = import.meta.env.VITE_LOVABLE_CONNECTOR_MAPBOX_PUBLIC_TOKEN as
+      | string
+      | undefined;
+    if (!token) {
+      console.error("Mapbox public token is not configured");
+      return;
+    }
+    mapboxgl.setAccessToken(token);
+
+    const map = new mapboxgl.Map({
       container: containerRef.current,
       style: STYLE_URL,
       center: [LIMASSOL.lng, LIMASSOL.lat],
       zoom: 13.2,
-      pitch: 52,
-      bearing: -10,
+      pitch: 50,
+      bearing: -12,
       maxPitch: 70,
-      attributionControl: { compact: true },
+      antialias: false,
+      cooperativeGestures: false,
+      attributionControl: false,
+
+
     });
     mapRef.current = map;
+    map.touchZoomRotate.enableRotation();
+    map.scrollZoom.setWheelZoomRate(1 / 250);
 
-    // Extra detail: 3D buildings + brighter street/POI labels on the dark basemap.
-    map.on("load", () => {
-      const style = map.getStyle();
-      const source = style.layers?.find(
-        (l) => "source-layer" in l && (l as { "source-layer"?: string })["source-layer"] === "building",
-      );
-      const sourceId = (source as { source?: string } | undefined)?.source ?? "carto";
-      if (map.getSource(sourceId) && !map.getLayer("ls-buildings")) {
-        try {
-          map.addLayer({
-            id: "ls-buildings",
-            type: "fill-extrusion",
-            source: sourceId,
-            "source-layer": "building",
-            minzoom: 13,
-            paint: {
-              "fill-extrusion-color": "#1b2130",
-              "fill-extrusion-opacity": 0.85,
-              "fill-extrusion-base": 0,
-              "fill-extrusion-height": [
-                "interpolate",
-                ["linear"],
-                ["zoom"],
-                13,
-                0,
-                16,
-                ["coalesce", ["get", "render_height"], ["get", "height"], 12],
-              ],
-            },
-          });
-        } catch {
-          /* style without building layer — skip silently */
-        }
-      }
+    map.addControl(new mapboxgl.AttributionControl({ compact: true }), "bottom-left");
+    map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), "bottom-right");
 
-      for (const layer of style.layers ?? []) {
-        if (layer.type === "symbol" && /label|poi|place|road/i.test(layer.id)) {
-          try {
-            map.setPaintProperty(layer.id, "text-halo-width", 1.2);
-            map.setPaintProperty(layer.id, "text-opacity", 1);
-          } catch {
-            /* ignore layers without text paint props */
-          }
-        }
-      }
-    });
-
-    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
-
-    const geolocate = new maplibregl.GeolocateControl({
+    const geolocate = new mapboxgl.GeolocateControl({
       positionOptions: { enableHighAccuracy: true },
       trackUserLocation: true,
-      showUserLocation: true,
+      showUserHeading: true,
+      showAccuracyCircle: true,
     });
     geolocateRef.current = geolocate;
     map.addControl(geolocate, "bottom-right");
@@ -143,58 +148,185 @@ export default function MapCanvas({
       if (coords) onUserPosition?.({ lat: coords.latitude, lng: coords.longitude });
     });
 
+    /** Rebuild the visible HTML markers from the clustered source. */
+    const sync = () => {
+      if (!loadedRef.current || !map.getSource(SOURCE_ID)) return;
+      const store = renderedRef.current;
+      const byId = new Map(dataRef.current.map((m) => [m.id, m] as const));
+      const features = map.querySourceFeatures(SOURCE_ID);
+      const seen = new Set<string>();
+
+      for (const feature of features) {
+        const raw = feature as unknown as {
+          properties?: Record<string, unknown>;
+          geometry?: Point;
+        };
+        const props = raw.properties ?? {};
+        const geometry = raw.geometry;
+        if (geometry?.type !== "Point") continue;
+        const [lng, lat] = geometry.coordinates as [number, number];
+
+        if (props.cluster) {
+          const key = `c:${props.cluster_id}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          if (store.has(key)) continue;
+          const el = buildCluster(Number(props.point_count ?? 0));
+          el.addEventListener("click", (event) => {
+            event.stopPropagation();
+            const source = map.getSource(SOURCE_ID) as GeoJSONSource | undefined;
+            source?.getClusterExpansionZoom(Number(props.cluster_id), (err, zoom) => {
+              if (err || zoom == null) return;
+              map.easeTo({
+                center: [lng, lat],
+                zoom: zoom + 0.4,
+                duration: 700,
+                easing: (t) => 1 - Math.pow(1 - t, 3),
+              });
+            });
+          });
+          store.set(
+            key,
+            new mapboxgl.Marker({ element: el, anchor: "center" })
+              .setLngLat([lng, lat])
+              .addTo(map),
+          );
+          continue;
+        }
+
+        const marker = byId.get(String(props.id));
+        if (!marker) continue;
+        const key = `p:${marker.id}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const existing = store.get(key);
+        if (existing) {
+          existing.setLngLat([marker.lng, marker.lat]);
+          existing
+            .getElement()
+            .classList.toggle("ls-marker--selected", selectedRef.current === marker.id);
+          continue;
+        }
+        const el = buildElement(marker, marker.id === focusRef.current);
+        el.classList.toggle("ls-marker--selected", selectedRef.current === marker.id);
+        el.addEventListener("click", (event) => {
+          event.stopPropagation();
+          selectRef.current(marker);
+        });
+        store.set(
+          key,
+          new mapboxgl.Marker({ element: el, anchor: "center" })
+            .setLngLat([marker.lng, marker.lat])
+            .addTo(map),
+        );
+      }
+
+      store.forEach((instance, key) => {
+        if (!seen.has(key)) {
+          instance.remove();
+          store.delete(key);
+        }
+      });
+    };
+    syncRef.current = sync;
+
+    map.on("load", () => {
+      map.addSource(SOURCE_ID, {
+        type: "geojson",
+        data: toCollection(dataRef.current),
+        cluster: true,
+        clusterRadius: 58,
+        clusterMaxZoom: 15,
+      });
+      // Invisible layer: keeps the clustered source queryable for HTML markers.
+      map.addLayer({
+        id: "ls-points-hit",
+        type: "circle",
+        source: SOURCE_ID,
+        paint: { "circle-radius": 1, "circle-opacity": 0 },
+      });
+
+      if (!map.getLayer("ls-buildings")) {
+        try {
+          map.addLayer({
+            id: "ls-buildings",
+            type: "fill-extrusion",
+            source: "composite",
+            "source-layer": "building",
+            filter: ["==", ["get", "extrude"], "true"],
+            minzoom: 14,
+            paint: {
+              "fill-extrusion-color": "#1b2130",
+              "fill-extrusion-opacity": 0.8,
+              "fill-extrusion-base": ["get", "min_height"],
+              "fill-extrusion-height": ["get", "height"],
+            },
+          });
+        } catch {
+          /* style without building data — skip silently */
+        }
+      }
+
+      loadedRef.current = true;
+      sync();
+    });
+
+    map.on("sourcedata", (e) => {
+      if (e.sourceId === SOURCE_ID && e.isSourceLoaded) sync();
+    });
+    map.on("moveend", sync);
+    map.on("zoomend", sync);
+
     onReady?.({
       locate: () => geolocateRef.current?.trigger(),
-      flyTo: (lat, lng, zoom = 15) => map.flyTo({ center: [lng, lat], zoom, duration: 900 }),
+      flyTo: (lat, lng, zoom = 15) =>
+        map.flyTo({ center: [lng, lat], zoom, duration: 1100, essential: true, curve: 1.5 }),
     });
 
     return () => {
-      markersRef.current.forEach((m) => m.remove());
-      markersRef.current.clear();
+      renderedRef.current.forEach((m) => m.remove());
+      renderedRef.current.clear();
+      loadedRef.current = false;
       map.remove();
       mapRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Sync markers
+  // Push data changes into the clustered source
   useEffect(() => {
     const map = mapRef.current;
-    if (!map) return;
-    const store = markersRef.current;
-    const next = new Set(markers.map((m) => m.id));
+    if (!map || !loadedRef.current) return;
+    const source = map.getSource(SOURCE_ID) as GeoJSONSource | undefined;
+    if (!source) return;
+    source.setData(toCollection(markers));
+    syncRef.current();
+  }, [markers]);
 
-    store.forEach((instance, id) => {
-      if (!next.has(id)) {
-        instance.remove();
-        store.delete(id);
-      }
+  // Selection highlight
+  useEffect(() => {
+    syncRef.current();
+    renderedRef.current.forEach((instance, key) => {
+      if (!key.startsWith("p:")) return;
+      instance
+        .getElement()
+        .classList.toggle("ls-marker--selected", key === `p:${selectedId}`);
     });
-
-    for (const marker of markers) {
-      const existing = store.get(marker.id);
-      if (existing) {
-        existing.setLngLat([marker.lng, marker.lat]);
-        continue;
-      }
-      const el = buildElement(marker, marker.id === focusId);
-      el.addEventListener("click", (event) => {
-        event.stopPropagation();
-        selectRef.current(marker);
-      });
-      const instance = new maplibregl.Marker({ element: el, anchor: "center" })
-        .setLngLat([marker.lng, marker.lat])
-        .addTo(map);
-      store.set(marker.id, instance);
-    }
-  }, [markers, focusId]);
+  }, [selectedId]);
 
   // Fly to a freshly created status
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !focusId) return;
     const target = markers.find((m) => m.id === focusId);
-    if (target) map.flyTo({ center: [target.lng, target.lat], zoom: 15.5, duration: 1200 });
+    if (target)
+      map.flyTo({
+        center: [target.lng, target.lat],
+        zoom: 15.5,
+        duration: 1400,
+        essential: true,
+        curve: 1.6,
+      });
   }, [focusId, markers]);
 
   return (
