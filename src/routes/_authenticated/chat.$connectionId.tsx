@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { InteractionActions } from "@/components/social/InteractionActions";
+import { DemoBadge } from "@/components/dev/DemoBadge";
 
 import { GlassCard } from "@/components/ui/section";
 import { useAuth } from "@/hooks/useAuth";
