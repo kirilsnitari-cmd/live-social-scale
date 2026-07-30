@@ -1,0 +1,1 @@
+REVOKE ALL ON FUNCTION public.tg_places_guard() FROM PUBLIC, anon, authenticated;

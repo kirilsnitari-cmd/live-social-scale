@@ -32,7 +32,7 @@ function PlacesPage() {
       const { data, error } = await supabase
         .from("places")
         .select("id, name, category, address, city")
-        .eq("is_verified", true)
+        .eq("status", "approved")
         .limit(30);
       if (error) throw error;
       return data;

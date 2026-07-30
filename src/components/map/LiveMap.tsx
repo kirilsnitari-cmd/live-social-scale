@@ -43,7 +43,7 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
     queryKey: ["map", "markers"],
     refetchInterval: 60_000,
     queryFn: async () => {
-      const [statuses, communities, places] = await Promise.all([
+      const [statuses, communities, places, events] = await Promise.all([
         supabase
           .from("live_statuses")
           .select("id, user_id, intention, category, expires_at, approx_lat, approx_lng, is_demo")
@@ -58,9 +58,16 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
         supabase
           .from("places")
           .select("id, name, category, city, lat, lng")
-          .eq("is_verified", true)
+          .eq("status", "approved")
+          .limit(12),
+        supabase
+          .from("events")
+          .select("id, name, place, city, starts_at, capacity, lat, lng")
+          .gt("starts_at", new Date().toISOString())
+          .order("starts_at", { ascending: true })
           .limit(12),
       ]);
+
 
       const authorIds = [...new Set((statuses.data ?? []).map((r) => r.user_id))];
       const profiles = authorIds.length
@@ -76,6 +83,7 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
         statuses: statuses.data ?? [],
         communities: communities.data ?? [],
         places: places.data ?? [],
+        events: events.data ?? [],
         profiles: profiles.data ?? [],
         avatars,
       };
@@ -136,7 +144,20 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
         : scatterAround(row.id)),
     }));
 
-    return [...demoMarkers, ...live, ...comms, ...spots];
+    const happenings: MapMarker[] = (data.data?.events ?? []).map((row) => ({
+      id: row.id,
+      kind: "event" as const,
+      title: row.name,
+      activity: "Событие",
+      intention: [row.place, row.city].filter(Boolean).join(" · ") || "Рядом",
+      accent: "live" as const,
+      expiresAt: row.starts_at,
+      ...(row.lat != null && row.lng != null
+        ? { lat: row.lat, lng: row.lng }
+        : scatterAround(row.id)),
+    }));
+
+    return [...demoMarkers, ...live, ...comms, ...spots, ...happenings];
   }, [data.data, focusId]);
 
   const visible = useMemo(() => {

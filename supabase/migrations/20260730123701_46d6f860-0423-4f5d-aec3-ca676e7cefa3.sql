@@ -1,0 +1,1 @@
+GRANT SELECT (radius_m) ON public.live_statuses TO authenticated, anon;

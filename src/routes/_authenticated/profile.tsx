@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { CalendarCheck, EyeOff, LogOut, Pencil, ShieldCheck, Store, UserRound } from "lucide-react";
 import { toast } from "sonner";
@@ -190,14 +190,9 @@ function ProfilePage() {
         </GlassCard>
       </Section>
 
-      {isBusiness ? (
-        <Section title="Бизнес-пространство">
-          <GlassCard className="text-sm text-muted-foreground">
-            Инструменты для площадок — управление местами, аудиторией и объявлениями — появятся в
-            следующем модуле.
-          </GlassCard>
-        </Section>
-      ) : null}
+      <Section title="Мои места">
+        <MyPlaces userId={user?.id} isBusiness={isBusiness} />
+      </Section>
 
       {isAdmin ? (
         <Section title="Администрирование">
@@ -220,5 +215,60 @@ function ProfilePage() {
         </Button>
       </Section>
     </AppShell>
+  );
+}
+
+const placeStatusLabel: Record<string, string> = {
+  pending: "На модерации",
+  approved: "Опубликовано",
+  rejected: "Отклонено",
+};
+
+/** Owner-side list of registered venues, including the ones awaiting moderation. */
+function MyPlaces({ userId, isBusiness }: { userId?: string; isBusiness: boolean }) {
+  const places = useQuery({
+    queryKey: ["places", "mine", userId],
+    enabled: Boolean(userId),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("places")
+        .select("id, name, category, address, city, status")
+        .eq("owner_id", userId!)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  if (!places.data?.length) {
+    return (
+      <GlassCard className="text-sm text-muted-foreground">
+        {isBusiness
+          ? "Пока нет площадок. Добавьте место через «+» — оно появится здесь со статусом «на модерации»."
+          : "Здесь появятся ваши площадки после регистрации через «+»."}
+      </GlassCard>
+    );
+  }
+
+  return (
+    <div className="space-y-2">
+      {places.data.map((place) => (
+        <GlassCard key={place.id} className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold">{place.name}</p>
+            <p className="mt-1 truncate text-xs text-muted-foreground">
+              {place.category ?? "Место"} · {place.address ?? place.city ?? "Лимассол"}
+            </p>
+          </div>
+          <span
+            className={`glass shrink-0 rounded-full px-2.5 py-1 text-[0.65rem] ${
+              place.status === "approved" ? "text-social" : "text-muted-foreground"
+            }`}
+          >
+            {placeStatusLabel[place.status] ?? place.status}
+          </span>
+        </GlassCard>
+      ))}
+    </div>
   );
 }

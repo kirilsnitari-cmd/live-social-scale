@@ -556,11 +556,13 @@ export type Database = {
           created_at: string
           description: string | null
           id: string
+          is_demo: boolean
           is_verified: boolean
           lat: number | null
           lng: number | null
           name: string
           owner_id: string
+          status: Database["public"]["Enums"]["place_status"]
           updated_at: string
         }
         Insert: {
@@ -571,11 +573,13 @@ export type Database = {
           created_at?: string
           description?: string | null
           id?: string
+          is_demo?: boolean
           is_verified?: boolean
           lat?: number | null
           lng?: number | null
           name: string
           owner_id?: string
+          status?: Database["public"]["Enums"]["place_status"]
           updated_at?: string
         }
         Update: {
@@ -586,11 +590,13 @@ export type Database = {
           created_at?: string
           description?: string | null
           id?: string
+          is_demo?: boolean
           is_verified?: boolean
           lat?: number | null
           lng?: number | null
           name?: string
           owner_id?: string
+          status?: Database["public"]["Enums"]["place_status"]
           updated_at?: string
         }
         Relationships: []
@@ -872,6 +878,7 @@ export type Database = {
         | "declined"
         | "completed"
       offer_kind: "offer" | "promo"
+      place_status: "pending" | "approved" | "rejected"
       request_kind: "hi" | "join"
       request_status:
         | "pending"
@@ -1012,6 +1019,7 @@ export const Constants = {
       event_visibility: ["public", "invite"],
       meeting_status: ["none", "proposed", "accepted", "declined", "completed"],
       offer_kind: ["offer", "promo"],
+      place_status: ["pending", "approved", "rejected"],
       request_kind: ["hi", "join"],
       request_status: [
         "pending",
