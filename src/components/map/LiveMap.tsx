@@ -180,12 +180,15 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
       kind: "place" as const,
       title: row.name,
       activity: row.category ?? "Место",
-      intention: row.city ?? "Рядом",
+      intention: row.pending ? "На модерации · видно только вам" : (row.city ?? "Рядом"),
       accent: "social" as const,
+      pending: row.pending,
+      isMine: row.id === focusId,
       ...(row.lat != null && row.lng != null
         ? { lat: row.lat, lng: row.lng }
         : scatterAround(row.id)),
     }));
+
 
     const happenings: MapMarker[] = (data.data?.events ?? []).map((row) => ({
       id: row.id,
