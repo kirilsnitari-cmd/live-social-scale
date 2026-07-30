@@ -48,7 +48,9 @@ function MeetingPage() {
       ? connection.user_b
       : connection.user_a
     : null;
-  const chatUnlocked = connection ? connection.meeting_status !== "none" : false;
+  const coordinationOpen = connection
+    ? connection.meeting_status === "proposed" || connection.meeting_status === "accepted"
+    : false;
 
   return (
     <div className="mx-auto w-full max-w-lg px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-24">
@@ -119,18 +121,18 @@ function MeetingPage() {
             </Button>
           ) : null}
 
-          {chatUnlocked && connection ? (
+          {coordinationOpen && connection ? (
             <Link
-              to="/chat/$connectionId"
+              to="/coordinate/$connectionId"
               params={{ connectionId: connection.id }}
               className="glass flex items-center justify-center gap-2 rounded-2xl px-3 py-2.5 text-xs text-muted-foreground"
             >
-              <MessageCircle className="size-3.5" aria-hidden /> Уточнить детали — короткий чат
+              <MessageCircle className="size-3.5" aria-hidden /> Координация встречи — временная панель
             </Link>
           ) : (
             <p className="flex items-center gap-2 text-[0.68rem] text-muted-foreground">
-              <MapPin className="size-3.5" aria-hidden /> Чат откроется вместе с приглашением — Live
-              Social ведёт к встрече, а не к переписке.
+              <MapPin className="size-3.5" aria-hidden /> Панель координации появляется только на
+              время активной встречи — переписки в Live Social нет.
             </p>
           )}
         </GlassCard>
