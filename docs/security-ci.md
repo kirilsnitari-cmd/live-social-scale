@@ -36,3 +36,10 @@ Workflow: `.github/workflows/security.yml`.
 bun run security        # статические проверки
 bun run security:db     # живая проверка (нужен DATABASE_URL)
 ```
+
+## Allowlist
+
+Осознанные исключения фиксируются в `scripts/security/allowlist.json`
+(поля `policies` и `systemObjects`) с обязательным полем `reason` и датой ревью.
+Сейчас там: открытый каталог профилей для авторизованных (координаты закрыты column-level REVOKE)
+и стандартный Supabase-триггер `on_auth_user_created`.
