@@ -6,8 +6,10 @@ import { Locate, Search } from "lucide-react";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { MarkerSheet } from "@/components/map/MarkerSheet";
 import type { MapApi } from "@/components/map/MapCanvas";
+import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { resolveAvatars } from "@/lib/avatar";
+import { SIMULATOR_AVAILABLE, useDemoSession } from "@/lib/demo";
 import { demoMarkers, LIMASSOL, scatterAround, type MapMarker } from "@/lib/geo";
 import { cn } from "@/lib/utils";
 
