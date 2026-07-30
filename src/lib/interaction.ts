@@ -37,6 +37,7 @@ export type ActionId =
   | "meet_again"
   | "make_permanent"
   | "mark_completed"
+  | "open_meeting"
   | "unblock"
   | "report";
 
@@ -56,7 +57,13 @@ export type InteractionResolution = {
   secondary: ActionDescriptor | null;
   /** Low-emphasis actions (decline / cancel meeting / keep contact). */
   tertiary: ActionDescriptor[];
+  /**
+   * Chat is a logistics utility, not the goal: it only unlocks once an
+   * activity invitation exists between the two users.
+   */
+  chatUnlocked: boolean;
   /** Meeting details worth surfacing, when there are any. */
+  chatUnlocked: false,
   meeting: {
     label: string | null;
     at: string | null;
@@ -87,6 +94,7 @@ export function resolveInteraction(input: {
       primary: A("unblock", "Разблокировать", "social"),
       secondary: A("report", "Пожаловаться", "ghost"),
       tertiary: [],
+      chatUnlocked: false,
       meeting: null,
     };
   }
@@ -109,6 +117,7 @@ export function resolveInteraction(input: {
         primary: A("cancel_request", "Ждём ответа", "ghost", true),
         secondary: A("cancel_request", "Отменить запрос", "ghost"),
         tertiary: [],
+        chatUnlocked: false,
         meeting: null,
       };
     }
@@ -120,6 +129,7 @@ export function resolveInteraction(input: {
         primary: A("hi_back", isJoin ? "Принять" : "Привет в ответ", "live"),
         secondary: A("view_profile", "Профиль", "social"),
         tertiary: [A("decline_request", "Отклонить", "ghost")],
+        chatUnlocked: false,
         meeting: null,
       };
     }
@@ -129,6 +139,7 @@ export function resolveInteraction(input: {
       primary: A("say_hi", "Say Hi", "live"),
       secondary: A("join", "Присоединиться", "social"),
       tertiary: [],
+      chatUnlocked: false,
       meeting: null,
     };
   }
@@ -189,6 +200,7 @@ export function resolveInteraction(input: {
     primary: A("propose_meeting", "Предложить встречу", "live"),
     secondary: A("message", "Сообщение", "social"),
     tertiary: [],
+    chatUnlocked: false,
     meeting: status === "declined" ? null : meeting,
   };
 }
