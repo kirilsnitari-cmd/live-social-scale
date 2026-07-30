@@ -150,10 +150,11 @@ export function resolveInteraction(input: {
   if (status === "proposed" && proposedByMe) {
     return {
       state: "meeting_awaiting_peer",
-      status: "Встреча предложена — ждём подтверждения",
-      primary: A("message", "Обсудить в чате", "social"),
-      secondary: null,
-      tertiary: [A("cancel_meeting", "Отозвать предложение", "ghost")],
+      status: "Приглашение отправлено — ждём подтверждения",
+      primary: A("open_meeting", "Карточка встречи", "social"),
+      secondary: A("message", "Уточнить детали", "ghost"),
+      tertiary: [A("cancel_meeting", "Отозвать приглашение", "ghost")],
+      chatUnlocked: true,
       meeting,
     };
   }
@@ -161,10 +162,11 @@ export function resolveInteraction(input: {
   if (status === "proposed") {
     return {
       state: "meeting_proposed",
-      status: "Вам предложили встречу",
-      primary: A("accept_meeting", "Принять встречу", "live"),
-      secondary: A("message", "Обсудить", "social"),
-      tertiary: [A("decline_meeting", "Отклонить", "ghost")],
+      status: "Вас приглашают на встречу",
+      primary: A("accept_meeting", "Принять приглашение", "live"),
+      secondary: A("open_meeting", "Детали", "social"),
+      tertiary: [A("message", "Уточнить детали", "ghost"), A("decline_meeting", "Отклонить", "ghost")],
+      chatUnlocked: true,
       meeting,
     };
   }
@@ -174,8 +176,9 @@ export function resolveInteraction(input: {
       state: "meeting_accepted",
       status: "Встреча подтверждена",
       primary: A("navigate", "Маршрут", "live"),
-      secondary: A("message", "Сообщение", "social"),
-      tertiary: [A("mark_completed", "Мы встретились", "ghost")],
+      secondary: A("open_meeting", "Карточка встречи", "social"),
+      tertiary: [A("message", "Логистика", "ghost"), A("mark_completed", "Мы встретились", "ghost")],
+      chatUnlocked: true,
       meeting,
     };
   }
@@ -187,8 +190,9 @@ export function resolveInteraction(input: {
         ? "Постоянная связь"
         : `Встреч состоялось: ${connection.meetings_completed}`,
       primary: A("meet_again", "Встретиться снова", "live"),
-      secondary: A("message", "Сообщение", "social"),
+      secondary: A("open_meeting", "История встреч", "social"),
       tertiary: connection.is_permanent ? [] : [A("make_permanent", "Оставить в контактах", "ghost")],
+      chatUnlocked: true,
       meeting,
     };
   }
@@ -196,14 +200,17 @@ export function resolveInteraction(input: {
   return {
     state: "mutual_connection",
     status:
-      status === "declined" ? "Встреча отклонена — можно предложить другую" : "Взаимный привет",
-    primary: A("propose_meeting", "Предложить встречу", "live"),
-    secondary: A("message", "Сообщение", "social"),
+      status === "declined"
+        ? "Встреча отклонена — предложите другую активность"
+        : "🎉 Взаимный привет — выберите активность",
+    primary: A("propose_meeting", "Выбрать активность", "live"),
+    secondary: A("view_profile", "Профиль", "social"),
     tertiary: [],
     chatUnlocked: false,
     meeting: status === "declined" ? null : meeting,
   };
 }
+
 
 export function formatMeetingTime(at: string | null | undefined): string | null {
   if (!at) return null;
