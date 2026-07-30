@@ -1,4 +1,7 @@
-import { Bookmark, Compass, MessageCircle, Share2, UserPlus, Users } from "lucide-react";
+import { Bookmark, Compass, Hand, Share2, UserPlus, Users } from "lucide-react";
+import { toast } from "sonner";
+
+import { interestLabel } from "@/config/interests";
 
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
@@ -23,7 +26,10 @@ export function MarkerSheet({
   origin: { lat: number; lng: number };
   onOpenChange: (open: boolean) => void;
 }) {
-  const distance = marker ? formatDistance(distanceMeters(origin, marker)) : null;
+  // Person markers carry a deliberately fuzzed position, so distance is approximate.
+  const distance = marker
+    ? `${marker.kind === "person" ? "~" : ""}${formatDistance(distanceMeters(origin, marker))}`
+    : null;
   const remaining = formatRemaining(marker?.expiresAt);
 
   return (
@@ -74,9 +80,34 @@ export function MarkerSheet({
               ) : null}
             </div>
 
+            {marker.bio ? (
+              <p className="text-sm text-muted-foreground">{marker.bio}</p>
+            ) : null}
+
+            {marker.interests?.length ? (
+              <div className="flex flex-wrap gap-1.5">
+                {marker.interests.slice(0, 6).map((id) => (
+                  <span
+                    key={id}
+                    className="glass rounded-full px-2.5 py-1 text-[0.65rem] text-muted-foreground"
+                  >
+                    {interestLabel(id)}
+                  </span>
+                ))}
+              </div>
+            ) : null}
+
             <div className="grid grid-cols-2 gap-2">
-              <Button variant="live" className="w-full">
-                <MessageCircle className="size-4" /> Написать
+              <Button
+                variant="live"
+                className="w-full"
+                onClick={() =>
+                  toast.success(`Привет отправлен: ${marker.title}`, {
+                    description: "Ответ придёт в чат, как только его откроют.",
+                  })
+                }
+              >
+                <Hand className="size-4" /> Say Hi
               </Button>
               <Button variant="social" className="w-full">
                 <Users className="size-4" /> Присоединиться

@@ -20,6 +20,11 @@ export type MapMarker = {
   /** ISO timestamp — drives the "remaining time" line. */
   expiresAt?: string | null;
   isMine?: boolean;
+  /** Interest ids — shown in the bottom sheet for people. */
+  interests?: string[];
+  bio?: string | null;
+  /** Profile id behind a person marker (for actions like "Say Hi"). */
+  userId?: string | null;
 };
 
 const EARTH_RADIUS_M = 6_371_000;

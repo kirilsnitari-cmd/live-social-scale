@@ -14,7 +14,11 @@ export type Profile = {
   bio: string | null;
   city: string | null;
   account_type: "user" | "business";
+  interests: string[];
+  onboarding_completed: boolean;
+  hide_from_map: boolean;
 };
+
 
 /**
  * Single source of truth for the browser-side session.
@@ -48,7 +52,10 @@ export function useProfile(user: User | null) {
     queryFn: async (): Promise<Profile | null> => {
       const { data, error } = await supabase
         .from("profiles")
-        .select("id, username, display_name, avatar_url, bio, city, account_type")
+        .select(
+          "id, username, display_name, avatar_url, bio, city, account_type, interests, onboarding_completed, hide_from_map",
+        )
+
         .eq("id", user!.id)
         .maybeSingle();
       if (error) throw error;
