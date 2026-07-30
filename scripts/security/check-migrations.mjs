@@ -1,15 +1,17 @@
 #!/usr/bin/env node
 /**
  * Статическая проверка SQL-миграций перед релизом.
+ * Проверяется ИТОГОВОЕ состояние схемы (учитываются drop policy / drop table),
+ * а не отдельные исторические миграции.
  *
  * Правила:
- *  1. Каждая новая таблица в схеме public обязана иметь GRANT.
- *  2. Каждая новая таблица в схеме public обязана включать RLS.
- *  3. Каждая новая таблица в схеме public обязана иметь хотя бы одну политику.
- *  4. Запрещены политики вида USING (true) / WITH CHECK (true) для SELECT.
- *  5. Запрещены GRANT ... TO PUBLIC и широкие права для anon на пользовательские данные.
+ *  1. Каждая таблица в схеме public обязана иметь GRANT.
+ *  2. Каждая таблица в схеме public обязана включать RLS.
+ *  3. Каждая таблица в схеме public обязана иметь хотя бы одну политику.
+ *  4. Запрещены действующие политики USING (true) / WITH CHECK (true) на чтение.
+ *  5. Запрещены GRANT ALL для public/anon и права записи для anon.
  *  6. SECURITY DEFINER функции обязаны фиксировать search_path.
- *  7. Запрещены изменения системных схем (auth, storage, realtime, vault).
+ *  7. Запрещены изменения объектов системных схем и ALTER DATABASE.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -22,89 +24,122 @@ const files = readdirSync(MIGRATIONS_DIR)
   .filter((f) => f.endsWith(".sql"))
   .sort();
 
-const corpus = files
-  .map((f) => ({ file: f, sql: readFileSync(join(MIGRATIONS_DIR, f), "utf8") }))
-  .map(({ file, sql }) => ({ file, sql, lower: stripComments(sql).toLowerCase() }));
+const stripComments = (sql) =>
+  sql.replace(/--[^\n]*/g, " ").replace(/\/\*[\s\S]*?\*\//g, " ");
 
-const allSql = corpus.map((c) => c.lower).join("\n");
-
-function stripComments(sql) {
-  return sql.replace(/--[^\n]*/g, " ").replace(/\/\*[\s\S]*?\*\//g, " ");
+/** Разбивает SQL на statements, уважая $$ ... $$ тела функций. */
+function splitStatements(sql) {
+  const out = [];
+  let buf = "";
+  let dollar = null;
+  for (let i = 0; i < sql.length; i++) {
+    const rest = sql.slice(i);
+    const tag = rest.match(/^\$[a-z_]*\$/i);
+    if (tag) {
+      if (dollar === null) dollar = tag[0];
+      else if (dollar === tag[0]) dollar = null;
+      buf += tag[0];
+      i += tag[0].length - 1;
+      continue;
+    }
+    const ch = sql[i];
+    if (ch === ";" && dollar === null) {
+      if (buf.trim()) out.push(buf.trim());
+      buf = "";
+    } else buf += ch;
+  }
+  if (buf.trim()) out.push(buf.trim());
+  return out;
 }
 
-function push(list, file, rule, message) {
-  list.push({ file, rule, message });
-}
+const push = (list, file, rule, message) => list.push({ file, rule, message });
+const firstLine = (t) => t.trim().split("\n")[0].slice(0, 90);
+const norm = (t) => t.replace(/"/g, "").replace(/^public\./, "");
 
-for (const { file, lower } of corpus) {
-  // 1-3. таблицы в public
-  const tableRe = /create\s+table\s+(?:if\s+not\s+exists\s+)?(?:public\.)?"?([a-z0-9_]+)"?/g;
-  let m;
-  while ((m = tableRe.exec(lower))) {
-    const table = m[1];
-    const hasGrant = new RegExp(`grant[\\s\\S]{0,200}?on\\s+(?:table\\s+)?(?:public\\.)?"?${table}"?`).test(allSql);
-    const hasRls = new RegExp(`alter\\s+table[\\s\\S]{0,80}?(?:public\\.)?"?${table}"?[\\s\\S]{0,80}?enable\\s+row\\s+level\\s+security`).test(allSql);
-    const hasPolicy = new RegExp(`create\\s+policy[\\s\\S]{0,300}?on\\s+(?:public\\.)?"?${table}"?`).test(allSql);
+// Итоговое состояние
+const tables = new Map(); // table -> { file }
+const grants = new Set();
+const rlsEnabled = new Set();
+const policies = new Map(); // `${table}::${name}` -> { table, name, body, file }
 
-    if (!hasGrant) push(problems, file, "missing-grant", `таблица public.${table} создана без GRANT`);
-    if (!hasRls) push(problems, file, "missing-rls", `таблица public.${table} без ENABLE ROW LEVEL SECURITY`);
-    if (!hasPolicy) push(problems, file, "missing-policy", `таблица public.${table} без RLS-политик`);
-  }
+for (const file of files) {
+  const sql = stripComments(readFileSync(join(MIGRATIONS_DIR, file), "utf8"));
+  for (const stmtRaw of splitStatements(sql)) {
+    const s = stmtRaw.toLowerCase();
 
-  // 4. слишком широкие политики
-  const policyRe = /create\s+policy[\s\S]*?;/g;
-  let p;
-  while ((p = policyRe.exec(lower))) {
-    const body = p[0];
-    if (/using\s*\(\s*true\s*\)/.test(body) && /for\s+select|for\s+all/.test(body)) {
-      push(problems, file, "permissive-policy", `политика с USING (true) на чтение: ${firstLine(body)}`);
+    let m;
+    if ((m = s.match(/^create\s+table\s+(?:if\s+not\s+exists\s+)?(?:public\.)?"?([a-z0-9_]+)"?/))) {
+      tables.set(norm(m[1]), { file });
     }
-    if (/with\s+check\s*\(\s*true\s*\)/.test(body)) {
-      push(problems, file, "permissive-policy", `политика с WITH CHECK (true): ${firstLine(body)}`);
+    if ((m = s.match(/^drop\s+table\s+(?:if\s+exists\s+)?(?:public\.)?"?([a-z0-9_]+)"?/))) {
+      tables.delete(norm(m[1]));
     }
-    if (!/\bto\s+(authenticated|anon|service_role|public)/.test(body)) {
-      push(warnings, file, "policy-without-role", `политика без явного TO <role>: ${firstLine(body)}`);
+    if ((m = s.match(/^grant\s[\s\S]*?\son\s+(?:table\s+)?(?:public\.)?"?([a-z0-9_]+)"?/))) {
+      grants.add(norm(m[1]));
     }
-  }
-
-  // 5. опасные гранты
-  if (/grant\s+all[\s\S]{0,120}?to\s+(public|anon)\b/.test(lower)) {
-    push(problems, file, "dangerous-grant", "GRANT ALL для роли public/anon");
-  }
-  if (/grant[\s\S]{0,120}?(insert|update|delete)[\s\S]{0,120}?to\s+anon\b/.test(lower)) {
-    push(problems, file, "dangerous-grant", "запись разрешена анонимной роли (anon)");
-  }
-
-  // 6. SECURITY DEFINER без search_path
-  const fnRe = /create\s+(?:or\s+replace\s+)?function[\s\S]*?(?:\$\$[\s\S]*?\$\$|\$function\$[\s\S]*?\$function\$)/g;
-  let f;
-  while ((f = fnRe.exec(lower))) {
-    const body = f[0];
-    if (/security\s+definer/.test(body) && !/set\s+search_path/.test(body)) {
-      push(problems, file, "definer-search-path", `SECURITY DEFINER функция без SET search_path: ${firstLine(body)}`);
+    if ((m = s.match(/^alter\s+table\s+(?:public\.)?"?([a-z0-9_]+)"?[\s\S]*enable\s+row\s+level\s+security/))) {
+      rlsEnabled.add(norm(m[1]));
     }
-  }
+    if ((m = s.match(/^create\s+policy\s+"?([^"\n]+?)"?\s+on\s+(?:public\.)?"?([a-z0-9_]+)"?/))) {
+      const key = `${norm(m[2])}::${m[1].trim()}`;
+      policies.set(key, { table: norm(m[2]), name: m[1].trim(), body: s, file });
+    }
+    if ((m = s.match(/^drop\s+policy\s+(?:if\s+exists\s+)?"?([^"\n]+?)"?\s+on\s+(?:public\.)?"?([a-z0-9_]+)"?/))) {
+      policies.delete(`${norm(m[2])}::${m[1].trim()}`);
+    }
 
-  // 7. системные схемы
-  if (/(create|alter|drop)\s+(table|policy|trigger|function)[\s\S]{0,80}?\b(auth|storage|realtime|vault|supabase_functions)\./.test(lower)) {
-    push(problems, file, "system-schema", "изменение защищённой системной схемы");
-  }
-  if (/alter\s+database\s+/.test(lower)) {
-    push(problems, file, "alter-database", "ALTER DATABASE запрещён");
+    // 5. опасные гранты (в рамках одного statement)
+    if (/^grant\s+all\b[\s\S]*\bto\b[\s\S]*\b(public|anon)\b/.test(s)) {
+      push(problems, file, "dangerous-grant", `GRANT ALL для public/anon: ${firstLine(s)}`);
+    }
+    if (/^grant\s[\s\S]*\b(insert|update|delete|truncate)\b[\s\S]*\bto\b[\s\S]*\banon\b/.test(s)) {
+      push(problems, file, "dangerous-grant", `права записи для anon: ${firstLine(s)}`);
+    }
+
+    // 6. SECURITY DEFINER без search_path
+    if (/^create\s+(or\s+replace\s+)?function/.test(s) && /security\s+definer/.test(s) && !/set\s+search_path/.test(s)) {
+      push(problems, file, "definer-search-path", `SECURITY DEFINER без SET search_path: ${firstLine(s)}`);
+    }
+
+    // 7. системные схемы
+    if (/^(create|alter|drop)\s+(table|policy|function|type)\s[\s\S]{0,120}?\b(auth|storage|realtime|vault|supabase_functions)\./.test(s)) {
+      push(problems, file, "system-schema", `изменение системной схемы: ${firstLine(s)}`);
+    }
+    if (/^alter\s+database\b/.test(s)) {
+      push(problems, file, "alter-database", "ALTER DATABASE запрещён");
+    }
   }
 }
 
-function firstLine(text) {
-  return text.trim().split("\n")[0].slice(0, 90);
+// 1-3. состояние таблиц
+for (const [table, meta] of tables) {
+  if (!grants.has(table)) push(problems, meta.file, "missing-grant", `public.${table}: нет GRANT`);
+  if (!rlsEnabled.has(table)) push(problems, meta.file, "missing-rls", `public.${table}: RLS не включён`);
+  const has = [...policies.values()].some((p) => p.table === table);
+  if (!has) push(problems, meta.file, "missing-policy", `public.${table}: нет RLS-политик`);
+}
+
+// 4. действующие политики
+for (const p of policies.values()) {
+  const readCmd = /for\s+select|for\s+all/.test(p.body) || !/\bfor\s+(insert|update|delete)\b/.test(p.body);
+  if (readCmd && /using\s*\(\s*true\s*\)/.test(p.body)) {
+    push(problems, p.file, "permissive-policy", `${p.table} :: ${p.name} — USING (true) на чтение`);
+  }
+  if (/with\s+check\s*\(\s*true\s*\)/.test(p.body)) {
+    push(problems, p.file, "permissive-policy", `${p.table} :: ${p.name} — WITH CHECK (true)`);
+  }
+  if (!/\bto\s+(authenticated|anon|service_role|public)\b/.test(p.body)) {
+    push(warnings, p.file, "policy-without-role", `${p.table} :: ${p.name} — нет явного TO <role>`);
+  }
 }
 
 const report = (list, label) => {
   if (!list.length) return;
   console.log(`\n${label}:`);
-  for (const item of list) console.log(`  [${item.rule}] ${item.file}: ${item.message}`);
+  for (const i of list) console.log(`  [${i.rule}] ${i.file}: ${i.message}`);
 };
 
-console.log(`Проверено миграций: ${files.length}`);
+console.log(`Миграций: ${files.length} | таблиц: ${tables.size} | действующих политик: ${policies.size}`);
 report(warnings, "Предупреждения");
 report(problems, "Ошибки");
 
@@ -112,4 +147,4 @@ if (problems.length) {
   console.error(`\n❌ Security check не пройден: ${problems.length} нарушений.`);
   process.exit(1);
 }
-console.log("\n✅ Статическая проверка политик и грантов пройдена.");
+console.log("\n✅ Статическая проверка RLS, грантов и политик пройдена.");
