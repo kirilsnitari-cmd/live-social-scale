@@ -107,12 +107,21 @@ export function MarkerSheet({
               </div>
             ) : null}
 
-            {marker.kind === "person" && peerId && peerId !== user?.id ? (
+            {marker.kind === "person" && peerId !== user?.id ? (
               <>
                 <InteractionActions
                   peerId={peerId}
                   liveStatusId={marker.id}
                   onNavigateAway={() => onOpenChange(false)}
+                  onReport={() => {
+                    if (!peerId) return;
+                    const reason = window.prompt("Что произошло? Опишите коротко");
+                    if (!reason?.trim()) return;
+                    report.mutate(
+                      { peerId, reason },
+                      { onSuccess: () => toast.success("Жалоба отправлена") },
+                    );
+                  }}
                 />
                 <p className="text-[0.65rem] text-muted-foreground">
                   Точные координаты не передаются. Место встречи можно отправить в чате после
@@ -120,6 +129,7 @@ export function MarkerSheet({
                 </p>
               </>
             ) : null}
+
 
 
             <div className="grid grid-cols-3 gap-2">
