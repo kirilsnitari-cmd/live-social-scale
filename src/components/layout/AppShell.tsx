@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { BrandMark } from "@/components/brand/BrandMark";
 import { BottomNav } from "@/components/layout/BottomNav";
+import { SimulatorPanel } from "@/components/dev/SimulatorPanel";
 import { cn } from "@/lib/utils";
 
 type AppShellProps = {
@@ -38,6 +39,7 @@ export function AppShell({ title, subtitle, action, children, bleed }: AppShellP
       <main className={cn("flex-1 pb-28", bleed ? "px-0" : "px-4")}>{children}</main>
 
       <BottomNav />
+      <SimulatorPanel />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { SimulatorPanel } from "@/components/dev/SimulatorPanel";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { LiveMap } from "@/components/map/LiveMap";
 
@@ -31,6 +32,7 @@ function MapHome() {
     <div className="relative mx-auto w-full max-w-lg">
       <LiveMap focusId={live ?? null} />
       <BottomNav />
+      <SimulatorPanel />
     </div>
   );
 }

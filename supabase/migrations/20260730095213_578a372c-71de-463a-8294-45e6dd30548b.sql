@@ -1,0 +1,1 @@
+revoke all on function public.tg_connection_from_request() from public, anon, authenticated;

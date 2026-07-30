@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { InteractionActions } from "@/components/social/InteractionActions";
+import { DemoBadge } from "@/components/dev/DemoBadge";
 
 import { GlassCard } from "@/components/ui/section";
 import { useAuth } from "@/hooks/useAuth";
@@ -95,6 +96,7 @@ function ChatPage() {
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold">
               {connection?.peer?.display_name ?? "Пользователь"}
+              {connection?.peer?.is_demo ? <DemoBadge className="ml-1.5" /> : null}
             </p>
             <p className="truncate text-xs text-muted-foreground">
               {connection?.meeting_label

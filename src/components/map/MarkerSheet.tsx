@@ -5,6 +5,7 @@ import { interestLabel } from "@/config/interests";
 
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { InteractionActions } from "@/components/social/InteractionActions";
+import { DemoBadge } from "@/components/dev/DemoBadge";
 import { useAuth } from "@/hooks/useAuth";
 import { useBlockUser, useReportUser } from "@/lib/social";
 import { formatDistance, formatRemaining, type MapMarker } from "@/lib/geo";
@@ -64,7 +65,10 @@ export function MarkerSheet({
                 )}
               </span>
               <div className="min-w-0 flex-1">
-                <DrawerTitle className="truncate text-base">{marker.title}</DrawerTitle>
+                <div className="flex items-center gap-2">
+                  <DrawerTitle className="truncate text-base">{marker.title}</DrawerTitle>
+                  {marker.isDemo ? <DemoBadge /> : null}
+                </div>
                 <p className="truncate text-sm text-muted-foreground">{marker.activity}</p>
                 <p className="truncate text-xs text-muted-foreground">{marker.intention}</p>
               </div>
