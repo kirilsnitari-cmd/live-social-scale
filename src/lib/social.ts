@@ -37,6 +37,8 @@ export type ConnectionRequest = {
   direction: "incoming" | "outgoing";
 };
 
+export type MeetingStatus = "none" | "proposed" | "accepted" | "declined" | "completed";
+
 export type Connection = {
   id: string;
   user_a: string;
@@ -45,10 +47,16 @@ export type Connection = {
   meeting_lat: number | null;
   meeting_lng: number | null;
   meeting_shared_by: string | null;
+  meeting_status: MeetingStatus;
+  meeting_at: string | null;
+  meeting_proposed_by: string | null;
+  meetings_completed: number;
+  is_permanent: boolean;
   last_message_at: string | null;
   created_at: string;
   peer: PeerProfile | null;
 };
+
 
 export type ChatMessage = {
   id: string;
