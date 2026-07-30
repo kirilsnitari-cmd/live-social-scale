@@ -1,19 +1,25 @@
 /**
- * Renders the resolved relationship state: one primary action, supporting
- * actions and the meeting details. Every user card in the app uses this,
+ * Renders the resolved relationship state: one primary action, one supporting
+ * action and the meeting details. Every user card in the app uses this,
  * so the next best action is always the same everywhere.
+ *
+ * Share / Block / Report live outside this component and never replace the
+ * primary CTA row.
  */
+import { useEffect } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import {
   Check,
+  Flag,
   Hand,
   MapPin,
   MessageCircle,
   Navigation,
   Repeat2,
+  ShieldCheck,
   Star,
+  User,
   Users,
-  X,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { toast } from "sonner";
@@ -22,6 +28,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { formatMeetingTime, resolveInteraction, type ActionDescriptor } from "@/lib/interaction";
 import {
+  useBlockedIds,
   useConnectionWith,
   useMakePermanent,
   usePendingWith,
@@ -29,6 +36,7 @@ import {
   useRespondMeeting,
   useRespondRequest,
   useSendRequest,
+  useUnblockUser,
 } from "@/lib/social";
 import { cn } from "@/lib/utils";
 
@@ -36,15 +44,16 @@ const icons: Partial<Record<ActionDescriptor["id"], LucideIcon>> = {
   say_hi: Hand,
   hi_back: Hand,
   join: Users,
+  view_profile: User,
   propose_meeting: MapPin,
   message: MessageCircle,
   navigate: Navigation,
   accept_meeting: Check,
-  decline_meeting: X,
-  decline_request: X,
   meet_again: Repeat2,
   make_permanent: Star,
   mark_completed: Check,
+  unblock: ShieldCheck,
+  report: Flag,
 };
 
 export function InteractionActions({
@@ -52,33 +61,64 @@ export function InteractionActions({
   liveStatusId,
   className,
   onNavigateAway,
+  onViewProfile,
+  onReport,
 }: {
+  /** Null for demo pins that have no real account behind them. */
   peerId: string | null | undefined;
   liveStatusId?: string | null;
   className?: string;
   onNavigateAway?: () => void;
+  onViewProfile?: () => void;
+  onReport?: () => void;
 }) {
   const navigate = useNavigate();
   const { user } = useAuth();
   const connection = useConnectionWith(user?.id, peerId);
   const pending = usePendingWith(user?.id, peerId);
+  const blocked = useBlockedIds(user?.id);
 
   const sendRequest = useSendRequest(user?.id);
   const respondRequest = useRespondRequest(user?.id);
   const proposeMeeting = useProposeMeeting(user?.id);
   const respondMeeting = useRespondMeeting(user?.id);
   const makePermanent = useMakePermanent(user?.id);
+  const unblock = useUnblockUser(user?.id);
+
+  const isSelf = Boolean(peerId) && peerId === user?.id;
+  const isBlocked = Boolean(peerId && blocked.data?.includes(peerId));
+  const isDemo = !peerId;
+
+  const resolution = resolveInteraction({
+    meId: user?.id,
+    connection,
+    pending,
+    isBlocked,
+  });
+
+  useEffect(() => {
+    if (isSelf) return;
+    // Temporary developer instrumentation for the interaction state machine.
+    console.log("[interaction]", {
+      currentUserId: user?.id ?? null,
+      targetUserId: peerId ?? null,
+      demoPin: isDemo,
+      resolvedState: resolution.state,
+      primaryCta: resolution.primary.label,
+      secondaryCta: resolution.secondary?.label ?? null,
+    });
+  }, [isSelf, isDemo, peerId, user?.id, resolution.state, resolution.primary.label, resolution.secondary?.label]);
+
+  if (isSelf) return null;
 
   const busy =
     sendRequest.isPending ||
     respondRequest.isPending ||
     proposeMeeting.isPending ||
     respondMeeting.isPending ||
-    makePermanent.isPending;
+    makePermanent.isPending ||
+    unblock.isPending;
 
-  if (!peerId || peerId === user?.id) return null;
-
-  const resolution = resolveInteraction({ meId: user?.id, connection, pending });
   const meetingTime = formatMeetingTime(resolution.meeting?.at);
   const fail = (error: Error) => toast.error(error.message);
 
@@ -105,6 +145,14 @@ export function InteractionActions({
   };
 
   const run = (id: ActionDescriptor["id"]) => {
+    if (isDemo) {
+      toast.info("Это демонстрационный пин", {
+        description: "Выйдите в эфир — и рядом появятся реальные люди.",
+      });
+      return;
+    }
+    if (!peerId) return;
+
     switch (id) {
       case "say_hi":
       case "join":
@@ -145,6 +193,14 @@ export function InteractionActions({
         );
         return;
       }
+      case "view_profile":
+        if (onViewProfile) {
+          onViewProfile();
+          return;
+        }
+        onNavigateAway?.();
+        void navigate({ to: "/inbox" });
+        return;
       case "propose_meeting":
       case "meet_again":
         proposeFlow();
@@ -186,8 +242,7 @@ export function InteractionActions({
       case "navigate": {
         const m = resolution.meeting;
         if (!m) return;
-        const query =
-          m.lat != null && m.lng != null ? `${m.lat},${m.lng}` : (m.label ?? "");
+        const query = m.lat != null && m.lng != null ? `${m.lat},${m.lng}` : (m.label ?? "");
         window.open(
           `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(query)}`,
           "_blank",
@@ -202,18 +257,26 @@ export function InteractionActions({
           onError: fail,
         });
         return;
+      case "unblock":
+        unblock.mutate(peerId, {
+          onSuccess: () => toast.success("Пользователь разблокирован"),
+          onError: fail,
+        });
+        return;
+      case "report":
+        onReport?.();
+        return;
     }
   };
 
-  const render = (action: ActionDescriptor, variant: "primary" | "secondary") => {
+  const render = (action: ActionDescriptor) => {
     const Icon = icons[action.id];
-    const disabled = busy || (action.id === "cancel_request" && variant === "primary");
     return (
       <Button
-        key={`${variant}-${action.id}`}
+        key={action.id}
         variant={action.tone === "ghost" ? "outline" : action.tone}
         className="w-full"
-        disabled={disabled}
+        disabled={busy || action.disabled}
         onClick={() => run(action.id)}
       >
         {Icon ? <Icon className="size-4" aria-hidden /> : null}
@@ -222,26 +285,29 @@ export function InteractionActions({
     );
   };
 
-  const row = [resolution.primary, ...resolution.secondary].filter(Boolean) as ActionDescriptor[];
+  const row = [resolution.primary, resolution.secondary].filter(Boolean) as ActionDescriptor[];
 
   return (
     <div className={cn("space-y-2", className)}>
-      <p className="text-[0.68rem] text-muted-foreground">{resolution.status}</p>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[0.68rem] text-muted-foreground">{resolution.status}</p>
+        <span className="glass rounded-full px-2 py-0.5 font-mono text-[0.55rem] tracking-wide text-muted-foreground uppercase">
+          DEBUG STATE: {resolution.state}
+        </span>
+      </div>
 
       {resolution.meeting?.label ? (
         <div className="glass flex items-start gap-2 rounded-2xl px-3 py-2.5 text-xs">
           <MapPin className="text-social mt-0.5 size-3.5 shrink-0" aria-hidden />
           <span className="min-w-0">
             <span className="block truncate font-medium">{resolution.meeting.label}</span>
-            {meetingTime ? (
-              <span className="text-muted-foreground">{meetingTime}</span>
-            ) : null}
+            {meetingTime ? <span className="text-muted-foreground">{meetingTime}</span> : null}
           </span>
         </div>
       ) : null}
 
       <div className={cn("grid gap-2", row.length > 1 ? "grid-cols-2" : "grid-cols-1")}>
-        {row.map((a) => render(a, a === resolution.primary ? "primary" : "secondary"))}
+        {row.map(render)}
       </div>
 
       {resolution.tertiary.length ? (
