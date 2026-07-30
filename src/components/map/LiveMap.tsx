@@ -40,7 +40,7 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
       const [statuses, communities, places] = await Promise.all([
         supabase
           .from("live_statuses")
-          .select("id, user_id, intention, category, expires_at, lat, lng")
+          .select("id, user_id, intention, category, expires_at, approx_lat, approx_lng")
           .gt("expires_at", new Date().toISOString())
           .order("created_at", { ascending: false })
           .limit(40),
@@ -60,15 +60,20 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
       const profiles = authorIds.length
         ? await supabase
             .from("profiles")
-            .select("id, display_name, avatar_url")
+            .select("id, display_name, avatar_url, bio, interests")
             .in("id", authorIds)
         : { data: [] };
+
+      const avatars = await resolveAvatars(
+        (profiles.data ?? []).map((p) => p.avatar_url),
+      );
 
       return {
         statuses: statuses.data ?? [],
         communities: communities.data ?? [],
         places: places.data ?? [],
         profiles: profiles.data ?? [],
+        avatars,
       };
     },
   });
@@ -77,13 +82,15 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
     const profileById = new Map(
       (data.data?.profiles ?? []).map((p) => [p.id, p] as const),
     );
+    const avatars = data.data?.avatars ?? new Map<string, string>();
 
     const live: MapMarker[] = (data.data?.statuses ?? []).map((row) => {
       const profile = profileById.get(row.user_id);
       const [activity, intention] = String(row.intention ?? "").split(" · ");
+      // Only the fuzzed position ever reaches the client — exact GPS stays in the database.
       const coords =
-        row.lat != null && row.lng != null
-          ? { lat: row.lat, lng: row.lng }
+        row.approx_lat != null && row.approx_lng != null
+          ? { lat: row.approx_lat, lng: row.approx_lng }
           : scatterAround(row.id);
       return {
         id: row.id,
@@ -92,12 +99,16 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
         activity: row.category ?? activity ?? "Live-намерение",
         intention: intention ?? row.intention ?? "",
         accent: "live" as const,
-        image: profile?.avatar_url ?? null,
+        image: (profile?.avatar_url ? avatars.get(profile.avatar_url) : null) ?? null,
         expiresAt: row.expires_at,
         isMine: row.id === focusId,
+        interests: profile?.interests ?? [],
+        bio: profile?.bio ?? null,
+        userId: row.user_id,
         ...coords,
       };
     });
+
 
     const comms: MapMarker[] = (data.data?.communities ?? []).map((row) => ({
       id: row.id,
