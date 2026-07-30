@@ -3,6 +3,8 @@ import { Clock, Hand, MessageCircle, ShieldBan, Users } from "lucide-react";
 import { toast } from "sonner";
 
 import { AppShell } from "@/components/layout/AppShell";
+import { InteractionActions } from "@/components/social/InteractionActions";
+
 import { Button } from "@/components/ui/button";
 import { GlassCard, Section } from "@/components/ui/section";
 import { useAuth } from "@/hooks/useAuth";
