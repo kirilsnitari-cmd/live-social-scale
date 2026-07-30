@@ -37,6 +37,8 @@ export type ConnectionRequest = {
   direction: "incoming" | "outgoing";
 };
 
+export type MeetingStatus = "none" | "proposed" | "accepted" | "declined" | "completed";
+
 export type Connection = {
   id: string;
   user_a: string;
@@ -45,10 +47,16 @@ export type Connection = {
   meeting_lat: number | null;
   meeting_lng: number | null;
   meeting_shared_by: string | null;
+  meeting_status: MeetingStatus;
+  meeting_at: string | null;
+  meeting_proposed_by: string | null;
+  meetings_completed: number;
+  is_permanent: boolean;
   last_message_at: string | null;
   created_at: string;
   peer: PeerProfile | null;
 };
+
 
 export type ChatMessage = {
   id: string;
@@ -102,10 +110,11 @@ export function useInbox(userId: string | null | undefined) {
         supabase
           .from("connections")
           .select(
-            "id, user_a, user_b, meeting_label, meeting_lat, meeting_lng, meeting_shared_by, last_message_at, created_at",
+            "id, user_a, user_b, meeting_label, meeting_lat, meeting_lng, meeting_shared_by, meeting_status, meeting_at, meeting_proposed_by, meetings_completed, is_permanent, last_message_at, created_at",
           )
           .order("created_at", { ascending: false })
           .limit(60),
+
       ]);
       if (requests.error) throw requests.error;
       if (connections.error) throw connections.error;
@@ -322,7 +331,61 @@ export function useChat(connectionId: string) {
   return { messages, send };
 }
 
+/** Propose a meeting point (and optional time) inside an existing connection. */
+export function useProposeMeeting(userId: string | null | undefined) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: {
+      connectionId: string;
+      label: string;
+      at?: string | null;
+      lat?: number | null;
+      lng?: number | null;
+    }) => {
+      const { error } = await supabase.rpc("propose_meeting", {
+        _connection_id: input.connectionId,
+        _label: input.label,
+        _at: input.at ?? undefined,
+        _lat: input.lat ?? undefined,
+        _lng: input.lng ?? undefined,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["inbox", userId] }),
+  });
+}
+
+/** Accept, decline or complete a proposed meeting. */
+export function useRespondMeeting(userId: string | null | undefined) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { connectionId: string; status: MeetingStatus }) => {
+      const { error } = await supabase.rpc("respond_meeting", {
+        _connection_id: input.connectionId,
+        _status: input.status,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["inbox", userId] }),
+  });
+}
+
+/** Turn a one-off match into a permanent connection. */
+export function useMakePermanent(userId: string | null | undefined) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (connectionId: string) => {
+      const { error } = await supabase.rpc("make_connection_permanent", {
+        _connection_id: connectionId,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["inbox", userId] }),
+  });
+}
+
 export function useShareMeetingPoint(userId: string | null | undefined) {
+
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (input: {

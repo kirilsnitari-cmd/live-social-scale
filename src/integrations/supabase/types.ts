@@ -172,11 +172,17 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          is_permanent: boolean
           last_message_at: string | null
+          meeting_at: string | null
           meeting_label: string | null
           meeting_lat: number | null
           meeting_lng: number | null
+          meeting_proposed_by: string | null
+          meeting_responded_at: string | null
           meeting_shared_by: string | null
+          meeting_status: Database["public"]["Enums"]["meeting_status"]
+          meetings_completed: number
           updated_at: string
           user_a: string
           user_b: string
@@ -184,11 +190,17 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          is_permanent?: boolean
           last_message_at?: string | null
+          meeting_at?: string | null
           meeting_label?: string | null
           meeting_lat?: number | null
           meeting_lng?: number | null
+          meeting_proposed_by?: string | null
+          meeting_responded_at?: string | null
           meeting_shared_by?: string | null
+          meeting_status?: Database["public"]["Enums"]["meeting_status"]
+          meetings_completed?: number
           updated_at?: string
           user_a: string
           user_b: string
@@ -196,11 +208,17 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
+          is_permanent?: boolean
           last_message_at?: string | null
+          meeting_at?: string | null
           meeting_label?: string | null
           meeting_lat?: number | null
           meeting_lng?: number | null
+          meeting_proposed_by?: string | null
+          meeting_responded_at?: string | null
           meeting_shared_by?: string | null
+          meeting_status?: Database["public"]["Enums"]["meeting_status"]
+          meetings_completed?: number
           updated_at?: string
           user_a?: string
           user_b?: string
@@ -457,7 +475,68 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      complete_past_meetings: { Args: never; Returns: undefined }
       expire_connection_requests: { Args: never; Returns: undefined }
+      make_connection_permanent: {
+        Args: { _connection_id: string }
+        Returns: {
+          created_at: string
+          id: string
+          is_permanent: boolean
+          last_message_at: string | null
+          meeting_at: string | null
+          meeting_label: string | null
+          meeting_lat: number | null
+          meeting_lng: number | null
+          meeting_proposed_by: string | null
+          meeting_responded_at: string | null
+          meeting_shared_by: string | null
+          meeting_status: Database["public"]["Enums"]["meeting_status"]
+          meetings_completed: number
+          updated_at: string
+          user_a: string
+          user_b: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "connections"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      propose_meeting: {
+        Args: {
+          _at?: string
+          _connection_id: string
+          _label: string
+          _lat?: number
+          _lng?: number
+        }
+        Returns: {
+          created_at: string
+          id: string
+          is_permanent: boolean
+          last_message_at: string | null
+          meeting_at: string | null
+          meeting_label: string | null
+          meeting_lat: number | null
+          meeting_lng: number | null
+          meeting_proposed_by: string | null
+          meeting_responded_at: string | null
+          meeting_shared_by: string | null
+          meeting_status: Database["public"]["Enums"]["meeting_status"]
+          meetings_completed: number
+          updated_at: string
+          user_a: string
+          user_b: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "connections"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       respond_connection_request: {
         Args: {
           _id: string
@@ -479,6 +558,36 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "connection_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      respond_meeting: {
+        Args: {
+          _connection_id: string
+          _status: Database["public"]["Enums"]["meeting_status"]
+        }
+        Returns: {
+          created_at: string
+          id: string
+          is_permanent: boolean
+          last_message_at: string | null
+          meeting_at: string | null
+          meeting_label: string | null
+          meeting_lat: number | null
+          meeting_lng: number | null
+          meeting_proposed_by: string | null
+          meeting_responded_at: string | null
+          meeting_shared_by: string | null
+          meeting_status: Database["public"]["Enums"]["meeting_status"]
+          meetings_completed: number
+          updated_at: string
+          user_a: string
+          user_b: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "connections"
           isOneToOne: true
           isSetofReturn: false
         }
@@ -515,6 +624,12 @@ export type Database = {
       account_type: "user" | "business"
       app_role: "user" | "business" | "admin"
       community_visibility: "public" | "private"
+      meeting_status:
+        | "none"
+        | "proposed"
+        | "accepted"
+        | "declined"
+        | "completed"
       request_kind: "hi" | "join"
       request_status:
         | "pending"
@@ -652,6 +767,7 @@ export const Constants = {
       account_type: ["user", "business"],
       app_role: ["user", "business", "admin"],
       community_visibility: ["public", "private"],
+      meeting_status: ["none", "proposed", "accepted", "declined", "completed"],
       request_kind: ["hi", "join"],
       request_status: [
         "pending",

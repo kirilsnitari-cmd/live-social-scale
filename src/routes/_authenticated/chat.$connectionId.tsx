@@ -4,6 +4,8 @@ import { ArrowLeft, MapPin, Send, ShieldBan, Flag } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { InteractionActions } from "@/components/social/InteractionActions";
+
 import { GlassCard } from "@/components/ui/section";
 import { useAuth } from "@/hooks/useAuth";
 import {
@@ -132,7 +134,13 @@ function ChatPage() {
             <ShieldBan className="size-4" aria-hidden />
           </button>
         </div>
+        {connection?.peer?.id ? (
+          <div className="mx-auto max-w-lg px-4 pb-3">
+            <InteractionActions peerId={connection.peer.id} />
+          </div>
+        ) : null}
       </header>
+
 
       <main className="flex-1 space-y-2 overflow-y-auto px-4 pb-4">
         {messages.data?.length ? (

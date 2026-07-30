@@ -1,8 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Clock, Hand, MessageCircle, ShieldBan, Users } from "lucide-react";
+import { Clock, Hand, ShieldBan, Users } from "lucide-react";
 import { toast } from "sonner";
 
 import { AppShell } from "@/components/layout/AppShell";
+import { InteractionActions } from "@/components/social/InteractionActions";
+
 import { Button } from "@/components/ui/button";
 import { GlassCard, Section } from "@/components/ui/section";
 import { useAuth } from "@/hooks/useAuth";
@@ -130,21 +132,19 @@ function InboxPage() {
         {data?.connections.length ? (
           <div className="space-y-2">
             {data.connections.map((c) => (
-              <GlassCard key={c.id} className="flex items-center gap-3">
-                <Avatar peer={c.peer} />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold">
-                    {c.peer?.display_name ?? "Пользователь"}
-                  </p>
-                  <p className="truncate text-xs text-muted-foreground">
-                    {c.meeting_label ? `Точка встречи: ${c.meeting_label}` : "Чат открыт"}
-                  </p>
+              <GlassCard key={c.id} className="space-y-3">
+                <div className="flex items-center gap-3">
+                  <Avatar peer={c.peer} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold">
+                      {c.peer?.display_name ?? "Пользователь"}
+                    </p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {c.is_permanent ? "Постоянная связь" : "Чат открыт"}
+                    </p>
+                  </div>
                 </div>
-                <Button variant="social" size="sm" asChild>
-                  <Link to="/chat/$connectionId" params={{ connectionId: c.id }}>
-                    <MessageCircle className="size-4" /> Чат
-                  </Link>
-                </Button>
+                <InteractionActions peerId={c.user_a === user?.id ? c.user_b : c.user_a} />
               </GlassCard>
             ))}
           </div>
@@ -156,6 +156,7 @@ function InboxPage() {
           </GlassCard>
         )}
       </Section>
+
 
       {data?.outgoing.length ? (
         <Section title="Отправленные">
