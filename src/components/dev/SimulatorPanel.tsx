@@ -19,6 +19,7 @@ import {
   SIMULATOR_AVAILABLE,
   useDemoAction,
   useDemoBots,
+  useDemoCity,
   useDemoEvents,
   useDemoHappyPath,
   useDemoPersonas,
@@ -60,6 +61,7 @@ export function SimulatorPanel() {
 
   const enabled = Boolean(session.data?.enabled);
   useDemoBots(user?.id, enabled);
+  const city = useDemoCity(user?.id, enabled);
 
   const selected = useMemo(
     () => personas.data?.find((p) => p.id === selectedId) ?? null,
@@ -137,6 +139,21 @@ export function SimulatorPanel() {
               симулятор включён. Статус: {enabled ? "ON" : "OFF"} · {personas.data?.length ?? 0}{" "}
               персон.
             </p>
+            <p className="text-[0.65rem] text-muted-foreground">
+              Живой город: {city.data?.active ?? 0} активны сейчас · +{city.data?.appeared ?? 0}{" "}
+              вышли · −{city.data?.expired ?? 0} завершили · {city.data?.moved ?? 0} переместились
+              (обновление каждые 90 с).
+            </p>
+            <Button
+              variant="secondary"
+              size="sm"
+              className="w-full"
+              disabled={!enabled || city.isFetching}
+              onClick={() => run("Город обновлён", city.refetch())}
+            >
+              <RotateCcw className="size-3.5" aria-hidden /> Обновить город
+            </Button>
+
 
             {/* Persona picker */}
             <div className="flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none]">

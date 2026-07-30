@@ -6,8 +6,10 @@ import { Locate, Search } from "lucide-react";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { MarkerSheet } from "@/components/map/MarkerSheet";
 import type { MapApi } from "@/components/map/MapCanvas";
+import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { resolveAvatars } from "@/lib/avatar";
+import { SIMULATOR_AVAILABLE, useDemoSession } from "@/lib/demo";
 import { demoMarkers, LIMASSOL, scatterAround, type MapMarker } from "@/lib/geo";
 import { cn } from "@/lib/utils";
 
@@ -33,6 +35,9 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
   const [selected, setSelected] = useState<MapMarker | null>(null);
   const [origin, setOrigin] = useState(LIMASSOL);
   const apiRef = useRef<MapApi | null>(null);
+  const { user } = useAuth();
+  const demoSession = useDemoSession(user?.id);
+  const demoMode = SIMULATOR_AVAILABLE && Boolean(demoSession.data?.enabled);
 
   const data = useQuery({
     queryKey: ["map", "markers"],
@@ -173,7 +178,10 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
           <BrandMark className="size-8" alt="" />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold">Лимассол · рядом сейчас</p>
-            <p className="text-xs text-muted-foreground">{visible.length} активных точек</p>
+            <p className="text-xs text-muted-foreground">
+              {visible.length} активных точек
+              {demoMode ? " · демо-город" : ""}
+            </p>
           </div>
           <span className="text-live flex items-center gap-1.5 text-[0.65rem] font-semibold tracking-wide uppercase">
             <span className="bg-live size-1.5 animate-pulse rounded-full" aria-hidden />
@@ -181,6 +189,15 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
           </span>
           <Search className="size-4 text-muted-foreground" aria-hidden />
         </div>
+
+        {demoMode ? (
+          <div className="glass pointer-events-auto flex items-center gap-2 rounded-2xl border-amber-400/40 px-3 py-1.5 text-[0.65rem] font-semibold tracking-wide text-amber-300 uppercase">
+            <span className="size-1.5 animate-pulse rounded-full bg-amber-300" aria-hidden />
+            demo mode · демо-город симулятора
+          </div>
+        ) : null}
+
+
 
         <div className="pointer-events-auto flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none]">
           {layers.map((item) => (

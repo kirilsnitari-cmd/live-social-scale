@@ -261,6 +261,29 @@ export function useDemoState(userId: string | null | undefined, demoId: string |
   });
 }
 
+/**
+ * The living demo city: every tick some citizens go offline, the rest drift a
+ * few hundred metres and change what they are up to, and offline personas come
+ * back with a fresh intention — so the map is never empty in development.
+ */
+export function useDemoCity(userId: string | null | undefined, enabled: boolean) {
+  const queryClient = useQueryClient();
+  const active = SIMULATOR_AVAILABLE && Boolean(userId) && enabled;
+
+  return useQuery({
+    queryKey: ["demo", "city", userId],
+    enabled: active,
+    refetchInterval: active ? 90_000 : false,
+    refetchOnWindowFocus: true,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("demo_tick");
+      if (error) throw error;
+      void queryClient.invalidateQueries({ queryKey: ["map", "markers"] });
+      return data as { active: number; appeared: number; expired: number; moved: number };
+    },
+  });
+}
+
 const BEHAVIOR_DELAY: Record<string, number | null> = {
   instant: 1200,
   accept: 2500,
