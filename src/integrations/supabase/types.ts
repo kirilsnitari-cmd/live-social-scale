@@ -614,6 +614,7 @@ export type Database = {
       demo_seed: { Args: never; Returns: number }
       demo_set_enabled: { Args: { _enabled: boolean }; Returns: boolean }
       demo_state: { Args: { _demo: string; _owner: string }; Returns: string }
+      demo_tick: { Args: never; Returns: Json }
       expire_connection_requests: { Args: never; Returns: undefined }
       make_connection_permanent: {
         Args: { _connection_id: string }
