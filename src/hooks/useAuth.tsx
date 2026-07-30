@@ -14,7 +14,11 @@ export type Profile = {
   bio: string | null;
   city: string | null;
   account_type: "user" | "business";
+  interests: string[];
+  onboarding_completed: boolean;
+  hide_from_map: boolean;
 };
+
 
 /**
  * Single source of truth for the browser-side session.
