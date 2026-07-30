@@ -14,12 +14,14 @@ import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { useAuth } from "@/hooks/useAuth";
 import {
   behaviorLabel,
+  CITY_MODES,
   demoActionLabel,
   scenarioLabel,
   SIMULATOR_AVAILABLE,
   useDemoAction,
   useDemoBots,
   useDemoCity,
+  useDemoCityMode,
   useDemoEvents,
   useDemoHappyPath,
   useDemoPersonas,
