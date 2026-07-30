@@ -14,12 +14,14 @@ import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { useAuth } from "@/hooks/useAuth";
 import {
   behaviorLabel,
+  CITY_MODES,
   demoActionLabel,
   scenarioLabel,
   SIMULATOR_AVAILABLE,
   useDemoAction,
   useDemoBots,
   useDemoCity,
+  useDemoCityMode,
   useDemoEvents,
   useDemoHappyPath,
   useDemoPersonas,
@@ -58,8 +60,10 @@ export function SimulatorPanel() {
   const toggle = useDemoToggle(user?.id);
   const action = useDemoAction(user?.id);
   const happyPath = useDemoHappyPath(user?.id);
+  const cityMode = useDemoCityMode(user?.id);
 
   const enabled = Boolean(session.data?.enabled);
+  const mode = session.data?.cityMode ?? "normal";
   useDemoBots(user?.id, enabled);
   const city = useDemoCity(user?.id, enabled);
 
@@ -153,6 +157,34 @@ export function SimulatorPanel() {
             >
               <RotateCcw className="size-3.5" aria-hidden /> Обновить город
             </Button>
+
+            {/* City scenario picker */}
+            <div className="space-y-1.5">
+              <p className="text-[0.6rem] tracking-wide text-muted-foreground uppercase">
+                Сценарий города
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                {CITY_MODES.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    disabled={!enabled || cityMode.isPending}
+                    onClick={() =>
+                      run(`Сценарий: ${item.label}`, cityMode.mutateAsync(item.id))
+                    }
+                    className={cn(
+                      "glass rounded-2xl px-3 py-2 text-left transition-colors disabled:opacity-50",
+                      mode === item.id ? "text-live border-live/40" : "text-muted-foreground",
+                    )}
+                  >
+                    <span className="block text-xs font-semibold">{item.label}</span>
+                    <span className="block text-[0.6rem] text-muted-foreground">{item.hint}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+
 
 
             {/* Persona picker */}

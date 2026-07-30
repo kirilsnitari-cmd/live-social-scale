@@ -116,6 +116,16 @@ export const behaviorLabel: Record<string, string> = {
   message: "Пишет сообщение",
 };
 
+/** Scenarios that shape how busy the demo city feels. */
+export type CityMode = "normal" | "quiet_evening" | "rush_hour" | "after_rain";
+
+export const CITY_MODES: { id: CityMode; label: string; hint: string }[] = [
+  { id: "normal", label: "Обычный день", hint: "~18 человек, все активности" },
+  { id: "quiet_evening", label: "Тихий вечер", hint: "~8 человек · кофе, прогулки, кино" },
+  { id: "rush_hour", label: "Пиковый час", hint: "~38 человек · коворкинг, обед, нетворкинг" },
+  { id: "after_rain", label: "После дождя", hint: "~12 человек · только в помещениях" },
+];
+
 /** Is the simulator session on for the current developer? */
 export function useDemoSession(userId: string | null | undefined) {
   return useQuery({
@@ -124,11 +134,32 @@ export function useDemoSession(userId: string | null | undefined) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("demo_sim")
-        .select("enabled")
+        .select("enabled, city_mode")
         .eq("user_id", userId!)
         .maybeSingle();
       if (error) throw error;
-      return { enabled: Boolean(data?.enabled) };
+      return {
+        enabled: Boolean(data?.enabled),
+        cityMode: ((data as { city_mode?: string } | null)?.city_mode ?? "normal") as CityMode,
+      };
+    },
+  });
+}
+
+/** Switch the demo city scenario and immediately re-tick the world. */
+export function useDemoCityMode(userId: string | null | undefined) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (mode: CityMode) => {
+      const { error } = await supabase.rpc("demo_set_city_mode", { _mode: mode });
+      if (error) throw error;
+      const { error: tickError } = await supabase.rpc("demo_tick");
+      if (tickError) throw tickError;
+      return mode;
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["demo"] });
+      void queryClient.invalidateQueries({ queryKey: ["map", "markers"] });
     },
   });
 }

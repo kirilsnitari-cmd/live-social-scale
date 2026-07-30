@@ -329,18 +329,21 @@ export type Database = {
       }
       demo_sim: {
         Row: {
+          city_mode: string
           created_at: string
           enabled: boolean
           updated_at: string
           user_id: string
         }
         Insert: {
+          city_mode?: string
           created_at?: string
           enabled?: boolean
           updated_at?: string
           user_id: string
         }
         Update: {
+          city_mode?: string
           created_at?: string
           enabled?: boolean
           updated_at?: string
@@ -612,6 +615,7 @@ export type Database = {
       demo_happy_path: { Args: { _demo: string }; Returns: string }
       demo_reset: { Args: never; Returns: number }
       demo_seed: { Args: never; Returns: number }
+      demo_set_city_mode: { Args: { _mode: string }; Returns: string }
       demo_set_enabled: { Args: { _enabled: boolean }; Returns: boolean }
       demo_state: { Args: { _demo: string; _owner: string }; Returns: string }
       demo_tick: { Args: never; Returns: Json }
