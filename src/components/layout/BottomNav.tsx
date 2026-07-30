@@ -1,7 +1,9 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
+import { useState } from "react";
 
-import { primaryNav, liveAction } from "@/config/navigation";
+import { CreateSheet } from "@/components/create/CreateSheet";
+import { primaryNav } from "@/config/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import { usePendingCount } from "@/lib/social";
 import { cn } from "@/lib/utils";
@@ -10,8 +12,10 @@ export function BottomNav() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { user } = useAuth();
   const pending = usePendingCount(user?.id);
+  const [createOpen, setCreateOpen] = useState(false);
   const left = primaryNav.slice(0, 2);
   const right = primaryNav.slice(2);
+
 
   const renderItem = (item: (typeof primaryNav)[number]) => {
     const active = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
@@ -49,24 +53,39 @@ export function BottomNav() {
   };
 
   return (
-    <nav
-      aria-label="Основная навигация"
-      className="fixed inset-x-0 bottom-0 z-50 mx-auto w-full max-w-lg px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
-    >
-      <div className="glass relative flex items-stretch rounded-3xl px-1.5 py-1.5">
-        <ul className="flex flex-1 items-stretch">{left.map(renderItem)}</ul>
+    <>
+      <nav
+        aria-label="Основная навигация"
+        className="fixed inset-x-0 bottom-0 z-50 mx-auto w-full max-w-lg px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+      >
+        <div className="glass relative flex items-stretch rounded-3xl px-1.5 py-1.5">
+          <ul className="flex flex-1 items-stretch">{left.map(renderItem)}</ul>
 
-        <div className="w-16 shrink-0" aria-hidden />
-        <Link
-          to={liveAction.to}
-          aria-label="Создать Live-статус"
-          className="bg-gradient-live glow-live absolute -top-5 left-1/2 grid size-14 -translate-x-1/2 place-items-center rounded-full ring-4 ring-background/70 transition-transform duration-300 active:scale-95"
-        >
-          <Plus className="size-6 text-live-foreground" strokeWidth={2.6} aria-hidden />
-        </Link>
+          <div className="w-16 shrink-0" aria-hidden />
+          <button
+            type="button"
+            onClick={() => setCreateOpen(true)}
+            aria-label="Создать: Go Live, событие, сообщество или бизнес"
+            aria-haspopup="dialog"
+            aria-expanded={createOpen}
+            className="bg-gradient-live glow-live absolute -top-5 left-1/2 grid size-14 -translate-x-1/2 place-items-center rounded-full ring-4 ring-background/70 transition-transform duration-300 active:scale-95"
+          >
+            <Plus
+              className={cn(
+                "size-6 text-live-foreground transition-transform duration-300",
+                createOpen && "rotate-45",
+              )}
+              strokeWidth={2.6}
+              aria-hidden
+            />
+          </button>
 
-        <ul className="flex flex-1 items-stretch">{right.map(renderItem)}</ul>
-      </div>
-    </nav>
+          <ul className="flex flex-1 items-stretch">{right.map(renderItem)}</ul>
+        </div>
+      </nav>
+
+      <CreateSheet open={createOpen} onOpenChange={setCreateOpen} />
+    </>
   );
+
 }

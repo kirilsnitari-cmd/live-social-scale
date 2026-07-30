@@ -351,6 +351,51 @@ export type Database = {
         }
         Relationships: []
       }
+      events: {
+        Row: {
+          capacity: number | null
+          city: string | null
+          created_at: string
+          host_id: string
+          id: string
+          lat: number | null
+          lng: number | null
+          name: string
+          place: string
+          starts_at: string
+          updated_at: string
+          visibility: Database["public"]["Enums"]["event_visibility"]
+        }
+        Insert: {
+          capacity?: number | null
+          city?: string | null
+          created_at?: string
+          host_id: string
+          id?: string
+          lat?: number | null
+          lng?: number | null
+          name: string
+          place: string
+          starts_at: string
+          updated_at?: string
+          visibility?: Database["public"]["Enums"]["event_visibility"]
+        }
+        Update: {
+          capacity?: number | null
+          city?: string | null
+          created_at?: string
+          host_id?: string
+          id?: string
+          lat?: number | null
+          lng?: number | null
+          name?: string
+          place?: string
+          starts_at?: string
+          updated_at?: string
+          visibility?: Database["public"]["Enums"]["event_visibility"]
+        }
+        Relationships: []
+      }
       live_statuses: {
         Row: {
           approx_lat: number | null
@@ -365,6 +410,7 @@ export type Database = {
           lat: number | null
           lng: number | null
           place_id: string | null
+          radius_m: number
           updated_at: string
           user_id: string
         }
@@ -381,6 +427,7 @@ export type Database = {
           lat?: number | null
           lng?: number | null
           place_id?: string | null
+          radius_m?: number
           updated_at?: string
           user_id: string
         }
@@ -397,6 +444,7 @@ export type Database = {
           lat?: number | null
           lng?: number | null
           place_id?: string | null
+          radius_m?: number
           updated_at?: string
           user_id?: string
         }
@@ -451,6 +499,50 @@ export type Database = {
             columns: ["connection_id"]
             isOneToOne: false
             referencedRelation: "connections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      offers: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          kind: Database["public"]["Enums"]["offer_kind"]
+          owner_id: string
+          place_id: string
+          title: string
+          updated_at: string
+          valid_until: string | null
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          kind?: Database["public"]["Enums"]["offer_kind"]
+          owner_id: string
+          place_id: string
+          title: string
+          updated_at?: string
+          valid_until?: string | null
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          kind?: Database["public"]["Enums"]["offer_kind"]
+          owner_id?: string
+          place_id?: string
+          title?: string
+          updated_at?: string
+          valid_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "offers_place_id_fkey"
+            columns: ["place_id"]
+            isOneToOne: false
+            referencedRelation: "places"
             referencedColumns: ["id"]
           },
         ]
@@ -772,12 +864,14 @@ export type Database = {
       account_type: "user" | "business"
       app_role: "user" | "business" | "admin"
       community_visibility: "public" | "private"
+      event_visibility: "public" | "invite"
       meeting_status:
         | "none"
         | "proposed"
         | "accepted"
         | "declined"
         | "completed"
+      offer_kind: "offer" | "promo"
       request_kind: "hi" | "join"
       request_status:
         | "pending"
@@ -915,7 +1009,9 @@ export const Constants = {
       account_type: ["user", "business"],
       app_role: ["user", "business", "admin"],
       community_visibility: ["public", "private"],
+      event_visibility: ["public", "invite"],
       meeting_status: ["none", "proposed", "accepted", "declined", "completed"],
+      offer_kind: ["offer", "promo"],
       request_kind: ["hi", "join"],
       request_status: [
         "pending",
