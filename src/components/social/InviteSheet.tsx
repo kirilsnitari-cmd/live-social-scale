@@ -149,7 +149,7 @@ export function InviteSheet({
             Отправить приглашение
           </Button>
           <p className="text-center text-[0.65rem] text-muted-foreground">
-            Чат откроется автоматически — только чтобы согласовать детали встречи.
+            Появится временная панель координации — только на время встречи, без переписки.
           </p>
         </div>
       </DrawerContent>

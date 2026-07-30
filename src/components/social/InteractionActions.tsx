@@ -50,7 +50,7 @@ const icons: Partial<Record<ActionDescriptor["id"], LucideIcon>> = {
   join: Users,
   view_profile: User,
   propose_meeting: MapPin,
-  message: MessageCircle,
+  coordinate: MessageCircle,
   navigate: Navigation,
   accept_meeting: Check,
   meet_again: Repeat2,
@@ -138,16 +138,16 @@ export function InteractionActions({
   const meetingTime = formatMeetingTime(resolution.meeting?.at);
   const fail = (error: Error) => toast.error(error.message);
 
-  const openChat = () => {
+  const openCoordination = () => {
     if (!connection) return;
-    if (!resolution.chatUnlocked) {
-      toast.info("Чат откроется после приглашения", {
-        description: "Live Social ведёт к встрече офлайн — сначала предложите встречу.",
+    if (!resolution.coordinationOpen) {
+      toast.info("Координация появится вместе со встречей", {
+        description: "Live Social ведёт к встрече офлайн — постоянной переписки здесь нет.",
       });
       return;
     }
     onNavigateAway?.();
-    void navigate({ to: "/chat/$connectionId", params: { connectionId: connection.id } });
+    void navigate({ to: "/coordinate/$connectionId", params: { connectionId: connection.id } });
   };
 
   const openMeeting = () => {
@@ -218,8 +218,8 @@ export function InteractionActions({
         if (!connection) return;
         setInviteOpen(true);
         return;
-      case "message":
-        openChat();
+      case "coordinate":
+        openCoordination();
         return;
       case "open_meeting":
         openMeeting();

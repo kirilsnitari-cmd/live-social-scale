@@ -1,7 +1,7 @@
 /**
  * Single source of truth for the relationship state machine.
  *
- * Every surface that shows another user (map sheet, inbox, chat header)
+ * Every surface that shows another user (map sheet, meetings, meeting card)
  * asks this resolver what the most important next action is, instead of
  * rendering static buttons. The primary CTA row is always present —
  * Share / Block / Report are separate, low-emphasis controls and must
@@ -29,7 +29,7 @@ export type ActionId =
   | "decline_request"
   | "view_profile"
   | "propose_meeting"
-  | "message"
+  | "coordinate"
   | "cancel_meeting"
   | "accept_meeting"
   | "decline_meeting"
@@ -58,10 +58,10 @@ export type InteractionResolution = {
   /** Low-emphasis actions (decline / cancel meeting / keep contact). */
   tertiary: ActionDescriptor[];
   /**
-   * Chat is a logistics utility, not the goal: it only unlocks once an
-   * activity invitation exists between the two users.
+   * Temporary Meeting Coordination panel: available only while a meeting is
+   * proposed or confirmed, and gone as soon as it ends. There is no chat.
    */
-  chatUnlocked: boolean;
+  coordinationOpen: boolean;
   /** Meeting details worth surfacing, when there are any. */
 
   meeting: {
@@ -94,7 +94,7 @@ export function resolveInteraction(input: {
       primary: A("unblock", "Разблокировать", "social"),
       secondary: A("report", "Пожаловаться", "ghost"),
       tertiary: [],
-      chatUnlocked: false,
+      coordinationOpen: false,
       meeting: null,
     };
   }
@@ -117,7 +117,7 @@ export function resolveInteraction(input: {
         primary: A("cancel_request", "Ждём ответа", "ghost", true),
         secondary: A("cancel_request", "Отменить запрос", "ghost"),
         tertiary: [],
-        chatUnlocked: false,
+        coordinationOpen: false,
         meeting: null,
       };
     }
@@ -129,7 +129,7 @@ export function resolveInteraction(input: {
         primary: A("hi_back", isJoin ? "Принять" : "Привет в ответ", "live"),
         secondary: A("view_profile", "Профиль", "social"),
         tertiary: [A("decline_request", "Отклонить", "ghost")],
-        chatUnlocked: false,
+        coordinationOpen: false,
         meeting: null,
       };
     }
@@ -139,7 +139,7 @@ export function resolveInteraction(input: {
       primary: A("say_hi", "Say Hi", "live"),
       secondary: A("join", "Присоединиться", "social"),
       tertiary: [],
-      chatUnlocked: false,
+      coordinationOpen: false,
       meeting: null,
     };
   }
@@ -155,9 +155,9 @@ export function resolveInteraction(input: {
       secondary: null,
       tertiary: [
         A("cancel_meeting", "Отозвать приглашение", "ghost"),
-        A("message", "Уточнить детали", "ghost"),
+        A("coordinate", "Координация", "ghost"),
       ],
-      chatUnlocked: true,
+      coordinationOpen: true,
       meeting,
     };
   }
@@ -169,10 +169,10 @@ export function resolveInteraction(input: {
       primary: A("accept_meeting", "Принять приглашение", "live"),
       secondary: A("open_meeting", "Детали", "social"),
       tertiary: [
-        A("message", "Уточнить детали", "ghost"),
+        A("coordinate", "Координация", "ghost"),
         A("decline_meeting", "Отклонить", "ghost"),
       ],
-      chatUnlocked: true,
+      coordinationOpen: true,
       meeting,
     };
   }
@@ -184,10 +184,10 @@ export function resolveInteraction(input: {
       primary: A("navigate", "Маршрут", "live"),
       secondary: A("open_meeting", "Карточка встречи", "social"),
       tertiary: [
-        A("message", "Логистика", "ghost"),
+        A("coordinate", "Координация", "ghost"),
         A("mark_completed", "Мы встретились", "ghost"),
       ],
-      chatUnlocked: true,
+      coordinationOpen: true,
       meeting,
     };
   }
@@ -203,7 +203,7 @@ export function resolveInteraction(input: {
       tertiary: connection.is_permanent
         ? []
         : [A("make_permanent", "Оставить в контактах", "ghost")],
-      chatUnlocked: true,
+      coordinationOpen: false,
       meeting,
     };
   }
@@ -217,7 +217,7 @@ export function resolveInteraction(input: {
     primary: A("propose_meeting", "Предложить встречу", "live"),
     secondary: A("view_profile", "Профиль", "social"),
     tertiary: [],
-    chatUnlocked: false,
+    coordinationOpen: false,
     meeting: status === "declined" ? null : meeting,
   };
 }
