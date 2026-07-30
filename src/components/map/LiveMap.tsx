@@ -40,10 +40,10 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
   const demoMode = SIMULATOR_AVAILABLE && Boolean(demoSession.data?.enabled);
 
   const data = useQuery({
-    queryKey: ["map", "markers"],
+    queryKey: ["map", "markers", user?.id ?? null],
     refetchInterval: 60_000,
     queryFn: async () => {
-      const [statuses, communities, places, events] = await Promise.all([
+      const [statuses, communities, places, events, ownPlaces] = await Promise.all([
         supabase
           .from("live_statuses")
           .select("id, user_id, intention, category, expires_at, approx_lat, approx_lng, is_demo")
@@ -57,7 +57,7 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
           .limit(12),
         supabase
           .from("places")
-          .select("id, name, category, city, lat, lng")
+          .select("id, name, category, city, lat, lng, status")
           .eq("status", "approved")
           .limit(12),
         supabase
@@ -66,6 +66,14 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
           .gt("starts_at", new Date().toISOString())
           .order("starts_at", { ascending: true })
           .limit(12),
+        // Own places (including pending ones) are visible only to their owner.
+        user?.id
+          ? supabase
+              .from("places")
+              .select("id, name, category, city, lat, lng, status, owner_id")
+              .eq("owner_id", user.id)
+              .limit(20)
+          : Promise.resolve({ data: [] as never[] }),
       ]);
 
 
@@ -79,16 +87,39 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
 
       const avatars = await resolveAvatars((profiles.data ?? []).map((p) => p.avatar_url));
 
+      const byId = new Map<string, (typeof places.data extends null ? never : any)>();
+      for (const row of places.data ?? []) byId.set(row.id, { ...row, pending: false });
+      for (const row of ownPlaces.data ?? [])
+        byId.set(row.id, { ...row, pending: row.status !== "approved" });
+
+      const mergedPlaces = [...byId.values()];
+      // TODO(debug): temporary tracing for the place visibility flow.
+      if (import.meta.env.DEV) {
+        console.debug(
+          "[map:places]",
+          mergedPlaces.map((p) => ({
+            id: p.id,
+            owner_id: p.owner_id ?? null,
+            status: p.status,
+            lat: p.lat,
+            lng: p.lng,
+            pending: p.pending,
+            includedInMapQuery: true,
+          })),
+        );
+      }
+
       return {
         statuses: statuses.data ?? [],
         communities: communities.data ?? [],
-        places: places.data ?? [],
+        places: mergedPlaces,
         events: events.data ?? [],
         profiles: profiles.data ?? [],
         avatars,
       };
     },
   });
+
 
   const markers = useMemo<MapMarker[]>(() => {
     const profileById = new Map((data.data?.profiles ?? []).map((p) => [p.id, p] as const));
