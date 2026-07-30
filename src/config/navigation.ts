@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { CalendarHeart, HeartHandshake, Map, Search, User } from "lucide-react";
+import { CalendarCheck, CalendarHeart, Map, Search, User } from "lucide-react";
 
 export type NavItem = {
   to: string;
