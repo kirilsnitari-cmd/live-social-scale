@@ -53,6 +53,8 @@ export type CommunityRow = {
   cover_url: string | null;
   member_count: number;
   visibility: "public" | "private";
+  lat?: number | null;
+  lng?: number | null;
   /** Current user's membership: null = not a member. */
   membership: "pending" | "member" | null;
   isOwner: boolean;
@@ -65,6 +67,17 @@ export type MemberRow = {
   display_name: string | null;
   avatar_url: string | null;
 };
+
+export type EventPatch = Partial<
+  Pick<
+    EventRow,
+    "name" | "place" | "description" | "starts_at" | "capacity" | "visibility" | "lat" | "lng"
+  >
+>;
+
+export type CommunityPatch = Partial<
+  Pick<CommunityRow, "name" | "description" | "category" | "cover_url" | "visibility" | "lat" | "lng">
+>;
 
 const EVENT_COLUMNS =
   "id, host_id, name, place, description, starts_at, capacity, visibility, status, city, lat, lng";
@@ -231,7 +244,7 @@ export function useEventMutations(userId?: string | null) {
   });
 
   const update = useMutation({
-    mutationFn: async ({ id, patch }: { id: string; patch: Partial<EventRow> }) => {
+    mutationFn: async ({ id, patch }: { id: string; patch: EventPatch }) => {
       const { error } = await supabase.from("events").update(patch).eq("id", id);
       if (error) throw error;
     },
@@ -369,7 +382,7 @@ export function useCommunityMutations() {
   });
 
   const update = useMutation({
-    mutationFn: async ({ id, patch }: { id: string; patch: Partial<CommunityRow> }) => {
+    mutationFn: async ({ id, patch }: { id: string; patch: CommunityPatch }) => {
       const { error } = await supabase.from("communities").update(patch).eq("id", id);
       if (error) throw error;
     },
