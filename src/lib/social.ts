@@ -21,6 +21,8 @@ export type PeerProfile = {
   avatar: string | null;
   bio: string | null;
   interests: string[];
+  /** Development simulator citizen — surfaces must show a "Демо" badge. */
+  is_demo: boolean;
 };
 
 export type ConnectionRequest = {
@@ -66,7 +68,7 @@ export type ChatMessage = {
   created_at: string;
 };
 
-const PROFILE_COLUMNS = "id, display_name, avatar_url, bio, interests";
+const PROFILE_COLUMNS = "id, display_name, avatar_url, bio, interests, is_demo";
 
 async function loadPeers(ids: string[]): Promise<Map<string, PeerProfile>> {
   const unique = [...new Set(ids.filter(Boolean))];
@@ -87,6 +89,7 @@ async function loadPeers(ids: string[]): Promise<Map<string, PeerProfile>> {
         avatar: (p.avatar_url ? avatars.get(p.avatar_url) : null) ?? null,
         bio: p.bio,
         interests: p.interests ?? [],
+        is_demo: Boolean(p.is_demo),
       } satisfies PeerProfile,
     ]),
   );

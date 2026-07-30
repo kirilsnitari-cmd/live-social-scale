@@ -41,7 +41,7 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
       const [statuses, communities, places] = await Promise.all([
         supabase
           .from("live_statuses")
-          .select("id, user_id, intention, category, expires_at, approx_lat, approx_lng")
+          .select("id, user_id, intention, category, expires_at, approx_lat, approx_lng, is_demo")
           .gt("expires_at", new Date().toISOString())
           .order("created_at", { ascending: false })
           .limit(40),
@@ -106,6 +106,7 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
         interests: profile?.interests ?? [],
         bio: profile?.bio ?? null,
         userId: row.user_id,
+        isDemo: Boolean(row.is_demo),
         ...coords,
       };
     });

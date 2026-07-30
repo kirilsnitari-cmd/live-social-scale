@@ -95,6 +95,7 @@ function ChatPage() {
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold">
               {connection?.peer?.display_name ?? "Пользователь"}
+              {connection?.peer?.is_demo ? <DemoBadge className="ml-1.5" /> : null}
             </p>
             <p className="truncate text-xs text-muted-foreground">
               {connection?.meeting_label

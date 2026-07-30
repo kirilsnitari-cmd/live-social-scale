@@ -4,6 +4,7 @@ import { toast } from "sonner";
 
 import { AppShell } from "@/components/layout/AppShell";
 import { InteractionActions } from "@/components/social/InteractionActions";
+import { DemoBadge } from "@/components/dev/DemoBadge";
 
 import { Button } from "@/components/ui/button";
 import { GlassCard, Section } from "@/components/ui/section";
@@ -138,6 +139,7 @@ function InboxPage() {
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold">
                       {c.peer?.display_name ?? "Пользователь"}
+                      {c.peer?.is_demo ? <DemoBadge className="ml-1.5" /> : null}
                     </p>
                     <p className="truncate text-xs text-muted-foreground">
                       {c.is_permanent ? "Постоянная связь" : "Чат открыт"}
@@ -180,7 +182,7 @@ function InboxPage() {
               <GlassCard key={r.id} className="flex items-center gap-3">
                 <Avatar peer={r.peer} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm">{r.peer?.display_name ?? "Пользователь"}</p>
+                  <p className="truncate text-sm">{r.peer?.display_name ?? "Пользователь"}{r.peer?.is_demo ? <DemoBadge className="ml-1.5" /> : null}</p>
                   <p className="truncate text-xs text-muted-foreground">
                     {requestKindLabel[r.kind]} · {requestStatusLabel[r.status]}
                   </p>
@@ -201,6 +203,7 @@ function RequestHeader({ request }: { request: ConnectionRequest }) {
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold">
           {request.peer?.display_name ?? "Пользователь"}
+          {request.peer?.is_demo ? <DemoBadge className="ml-1.5" /> : null}
         </p>
         <p className="truncate text-xs text-muted-foreground">
           {request.message ?? requestKindLabel[request.kind]}
