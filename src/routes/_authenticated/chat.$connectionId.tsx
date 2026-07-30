@@ -80,7 +80,7 @@ function ChatPage() {
             Live Social помогает встретиться в реальной жизни. Выберите активность — чат откроется
             вместе с приглашением, чтобы согласовать детали.
           </p>
-          <Link to="/inbox">
+          <Link to="/meetings">
             <Button variant="live" className="w-full">
               <CalendarCheck className="size-4" aria-hidden /> Выбрать активность
             </Button>
@@ -95,7 +95,7 @@ function ChatPage() {
       <header className="sticky top-0 z-40 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3">
         <div className="glass flex items-center gap-3 rounded-3xl px-3 py-3">
           <Link
-            to="/inbox"
+            to="/meetings"
             aria-label="Назад"
             className="grid size-9 shrink-0 place-items-center rounded-2xl text-muted-foreground"
           >

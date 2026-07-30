@@ -54,8 +54,8 @@ function MeetingPage() {
     <div className="mx-auto w-full max-w-lg px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-24">
       <header className="glass mb-4 flex items-center gap-3 rounded-3xl px-3 py-3">
         <Link
-          to="/inbox"
-          aria-label="Назад к связям"
+          to="/meetings"
+          aria-label="Назад к встречам"
           className="grid size-9 shrink-0 place-items-center rounded-2xl text-muted-foreground"
         >
           <ArrowLeft className="size-4" aria-hidden />

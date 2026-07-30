@@ -211,7 +211,7 @@ export function InteractionActions({
           return;
         }
         onNavigateAway?.();
-        void navigate({ to: "/inbox" });
+        void navigate({ to: "/meetings" });
         return;
       case "propose_meeting":
       case "meet_again":
