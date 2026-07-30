@@ -284,7 +284,7 @@ export function useChat(connectionId: string) {
 
   useEffect(() => {
     const channel = supabase
-      .channel(`chat-${connectionId}`)
+      .channel(`chat-${connectionId}-${Math.random().toString(36).slice(2, 8)}`)
       .on(
         "postgres_changes",
         {
