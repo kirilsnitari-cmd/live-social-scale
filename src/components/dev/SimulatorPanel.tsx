@@ -62,6 +62,7 @@ export function SimulatorPanel() {
   const action = useDemoAction(user?.id);
   const happyPath = useDemoHappyPath(user?.id);
   const cityMode = useDemoCityMode(user?.id);
+  const diagnostics = useDemoDiagnostics(user?.id);
 
   const enabled = Boolean(session.data?.enabled);
   const mode = session.data?.cityMode ?? "normal";
