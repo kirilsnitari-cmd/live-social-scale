@@ -1,0 +1,10 @@
+{
+  "policies": [
+    {
+      "table": "profiles",
+      "policy": "Profiles are viewable by authenticated users",
+      "reason": "Каталог профилей намеренно открыт авторизованным пользователям (карта и Live-статусы). Чувствительные поля last_lat/last_lng закрыты column-level REVOKE.",
+      "reviewed": "2026-07-30"
+    }
+  ]
+}

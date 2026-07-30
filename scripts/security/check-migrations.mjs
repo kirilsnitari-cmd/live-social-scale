@@ -13,8 +13,17 @@
  *  6. SECURITY DEFINER функции обязаны фиксировать search_path.
  *  7. Запрещены изменения объектов системных схем и ALTER DATABASE.
  */
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+
+const ALLOWLIST_PATH = "scripts/security/allowlist.json";
+const allowlist = existsSync(ALLOWLIST_PATH)
+  ? JSON.parse(readFileSync(ALLOWLIST_PATH, "utf8"))
+  : { policies: [] };
+const isAllowed = (table, name) =>
+  (allowlist.policies ?? []).some(
+    (a) => a.table === table && a.policy.toLowerCase() === name.toLowerCase(),
+  );
 
 const MIGRATIONS_DIR = "supabase/migrations";
 const problems = [];
@@ -101,8 +110,13 @@ for (const file of files) {
       push(problems, file, "definer-search-path", `SECURITY DEFINER без SET search_path: ${firstLine(s)}`);
     }
 
-    // 7. системные схемы
-    if (/^(create|alter|drop)\s+(table|policy|function|type)\s[\s\S]{0,120}?\b(auth|storage|realtime|vault|supabase_functions)\./.test(s)) {
+    // 7. системные схемы — проверяем именно целевой объект, а не auth.uid() в теле
+    const target =
+      s.match(/^(?:create|alter|drop)\s+table\s+(?:if\s+(?:not\s+)?exists\s+)?([a-z0-9_."]+)/)?.[1] ??
+      s.match(/^(?:create|alter|drop)\s+(?:policy|trigger)\s[\s\S]*?\son\s+([a-z0-9_."]+)/)?.[1] ??
+      s.match(/^create\s+(?:or\s+replace\s+)?function\s+([a-z0-9_."]+)/)?.[1] ??
+      null;
+    if (target && /^(auth|storage|realtime|vault|supabase_functions)\./.test(target.replace(/"/g, ""))) {
       push(problems, file, "system-schema", `изменение системной схемы: ${firstLine(s)}`);
     }
     if (/^alter\s+database\b/.test(s)) {
@@ -121,6 +135,7 @@ for (const [table, meta] of tables) {
 
 // 4. действующие политики
 for (const p of policies.values()) {
+  if (isAllowed(p.table, p.name)) continue;
   const readCmd = /for\s+select|for\s+all/.test(p.body) || !/\bfor\s+(insert|update|delete)\b/.test(p.body);
   if (readCmd && /using\s*\(\s*true\s*\)/.test(p.body)) {
     push(problems, p.file, "permissive-policy", `${p.table} :: ${p.name} — USING (true) на чтение`);
