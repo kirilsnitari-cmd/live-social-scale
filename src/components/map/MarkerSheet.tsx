@@ -65,7 +65,13 @@ export function MarkerSheet({
                 <div className="flex items-center gap-2">
                   <DrawerTitle className="truncate text-base">{marker.title}</DrawerTitle>
                   {marker.isDemo ? <DemoBadge /> : null}
+                  {marker.pending ? (
+                    <span className="shrink-0 rounded-full border border-amber-400/40 bg-amber-400/10 px-2 py-0.5 text-[0.6rem] font-semibold text-amber-300">
+                      На модерации
+                    </span>
+                  ) : null}
                 </div>
+
                 <p className="truncate text-sm text-muted-foreground">{marker.activity}</p>
                 <p className="truncate text-xs text-muted-foreground">{marker.intention}</p>
               </div>
