@@ -18,6 +18,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedLiveRouteImport } from './routes/_authenticated/live'
+import { Route as AuthenticatedInboxRouteImport } from './routes/_authenticated/inbox'
 
 const WelcomeRoute = WelcomeRouteImport.update({
   id: '/welcome',
@@ -63,6 +64,11 @@ const AuthenticatedLiveRoute = AuthenticatedLiveRouteImport.update({
   path: '/live',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedInboxRoute = AuthenticatedInboxRouteImport.update({
+  id: '/inbox',
+  path: '/inbox',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -70,6 +76,7 @@ export interface FileRoutesByFullPath {
   '/communities': typeof CommunitiesRoute
   '/places': typeof PlacesRoute
   '/welcome': typeof WelcomeRoute
+  '/inbox': typeof AuthenticatedInboxRoute
   '/live': typeof AuthenticatedLiveRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/profile': typeof AuthenticatedProfileRoute
@@ -80,6 +87,7 @@ export interface FileRoutesByTo {
   '/communities': typeof CommunitiesRoute
   '/places': typeof PlacesRoute
   '/welcome': typeof WelcomeRoute
+  '/inbox': typeof AuthenticatedInboxRoute
   '/live': typeof AuthenticatedLiveRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/profile': typeof AuthenticatedProfileRoute
@@ -92,6 +100,7 @@ export interface FileRoutesById {
   '/communities': typeof CommunitiesRoute
   '/places': typeof PlacesRoute
   '/welcome': typeof WelcomeRoute
+  '/_authenticated/inbox': typeof AuthenticatedInboxRoute
   '/_authenticated/live': typeof AuthenticatedLiveRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
@@ -104,6 +113,7 @@ export interface FileRouteTypes {
     | '/communities'
     | '/places'
     | '/welcome'
+    | '/inbox'
     | '/live'
     | '/onboarding'
     | '/profile'
@@ -114,6 +124,7 @@ export interface FileRouteTypes {
     | '/communities'
     | '/places'
     | '/welcome'
+    | '/inbox'
     | '/live'
     | '/onboarding'
     | '/profile'
@@ -125,6 +136,7 @@ export interface FileRouteTypes {
     | '/communities'
     | '/places'
     | '/welcome'
+    | '/_authenticated/inbox'
     | '/_authenticated/live'
     | '/_authenticated/onboarding'
     | '/_authenticated/profile'
@@ -204,16 +216,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLiveRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/inbox': {
+      id: '/_authenticated/inbox'
+      path: '/inbox'
+      fullPath: '/inbox'
+      preLoaderRoute: typeof AuthenticatedInboxRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedInboxRoute: typeof AuthenticatedInboxRoute
   AuthenticatedLiveRoute: typeof AuthenticatedLiveRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedInboxRoute: AuthenticatedInboxRoute,
   AuthenticatedLiveRoute: AuthenticatedLiveRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
