@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { CalendarHeart, HeartHandshake, Map, Search, User } from "lucide-react";
+import { CalendarCheck, CalendarHeart, Map, Search, User } from "lucide-react";
 
 export type NavItem = {
   to: string;
@@ -18,7 +18,7 @@ export type NavItem = {
 export const primaryNav: NavItem[] = [
   { to: "/", label: "Карта", icon: Map, accent: "social" },
   { to: "/communities", label: "Discover", icon: Search, accent: "social" },
-  { to: "/inbox", label: "Связи", icon: HeartHandshake, accent: "live", requiresAuth: true },
+  { to: "/meetings", label: "Встречи", icon: CalendarCheck, accent: "live", requiresAuth: true },
   { to: "/profile", label: "Профиль", icon: User, accent: "live", requiresAuth: true },
 ];
 

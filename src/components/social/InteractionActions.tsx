@@ -142,7 +142,7 @@ export function InteractionActions({
     if (!connection) return;
     if (!resolution.chatUnlocked) {
       toast.info("Чат откроется после приглашения", {
-        description: "Live Social ведёт к встрече офлайн — сначала выберите активность.",
+        description: "Live Social ведёт к встрече офлайн — сначала предложите встречу.",
       });
       return;
     }
@@ -174,7 +174,7 @@ export function InteractionActions({
             onSuccess: (result) =>
               toast.success(
                 result?.status === "accepted"
-                  ? "Взаимно! Выберите активность для встречи"
+                  ? "Взаимно! Предложите встречу"
                   : id === "say_hi"
                     ? "Привет отправлен"
                     : "Запрос отправлен",
@@ -195,7 +195,7 @@ export function InteractionActions({
             onSuccess: () =>
               toast.success(
                 status === "accepted"
-                  ? "Взаимно! Выберите активность для встречи"
+                  ? "Взаимно! Предложите встречу"
                   : status === "declined"
                     ? "Запрос отклонён"
                     : "Запрос отменён",
@@ -211,7 +211,7 @@ export function InteractionActions({
           return;
         }
         onNavigateAway?.();
-        void navigate({ to: "/inbox" });
+        void navigate({ to: "/meetings" });
         return;
       case "propose_meeting":
       case "meet_again":

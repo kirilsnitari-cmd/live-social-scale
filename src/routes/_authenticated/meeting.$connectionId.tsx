@@ -54,8 +54,8 @@ function MeetingPage() {
     <div className="mx-auto w-full max-w-lg px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-24">
       <header className="glass mb-4 flex items-center gap-3 rounded-3xl px-3 py-3">
         <Link
-          to="/inbox"
-          aria-label="Назад к связям"
+          to="/meetings"
+          aria-label="Назад к встречам"
           className="grid size-9 shrink-0 place-items-center rounded-2xl text-muted-foreground"
         >
           <ArrowLeft className="size-4" aria-hidden />
@@ -125,7 +125,7 @@ function MeetingPage() {
               params={{ connectionId: connection.id }}
               className="glass flex items-center justify-center gap-2 rounded-2xl px-3 py-2.5 text-xs text-muted-foreground"
             >
-              <MessageCircle className="size-3.5" aria-hidden /> Чат для логистики встречи
+              <MessageCircle className="size-3.5" aria-hidden /> Уточнить детали — короткий чат
             </Link>
           ) : (
             <p className="flex items-center gap-2 text-[0.68rem] text-muted-foreground">

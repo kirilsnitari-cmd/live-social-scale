@@ -1,0 +1,241 @@
+/**
+ * Meetings — the only relationship surface in Live Social.
+ *
+ * The screen is ordered by distance to an in-person meeting:
+ * confirmed meetings first, then invitations awaiting an answer, then
+ * mutual his that still need an activity, then raw his. There is no
+ * conversation list and no greeting history: nothing here rewards
+ * chatting, everything pushes to the next step offline.
+ */
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { CalendarCheck, Hand, ShieldBan, Users } from "lucide-react";
+import { toast } from "sonner";
+
+import { AppShell } from "@/components/layout/AppShell";
+import { InteractionActions } from "@/components/social/InteractionActions";
+import { DemoBadge } from "@/components/dev/DemoBadge";
+
+import { Button } from "@/components/ui/button";
+import { GlassCard, Section } from "@/components/ui/section";
+import { useAuth } from "@/hooks/useAuth";
+import { parseMeetingLabel } from "@/config/meetingActivities";
+import { formatMeetingTime } from "@/lib/interaction";
+import {
+  requestKindLabel,
+  useBlockUser,
+  useInbox,
+  useRealtimeInbox,
+  useRespondRequest,
+  type Connection,
+  type ConnectionRequest,
+  type PeerProfile,
+} from "@/lib/social";
+
+export const Route = createFileRoute("/_authenticated/meetings")({
+  head: () => ({
+    meta: [
+      { title: "Встречи — Live Social" },
+      {
+        name: "description",
+        content:
+          "Подтверждённые встречи, приглашения на активности и новые приветы Live Social — путь от карты до встречи офлайн.",
+      },
+      { property: "og:title", content: "Встречи — Live Social" },
+      {
+        property: "og:description",
+        content: "Live Social доводит знакомство до встречи в реальной жизни, а не до переписки.",
+      },
+    ],
+  }),
+  component: MeetingsPage,
+});
+
+function Avatar({ peer }: { peer: PeerProfile | null }) {
+  return (
+    <span className="bg-live/15 text-live grid size-11 shrink-0 place-items-center overflow-hidden rounded-2xl text-xs font-semibold">
+      {peer?.avatar ? (
+        <img src={peer.avatar} alt="" className="size-full object-cover" />
+      ) : (
+        (peer?.display_name ?? "??").slice(0, 2).toUpperCase()
+      )}
+    </span>
+  );
+}
+
+function MeetingsPage() {
+  const { user } = useAuth();
+  useRealtimeInbox(user?.id);
+  const inbox = useInbox(user?.id);
+  const respond = useRespondRequest(user?.id);
+  const block = useBlockUser(user?.id);
+
+  const data = inbox.data;
+  const connections = data?.connections ?? [];
+
+  const upcoming = connections.filter(
+    (c) => c.meeting_status === "accepted" || c.meeting_status === "proposed",
+  );
+  const readyToPropose = connections.filter(
+    (c) => c.meeting_status === "none" || c.meeting_status === "declined",
+  );
+  const past = connections.filter((c) => c.meeting_status === "completed");
+
+  const act = (id: string, status: "accepted" | "declined" | "cancelled") =>
+    respond.mutate(
+      { id, status },
+      {
+        onSuccess: () =>
+          toast.success(
+            status === "accepted"
+              ? "Взаимно! Предложите встречу"
+              : status === "declined"
+                ? "Запрос отклонён"
+                : "Запрос отменён",
+          ),
+        onError: (error: Error) => toast.error(error.message),
+      },
+    );
+
+  const peerIdOf = (c: Connection) => (c.user_a === user?.id ? c.user_b : c.user_a);
+
+  const renderConnection = (c: Connection, showMeetingLink: boolean) => {
+    const meeting = parseMeetingLabel(c.meeting_label);
+    const when = formatMeetingTime(c.meeting_at);
+    return (
+      <GlassCard key={c.id} className="space-y-3">
+        <div className="flex items-center gap-3">
+          <Avatar peer={c.peer} />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold">
+              {c.peer?.display_name ?? "Пользователь"}
+              {c.peer?.is_demo ? <DemoBadge className="ml-1.5" /> : null}
+            </p>
+            <p className="truncate text-xs text-muted-foreground">
+              {c.meeting_status === "none"
+                ? "Готовы встретиться — предложите активность"
+                : c.meeting_status === "declined"
+                  ? "Приглашение отклонено — предложите другое"
+                  : `${meeting.activity?.emoji ?? "📍"} ${meeting.title}${when ? ` · ${when}` : ""}`}
+            </p>
+          </div>
+          {showMeetingLink ? (
+            <Link
+              to="/meeting/$connectionId"
+              params={{ connectionId: c.id }}
+              aria-label="Карточка встречи"
+              className="hover:text-live grid size-9 shrink-0 place-items-center rounded-2xl text-muted-foreground"
+            >
+              <CalendarCheck className="size-4" aria-hidden />
+            </Link>
+          ) : null}
+        </div>
+        <InteractionActions peerId={peerIdOf(c)} peerName={c.peer?.display_name} />
+      </GlassCard>
+    );
+  };
+
+  return (
+    <AppShell title="Встречи" subtitle="От привета до встречи офлайн">
+      <Section title="Ближайшие встречи">
+        {upcoming.length ? (
+          <div className="space-y-2">{upcoming.map((c) => renderConnection(c, true))}</div>
+        ) : (
+          <GlassCard>
+            <p className="text-sm text-muted-foreground">
+              Подтверждённых встреч пока нет. Взаимный привет → предложите активность → встретьтесь.
+            </p>
+          </GlassCard>
+        )}
+      </Section>
+
+      {readyToPropose.length ? (
+        <Section title="Готовы встретиться">
+          <div className="space-y-2">{readyToPropose.map((c) => renderConnection(c, false))}</div>
+        </Section>
+      ) : null}
+
+      <Section title="Новые приветы">
+        {data?.incoming.length ? (
+          <div className="space-y-2">
+            {data.incoming.map((r) => (
+              <GlassCard key={r.id} className="space-y-3">
+                <RequestHeader request={r} />
+                <div className="grid grid-cols-2 gap-2">
+                  <Button variant="live" onClick={() => act(r.id, "accepted")}>
+                    {r.kind === "hi" ? (
+                      <>
+                        <Hand className="size-4" /> Привет в ответ
+                      </>
+                    ) : (
+                      <>
+                        <Users className="size-4" /> Принять
+                      </>
+                    )}
+                  </Button>
+                  <Button variant="outline" onClick={() => act(r.id, "declined")}>
+                    Отклонить
+                  </Button>
+                </div>
+                <button
+                  type="button"
+                  className="hover:text-live inline-flex items-center gap-1 text-[0.68rem] text-muted-foreground"
+                  onClick={() =>
+                    block.mutate(r.sender_id, {
+                      onSuccess: () => toast.success("Пользователь заблокирован"),
+                    })
+                  }
+                >
+                  <ShieldBan className="size-3" aria-hidden /> Заблокировать
+                </button>
+              </GlassCard>
+            ))}
+          </div>
+        ) : (
+          <GlassCard>
+            <p className="text-sm text-muted-foreground">
+              Пока тихо. Отправьте «Привет» кому-нибудь с карты — и сразу предложите встречу.
+            </p>
+          </GlassCard>
+        )}
+      </Section>
+
+      {data?.outgoing.length ? (
+        <Section title="Ждут ответа">
+          <div className="space-y-2">
+            {data.outgoing.map((r) => (
+              <GlassCard key={r.id} className="space-y-3">
+                <RequestHeader request={r} />
+                <Button variant="outline" size="sm" onClick={() => act(r.id, "cancelled")}>
+                  Отменить
+                </Button>
+              </GlassCard>
+            ))}
+          </div>
+        </Section>
+      ) : null}
+
+      {past.length ? (
+        <Section title="Состоявшиеся встречи">
+          <div className="space-y-2">{past.map((c) => renderConnection(c, true))}</div>
+        </Section>
+      ) : null}
+    </AppShell>
+  );
+}
+
+function RequestHeader({ request }: { request: ConnectionRequest }) {
+  return (
+    <div className="flex items-center gap-3">
+      <Avatar peer={request.peer} />
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-semibold">
+          {request.peer?.display_name ?? "Пользователь"}
+          {request.peer?.is_demo ? <DemoBadge className="ml-1.5" /> : null}
+        </p>
+        <p className="truncate text-xs text-muted-foreground">
+          {request.message ?? requestKindLabel[request.kind]}
+        </p>
+      </div>
+    </div>
+  );
+}

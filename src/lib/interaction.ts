@@ -152,8 +152,11 @@ export function resolveInteraction(input: {
       state: "meeting_awaiting_peer",
       status: "Приглашение отправлено — ждём подтверждения",
       primary: A("open_meeting", "Карточка встречи", "social"),
-      secondary: A("message", "Уточнить детали", "ghost"),
-      tertiary: [A("cancel_meeting", "Отозвать приглашение", "ghost")],
+      secondary: null,
+      tertiary: [
+        A("cancel_meeting", "Отозвать приглашение", "ghost"),
+        A("message", "Уточнить детали", "ghost"),
+      ],
       chatUnlocked: true,
       meeting,
     };
@@ -210,8 +213,8 @@ export function resolveInteraction(input: {
     status:
       status === "declined"
         ? "Встреча отклонена — предложите другую активность"
-        : "🎉 Взаимный привет — выберите активность",
-    primary: A("propose_meeting", "Выбрать активность", "live"),
+        : "🎉 Взаимно — предложите встречу",
+    primary: A("propose_meeting", "Предложить встречу", "live"),
     secondary: A("view_profile", "Профиль", "social"),
     tertiary: [],
     chatUnlocked: false,

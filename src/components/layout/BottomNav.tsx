@@ -16,7 +16,7 @@ export function BottomNav() {
   const renderItem = (item: (typeof primaryNav)[number]) => {
     const active = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
     const Icon = item.icon;
-    const badge = item.to === "/inbox" ? pending : 0;
+    const badge = item.to === "/meetings" ? pending : 0;
     return (
       <li key={item.to} className="flex-1">
         <Link
