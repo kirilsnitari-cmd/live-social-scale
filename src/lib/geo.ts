@@ -25,6 +25,8 @@ export type MapMarker = {
   bio?: string | null;
   /** Profile id behind a person marker (for actions like "Say Hi"). */
   userId?: string | null;
+  /** Produced by the development simulator — always rendered with a badge. */
+  isDemo?: boolean;
 };
 
 const EARTH_RADIUS_M = 6_371_000;
