@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import mapboxgl from "mapbox-gl/esm";
+import * as mapboxgl from "mapbox-gl/esm";
 import type { GeoJSONSource, Map as MapboxMap, Marker as MapboxMarker } from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 import type { FeatureCollection, Point } from "geojson";
@@ -91,7 +91,7 @@ export default function MapCanvas({
   const loadedRef = useRef(false);
   /** Rendered HTML markers keyed by `p:<id>` or `c:<clusterId>`. */
   const renderedRef = useRef<Map<string, MapboxMarker>>(new Map());
-  const geolocateRef = useRef<mapboxgl.GeolocateControl | null>(null);
+  const geolocateRef = useRef<InstanceType<typeof mapboxgl.GeolocateControl> | null>(null);
   const dataRef = useRef<MapMarker[]>(markers);
   dataRef.current = markers;
   const selectRef = useRef(onSelect);
@@ -112,7 +112,7 @@ export default function MapCanvas({
       console.error("Mapbox public token is not configured");
       return;
     }
-    mapboxgl.accessToken = token;
+    mapboxgl.setAccessToken(token);
 
     const map = new mapboxgl.Map({
       container: containerRef.current,
