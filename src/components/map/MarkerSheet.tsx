@@ -115,6 +115,7 @@ export function MarkerSheet({
               <>
                 <InteractionActions
                   peerId={peerId}
+                  peerName={marker.title}
                   liveStatusId={marker.id}
                   onNavigateAway={() => onOpenChange(false)}
                   onReport={() => {
@@ -128,8 +129,8 @@ export function MarkerSheet({
                   }}
                 />
                 <p className="text-[0.65rem] text-muted-foreground">
-                  Точные координаты не передаются. Место встречи можно отправить в чате после
-                  взаимного согласия.
+                  Точные координаты не передаются. После взаимного привета вы выбираете активность —
+                  Live Social ведёт к встрече офлайн, а не к переписке.
                 </p>
               </>
             ) : null}
