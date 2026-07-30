@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { BadgeCheck } from "lucide-react";
 
 import { AppShell } from "@/components/layout/AppShell";
+import { DiscoverTabs } from "@/routes/events";
 import { EmptyState, GlassCard, Section } from "@/components/ui/section";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -41,6 +42,10 @@ function PlacesPage() {
 
   return (
     <AppShell title="Места" subtitle="Бизнесы и площадки рядом">
+      <div className="mt-2">
+        <DiscoverTabs active="places" />
+      </div>
+
       <Section title="Подтверждённые места" hint={places.isLoading ? "Загрузка…" : undefined}>
         <div className="grid gap-3">
           {(places.data ?? []).map((place) => (
