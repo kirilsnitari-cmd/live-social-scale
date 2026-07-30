@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Clock, Hand, MessageCircle, ShieldBan, Users } from "lucide-react";
+import { Clock, Hand, ShieldBan, Users } from "lucide-react";
 import { toast } from "sonner";
 
 import { AppShell } from "@/components/layout/AppShell";
