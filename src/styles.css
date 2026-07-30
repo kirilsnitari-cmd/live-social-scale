@@ -397,3 +397,13 @@
   color: var(--muted-foreground) !important;
 }
 
+
+/* Owner-only place awaiting moderation */
+.ls-marker--pending .ls-marker__badge {
+  border-style: dashed;
+  opacity: 0.85;
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--warning, #fbbf24) 70%, transparent);
+}
+.ls-marker--pending .ls-marker__pulse {
+  opacity: 0.15;
+}
