@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { Compass, Map, MessageCircle, Search, User } from "lucide-react";
+import { Inbox, Map, MessageCircle, Search, User } from "lucide-react";
 
 export type NavItem = {
   to: string;
