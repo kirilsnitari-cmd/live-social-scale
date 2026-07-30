@@ -2,23 +2,28 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 
 import { primaryNav, liveAction } from "@/config/navigation";
+import { useAuth } from "@/hooks/useAuth";
+import { usePendingCount } from "@/lib/social";
 import { cn } from "@/lib/utils";
 
 export function BottomNav() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const { user } = useAuth();
+  const pending = usePendingCount(user?.id);
   const left = primaryNav.slice(0, 2);
   const right = primaryNav.slice(2);
 
   const renderItem = (item: (typeof primaryNav)[number]) => {
     const active = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
     const Icon = item.icon;
+    const badge = item.to === "/inbox" ? pending : 0;
     return (
       <li key={item.to} className="flex-1">
         <Link
           to={item.to}
           aria-current={active ? "page" : undefined}
           className={cn(
-            "flex flex-col items-center gap-1 rounded-2xl px-1 py-2 text-[0.62rem] font-medium transition-all duration-300",
+            "relative flex flex-col items-center gap-1 rounded-2xl px-1 py-2 text-[0.62rem] font-medium transition-all duration-300",
             active
               ? item.accent === "live"
                 ? "bg-live/12 text-live"
@@ -26,12 +31,23 @@ export function BottomNav() {
               : "text-muted-foreground hover:text-foreground",
           )}
         >
-          <Icon className="size-5" strokeWidth={active ? 2.4 : 1.8} aria-hidden />
+          <span className="relative">
+            <Icon className="size-5" strokeWidth={active ? 2.4 : 1.8} aria-hidden />
+            {badge > 0 ? (
+              <span
+                aria-label={`Новых запросов: ${badge}`}
+                className="bg-gradient-live text-live-foreground absolute -right-2.5 -top-1.5 grid min-w-4 place-items-center rounded-full px-1 text-[0.55rem] font-bold leading-4"
+              >
+                {badge > 9 ? "9+" : badge}
+              </span>
+            ) : null}
+          </span>
           <span className="tracking-tight">{item.label}</span>
         </Link>
       </li>
     );
   };
+
 
   return (
     <nav
