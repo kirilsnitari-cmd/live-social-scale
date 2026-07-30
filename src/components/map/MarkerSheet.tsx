@@ -107,28 +107,86 @@ export function MarkerSheet({
               </div>
             ) : null}
 
-            <div className="grid grid-cols-2 gap-2">
-              <Button
-                variant="live"
-                className="w-full"
-                onClick={() =>
-                  toast.success(`Привет отправлен: ${marker.title}`, {
-                    description: "Ответ придёт в чат, как только его откроют.",
-                  })
-                }
-              >
-                <Hand className="size-4" /> Say Hi
-              </Button>
-              <Button variant="social" className="w-full">
-                <Users className="size-4" /> Присоединиться
-              </Button>
-            </div>
+            {marker.kind === "person" && peerId && peerId !== user?.id ? (
+              <>
+                {connection ? (
+                  <Button
+                    variant="social"
+                    className="w-full"
+                    onClick={() => {
+                      onOpenChange(false);
+                      void navigate({
+                        to: "/chat/$connectionId",
+                        params: { connectionId: connection.id },
+                      });
+                    }}
+                  >
+                    <MessageCircle className="size-4" /> Открыть чат
+                  </Button>
+                ) : (
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button
+                      variant="live"
+                      className="w-full"
+                      disabled={busy || outgoingPending}
+                      onClick={() => act("hi")}
+                    >
+                      <Hand className="size-4" />
+                      {incomingPending ? "Привет в ответ" : outgoingPending ? "Отправлено" : "Say Hi"}
+                    </Button>
+                    <Button
+                      variant="social"
+                      className="w-full"
+                      disabled={busy || outgoingPending}
+                      onClick={() => act("join")}
+                    >
+                      <Users className="size-4" /> Присоединиться
+                    </Button>
+                  </div>
+                )}
+                <p className="text-[0.65rem] text-muted-foreground">
+                  Точные координаты не передаются. Место встречи можно отправить в чате после
+                  взаимного согласия.
+                </p>
+              </>
+            ) : null}
 
             <div className="grid grid-cols-3 gap-2">
-              <SheetAction icon={UserPlus} label="Профиль" />
-              <SheetAction icon={Share2} label="Поделиться" />
-              <SheetAction icon={Bookmark} label="Сохранить" />
+              <SheetAction
+                icon={Share2}
+                label="Поделиться"
+                onClick={() => toast.success("Ссылка скопирована")}
+              />
+              <SheetAction
+                icon={ShieldBan}
+                label="Заблокировать"
+                disabled={!peerId}
+                onClick={() =>
+                  peerId &&
+                  block.mutate(peerId, {
+                    onSuccess: () => {
+                      toast.success("Пользователь заблокирован");
+                      onOpenChange(false);
+                    },
+                  })
+                }
+              />
+              <SheetAction
+                icon={Flag}
+                label="Пожаловаться"
+                disabled={!peerId}
+                onClick={() => {
+                  if (!peerId) return;
+                  const reason = window.prompt("Что произошло? Опишите коротко");
+                  if (!reason?.trim()) return;
+                  report.mutate(
+                    { peerId, reason },
+                    { onSuccess: () => toast.success("Жалоба отправлена") },
+                  );
+                }}
+              />
             </div>
+
           </div>
         ) : null}
       </DrawerContent>
