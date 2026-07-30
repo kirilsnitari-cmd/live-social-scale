@@ -1,5 +1,13 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { LogOut, ShieldCheck, Store, UserRound } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { EyeOff, LogOut, Pencil, ShieldCheck, Store, UserRound } from "lucide-react";
+import { toast } from "sonner";
+
+import { Switch } from "@/components/ui/switch";
+import { interestLabel } from "@/config/interests";
+import { supabase } from "@/integrations/supabase/client";
+import { resolveAvatar } from "@/lib/avatar";
 
 import { AppShell } from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
@@ -24,14 +32,41 @@ export const Route = createFileRoute("/_authenticated/profile")({
 function ProfilePage() {
   const { user, profile, roles, isBusiness, isAdmin, signOut } = useAuth();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [avatar, setAvatar] = useState<string | null>(null);
+
+  useEffect(() => {
+    void resolveAvatar(profile?.avatar_url).then(setAvatar);
+  }, [profile?.avatar_url]);
+
+  const privacy = useMutation({
+    mutationFn: async (hidden: boolean) => {
+      const { error } = await supabase
+        .from("profiles")
+        .update({ hide_from_map: hidden })
+        .eq("id", user!.id);
+      if (error) throw error;
+      return hidden;
+    },
+    onSuccess: async (hidden) => {
+      await queryClient.invalidateQueries({ queryKey: ["profile"] });
+      await queryClient.invalidateQueries({ queryKey: ["map", "markers"] });
+      toast.success(hidden ? "Вы скрыты с карты" : "Вы снова видны на карте");
+    },
+    onError: (error: Error) => toast.error(error.message),
+  });
 
   return (
     <AppShell title="Профиль" subtitle={profile?.display_name ?? user?.email ?? undefined}>
       <Section title="Аккаунт">
         <GlassCard className="space-y-4">
           <div className="flex items-center gap-3">
-            <span className="bg-gradient-live glow-live flex size-12 items-center justify-center rounded-2xl">
-              <UserRound className="size-5 text-live-foreground" aria-hidden />
+            <span className="bg-gradient-live glow-live flex size-12 items-center justify-center overflow-hidden rounded-2xl">
+              {avatar ? (
+                <img src={avatar} alt="" className="size-full object-cover" />
+              ) : (
+                <UserRound className="size-5 text-live-foreground" aria-hidden />
+              )}
             </span>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold">
@@ -58,6 +93,50 @@ function ProfilePage() {
               </span>
             ))}
           </div>
+
+          {profile?.bio ? (
+            <p className="text-sm text-muted-foreground">{profile.bio}</p>
+          ) : null}
+
+          {profile?.interests?.length ? (
+            <div className="flex flex-wrap gap-1.5">
+              {profile.interests.map((id) => (
+                <span
+                  key={id}
+                  className="glass rounded-full px-2.5 py-1 text-[0.65rem] text-muted-foreground"
+                >
+                  {interestLabel(id)}
+                </span>
+              ))}
+            </div>
+          ) : null}
+
+          <Button
+            variant="glass"
+            className="w-full"
+            onClick={() => navigate({ to: "/onboarding" })}
+          >
+            <Pencil className="size-4" /> Редактировать профиль
+          </Button>
+        </GlassCard>
+      </Section>
+
+      <Section title="Приватность">
+        <GlassCard className="space-y-3">
+          <label className="flex items-center justify-between gap-3 text-sm">
+            <span className="flex items-center gap-2">
+              <EyeOff className="size-4 text-social" aria-hidden /> Скрыть меня с карты
+            </span>
+            <Switch
+              checked={Boolean(profile?.hide_from_map)}
+              disabled={privacy.isPending}
+              onCheckedChange={(next) => privacy.mutate(next)}
+            />
+          </label>
+          <p className="text-xs text-muted-foreground">
+            Другие видят только приблизительную зону вашего чек-ина, точные координаты никогда не
+            передаются. С этим переключателем вы исчезаете с карты мгновенно.
+          </p>
         </GlassCard>
       </Section>
 
