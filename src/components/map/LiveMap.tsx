@@ -87,12 +87,24 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
 
       const avatars = await resolveAvatars((profiles.data ?? []).map((p) => p.avatar_url));
 
-      const byId = new Map<string, (typeof places.data extends null ? never : any)>();
+      type PlaceRow = {
+        id: string;
+        name: string;
+        category: string | null;
+        city: string | null;
+        lat: number | null;
+        lng: number | null;
+        status: string;
+        owner_id?: string | null;
+        pending: boolean;
+      };
+      const byId = new Map<string, PlaceRow>();
       for (const row of places.data ?? []) byId.set(row.id, { ...row, pending: false });
       for (const row of ownPlaces.data ?? [])
         byId.set(row.id, { ...row, pending: row.status !== "approved" });
 
       const mergedPlaces = [...byId.values()];
+
       // TODO(debug): temporary tracing for the place visibility flow.
       if (import.meta.env.DEV) {
         console.debug(
