@@ -341,3 +341,7 @@ function MapCanvas({
     </div>
   );
 }
+
+/** Memoised: the canvas only re-renders when its props actually change. */
+export default memo(MapCanvas);
+
