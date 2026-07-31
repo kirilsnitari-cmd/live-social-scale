@@ -16,6 +16,7 @@ import { InteractionActions } from "@/components/social/InteractionActions";
 import { DemoBadge } from "@/components/dev/DemoBadge";
 
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { GlassCard, Section } from "@/components/ui/section";
 import { useAuth } from "@/hooks/useAuth";
 import { parseMeetingLabel } from "@/config/meetingActivities";
@@ -249,8 +250,14 @@ function MeetingsPage() {
       ) : null}
 
       {past.length ? (
-        <Section title="Состоявшиеся встречи">
-          <div className="space-y-2">{past.map((c) => renderConnection(c, true))}</div>
+        <Section title="История">
+          {/* History is collapsed by default: the hub is about what happens next. */}
+          <details className="glass rounded-3xl px-4 py-3">
+            <summary className="cursor-pointer text-sm text-muted-foreground">
+              Состоявшиеся встречи ({past.length})
+            </summary>
+            <div className="mt-3 space-y-2">{past.map((c) => renderConnection(c, true))}</div>
+          </details>
         </Section>
       ) : null}
     </AppShell>
