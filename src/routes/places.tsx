@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { BadgeCheck, Clock3, Globe, Phone } from "lucide-react";
+import { BadgeCheck, Briefcase, Clock3, Globe, Phone } from "lucide-react";
 
 import { AppShell } from "@/components/layout/AppShell";
 import { EmptyState, GlassCard, Section } from "@/components/ui/section";
