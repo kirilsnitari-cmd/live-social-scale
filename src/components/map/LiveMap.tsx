@@ -108,21 +108,7 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
 
       const mergedPlaces = [...byId.values()];
 
-      // TODO(debug): temporary tracing for the place visibility flow.
-      if (import.meta.env.DEV) {
-        console.debug(
-          "[map:places]",
-          mergedPlaces.map((p) => ({
-            id: p.id,
-            owner_id: p.owner_id ?? null,
-            status: p.status,
-            lat: p.lat,
-            lng: p.lng,
-            pending: p.pending,
-            includedInMapQuery: true,
-          })),
-        );
-      }
+
 
       return {
         statuses: statuses.data ?? [],
