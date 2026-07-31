@@ -146,23 +146,47 @@ function MeetingsPage() {
 
   return (
     <AppShell title="Встречи" subtitle="От привета до встречи офлайн">
-      <Section title="Ближайшие встречи">
+      {inbox.isLoading ? (
+        <Section title="Загружаем ваши встречи">
+          <div className="space-y-2">
+            {Array.from({ length: 3 }).map((_, index) => (
+              <Skeleton key={index} className="h-28 w-full rounded-3xl" />
+            ))}
+          </div>
+        </Section>
+      ) : null}
+
+      {happeningNow.length ? (
+        <Section title="Происходит сейчас">
+          <div className="space-y-2">{happeningNow.map((c) => renderConnection(c, true))}</div>
+        </Section>
+      ) : null}
+
+      <Section title="Подтверждённые встречи">
         {upcoming.length ? (
           <div className="space-y-2">{upcoming.map((c) => renderConnection(c, true))}</div>
-        ) : (
+        ) : !inbox.isLoading ? (
           <GlassCard>
             <p className="text-sm text-muted-foreground">
               Подтверждённых встреч пока нет. Взаимный привет → предложите активность → встретьтесь.
             </p>
           </GlassCard>
-        )}
+        ) : null}
       </Section>
+
+      {awaitingAnswer.length ? (
+        <Section title="Ждут вашего ответа">
+          <div className="space-y-2">{awaitingAnswer.map((c) => renderConnection(c, true))}</div>
+        </Section>
+      ) : null}
 
       {readyToPropose.length ? (
         <Section title="Готовы встретиться">
           <div className="space-y-2">{readyToPropose.map((c) => renderConnection(c, false))}</div>
         </Section>
       ) : null}
+
+
 
       <Section title="Новые приветы">
         {data?.incoming.length ? (
