@@ -202,11 +202,14 @@ export function CreateSheet({
             >
               ← Все действия
             </button>
-            {mode === "live" ? <GoLiveForm onDone={close} /> : null}
-            {mode === "meetup" ? <GoLiveForm onDone={close} variant="meetup" /> : null}
-            {mode === "event" ? <EventForm onDone={close} /> : null}
-            {mode === "community" ? <CommunityForm onDone={close} /> : null}
-            {mode === "business" ? <BusinessForm onDone={close} /> : null}
+            <Suspense fallback={<FormFallback />}>
+              {mode === "live" ? <GoLiveForm onDone={close} /> : null}
+              {mode === "meetup" ? <GoLiveForm onDone={close} variant="meetup" /> : null}
+              {mode === "event" ? <EventForm onDone={close} /> : null}
+              {mode === "community" ? <CommunityForm onDone={close} /> : null}
+              {mode === "business" ? <BusinessForm onDone={close} /> : null}
+            </Suspense>
+
           </div>
         )}
       </SheetContent>
