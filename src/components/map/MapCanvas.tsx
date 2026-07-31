@@ -293,15 +293,20 @@ function MapCanvas({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Push data changes into the clustered source
+  // Push data changes into the clustered source — only when geometry actually
+  // changed, so unrelated UI state never rebuilds the marker layer.
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !loadedRef.current) return;
     const source = map.getSource(SOURCE_ID) as GeoJSONSource | undefined;
     if (!source) return;
+    const signature = markers.map((m) => `${m.id}:${m.lat.toFixed(5)}:${m.lng.toFixed(5)}`).join("|");
+    if (signature === signatureRef.current) return;
+    signatureRef.current = signature;
     source.setData(toCollection(markers));
     syncRef.current();
   }, [markers]);
+
 
   // Selection highlight
   useEffect(() => {
