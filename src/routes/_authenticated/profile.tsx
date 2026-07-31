@@ -242,8 +242,9 @@ function ProfilePage() {
           className="w-full"
           onClick={async () => {
             await signOut();
-            navigate({ to: "/auth" });
+            navigate({ to: "/auth", replace: true });
           }}
+
         >
           <LogOut className="size-4" /> Выйти
         </Button>
