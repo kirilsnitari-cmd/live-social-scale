@@ -22,7 +22,6 @@ export function BottomNav() {
   const left = primaryNav.slice(0, 2);
   const right = primaryNav.slice(2);
 
-
   const renderItem = (item: (typeof primaryNav)[number]) => {
     const active = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
     const Icon = item.icon;
@@ -98,5 +97,4 @@ export function BottomNav() {
       />
     </>
   );
-
 }

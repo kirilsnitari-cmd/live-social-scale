@@ -54,7 +54,10 @@ export function PlaceDetails({ placeId }: { placeId: string }) {
       {chips.length ? (
         <div className="flex flex-wrap gap-2 text-[0.7rem] text-muted-foreground">
           {chips.map(({ icon: Icon, value }) => (
-            <span key={value} className="glass inline-flex items-center gap-1.5 rounded-full px-3 py-1">
+            <span
+              key={value}
+              className="glass inline-flex items-center gap-1.5 rounded-full px-3 py-1"
+            >
               <Icon className="size-3.5 text-social" aria-hidden />
               <span className="max-w-[12rem] truncate">{value}</span>
             </span>

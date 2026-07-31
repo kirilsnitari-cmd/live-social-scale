@@ -35,7 +35,6 @@ import {
   type PeerProfile,
 } from "@/lib/social";
 
-
 export const Route = createFileRoute("/_authenticated/meetings")({
   head: () => ({
     meta: [
@@ -59,7 +58,13 @@ function Avatar({ peer }: { peer: PeerProfile | null }) {
   return (
     <span className="bg-live/15 text-live grid size-11 shrink-0 place-items-center overflow-hidden rounded-2xl text-xs font-semibold">
       {peer?.avatar ? (
-        <img loading="lazy" decoding="async" src={peer.avatar} alt="" className="size-full object-cover" />
+        <img
+          loading="lazy"
+          decoding="async"
+          src={peer.avatar}
+          alt=""
+          className="size-full object-cover"
+        />
       ) : (
         (peer?.display_name ?? "??").slice(0, 2).toUpperCase()
       )}
@@ -107,9 +112,6 @@ function MeetingsPage() {
     const state = eventState(event);
     return state === "finished" || state === "cancelled";
   });
-
-
-
 
   const act = (id: string, status: "accepted" | "declined" | "cancelled") =>
     respond.mutate(
@@ -224,14 +226,11 @@ function MeetingsPage() {
         </Section>
       ) : null}
 
-
       {readyToPropose.length ? (
         <Section title="Готовы встретиться">
           <div className="space-y-2">{readyToPropose.map((c) => renderConnection(c, false))}</div>
         </Section>
       ) : null}
-
-
 
       <Section title="Новые приветы">
         {data?.incoming.length ? (
@@ -309,7 +308,6 @@ function MeetingsPage() {
           </details>
         </Section>
       ) : null}
-
     </AppShell>
   );
 }

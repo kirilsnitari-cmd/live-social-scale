@@ -107,12 +107,9 @@
 
   /* Expressive system */
   --gradient-live: linear-gradient(135deg, var(--live), var(--social));
-  --gradient-surface: linear-gradient(
-    160deg,
-    oklch(1 0 0 / 7%),
-    oklch(1 0 0 / 1.5%)
-  );
-  --gradient-aurora: radial-gradient(
+  --gradient-surface: linear-gradient(160deg, oklch(1 0 0 / 7%), oklch(1 0 0 / 1.5%));
+  --gradient-aurora:
+    radial-gradient(
       60% 45% at 15% 0%,
       color-mix(in oklab, var(--live) 30%, transparent),
       transparent 70%
@@ -221,7 +218,6 @@
 .mapboxgl-ctrl-bottom-left {
   margin-bottom: 5.5rem;
 }
-
 
 .ls-marker {
   position: relative;
@@ -396,7 +392,6 @@
 .mapboxgl-ctrl-attrib a {
   color: var(--muted-foreground) !important;
 }
-
 
 /* Owner-only place awaiting moderation */
 .ls-marker--pending .ls-marker__badge {

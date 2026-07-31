@@ -1,1088 +1,1070 @@
-export type Json =
-  | string
-  | number
-  | boolean
-  | null
-  | { [key: string]: Json | undefined }
-  | Json[]
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
-  }
+    PostgrestVersion: "14.5";
+  };
   public: {
     Tables: {
       blocks: {
         Row: {
-          blocked_id: string
-          blocker_id: string
-          created_at: string
-          id: string
-        }
+          blocked_id: string;
+          blocker_id: string;
+          created_at: string;
+          id: string;
+        };
         Insert: {
-          blocked_id: string
-          blocker_id: string
-          created_at?: string
-          id?: string
-        }
+          blocked_id: string;
+          blocker_id: string;
+          created_at?: string;
+          id?: string;
+        };
         Update: {
-          blocked_id?: string
-          blocker_id?: string
-          created_at?: string
-          id?: string
-        }
-        Relationships: []
-      }
+          blocked_id?: string;
+          blocker_id?: string;
+          created_at?: string;
+          id?: string;
+        };
+        Relationships: [];
+      };
       communities: {
         Row: {
-          category: string | null
-          city: string | null
-          cover_url: string | null
-          created_at: string
-          description: string | null
-          id: string
-          lat: number | null
-          lng: number | null
-          member_count: number
-          name: string
-          owner_id: string
-          slug: string | null
-          updated_at: string
-          visibility: Database["public"]["Enums"]["community_visibility"]
-        }
+          category: string | null;
+          city: string | null;
+          cover_url: string | null;
+          created_at: string;
+          description: string | null;
+          id: string;
+          lat: number | null;
+          lng: number | null;
+          member_count: number;
+          name: string;
+          owner_id: string;
+          slug: string | null;
+          updated_at: string;
+          visibility: Database["public"]["Enums"]["community_visibility"];
+        };
         Insert: {
-          category?: string | null
-          city?: string | null
-          cover_url?: string | null
-          created_at?: string
-          description?: string | null
-          id?: string
-          lat?: number | null
-          lng?: number | null
-          member_count?: number
-          name: string
-          owner_id: string
-          slug?: string | null
-          updated_at?: string
-          visibility?: Database["public"]["Enums"]["community_visibility"]
-        }
+          category?: string | null;
+          city?: string | null;
+          cover_url?: string | null;
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          lat?: number | null;
+          lng?: number | null;
+          member_count?: number;
+          name: string;
+          owner_id: string;
+          slug?: string | null;
+          updated_at?: string;
+          visibility?: Database["public"]["Enums"]["community_visibility"];
+        };
         Update: {
-          category?: string | null
-          city?: string | null
-          cover_url?: string | null
-          created_at?: string
-          description?: string | null
-          id?: string
-          lat?: number | null
-          lng?: number | null
-          member_count?: number
-          name?: string
-          owner_id?: string
-          slug?: string | null
-          updated_at?: string
-          visibility?: Database["public"]["Enums"]["community_visibility"]
-        }
-        Relationships: []
-      }
+          category?: string | null;
+          city?: string | null;
+          cover_url?: string | null;
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          lat?: number | null;
+          lng?: number | null;
+          member_count?: number;
+          name?: string;
+          owner_id?: string;
+          slug?: string | null;
+          updated_at?: string;
+          visibility?: Database["public"]["Enums"]["community_visibility"];
+        };
+        Relationships: [];
+      };
       community_members: {
         Row: {
-          community_id: string
-          created_at: string
-          id: string
-          role: string
-          status: string
-          user_id: string
-        }
+          community_id: string;
+          created_at: string;
+          id: string;
+          role: string;
+          status: string;
+          user_id: string;
+        };
         Insert: {
-          community_id: string
-          created_at?: string
-          id?: string
-          role?: string
-          status?: string
-          user_id: string
-        }
+          community_id: string;
+          created_at?: string;
+          id?: string;
+          role?: string;
+          status?: string;
+          user_id: string;
+        };
         Update: {
-          community_id?: string
-          created_at?: string
-          id?: string
-          role?: string
-          status?: string
-          user_id?: string
-        }
+          community_id?: string;
+          created_at?: string;
+          id?: string;
+          role?: string;
+          status?: string;
+          user_id?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "community_members_community_id_fkey"
-            columns: ["community_id"]
-            isOneToOne: false
-            referencedRelation: "communities"
-            referencedColumns: ["id"]
+            foreignKeyName: "community_members_community_id_fkey";
+            columns: ["community_id"];
+            isOneToOne: false;
+            referencedRelation: "communities";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       connection_requests: {
         Row: {
-          created_at: string
-          expires_at: string
-          id: string
-          is_demo: boolean
-          kind: Database["public"]["Enums"]["request_kind"]
-          live_status_id: string | null
-          message: string | null
-          recipient_id: string
-          responded_at: string | null
-          sender_id: string
-          status: Database["public"]["Enums"]["request_status"]
-          updated_at: string
-        }
+          created_at: string;
+          expires_at: string;
+          id: string;
+          is_demo: boolean;
+          kind: Database["public"]["Enums"]["request_kind"];
+          live_status_id: string | null;
+          message: string | null;
+          recipient_id: string;
+          responded_at: string | null;
+          sender_id: string;
+          status: Database["public"]["Enums"]["request_status"];
+          updated_at: string;
+        };
         Insert: {
-          created_at?: string
-          expires_at?: string
-          id?: string
-          is_demo?: boolean
-          kind?: Database["public"]["Enums"]["request_kind"]
-          live_status_id?: string | null
-          message?: string | null
-          recipient_id: string
-          responded_at?: string | null
-          sender_id: string
-          status?: Database["public"]["Enums"]["request_status"]
-          updated_at?: string
-        }
+          created_at?: string;
+          expires_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          kind?: Database["public"]["Enums"]["request_kind"];
+          live_status_id?: string | null;
+          message?: string | null;
+          recipient_id: string;
+          responded_at?: string | null;
+          sender_id: string;
+          status?: Database["public"]["Enums"]["request_status"];
+          updated_at?: string;
+        };
         Update: {
-          created_at?: string
-          expires_at?: string
-          id?: string
-          is_demo?: boolean
-          kind?: Database["public"]["Enums"]["request_kind"]
-          live_status_id?: string | null
-          message?: string | null
-          recipient_id?: string
-          responded_at?: string | null
-          sender_id?: string
-          status?: Database["public"]["Enums"]["request_status"]
-          updated_at?: string
-        }
+          created_at?: string;
+          expires_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          kind?: Database["public"]["Enums"]["request_kind"];
+          live_status_id?: string | null;
+          message?: string | null;
+          recipient_id?: string;
+          responded_at?: string | null;
+          sender_id?: string;
+          status?: Database["public"]["Enums"]["request_status"];
+          updated_at?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "connection_requests_live_status_id_fkey"
-            columns: ["live_status_id"]
-            isOneToOne: false
-            referencedRelation: "live_statuses"
-            referencedColumns: ["id"]
+            foreignKeyName: "connection_requests_live_status_id_fkey";
+            columns: ["live_status_id"];
+            isOneToOne: false;
+            referencedRelation: "live_statuses";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       connections: {
         Row: {
-          created_at: string
-          id: string
-          is_demo: boolean
-          is_permanent: boolean
-          last_message_at: string | null
-          meeting_at: string | null
-          meeting_label: string | null
-          meeting_lat: number | null
-          meeting_lng: number | null
-          meeting_proposed_by: string | null
-          meeting_responded_at: string | null
-          meeting_shared_by: string | null
-          meeting_status: Database["public"]["Enums"]["meeting_status"]
-          meetings_completed: number
-          updated_at: string
-          user_a: string
-          user_b: string
-        }
+          created_at: string;
+          id: string;
+          is_demo: boolean;
+          is_permanent: boolean;
+          last_message_at: string | null;
+          meeting_at: string | null;
+          meeting_label: string | null;
+          meeting_lat: number | null;
+          meeting_lng: number | null;
+          meeting_proposed_by: string | null;
+          meeting_responded_at: string | null;
+          meeting_shared_by: string | null;
+          meeting_status: Database["public"]["Enums"]["meeting_status"];
+          meetings_completed: number;
+          updated_at: string;
+          user_a: string;
+          user_b: string;
+        };
         Insert: {
-          created_at?: string
-          id?: string
-          is_demo?: boolean
-          is_permanent?: boolean
-          last_message_at?: string | null
-          meeting_at?: string | null
-          meeting_label?: string | null
-          meeting_lat?: number | null
-          meeting_lng?: number | null
-          meeting_proposed_by?: string | null
-          meeting_responded_at?: string | null
-          meeting_shared_by?: string | null
-          meeting_status?: Database["public"]["Enums"]["meeting_status"]
-          meetings_completed?: number
-          updated_at?: string
-          user_a: string
-          user_b: string
-        }
+          created_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          is_permanent?: boolean;
+          last_message_at?: string | null;
+          meeting_at?: string | null;
+          meeting_label?: string | null;
+          meeting_lat?: number | null;
+          meeting_lng?: number | null;
+          meeting_proposed_by?: string | null;
+          meeting_responded_at?: string | null;
+          meeting_shared_by?: string | null;
+          meeting_status?: Database["public"]["Enums"]["meeting_status"];
+          meetings_completed?: number;
+          updated_at?: string;
+          user_a: string;
+          user_b: string;
+        };
         Update: {
-          created_at?: string
-          id?: string
-          is_demo?: boolean
-          is_permanent?: boolean
-          last_message_at?: string | null
-          meeting_at?: string | null
-          meeting_label?: string | null
-          meeting_lat?: number | null
-          meeting_lng?: number | null
-          meeting_proposed_by?: string | null
-          meeting_responded_at?: string | null
-          meeting_shared_by?: string | null
-          meeting_status?: Database["public"]["Enums"]["meeting_status"]
-          meetings_completed?: number
-          updated_at?: string
-          user_a?: string
-          user_b?: string
-        }
-        Relationships: []
-      }
+          created_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          is_permanent?: boolean;
+          last_message_at?: string | null;
+          meeting_at?: string | null;
+          meeting_label?: string | null;
+          meeting_lat?: number | null;
+          meeting_lng?: number | null;
+          meeting_proposed_by?: string | null;
+          meeting_responded_at?: string | null;
+          meeting_shared_by?: string | null;
+          meeting_status?: Database["public"]["Enums"]["meeting_status"];
+          meetings_completed?: number;
+          updated_at?: string;
+          user_a?: string;
+          user_b?: string;
+        };
+        Relationships: [];
+      };
       demo_events: {
         Row: {
-          action: string
-          actor: string
-          actor_id: string | null
-          created_at: string
-          id: string
-          next_state: string | null
-          owner_id: string
-          prev_state: string | null
-          record: string | null
-          target_id: string | null
-        }
+          action: string;
+          actor: string;
+          actor_id: string | null;
+          created_at: string;
+          id: string;
+          next_state: string | null;
+          owner_id: string;
+          prev_state: string | null;
+          record: string | null;
+          target_id: string | null;
+        };
         Insert: {
-          action: string
-          actor: string
-          actor_id?: string | null
-          created_at?: string
-          id?: string
-          next_state?: string | null
-          owner_id: string
-          prev_state?: string | null
-          record?: string | null
-          target_id?: string | null
-        }
+          action: string;
+          actor: string;
+          actor_id?: string | null;
+          created_at?: string;
+          id?: string;
+          next_state?: string | null;
+          owner_id: string;
+          prev_state?: string | null;
+          record?: string | null;
+          target_id?: string | null;
+        };
         Update: {
-          action?: string
-          actor?: string
-          actor_id?: string | null
-          created_at?: string
-          id?: string
-          next_state?: string | null
-          owner_id?: string
-          prev_state?: string | null
-          record?: string | null
-          target_id?: string | null
-        }
-        Relationships: []
-      }
+          action?: string;
+          actor?: string;
+          actor_id?: string | null;
+          created_at?: string;
+          id?: string;
+          next_state?: string | null;
+          owner_id?: string;
+          prev_state?: string | null;
+          record?: string | null;
+          target_id?: string | null;
+        };
+        Relationships: [];
+      };
       demo_personas: {
         Row: {
-          activity: string
-          activity_label: string
-          avatar_url: string
-          behavior: string
-          bio: string
-          created_at: string
-          display_name: string
-          duration_min: number
-          id: string
-          intention: string
-          interests: string[]
-          lat: number
-          lng: number
-          reply: string
-          scenario: string
-          sort: number
-        }
+          activity: string;
+          activity_label: string;
+          avatar_url: string;
+          behavior: string;
+          bio: string;
+          created_at: string;
+          display_name: string;
+          duration_min: number;
+          id: string;
+          intention: string;
+          interests: string[];
+          lat: number;
+          lng: number;
+          reply: string;
+          scenario: string;
+          sort: number;
+        };
         Insert: {
-          activity: string
-          activity_label: string
-          avatar_url: string
-          behavior: string
-          bio: string
-          created_at?: string
-          display_name: string
-          duration_min: number
-          id: string
-          intention: string
-          interests?: string[]
-          lat: number
-          lng: number
-          reply: string
-          scenario: string
-          sort: number
-        }
+          activity: string;
+          activity_label: string;
+          avatar_url: string;
+          behavior: string;
+          bio: string;
+          created_at?: string;
+          display_name: string;
+          duration_min: number;
+          id: string;
+          intention: string;
+          interests?: string[];
+          lat: number;
+          lng: number;
+          reply: string;
+          scenario: string;
+          sort: number;
+        };
         Update: {
-          activity?: string
-          activity_label?: string
-          avatar_url?: string
-          behavior?: string
-          bio?: string
-          created_at?: string
-          display_name?: string
-          duration_min?: number
-          id?: string
-          intention?: string
-          interests?: string[]
-          lat?: number
-          lng?: number
-          reply?: string
-          scenario?: string
-          sort?: number
-        }
-        Relationships: []
-      }
+          activity?: string;
+          activity_label?: string;
+          avatar_url?: string;
+          behavior?: string;
+          bio?: string;
+          created_at?: string;
+          display_name?: string;
+          duration_min?: number;
+          id?: string;
+          intention?: string;
+          interests?: string[];
+          lat?: number;
+          lng?: number;
+          reply?: string;
+          scenario?: string;
+          sort?: number;
+        };
+        Relationships: [];
+      };
       demo_sim: {
         Row: {
-          city_mode: string
-          created_at: string
-          enabled: boolean
-          updated_at: string
-          user_id: string
-        }
+          city_mode: string;
+          created_at: string;
+          enabled: boolean;
+          updated_at: string;
+          user_id: string;
+        };
         Insert: {
-          city_mode?: string
-          created_at?: string
-          enabled?: boolean
-          updated_at?: string
-          user_id: string
-        }
+          city_mode?: string;
+          created_at?: string;
+          enabled?: boolean;
+          updated_at?: string;
+          user_id: string;
+        };
         Update: {
-          city_mode?: string
-          created_at?: string
-          enabled?: boolean
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
+          city_mode?: string;
+          created_at?: string;
+          enabled?: boolean;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       event_participants: {
         Row: {
-          created_at: string
-          event_id: string
-          id: string
-          status: string
-          user_id: string
-        }
+          created_at: string;
+          event_id: string;
+          id: string;
+          status: string;
+          user_id: string;
+        };
         Insert: {
-          created_at?: string
-          event_id: string
-          id?: string
-          status?: string
-          user_id: string
-        }
+          created_at?: string;
+          event_id: string;
+          id?: string;
+          status?: string;
+          user_id: string;
+        };
         Update: {
-          created_at?: string
-          event_id?: string
-          id?: string
-          status?: string
-          user_id?: string
-        }
+          created_at?: string;
+          event_id?: string;
+          id?: string;
+          status?: string;
+          user_id?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "event_participants_event_id_fkey"
-            columns: ["event_id"]
-            isOneToOne: false
-            referencedRelation: "events"
-            referencedColumns: ["id"]
+            foreignKeyName: "event_participants_event_id_fkey";
+            columns: ["event_id"];
+            isOneToOne: false;
+            referencedRelation: "events";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       events: {
         Row: {
-          capacity: number | null
-          city: string | null
-          created_at: string
-          description: string | null
-          host_id: string
-          id: string
-          lat: number | null
-          lng: number | null
-          name: string
-          place: string
-          starts_at: string
-          status: Database["public"]["Enums"]["event_status"]
-          updated_at: string
-          visibility: Database["public"]["Enums"]["event_visibility"]
-        }
+          capacity: number | null;
+          city: string | null;
+          created_at: string;
+          description: string | null;
+          host_id: string;
+          id: string;
+          lat: number | null;
+          lng: number | null;
+          name: string;
+          place: string;
+          starts_at: string;
+          status: Database["public"]["Enums"]["event_status"];
+          updated_at: string;
+          visibility: Database["public"]["Enums"]["event_visibility"];
+        };
         Insert: {
-          capacity?: number | null
-          city?: string | null
-          created_at?: string
-          description?: string | null
-          host_id: string
-          id?: string
-          lat?: number | null
-          lng?: number | null
-          name: string
-          place: string
-          starts_at: string
-          status?: Database["public"]["Enums"]["event_status"]
-          updated_at?: string
-          visibility?: Database["public"]["Enums"]["event_visibility"]
-        }
+          capacity?: number | null;
+          city?: string | null;
+          created_at?: string;
+          description?: string | null;
+          host_id: string;
+          id?: string;
+          lat?: number | null;
+          lng?: number | null;
+          name: string;
+          place: string;
+          starts_at: string;
+          status?: Database["public"]["Enums"]["event_status"];
+          updated_at?: string;
+          visibility?: Database["public"]["Enums"]["event_visibility"];
+        };
         Update: {
-          capacity?: number | null
-          city?: string | null
-          created_at?: string
-          description?: string | null
-          host_id?: string
-          id?: string
-          lat?: number | null
-          lng?: number | null
-          name?: string
-          place?: string
-          starts_at?: string
-          status?: Database["public"]["Enums"]["event_status"]
-          updated_at?: string
-          visibility?: Database["public"]["Enums"]["event_visibility"]
-        }
-        Relationships: []
-      }
+          capacity?: number | null;
+          city?: string | null;
+          created_at?: string;
+          description?: string | null;
+          host_id?: string;
+          id?: string;
+          lat?: number | null;
+          lng?: number | null;
+          name?: string;
+          place?: string;
+          starts_at?: string;
+          status?: Database["public"]["Enums"]["event_status"];
+          updated_at?: string;
+          visibility?: Database["public"]["Enums"]["event_visibility"];
+        };
+        Relationships: [];
+      };
       live_statuses: {
         Row: {
-          approx_lat: number | null
-          approx_lng: number | null
-          category: string | null
-          community_id: string | null
-          created_at: string
-          expires_at: string
-          id: string
-          intention: string
-          is_demo: boolean
-          lat: number | null
-          lng: number | null
-          place_id: string | null
-          radius_m: number
-          updated_at: string
-          user_id: string
-        }
+          approx_lat: number | null;
+          approx_lng: number | null;
+          category: string | null;
+          community_id: string | null;
+          created_at: string;
+          expires_at: string;
+          id: string;
+          intention: string;
+          is_demo: boolean;
+          lat: number | null;
+          lng: number | null;
+          place_id: string | null;
+          radius_m: number;
+          updated_at: string;
+          user_id: string;
+        };
         Insert: {
-          approx_lat?: number | null
-          approx_lng?: number | null
-          category?: string | null
-          community_id?: string | null
-          created_at?: string
-          expires_at?: string
-          id?: string
-          intention: string
-          is_demo?: boolean
-          lat?: number | null
-          lng?: number | null
-          place_id?: string | null
-          radius_m?: number
-          updated_at?: string
-          user_id: string
-        }
+          approx_lat?: number | null;
+          approx_lng?: number | null;
+          category?: string | null;
+          community_id?: string | null;
+          created_at?: string;
+          expires_at?: string;
+          id?: string;
+          intention: string;
+          is_demo?: boolean;
+          lat?: number | null;
+          lng?: number | null;
+          place_id?: string | null;
+          radius_m?: number;
+          updated_at?: string;
+          user_id: string;
+        };
         Update: {
-          approx_lat?: number | null
-          approx_lng?: number | null
-          category?: string | null
-          community_id?: string | null
-          created_at?: string
-          expires_at?: string
-          id?: string
-          intention?: string
-          is_demo?: boolean
-          lat?: number | null
-          lng?: number | null
-          place_id?: string | null
-          radius_m?: number
-          updated_at?: string
-          user_id?: string
-        }
+          approx_lat?: number | null;
+          approx_lng?: number | null;
+          category?: string | null;
+          community_id?: string | null;
+          created_at?: string;
+          expires_at?: string;
+          id?: string;
+          intention?: string;
+          is_demo?: boolean;
+          lat?: number | null;
+          lng?: number | null;
+          place_id?: string | null;
+          radius_m?: number;
+          updated_at?: string;
+          user_id?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "live_statuses_community_id_fkey"
-            columns: ["community_id"]
-            isOneToOne: false
-            referencedRelation: "communities"
-            referencedColumns: ["id"]
+            foreignKeyName: "live_statuses_community_id_fkey";
+            columns: ["community_id"];
+            isOneToOne: false;
+            referencedRelation: "communities";
+            referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "live_statuses_place_id_fkey"
-            columns: ["place_id"]
-            isOneToOne: false
-            referencedRelation: "places"
-            referencedColumns: ["id"]
+            foreignKeyName: "live_statuses_place_id_fkey";
+            columns: ["place_id"];
+            isOneToOne: false;
+            referencedRelation: "places";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       messages: {
         Row: {
-          body: string
-          connection_id: string
-          created_at: string
-          id: string
-          is_demo: boolean
-          read_at: string | null
-          sender_id: string
-        }
+          body: string;
+          connection_id: string;
+          created_at: string;
+          id: string;
+          is_demo: boolean;
+          read_at: string | null;
+          sender_id: string;
+        };
         Insert: {
-          body: string
-          connection_id: string
-          created_at?: string
-          id?: string
-          is_demo?: boolean
-          read_at?: string | null
-          sender_id: string
-        }
+          body: string;
+          connection_id: string;
+          created_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          read_at?: string | null;
+          sender_id: string;
+        };
         Update: {
-          body?: string
-          connection_id?: string
-          created_at?: string
-          id?: string
-          is_demo?: boolean
-          read_at?: string | null
-          sender_id?: string
-        }
+          body?: string;
+          connection_id?: string;
+          created_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          read_at?: string | null;
+          sender_id?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "messages_connection_id_fkey"
-            columns: ["connection_id"]
-            isOneToOne: false
-            referencedRelation: "connections"
-            referencedColumns: ["id"]
+            foreignKeyName: "messages_connection_id_fkey";
+            columns: ["connection_id"];
+            isOneToOne: false;
+            referencedRelation: "connections";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       offers: {
         Row: {
-          created_at: string
-          description: string | null
-          id: string
-          kind: Database["public"]["Enums"]["offer_kind"]
-          owner_id: string
-          place_id: string
-          title: string
-          updated_at: string
-          valid_until: string | null
-        }
+          created_at: string;
+          description: string | null;
+          id: string;
+          kind: Database["public"]["Enums"]["offer_kind"];
+          owner_id: string;
+          place_id: string;
+          title: string;
+          updated_at: string;
+          valid_until: string | null;
+        };
         Insert: {
-          created_at?: string
-          description?: string | null
-          id?: string
-          kind?: Database["public"]["Enums"]["offer_kind"]
-          owner_id: string
-          place_id: string
-          title: string
-          updated_at?: string
-          valid_until?: string | null
-        }
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          kind?: Database["public"]["Enums"]["offer_kind"];
+          owner_id: string;
+          place_id: string;
+          title: string;
+          updated_at?: string;
+          valid_until?: string | null;
+        };
         Update: {
-          created_at?: string
-          description?: string | null
-          id?: string
-          kind?: Database["public"]["Enums"]["offer_kind"]
-          owner_id?: string
-          place_id?: string
-          title?: string
-          updated_at?: string
-          valid_until?: string | null
-        }
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          kind?: Database["public"]["Enums"]["offer_kind"];
+          owner_id?: string;
+          place_id?: string;
+          title?: string;
+          updated_at?: string;
+          valid_until?: string | null;
+        };
         Relationships: [
           {
-            foreignKeyName: "offers_place_id_fkey"
-            columns: ["place_id"]
-            isOneToOne: false
-            referencedRelation: "places"
-            referencedColumns: ["id"]
+            foreignKeyName: "offers_place_id_fkey";
+            columns: ["place_id"];
+            isOneToOne: false;
+            referencedRelation: "places";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       places: {
         Row: {
-          address: string | null
-          category: string | null
-          city: string | null
-          cover_url: string | null
-          created_at: string
-          description: string | null
-          id: string
-          is_demo: boolean
-          is_verified: boolean
-          lat: number | null
-          lng: number | null
-          name: string
-          opening_hours: string | null
-          owner_id: string
-          phone: string | null
-          photos: string[]
-          review_note: string | null
-          reviewed_at: string | null
-          status: Database["public"]["Enums"]["place_status"]
-          updated_at: string
-          website: string | null
-        }
+          address: string | null;
+          category: string | null;
+          city: string | null;
+          cover_url: string | null;
+          created_at: string;
+          description: string | null;
+          id: string;
+          is_demo: boolean;
+          is_verified: boolean;
+          lat: number | null;
+          lng: number | null;
+          name: string;
+          opening_hours: string | null;
+          owner_id: string;
+          phone: string | null;
+          photos: string[];
+          review_note: string | null;
+          reviewed_at: string | null;
+          status: Database["public"]["Enums"]["place_status"];
+          updated_at: string;
+          website: string | null;
+        };
         Insert: {
-          address?: string | null
-          category?: string | null
-          city?: string | null
-          cover_url?: string | null
-          created_at?: string
-          description?: string | null
-          id?: string
-          is_demo?: boolean
-          is_verified?: boolean
-          lat?: number | null
-          lng?: number | null
-          name: string
-          opening_hours?: string | null
-          owner_id?: string
-          phone?: string | null
-          photos?: string[]
-          review_note?: string | null
-          reviewed_at?: string | null
-          status?: Database["public"]["Enums"]["place_status"]
-          updated_at?: string
-          website?: string | null
-        }
+          address?: string | null;
+          category?: string | null;
+          city?: string | null;
+          cover_url?: string | null;
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          is_demo?: boolean;
+          is_verified?: boolean;
+          lat?: number | null;
+          lng?: number | null;
+          name: string;
+          opening_hours?: string | null;
+          owner_id?: string;
+          phone?: string | null;
+          photos?: string[];
+          review_note?: string | null;
+          reviewed_at?: string | null;
+          status?: Database["public"]["Enums"]["place_status"];
+          updated_at?: string;
+          website?: string | null;
+        };
         Update: {
-          address?: string | null
-          category?: string | null
-          city?: string | null
-          cover_url?: string | null
-          created_at?: string
-          description?: string | null
-          id?: string
-          is_demo?: boolean
-          is_verified?: boolean
-          lat?: number | null
-          lng?: number | null
-          name?: string
-          opening_hours?: string | null
-          owner_id?: string
-          phone?: string | null
-          photos?: string[]
-          review_note?: string | null
-          reviewed_at?: string | null
-          status?: Database["public"]["Enums"]["place_status"]
-          updated_at?: string
-          website?: string | null
-        }
-        Relationships: []
-      }
+          address?: string | null;
+          category?: string | null;
+          city?: string | null;
+          cover_url?: string | null;
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          is_demo?: boolean;
+          is_verified?: boolean;
+          lat?: number | null;
+          lng?: number | null;
+          name?: string;
+          opening_hours?: string | null;
+          owner_id?: string;
+          phone?: string | null;
+          photos?: string[];
+          review_note?: string | null;
+          reviewed_at?: string | null;
+          status?: Database["public"]["Enums"]["place_status"];
+          updated_at?: string;
+          website?: string | null;
+        };
+        Relationships: [];
+      };
       profiles: {
         Row: {
-          account_type: Database["public"]["Enums"]["account_type"]
-          avatar_url: string | null
-          bio: string | null
-          city: string | null
-          created_at: string
-          display_name: string | null
-          hide_from_map: boolean
-          id: string
-          interests: string[]
-          is_demo: boolean
-          last_lat: number | null
-          last_lng: number | null
-          onboarding_completed: boolean
-          updated_at: string
-          username: string | null
-        }
+          account_type: Database["public"]["Enums"]["account_type"];
+          avatar_url: string | null;
+          bio: string | null;
+          city: string | null;
+          created_at: string;
+          display_name: string | null;
+          hide_from_map: boolean;
+          id: string;
+          interests: string[];
+          is_demo: boolean;
+          last_lat: number | null;
+          last_lng: number | null;
+          onboarding_completed: boolean;
+          updated_at: string;
+          username: string | null;
+        };
         Insert: {
-          account_type?: Database["public"]["Enums"]["account_type"]
-          avatar_url?: string | null
-          bio?: string | null
-          city?: string | null
-          created_at?: string
-          display_name?: string | null
-          hide_from_map?: boolean
-          id: string
-          interests?: string[]
-          is_demo?: boolean
-          last_lat?: number | null
-          last_lng?: number | null
-          onboarding_completed?: boolean
-          updated_at?: string
-          username?: string | null
-        }
+          account_type?: Database["public"]["Enums"]["account_type"];
+          avatar_url?: string | null;
+          bio?: string | null;
+          city?: string | null;
+          created_at?: string;
+          display_name?: string | null;
+          hide_from_map?: boolean;
+          id: string;
+          interests?: string[];
+          is_demo?: boolean;
+          last_lat?: number | null;
+          last_lng?: number | null;
+          onboarding_completed?: boolean;
+          updated_at?: string;
+          username?: string | null;
+        };
         Update: {
-          account_type?: Database["public"]["Enums"]["account_type"]
-          avatar_url?: string | null
-          bio?: string | null
-          city?: string | null
-          created_at?: string
-          display_name?: string | null
-          hide_from_map?: boolean
-          id?: string
-          interests?: string[]
-          is_demo?: boolean
-          last_lat?: number | null
-          last_lng?: number | null
-          onboarding_completed?: boolean
-          updated_at?: string
-          username?: string | null
-        }
-        Relationships: []
-      }
+          account_type?: Database["public"]["Enums"]["account_type"];
+          avatar_url?: string | null;
+          bio?: string | null;
+          city?: string | null;
+          created_at?: string;
+          display_name?: string | null;
+          hide_from_map?: boolean;
+          id?: string;
+          interests?: string[];
+          is_demo?: boolean;
+          last_lat?: number | null;
+          last_lng?: number | null;
+          onboarding_completed?: boolean;
+          updated_at?: string;
+          username?: string | null;
+        };
+        Relationships: [];
+      };
       reports: {
         Row: {
-          created_at: string
-          details: string | null
-          id: string
-          reason: string
-          reported_id: string
-          reporter_id: string
-        }
+          created_at: string;
+          details: string | null;
+          id: string;
+          reason: string;
+          reported_id: string;
+          reporter_id: string;
+        };
         Insert: {
-          created_at?: string
-          details?: string | null
-          id?: string
-          reason: string
-          reported_id: string
-          reporter_id: string
-        }
+          created_at?: string;
+          details?: string | null;
+          id?: string;
+          reason: string;
+          reported_id: string;
+          reporter_id: string;
+        };
         Update: {
-          created_at?: string
-          details?: string | null
-          id?: string
-          reason?: string
-          reported_id?: string
-          reporter_id?: string
-        }
-        Relationships: []
-      }
+          created_at?: string;
+          details?: string | null;
+          id?: string;
+          reason?: string;
+          reported_id?: string;
+          reporter_id?: string;
+        };
+        Relationships: [];
+      };
       user_roles: {
         Row: {
-          created_at: string
-          id: string
-          role: Database["public"]["Enums"]["app_role"]
-          user_id: string
-        }
+          created_at: string;
+          id: string;
+          role: Database["public"]["Enums"]["app_role"];
+          user_id: string;
+        };
         Insert: {
-          created_at?: string
-          id?: string
-          role: Database["public"]["Enums"]["app_role"]
-          user_id: string
-        }
+          created_at?: string;
+          id?: string;
+          role: Database["public"]["Enums"]["app_role"];
+          user_id: string;
+        };
         Update: {
-          created_at?: string
-          id?: string
-          role?: Database["public"]["Enums"]["app_role"]
-          user_id?: string
-        }
-        Relationships: []
-      }
-    }
+          created_at?: string;
+          id?: string;
+          role?: Database["public"]["Enums"]["app_role"];
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+    };
     Views: {
-      [_ in never]: never
-    }
+      [_ in never]: never;
+    };
     Functions: {
-      complete_past_meetings: { Args: never; Returns: undefined }
-      demo_action: { Args: { _action: string; _demo: string }; Returns: string }
-      demo_happy_path: { Args: { _demo: string }; Returns: string }
-      demo_reset: { Args: never; Returns: number }
-      demo_seed: { Args: never; Returns: number }
-      demo_set_city_mode: { Args: { _mode: string }; Returns: string }
-      demo_set_enabled: { Args: { _enabled: boolean }; Returns: boolean }
-      demo_state: { Args: { _demo: string; _owner: string }; Returns: string }
-      demo_tick: { Args: never; Returns: Json }
-      expire_connection_requests: { Args: never; Returns: undefined }
-      join_community: { Args: { _community: string }; Returns: string }
-      leave_community: { Args: { _community: string }; Returns: undefined }
+      complete_past_meetings: { Args: never; Returns: undefined };
+      demo_action: { Args: { _action: string; _demo: string }; Returns: string };
+      demo_happy_path: { Args: { _demo: string }; Returns: string };
+      demo_reset: { Args: never; Returns: number };
+      demo_seed: { Args: never; Returns: number };
+      demo_set_city_mode: { Args: { _mode: string }; Returns: string };
+      demo_set_enabled: { Args: { _enabled: boolean }; Returns: boolean };
+      demo_state: { Args: { _demo: string; _owner: string }; Returns: string };
+      demo_tick: { Args: never; Returns: Json };
+      expire_connection_requests: { Args: never; Returns: undefined };
+      join_community: { Args: { _community: string }; Returns: string };
+      leave_community: { Args: { _community: string }; Returns: undefined };
       make_connection_permanent: {
-        Args: { _connection_id: string }
+        Args: { _connection_id: string };
         Returns: {
-          created_at: string
-          id: string
-          is_demo: boolean
-          is_permanent: boolean
-          last_message_at: string | null
-          meeting_at: string | null
-          meeting_label: string | null
-          meeting_lat: number | null
-          meeting_lng: number | null
-          meeting_proposed_by: string | null
-          meeting_responded_at: string | null
-          meeting_shared_by: string | null
-          meeting_status: Database["public"]["Enums"]["meeting_status"]
-          meetings_completed: number
-          updated_at: string
-          user_a: string
-          user_b: string
-        }
+          created_at: string;
+          id: string;
+          is_demo: boolean;
+          is_permanent: boolean;
+          last_message_at: string | null;
+          meeting_at: string | null;
+          meeting_label: string | null;
+          meeting_lat: number | null;
+          meeting_lng: number | null;
+          meeting_proposed_by: string | null;
+          meeting_responded_at: string | null;
+          meeting_shared_by: string | null;
+          meeting_status: Database["public"]["Enums"]["meeting_status"];
+          meetings_completed: number;
+          updated_at: string;
+          user_a: string;
+          user_b: string;
+        };
         SetofOptions: {
-          from: "*"
-          to: "connections"
-          isOneToOne: true
-          isSetofReturn: false
-        }
-      }
+          from: "*";
+          to: "connections";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       propose_meeting: {
         Args: {
-          _at?: string
-          _connection_id: string
-          _label: string
-          _lat?: number
-          _lng?: number
-        }
+          _at?: string;
+          _connection_id: string;
+          _label: string;
+          _lat?: number;
+          _lng?: number;
+        };
         Returns: {
-          created_at: string
-          id: string
-          is_demo: boolean
-          is_permanent: boolean
-          last_message_at: string | null
-          meeting_at: string | null
-          meeting_label: string | null
-          meeting_lat: number | null
-          meeting_lng: number | null
-          meeting_proposed_by: string | null
-          meeting_responded_at: string | null
-          meeting_shared_by: string | null
-          meeting_status: Database["public"]["Enums"]["meeting_status"]
-          meetings_completed: number
-          updated_at: string
-          user_a: string
-          user_b: string
-        }
+          created_at: string;
+          id: string;
+          is_demo: boolean;
+          is_permanent: boolean;
+          last_message_at: string | null;
+          meeting_at: string | null;
+          meeting_label: string | null;
+          meeting_lat: number | null;
+          meeting_lng: number | null;
+          meeting_proposed_by: string | null;
+          meeting_responded_at: string | null;
+          meeting_shared_by: string | null;
+          meeting_status: Database["public"]["Enums"]["meeting_status"];
+          meetings_completed: number;
+          updated_at: string;
+          user_a: string;
+          user_b: string;
+        };
         SetofOptions: {
-          from: "*"
-          to: "connections"
-          isOneToOne: true
-          isSetofReturn: false
-        }
-      }
+          from: "*";
+          to: "connections";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       remove_community_member: {
-        Args: { _community: string; _user: string }
-        Returns: undefined
-      }
+        Args: { _community: string; _user: string };
+        Returns: undefined;
+      };
       respond_community_request: {
-        Args: { _accept: boolean; _community: string; _user: string }
-        Returns: undefined
-      }
+        Args: { _accept: boolean; _community: string; _user: string };
+        Returns: undefined;
+      };
       respond_connection_request: {
         Args: {
-          _id: string
-          _status: Database["public"]["Enums"]["request_status"]
-        }
+          _id: string;
+          _status: Database["public"]["Enums"]["request_status"];
+        };
         Returns: {
-          created_at: string
-          expires_at: string
-          id: string
-          is_demo: boolean
-          kind: Database["public"]["Enums"]["request_kind"]
-          live_status_id: string | null
-          message: string | null
-          recipient_id: string
-          responded_at: string | null
-          sender_id: string
-          status: Database["public"]["Enums"]["request_status"]
-          updated_at: string
-        }
+          created_at: string;
+          expires_at: string;
+          id: string;
+          is_demo: boolean;
+          kind: Database["public"]["Enums"]["request_kind"];
+          live_status_id: string | null;
+          message: string | null;
+          recipient_id: string;
+          responded_at: string | null;
+          sender_id: string;
+          status: Database["public"]["Enums"]["request_status"];
+          updated_at: string;
+        };
         SetofOptions: {
-          from: "*"
-          to: "connection_requests"
-          isOneToOne: true
-          isSetofReturn: false
-        }
-      }
+          from: "*";
+          to: "connection_requests";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       respond_meeting: {
         Args: {
-          _connection_id: string
-          _status: Database["public"]["Enums"]["meeting_status"]
-        }
+          _connection_id: string;
+          _status: Database["public"]["Enums"]["meeting_status"];
+        };
         Returns: {
-          created_at: string
-          id: string
-          is_demo: boolean
-          is_permanent: boolean
-          last_message_at: string | null
-          meeting_at: string | null
-          meeting_label: string | null
-          meeting_lat: number | null
-          meeting_lng: number | null
-          meeting_proposed_by: string | null
-          meeting_responded_at: string | null
-          meeting_shared_by: string | null
-          meeting_status: Database["public"]["Enums"]["meeting_status"]
-          meetings_completed: number
-          updated_at: string
-          user_a: string
-          user_b: string
-        }
+          created_at: string;
+          id: string;
+          is_demo: boolean;
+          is_permanent: boolean;
+          last_message_at: string | null;
+          meeting_at: string | null;
+          meeting_label: string | null;
+          meeting_lat: number | null;
+          meeting_lng: number | null;
+          meeting_proposed_by: string | null;
+          meeting_responded_at: string | null;
+          meeting_shared_by: string | null;
+          meeting_status: Database["public"]["Enums"]["meeting_status"];
+          meetings_completed: number;
+          updated_at: string;
+          user_a: string;
+          user_b: string;
+        };
         SetofOptions: {
-          from: "*"
-          to: "connections"
-          isOneToOne: true
-          isSetofReturn: false
-        }
-      }
+          from: "*";
+          to: "connections";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       send_connection_request: {
         Args: {
-          _kind?: Database["public"]["Enums"]["request_kind"]
-          _live_status_id?: string
-          _message?: string
-          _recipient: string
-        }
+          _kind?: Database["public"]["Enums"]["request_kind"];
+          _live_status_id?: string;
+          _message?: string;
+          _recipient: string;
+        };
         Returns: {
-          created_at: string
-          expires_at: string
-          id: string
-          is_demo: boolean
-          kind: Database["public"]["Enums"]["request_kind"]
-          live_status_id: string | null
-          message: string | null
-          recipient_id: string
-          responded_at: string | null
-          sender_id: string
-          status: Database["public"]["Enums"]["request_status"]
-          updated_at: string
-        }
+          created_at: string;
+          expires_at: string;
+          id: string;
+          is_demo: boolean;
+          kind: Database["public"]["Enums"]["request_kind"];
+          live_status_id: string | null;
+          message: string | null;
+          recipient_id: string;
+          responded_at: string | null;
+          sender_id: string;
+          status: Database["public"]["Enums"]["request_status"];
+          updated_at: string;
+        };
         SetofOptions: {
-          from: "*"
-          to: "connection_requests"
-          isOneToOne: true
-          isSetofReturn: false
-        }
-      }
+          from: "*";
+          to: "connection_requests";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       transfer_community_ownership: {
-        Args: { _community: string; _user: string }
-        Returns: undefined
-      }
-    }
+        Args: { _community: string; _user: string };
+        Returns: undefined;
+      };
+    };
     Enums: {
-      account_type: "user" | "business"
-      app_role: "user" | "business" | "admin"
-      community_visibility: "public" | "private"
-      event_status: "active" | "cancelled"
-      event_visibility: "public" | "invite"
-      meeting_status:
-        | "none"
-        | "proposed"
-        | "accepted"
-        | "declined"
-        | "completed"
-      offer_kind: "offer" | "promo"
-      place_status: "pending" | "approved" | "rejected"
-      request_kind: "hi" | "join"
-      request_status:
-        | "pending"
-        | "accepted"
-        | "declined"
-        | "cancelled"
-        | "expired"
-    }
+      account_type: "user" | "business";
+      app_role: "user" | "business" | "admin";
+      community_visibility: "public" | "private";
+      event_status: "active" | "cancelled";
+      event_visibility: "public" | "invite";
+      meeting_status: "none" | "proposed" | "accepted" | "declined" | "completed";
+      offer_kind: "offer" | "promo";
+      place_status: "pending" | "approved" | "rejected";
+      request_kind: "hi" | "join";
+      request_status: "pending" | "accepted" | "declined" | "cancelled" | "expired";
+    };
     CompositeTypes: {
-      [_ in never]: never
-    }
-  }
-}
+      [_ in never]: never;
+    };
+  };
+};
 
-type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">;
 
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">];
 
 export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
   TableName extends DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
     : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
       DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
-      Row: infer R
+      Row: infer R;
     }
     ? R
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
-        DefaultSchema["Views"])
-    ? (DefaultSchema["Tables"] &
-        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
-        Row: infer R
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R;
       }
       ? R
       : never
-    : never
+    : never;
 
 export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
   TableName extends DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Insert: infer I
+      Insert: infer I;
     }
     ? I
     : never
   : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
     ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-        Insert: infer I
+        Insert: infer I;
       }
       ? I
       : never
-    : never
+    : never;
 
 export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
   TableName extends DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Update: infer U
+      Update: infer U;
     }
     ? U
     : never
   : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
     ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-        Update: infer U
+        Update: infer U;
       }
       ? U
       : never
-    : never
+    : never;
 
 export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
   EnumName extends DefaultSchemaEnumNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
     : never = never,
 > = DefaultSchemaEnumNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
   : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
     ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
-    : never
+    : never;
 
 export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
   CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
     : never = never,
 > = PublicCompositeTypeNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
   : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
     ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
-    : never
+    : never;
 
 export const Constants = {
   public: {
@@ -1096,13 +1078,7 @@ export const Constants = {
       offer_kind: ["offer", "promo"],
       place_status: ["pending", "approved", "rejected"],
       request_kind: ["hi", "join"],
-      request_status: [
-        "pending",
-        "accepted",
-        "declined",
-        "cancelled",
-        "expired",
-      ],
+      request_status: ["pending", "accepted", "declined", "cancelled", "expired"],
     },
   },
-} as const
+} as const;

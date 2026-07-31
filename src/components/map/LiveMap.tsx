@@ -83,7 +83,6 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
           : Promise.resolve({ data: [] as never[] }),
       ]);
 
-
       const authorIds = [...new Set((statuses.data ?? []).map((r) => r.user_id))];
       const profiles = authorIds.length
         ? await supabase
@@ -112,8 +111,6 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
 
       const mergedPlaces = [...byId.values()];
 
-
-
       return {
         statuses: statuses.data ?? [],
         communities: communities.data ?? [],
@@ -124,7 +121,6 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
       };
     },
   });
-
 
   const markers = useMemo<MapMarker[]>(() => {
     const profileById = new Map((data.data?.profiles ?? []).map((p) => [p.id, p] as const));
@@ -182,7 +178,6 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
         : scatterAround(row.id)),
     }));
 
-
     // Real user events must sit on their real coordinates — no random fallback.
     const happenings: MapMarker[] = (data.data?.events ?? [])
       .filter((row) => row.lat != null && row.lng != null)
@@ -197,7 +192,6 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
         lat: row.lat as number,
         lng: row.lng as number,
       }));
-
 
     return [...demoMarkers, ...live, ...comms, ...spots, ...happenings];
   }, [data.data, focusId]);
@@ -237,7 +231,6 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
     () => (deferredQuery.trim() ? visible.slice(0, 6) : []),
     [deferredQuery, visible],
   );
-
 
   const handleReady = useCallback((api: MapApi) => {
     apiRef.current = api;
@@ -397,7 +390,6 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
       >
         <Locate className="size-4 text-social" aria-hidden />
       </button>
-
 
       <MarkerSheet
         marker={selected}

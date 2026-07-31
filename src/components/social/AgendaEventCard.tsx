@@ -114,7 +114,13 @@ export function AgendaEventCard({
         >
           <span className="bg-live/15 text-live grid size-6 shrink-0 place-items-center overflow-hidden rounded-full text-[0.55rem] font-semibold">
             {event.host?.avatar ? (
-              <img loading="lazy" decoding="async" src={event.host.avatar} alt="" className="size-full object-cover" />
+              <img
+                loading="lazy"
+                decoding="async"
+                src={event.host.avatar}
+                alt=""
+                className="size-full object-cover"
+              />
             ) : (
               (event.host?.display_name ?? "?").slice(0, 1).toUpperCase()
             )}
@@ -137,7 +143,13 @@ export function AgendaEventCard({
               className="bg-social/15 text-social grid size-7 place-items-center overflow-hidden rounded-full border border-border text-[0.6rem] font-semibold"
             >
               {person.avatar ? (
-                <img loading="lazy" decoding="async" src={person.avatar} alt="" className="size-full object-cover" />
+                <img
+                  loading="lazy"
+                  decoding="async"
+                  src={person.avatar}
+                  alt=""
+                  className="size-full object-cover"
+                />
               ) : (
                 (person.display_name ?? "?").slice(0, 1).toUpperCase()
               )}

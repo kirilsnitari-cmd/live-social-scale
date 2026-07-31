@@ -93,7 +93,13 @@ function ProfilePage() {
           <div className="flex items-center gap-3">
             <span className="bg-gradient-live glow-live flex size-12 items-center justify-center overflow-hidden rounded-2xl">
               {avatar ? (
-                <img loading="lazy" decoding="async" src={avatar} alt="" className="size-full object-cover" />
+                <img
+                  loading="lazy"
+                  decoding="async"
+                  src={avatar}
+                  alt=""
+                  className="size-full object-cover"
+                />
               ) : (
                 <UserRound className="size-5 text-live-foreground" aria-hidden />
               )}
@@ -245,7 +251,6 @@ function ProfilePage() {
             await signOut();
             navigate({ to: "/auth", replace: true });
           }}
-
         >
           <LogOut className="size-4" /> Выйти
         </Button>
@@ -326,7 +331,6 @@ function MyPlaces({ userId, isBusiness }: { userId?: string; isBusiness: boolean
     </div>
   );
 }
-
 
 /** Communities the user joined or requested to join. */
 function MyCommunities({ userId }: { userId?: string }) {

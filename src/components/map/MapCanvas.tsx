@@ -58,7 +58,6 @@ function buildElement(marker: MapMarker, isFocus: boolean) {
   return el;
 }
 
-
 function buildCluster(count: number) {
   const el = document.createElement("button");
   el.type = "button";
@@ -83,15 +82,7 @@ function toCollection(markers: MapMarker[]): FeatureCollection<Point> {
 }
 
 /** Real interactive Mapbox GL canvas. Rendered only in the browser. */
-function MapCanvas({
-  markers,
-  onSelect,
-  onReady,
-  onUserPosition,
-  focusId,
-  selectedId,
-}: Props) {
-
+function MapCanvas({ markers, onSelect, onReady, onUserPosition, focusId, selectedId }: Props) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapboxMap | null>(null);
   const loadedRef = useRef(false);
@@ -109,7 +100,6 @@ function MapCanvas({
   const syncRef = useRef<() => void>(() => {});
   /** Last geometry signature pushed into the GeoJSON source. */
   const signatureRef = useRef<string>("");
-
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
@@ -303,13 +293,14 @@ function MapCanvas({
     if (!map || !loadedRef.current) return;
     const source = map.getSource(SOURCE_ID) as GeoJSONSource | undefined;
     if (!source) return;
-    const signature = markers.map((m) => `${m.id}:${m.lat.toFixed(5)}:${m.lng.toFixed(5)}`).join("|");
+    const signature = markers
+      .map((m) => `${m.id}:${m.lat.toFixed(5)}:${m.lng.toFixed(5)}`)
+      .join("|");
     if (signature === signatureRef.current) return;
     signatureRef.current = signature;
     source.setData(toCollection(markers));
     syncRef.current();
   }, [markers]);
-
 
   // Selection highlight
   useEffect(() => {
@@ -344,4 +335,3 @@ function MapCanvas({
 
 /** Memoised: the canvas only re-renders when its props actually change. */
 export default memo(MapCanvas);
-

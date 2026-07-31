@@ -309,7 +309,6 @@ export function InteractionActions({
         <p className="text-[0.68rem] text-muted-foreground">{resolution.status}</p>
       </div>
 
-
       {resolution.meeting?.label ? (
         <div className="glass flex items-start gap-2 rounded-2xl px-3 py-2.5 text-xs">
           <span className="text-base leading-none" aria-hidden>

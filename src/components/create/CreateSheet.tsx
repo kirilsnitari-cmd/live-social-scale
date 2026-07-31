@@ -34,7 +34,6 @@ function FormFallback() {
 
 export type { CreateMode };
 
-
 const options: {
   id: Exclude<CreateMode, "menu">;
   title: string;
@@ -209,7 +208,6 @@ export function CreateSheet({
               {mode === "community" ? <CommunityForm onDone={close} /> : null}
               {mode === "business" ? <BusinessForm onDone={close} /> : null}
             </Suspense>
-
           </div>
         )}
       </SheetContent>

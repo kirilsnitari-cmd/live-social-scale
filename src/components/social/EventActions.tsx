@@ -8,7 +8,17 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 
-import { CalendarDays, Check, Clock, MapPin, MoreHorizontal, Navigation, Star, UserRound, Users } from "lucide-react";
+import {
+  CalendarDays,
+  Check,
+  Clock,
+  MapPin,
+  MoreHorizontal,
+  Navigation,
+  Star,
+  UserRound,
+  Users,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -106,7 +116,6 @@ export function EventActions({
         </Link>
       </div>
 
-
       <div className="grid gap-1.5 text-xs text-muted-foreground">
         <span className="flex items-center gap-2">
           <CalendarDays className="size-3.5 text-social" aria-hidden /> {formatWhen(data.starts_at)}
@@ -143,7 +152,13 @@ export function EventActions({
               className="bg-social/15 text-social grid size-7 place-items-center overflow-hidden rounded-full border border-border text-[0.6rem] font-semibold"
             >
               {person.avatar ? (
-                <img loading="lazy" decoding="async" src={person.avatar} alt="" className="size-full object-cover" />
+                <img
+                  loading="lazy"
+                  decoding="async"
+                  src={person.avatar}
+                  alt=""
+                  className="size-full object-cover"
+                />
               ) : (
                 (person.display_name ?? "?").slice(0, 1).toUpperCase()
               )}
@@ -174,10 +189,7 @@ export function EventActions({
               <DropdownMenuItem onSelect={() => set("interested", "Отмечено: интересно")}>
                 Перевести в «Интересно»
               </DropdownMenuItem>
-              <DropdownMenuItem
-                className="text-destructive"
-                onSelect={() => setConfirmLeave(true)}
-              >
+              <DropdownMenuItem className="text-destructive" onSelect={() => setConfirmLeave(true)}>
                 Отменить участие
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -199,9 +211,7 @@ export function EventActions({
             className="flex-1"
             disabled={busy}
             onClick={() =>
-              interested
-                ? set(null, "Отметка снята")
-                : set("interested", "Отмечено: интересно")
+              interested ? set(null, "Отметка снята") : set("interested", "Отмечено: интересно")
             }
           >
             <Star className={cn("size-4", interested && "text-live")} />

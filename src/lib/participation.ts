@@ -69,9 +69,7 @@ export function useEvent(eventId: string | null | undefined, userId: string | nu
 
       const participants = rows ?? [];
       const going = participants.filter((r) => r.status === "going");
-      const profileIds = [
-        ...new Set([event.host_id, ...going.slice(0, 24).map((r) => r.user_id)]),
-      ];
+      const profileIds = [...new Set([event.host_id, ...going.slice(0, 24).map((r) => r.user_id)])];
       const { data: profiles } = await supabase
         .from("profiles")
         .select("id, display_name, avatar_url")
@@ -108,7 +106,10 @@ export function useEvent(eventId: string | null | undefined, userId: string | nu
 }
 
 /** Sets, changes or clears attendance. `next === null` leaves the event. */
-export function useSetAttendance(eventId: string | null | undefined, userId: string | null | undefined) {
+export function useSetAttendance(
+  eventId: string | null | undefined,
+  userId: string | null | undefined,
+) {
   const queryClient = useQueryClient();
   const key = eventKey(eventId, userId);
 
@@ -126,7 +127,10 @@ export function useSetAttendance(eventId: string | null | undefined, userId: str
       }
       const { error } = await supabase
         .from("event_participants")
-        .upsert({ event_id: eventId, user_id: userId, status: next }, { onConflict: "event_id,user_id" });
+        .upsert(
+          { event_id: eventId, user_id: userId, status: next },
+          { onConflict: "event_id,user_id" },
+        );
       if (error) throw error;
       return next;
     },

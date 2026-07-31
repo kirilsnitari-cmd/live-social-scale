@@ -47,7 +47,6 @@ async function shareMarker(marker: MapMarker) {
   }
 }
 
-
 /** Quick-action bottom sheet — opens on any marker tap. */
 export function MarkerSheet({
   marker,
@@ -85,7 +84,13 @@ export function MarkerSheet({
                 aria-hidden
               >
                 {marker.image ? (
-                  <img loading="lazy" decoding="async" src={marker.image} alt="" className="size-full object-cover" />
+                  <img
+                    loading="lazy"
+                    decoding="async"
+                    src={marker.image}
+                    alt=""
+                    className="size-full object-cover"
+                  />
                 ) : (
                   marker.title.slice(0, 2).toUpperCase()
                 )}
@@ -219,7 +224,6 @@ export function MarkerSheet({
                 <SheetAction icon={Compass} label="Маршрут" onClick={() => openRoute(marker)} />
               </div>
             )}
-
           </div>
         ) : null}
       </DrawerContent>

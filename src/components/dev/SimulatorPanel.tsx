@@ -6,7 +6,16 @@
  * and keeps an event log of everything it wrote to the database.
  */
 import { useMemo, useState } from "react";
-import { CheckCircle2, FlaskConical, Play, Power, RotateCcw, Stethoscope, X, XCircle } from "lucide-react";
+import {
+  CheckCircle2,
+  FlaskConical,
+  Play,
+  Power,
+  RotateCcw,
+  Stethoscope,
+  X,
+  XCircle,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -191,7 +200,10 @@ export function SimulatorPanel() {
                   {diagnostics.data.checks.map((check) => (
                     <div key={check.id} className="flex items-start gap-2">
                       {check.ok ? (
-                        <CheckCircle2 className="text-social mt-0.5 size-3.5 shrink-0" aria-hidden />
+                        <CheckCircle2
+                          className="text-social mt-0.5 size-3.5 shrink-0"
+                          aria-hidden
+                        />
                       ) : (
                         <XCircle className="text-live mt-0.5 size-3.5 shrink-0" aria-hidden />
                       )}
@@ -207,8 +219,6 @@ export function SimulatorPanel() {
               ) : null}
             </div>
 
-
-
             {/* City scenario picker */}
             <div className="space-y-1.5">
               <p className="text-[0.6rem] tracking-wide text-muted-foreground uppercase">
@@ -220,9 +230,7 @@ export function SimulatorPanel() {
                     key={item.id}
                     type="button"
                     disabled={!enabled || cityMode.isPending}
-                    onClick={() =>
-                      run(`Сценарий: ${item.label}`, cityMode.mutateAsync(item.id))
-                    }
+                    onClick={() => run(`Сценарий: ${item.label}`, cityMode.mutateAsync(item.id))}
                     className={cn(
                       "glass rounded-2xl px-3 py-2 text-left transition-colors disabled:opacity-50",
                       mode === item.id ? "text-live border-live/40" : "text-muted-foreground",
@@ -234,9 +242,6 @@ export function SimulatorPanel() {
                 ))}
               </div>
             </div>
-
-
-
 
             {/* Persona picker */}
             <div className="flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none]">

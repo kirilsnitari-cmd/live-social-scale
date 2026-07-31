@@ -202,11 +202,7 @@ export function CommunityForm({ onDone }: { onDone: () => void }) {
       content: (
         <FormCard className="space-y-3">
           {coverPreview ? (
-            <img
-              src={coverPreview}
-              alt=""
-              className="h-32 w-full rounded-2xl object-cover"
-            />
+            <img src={coverPreview} alt="" className="h-32 w-full rounded-2xl object-cover" />
           ) : (
             <div className="from-social/30 to-live/25 grid h-32 place-items-center rounded-2xl bg-gradient-to-br text-4xl font-semibold">
               {(name.trim().slice(0, 1) || "?").toUpperCase()}
