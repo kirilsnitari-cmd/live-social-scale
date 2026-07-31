@@ -27,7 +27,9 @@ export function useCreateLauncher() {
       setOpen(true);
     };
     listeners.add(listener);
-    return () => listeners.delete(listener);
+    return () => {
+      listeners.delete(listener);
+    };
   }, []);
 
   const openMenu = () => {
