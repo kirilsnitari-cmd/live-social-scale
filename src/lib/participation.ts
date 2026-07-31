@@ -1,0 +1,334 @@
+/**
+ * Participation state for events and communities.
+ *
+ * Both surfaces follow the same rule as the person cards: one primary CTA
+ * whose label is derived from the real relationship row, never from local
+ * component state. Mutations are optimistic so taps feel native, and every
+ * failure rolls back and surfaces the backend message.
+ */
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+import { supabase } from "@/integrations/supabase/client";
+import { resolveAvatars } from "@/lib/avatar";
+
+export type EventAttendance = "going" | "interested" | null;
+export type CommunityMembership = "member" | "pending" | null;
+
+export type EventDetails = {
+  id: string;
+  name: string;
+  description: string | null;
+  place: string;
+  city: string | null;
+  starts_at: string;
+  capacity: number | null;
+  visibility: string;
+  status: string;
+  host_id: string;
+  host: { id: string; display_name: string | null; avatar: string | null } | null;
+  going: number;
+  interested: number;
+  attendees: { id: string; display_name: string | null; avatar: string | null }[];
+  /** Attendance of the signed-in user, `null` when not participating. */
+  mine: EventAttendance;
+  isHost: boolean;
+  isFull: boolean;
+};
+
+export const eventKey = (eventId: string | null | undefined, userId?: string | null) => [
+  "event",
+  eventId ?? null,
+  userId ?? null,
+];
+
+/** Full event card payload: organiser, capacity, attendee avatars, own state. */
+export function useEvent(eventId: string | null | undefined, userId: string | null | undefined) {
+  return useQuery({
+    queryKey: eventKey(eventId, userId),
+    enabled: Boolean(eventId),
+    queryFn: async (): Promise<EventDetails | null> => {
+      const { data: event, error } = await supabase
+        .from("events")
+        .select(
+          "id, name, description, place, city, starts_at, capacity, visibility, status, host_id",
+        )
+        .eq("id", eventId!)
+        .maybeSingle();
+      if (error) throw error;
+      if (!event) return null;
+
+      const { data: rows, error: partsError } = await supabase
+        .from("event_participants")
+        .select("user_id, status")
+        .eq("event_id", event.id);
+      if (partsError) throw partsError;
+
+      const participants = rows ?? [];
+      const going = participants.filter((r) => r.status === "going");
+      const profileIds = [
+        ...new Set([event.host_id, ...going.slice(0, 8).map((r) => r.user_id)]),
+      ];
+      const { data: profiles } = await supabase
+        .from("profiles")
+        .select("id, display_name, avatar_url")
+        .in("id", profileIds);
+
+      const avatars = await resolveAvatars((profiles ?? []).map((p) => p.avatar_url));
+      const decorate = (id: string) => {
+        const p = (profiles ?? []).find((row) => row.id === id);
+        if (!p) return null;
+        return {
+          id: p.id,
+          display_name: p.display_name,
+          avatar: (p.avatar_url ? avatars.get(p.avatar_url) : null) ?? null,
+        };
+      };
+
+      const mineRow = userId ? participants.find((r) => r.user_id === userId) : undefined;
+
+      return {
+        ...event,
+        host: decorate(event.host_id),
+        going: going.length,
+        interested: participants.filter((r) => r.status === "interested").length,
+        attendees: going
+          .slice(0, 8)
+          .map((r) => decorate(r.user_id))
+          .filter(Boolean) as EventDetails["attendees"],
+        mine: (mineRow?.status as EventAttendance) ?? null,
+        isHost: Boolean(userId) && event.host_id === userId,
+        isFull: event.capacity != null && going.length >= event.capacity,
+      };
+    },
+  });
+}
+
+/** Sets, changes or clears attendance. `next === null` leaves the event. */
+export function useSetAttendance(eventId: string | null | undefined, userId: string | null | undefined) {
+  const queryClient = useQueryClient();
+  const key = eventKey(eventId, userId);
+
+  return useMutation({
+    mutationFn: async (next: EventAttendance) => {
+      if (!eventId || !userId) throw new Error("Войдите, чтобы участвовать");
+      if (next === null) {
+        const { error } = await supabase
+          .from("event_participants")
+          .delete()
+          .eq("event_id", eventId)
+          .eq("user_id", userId);
+        if (error) throw error;
+        return null;
+      }
+      const { error } = await supabase
+        .from("event_participants")
+        .upsert({ event_id: eventId, user_id: userId, status: next }, { onConflict: "event_id,user_id" });
+      if (error) throw error;
+      return next;
+    },
+    // Optimistic: the CTA flips instantly, then reconciles with the server.
+    onMutate: async (next) => {
+      await queryClient.cancelQueries({ queryKey: key });
+      const previous = queryClient.getQueryData<EventDetails | null>(key);
+      if (previous) {
+        const wasGoing = previous.mine === "going";
+        const willGo = next === "going";
+        queryClient.setQueryData<EventDetails>(key, {
+          ...previous,
+          mine: next,
+          going: previous.going + (willGo ? 1 : 0) - (wasGoing ? 1 : 0),
+        });
+      }
+      return { previous };
+    },
+    onError: (_error, _next, context) => {
+      if (context?.previous !== undefined) queryClient.setQueryData(key, context.previous);
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: key });
+      void queryClient.invalidateQueries({ queryKey: ["map", "markers"] });
+      void queryClient.invalidateQueries({ queryKey: ["events", "mine"] });
+    },
+  });
+}
+
+export type CommunityDetails = {
+  id: string;
+  name: string;
+  description: string | null;
+  category: string | null;
+  city: string | null;
+  visibility: string;
+  member_count: number;
+  owner_id: string;
+  owner: { id: string; display_name: string | null; avatar: string | null } | null;
+  mine: CommunityMembership;
+  isOwner: boolean;
+  /** Pending join requests — only ever populated for the owner. */
+  requests: { user_id: string; display_name: string | null; avatar: string | null }[];
+};
+
+export const communityKey = (id: string | null | undefined, userId?: string | null) => [
+  "community",
+  id ?? null,
+  userId ?? null,
+];
+
+export function useCommunity(
+  communityId: string | null | undefined,
+  userId: string | null | undefined,
+) {
+  return useQuery({
+    queryKey: communityKey(communityId, userId),
+    enabled: Boolean(communityId),
+    queryFn: async (): Promise<CommunityDetails | null> => {
+      const { data: community, error } = await supabase
+        .from("communities")
+        .select("id, name, description, category, city, visibility, member_count, owner_id")
+        .eq("id", communityId!)
+        .maybeSingle();
+      if (error) throw error;
+      if (!community) return null;
+
+      const { data: members } = await supabase
+        .from("community_members")
+        .select("user_id, status, role")
+        .eq("community_id", community.id);
+
+      const rows = members ?? [];
+      const isOwner = Boolean(userId) && community.owner_id === userId;
+      const pending = isOwner ? rows.filter((r) => r.status === "pending") : [];
+
+      const profileIds = [...new Set([community.owner_id, ...pending.map((r) => r.user_id)])];
+      const { data: profiles } = await supabase
+        .from("profiles")
+        .select("id, display_name, avatar_url")
+        .in("id", profileIds);
+      const avatars = await resolveAvatars((profiles ?? []).map((p) => p.avatar_url));
+      const decorate = (id: string) => {
+        const p = (profiles ?? []).find((row) => row.id === id);
+        return p
+          ? {
+              id: p.id,
+              display_name: p.display_name,
+              avatar: (p.avatar_url ? avatars.get(p.avatar_url) : null) ?? null,
+            }
+          : null;
+      };
+
+      const mineRow = userId ? rows.find((r) => r.user_id === userId) : undefined;
+
+      return {
+        ...community,
+        owner: decorate(community.owner_id),
+        mine: (mineRow?.status as CommunityMembership) ?? null,
+        isOwner,
+        requests: pending.map((r) => ({
+          user_id: r.user_id,
+          display_name: decorate(r.user_id)?.display_name ?? null,
+          avatar: decorate(r.user_id)?.avatar ?? null,
+        })),
+      };
+    },
+  });
+}
+
+/** Join (public) or request to join (private) — the database decides which. */
+export function useJoinCommunity(
+  communityId: string | null | undefined,
+  userId: string | null | undefined,
+) {
+  const queryClient = useQueryClient();
+  const key = communityKey(communityId, userId);
+
+  return useMutation({
+    mutationFn: async () => {
+      if (!communityId) throw new Error("Сообщество не найдено");
+      const { data, error } = await supabase.rpc("join_community", { _community: communityId });
+      if (error) throw error;
+      return data as CommunityMembership;
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: key });
+      void queryClient.invalidateQueries({ queryKey: ["communities"] });
+      void queryClient.invalidateQueries({ queryKey: ["map", "markers"] });
+    },
+  });
+}
+
+export function useLeaveCommunity(
+  communityId: string | null | undefined,
+  userId: string | null | undefined,
+) {
+  const queryClient = useQueryClient();
+  const key = communityKey(communityId, userId);
+
+  return useMutation({
+    mutationFn: async () => {
+      if (!communityId) throw new Error("Сообщество не найдено");
+      const { error } = await supabase.rpc("leave_community", { _community: communityId });
+      if (error) throw error;
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: key });
+      void queryClient.invalidateQueries({ queryKey: ["communities"] });
+    },
+  });
+}
+
+/** Owner-side approval of a pending join request. */
+export function useRespondCommunityRequest(
+  communityId: string | null | undefined,
+  userId: string | null | undefined,
+) {
+  const queryClient = useQueryClient();
+  const key = communityKey(communityId, userId);
+
+  return useMutation({
+    mutationFn: async ({ member, accept }: { member: string; accept: boolean }) => {
+      if (!communityId) throw new Error("Сообщество не найдено");
+      const { error } = await supabase.rpc("respond_community_request", {
+        _community: communityId,
+        _user: member,
+        _accept: accept,
+      });
+      if (error) throw error;
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: key });
+      void queryClient.invalidateQueries({ queryKey: ["communities"] });
+    },
+  });
+}
+
+/** Communities the signed-in user belongs to — used by the profile screen. */
+export function useMyCommunities(userId: string | null | undefined) {
+  return useQuery({
+    queryKey: ["communities", "mine", userId],
+    enabled: Boolean(userId),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("community_members")
+        .select("status, role, community:communities(id, name, category, member_count, visibility)")
+        .eq("user_id", userId!);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+}
+
+/** Events the signed-in user is going to or interested in. */
+export function useMyEvents(userId: string | null | undefined) {
+  return useQuery({
+    queryKey: ["events", "mine", userId],
+    enabled: Boolean(userId),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("event_participants")
+        .select("status, event:events(id, name, place, city, starts_at, status)")
+        .eq("user_id", userId!);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+}
