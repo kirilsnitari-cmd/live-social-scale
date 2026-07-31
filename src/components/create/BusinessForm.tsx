@@ -177,15 +177,6 @@ function VenueForm({ onDone, onBack }: { onDone: () => void; onBack: () => void 
       return data;
     },
     onSuccess: async (place) => {
-      // TODO(debug): temporary tracing for the place visibility flow.
-      console.debug("[places:create]", {
-        id: place.id,
-        owner_id: place.owner_id,
-        status: place.status,
-        lat: place.lat,
-        lng: place.lng,
-        includedInMapQuery: place.lat != null && place.lng != null,
-      });
       toast.success("Место отправлено на проверку", { description: name.trim() });
       await queryClient.invalidateQueries({ queryKey: ["places"] });
       await queryClient.invalidateQueries({ queryKey: ["map", "markers"] });

@@ -602,9 +602,15 @@ export type Database = {
           lat: number | null
           lng: number | null
           name: string
+          opening_hours: string | null
           owner_id: string
+          phone: string | null
+          photos: string[]
+          review_note: string | null
+          reviewed_at: string | null
           status: Database["public"]["Enums"]["place_status"]
           updated_at: string
+          website: string | null
         }
         Insert: {
           address?: string | null
@@ -619,9 +625,15 @@ export type Database = {
           lat?: number | null
           lng?: number | null
           name: string
+          opening_hours?: string | null
           owner_id?: string
+          phone?: string | null
+          photos?: string[]
+          review_note?: string | null
+          reviewed_at?: string | null
           status?: Database["public"]["Enums"]["place_status"]
           updated_at?: string
+          website?: string | null
         }
         Update: {
           address?: string | null
@@ -636,9 +648,15 @@ export type Database = {
           lat?: number | null
           lng?: number | null
           name?: string
+          opening_hours?: string | null
           owner_id?: string
+          phone?: string | null
+          photos?: string[]
+          review_note?: string | null
+          reviewed_at?: string | null
           status?: Database["public"]["Enums"]["place_status"]
           updated_at?: string
+          website?: string | null
         }
         Relationships: []
       }

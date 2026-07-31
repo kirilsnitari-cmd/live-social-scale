@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useMemo, useRef, useState } from "react";
 import { ClientOnly } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Locate, Search } from "lucide-react";
+import { Locate, Search, X } from "lucide-react";
 
 import { BrandMark } from "@/components/brand/BrandMark";
 import { MarkerSheet } from "@/components/map/MarkerSheet";
@@ -32,6 +32,9 @@ const layers: { id: LayerId; label: string; accent: "live" | "social" }[] = [
  */
 export function LiveMap({ focusId }: { focusId?: string | null }) {
   const [layer, setLayer] = useState<LayerId>("all");
+  const [liveOnly, setLiveOnly] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<MapMarker | null>(null);
   const [origin, setOrigin] = useState(LIMASSOL);
   const apiRef = useRef<MapApi | null>(null);
@@ -105,21 +108,7 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
 
       const mergedPlaces = [...byId.values()];
 
-      // TODO(debug): temporary tracing for the place visibility flow.
-      if (import.meta.env.DEV) {
-        console.debug(
-          "[map:places]",
-          mergedPlaces.map((p) => ({
-            id: p.id,
-            owner_id: p.owner_id ?? null,
-            status: p.status,
-            lat: p.lat,
-            lng: p.lng,
-            pending: p.pending,
-            includedInMapQuery: true,
-          })),
-        );
-      }
+
 
       return {
         statuses: statuses.data ?? [],
@@ -207,20 +196,46 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
   }, [data.data, focusId]);
 
   const visible = useMemo(() => {
-    if (layer === "all") return markers;
-    const kind =
-      layer === "people"
-        ? "person"
-        : layer === "places"
-          ? "place"
-          : layer === "communities"
-            ? "community"
-            : "event";
-    return markers.filter((m) => m.kind === kind);
-  }, [layer, markers]);
+    const kindByLayer: Record<Exclude<LayerId, "all">, MapMarker["kind"]> = {
+      people: "person",
+      places: "place",
+      communities: "community",
+      events: "event",
+    };
+    const needle = query.trim().toLowerCase();
+    const now = Date.now();
+
+    return markers.filter((m) => {
+      if (layer !== "all" && m.kind !== kindByLayer[layer]) return false;
+      // LIVE mode keeps only entities that are active right now.
+      if (liveOnly) {
+        if (m.kind === "person" || m.kind === "event") {
+          if (!m.expiresAt || new Date(m.expiresAt).getTime() < now) return false;
+        } else {
+          return false;
+        }
+      }
+      if (!needle) return true;
+      return [m.title, m.activity, m.intention, ...(m.interests ?? [])]
+        .filter(Boolean)
+        .some((value) => String(value).toLowerCase().includes(needle));
+    });
+  }, [layer, liveOnly, markers, query]);
+
+  const results = useMemo(
+    () => (query.trim() ? visible.slice(0, 6) : []),
+    [query, visible],
+  );
 
   const handleReady = useCallback((api: MapApi) => {
     apiRef.current = api;
+  }, []);
+
+  const focusMarker = useCallback((marker: MapMarker) => {
+    apiRef.current?.flyTo(marker.lat, marker.lng, 15.5);
+    setSelected(marker);
+    setSearchOpen(false);
+    setQuery("");
   }, []);
 
   return (
@@ -241,21 +256,79 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
 
       {/* Top controls */}
       <div className="pointer-events-none absolute inset-x-3 top-[max(0.75rem,env(safe-area-inset-top))] space-y-2">
-        <div className="glass pointer-events-auto flex items-center gap-3 rounded-3xl px-4 py-3">
+        <div className="glass pointer-events-auto flex items-center gap-3 rounded-3xl px-4 py-3 transition-all duration-200">
           <BrandMark className="size-8" alt="" />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold">Лимассол · рядом сейчас</p>
-            <p className="text-xs text-muted-foreground">
-              {visible.length} активных точек
-              {demoMode ? " · демо-город" : ""}
-            </p>
-          </div>
-          <span className="text-live flex items-center gap-1.5 text-[0.65rem] font-semibold tracking-wide uppercase">
-            <span className="bg-live size-1.5 animate-pulse rounded-full" aria-hidden />
-            live
-          </span>
-          <Search className="size-4 text-muted-foreground" aria-hidden />
+          {searchOpen ? (
+            <>
+              <input
+                autoFocus
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Люди, события, места, сообщества"
+                aria-label="Поиск по карте"
+                className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+              />
+              <button
+                type="button"
+                aria-label="Закрыть поиск"
+                onClick={() => {
+                  setSearchOpen(false);
+                  setQuery("");
+                }}
+              >
+                <X className="size-4 text-muted-foreground" aria-hidden />
+              </button>
+            </>
+          ) : (
+            <>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold">Лимассол · рядом сейчас</p>
+                <p className="text-xs text-muted-foreground">
+                  {visible.length} активных точек
+                  {demoMode ? " · демо-город" : ""}
+                </p>
+              </div>
+              <span className="text-live flex items-center gap-1.5 text-[0.65rem] font-semibold tracking-wide uppercase">
+                <span className="bg-live size-1.5 animate-pulse rounded-full" aria-hidden />
+                live
+              </span>
+              <button type="button" aria-label="Поиск" onClick={() => setSearchOpen(true)}>
+                <Search className="size-4 text-muted-foreground" aria-hidden />
+              </button>
+            </>
+          )}
         </div>
+
+        {searchOpen && query.trim() ? (
+          <div className="glass pointer-events-auto space-y-1 rounded-3xl p-2">
+            {results.length ? (
+              results.map((item) => (
+                <button
+                  key={`${item.kind}-${item.id}`}
+                  type="button"
+                  onClick={() => focusMarker(item)}
+                  className="flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left transition-colors duration-200 hover:bg-white/5"
+                >
+                  <span
+                    className={cn(
+                      "size-1.5 shrink-0 rounded-full",
+                      item.accent === "live" ? "bg-live" : "bg-social",
+                    )}
+                    aria-hidden
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm">{item.title}</span>
+                    <span className="block truncate text-xs text-muted-foreground">
+                      {item.activity}
+                    </span>
+                  </span>
+                </button>
+              ))
+            ) : (
+              <p className="px-3 py-2 text-xs text-muted-foreground">Ничего не найдено рядом</p>
+            )}
+          </div>
+        ) : null}
 
         {demoMode ? (
           <div className="glass pointer-events-auto flex items-center gap-2 rounded-2xl border-amber-400/40 px-3 py-1.5 text-[0.65rem] font-semibold tracking-wide text-amber-300 uppercase">
@@ -264,16 +337,32 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
           </div>
         ) : null}
 
-
-
         <div className="pointer-events-auto flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none]">
+          <button
+            type="button"
+            aria-pressed={liveOnly}
+            onClick={() => setLiveOnly((v) => !v)}
+            className={cn(
+              "glass flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold tracking-wide uppercase transition-all duration-200",
+              liveOnly ? "text-live border-live/50" : "text-muted-foreground",
+            )}
+          >
+            <span
+              className={cn(
+                "size-1.5 rounded-full",
+                liveOnly ? "bg-live animate-pulse" : "bg-muted-foreground",
+              )}
+              aria-hidden
+            />
+            live
+          </button>
           {layers.map((item) => (
             <button
               key={item.id}
               type="button"
               onClick={() => setLayer(item.id)}
               className={cn(
-                "glass shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-300",
+                "glass shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-200",
                 layer === item.id
                   ? item.accent === "live"
                     ? "text-live border-live/40"
@@ -292,10 +381,11 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
         type="button"
         aria-label="Моё местоположение"
         onClick={() => apiRef.current?.locate()}
-        className="glass absolute right-3 bottom-40 grid size-11 place-items-center rounded-2xl"
+        className="glass absolute right-3 bottom-40 grid size-11 place-items-center rounded-2xl transition-transform duration-200 active:scale-95"
       >
         <Locate className="size-4 text-social" aria-hidden />
       </button>
+
 
       <MarkerSheet
         marker={selected}

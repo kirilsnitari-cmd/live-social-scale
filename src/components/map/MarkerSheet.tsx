@@ -7,7 +7,9 @@ import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { InteractionActions } from "@/components/social/InteractionActions";
 import { EventActions } from "@/components/social/EventActions";
 import { CommunityActions } from "@/components/social/CommunityActions";
+import { PlaceDetails } from "@/components/business/PlaceDetails";
 import { DemoBadge } from "@/components/dev/DemoBadge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { useAuth } from "@/hooks/useAuth";
 import { useBlockUser, useReportUser } from "@/lib/social";
 import { formatDistance, formatRemaining, type MapMarker } from "@/lib/geo";
@@ -92,11 +94,7 @@ export function MarkerSheet({
                 <div className="flex items-center gap-2">
                   <DrawerTitle className="truncate text-base">{marker.title}</DrawerTitle>
                   {marker.isDemo ? <DemoBadge /> : null}
-                  {marker.pending ? (
-                    <span className="shrink-0 rounded-full border border-amber-400/40 bg-amber-400/10 px-2 py-0.5 text-[0.6rem] font-semibold text-amber-300">
-                      На модерации
-                    </span>
-                  ) : null}
+                  {marker.pending ? <StatusBadge tone="warning">На проверке</StatusBadge> : null}
                 </div>
 
                 <p className="truncate text-sm text-muted-foreground">{marker.activity}</p>
@@ -170,6 +168,8 @@ export function MarkerSheet({
                 onNavigate={() => openRoute(marker)}
               />
             ) : null}
+
+            {marker.kind === "place" ? <PlaceDetails placeId={marker.id} /> : null}
 
             {marker.kind === "community" ? <CommunityActions communityId={marker.id} /> : null}
 
