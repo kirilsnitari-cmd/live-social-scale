@@ -7,6 +7,7 @@ import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { InteractionActions } from "@/components/social/InteractionActions";
 import { EventActions } from "@/components/social/EventActions";
 import { CommunityActions } from "@/components/social/CommunityActions";
+import { PlaceDetails } from "@/components/business/PlaceDetails";
 import { DemoBadge } from "@/components/dev/DemoBadge";
 import { useAuth } from "@/hooks/useAuth";
 import { useBlockUser, useReportUser } from "@/lib/social";
