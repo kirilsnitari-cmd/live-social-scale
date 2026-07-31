@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useDeferredValue, useMemo, useRef, useState } from "react";
 import { ClientOnly } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Locate, Search, X } from "lucide-react";
@@ -45,6 +45,10 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
   const data = useQuery({
     queryKey: ["map", "markers", user?.id ?? null],
     refetchInterval: 60_000,
+    // Live surface: refresh on return only when the cached city is stale.
+    staleTime: 30_000,
+    refetchOnMount: true,
+
     queryFn: async () => {
       const [statuses, communities, places, events, ownPlaces] = await Promise.all([
         supabase
@@ -79,7 +83,6 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
           : Promise.resolve({ data: [] as never[] }),
       ]);
 
-
       const authorIds = [...new Set((statuses.data ?? []).map((r) => r.user_id))];
       const profiles = authorIds.length
         ? await supabase
@@ -108,8 +111,6 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
 
       const mergedPlaces = [...byId.values()];
 
-
-
       return {
         statuses: statuses.data ?? [],
         communities: communities.data ?? [],
@@ -120,7 +121,6 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
       };
     },
   });
-
 
   const markers = useMemo<MapMarker[]>(() => {
     const profileById = new Map((data.data?.profiles ?? []).map((p) => [p.id, p] as const));
@@ -178,7 +178,6 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
         : scatterAround(row.id)),
     }));
 
-
     // Real user events must sit on their real coordinates — no random fallback.
     const happenings: MapMarker[] = (data.data?.events ?? [])
       .filter((row) => row.lat != null && row.lng != null)
@@ -194,9 +193,12 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
         lng: row.lng as number,
       }));
 
-
     return [...demoMarkers, ...live, ...comms, ...spots, ...happenings];
   }, [data.data, focusId]);
+
+  // Typing must not block the main thread: filtering (and therefore the marker
+  // layer update) runs on a deferred copy of the query.
+  const deferredQuery = useDeferredValue(query);
 
   const visible = useMemo(() => {
     const kindByLayer: Record<Exclude<LayerId, "all">, MapMarker["kind"]> = {
@@ -205,7 +207,7 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
       communities: "community",
       events: "event",
     };
-    const needle = query.trim().toLowerCase();
+    const needle = deferredQuery.trim().toLowerCase();
     const now = Date.now();
 
     return markers.filter((m) => {
@@ -223,11 +225,11 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
         .filter(Boolean)
         .some((value) => String(value).toLowerCase().includes(needle));
     });
-  }, [layer, liveOnly, markers, query]);
+  }, [layer, liveOnly, markers, deferredQuery]);
 
   const results = useMemo(
-    () => (query.trim() ? visible.slice(0, 6) : []),
-    [query, visible],
+    () => (deferredQuery.trim() ? visible.slice(0, 6) : []),
+    [deferredQuery, visible],
   );
 
   const handleReady = useCallback((api: MapApi) => {
@@ -388,7 +390,6 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
       >
         <Locate className="size-4 text-social" aria-hidden />
       </button>
-
 
       <MarkerSheet
         marker={selected}

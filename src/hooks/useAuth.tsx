@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useMemo, useSyncExternalStore } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
-
 
 export type AppRole = "user" | "business" | "admin";
 
@@ -20,36 +19,62 @@ export type Profile = {
   hide_from_map: boolean;
 };
 
+/**
+ * One process-wide session store. Every `useAuth()` consumer subscribes to the
+ * same snapshot instead of opening its own `onAuthStateChange` listener and
+ * `getSession()` request — that duplication (20+ components) was the main cause
+ * of redundant work and render cascades on navigation.
+ */
+type SessionSnapshot = { session: Session | null; user: User | null; loading: boolean };
+
+let snapshot: SessionSnapshot = { session: null, user: null, loading: true };
+const serverSnapshot: SessionSnapshot = { session: null, user: null, loading: true };
+const subscribers = new Set<() => void>();
+let started = false;
+let stopAuth: (() => void) | null = null;
+
+function publish(session: Session | null) {
+  const nextUser = session?.user ?? null;
+  if (!snapshot.loading && snapshot.session?.access_token === session?.access_token) return;
+  snapshot = { session, user: nextUser, loading: false };
+  subscribers.forEach((notify) => notify());
+}
+
+function subscribe(notify: () => void) {
+  subscribers.add(notify);
+  if (!started) {
+    started = true;
+    const { data } = supabase.auth.onAuthStateChange((_event, next) => publish(next));
+    void supabase.auth.getSession().then(({ data: initial }) => publish(initial.session));
+    stopAuth = () => data.subscription.unsubscribe();
+  }
+  return () => {
+    subscribers.delete(notify);
+    if (subscribers.size === 0) {
+      stopAuth?.();
+      stopAuth = null;
+      started = false;
+    }
+  };
+}
 
 /**
  * Single source of truth for the browser-side session.
  * Server functions still re-validate the bearer token on every call.
  */
 export function useSession() {
-  const [session, setSession] = useState<Session | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const { data: subscription } = supabase.auth.onAuthStateChange((_event, next) => {
-      setSession(next);
-      setLoading(false);
-    });
-
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      setLoading(false);
-    });
-
-    return () => subscription.subscription.unsubscribe();
-  }, []);
-
-  return { session, user: session?.user ?? null, loading };
+  return useSyncExternalStore(
+    subscribe,
+    () => snapshot,
+    () => serverSnapshot,
+  );
 }
 
 export function useProfile(user: User | null) {
   return useQuery({
     queryKey: ["profile", user?.id],
     enabled: Boolean(user?.id),
+    staleTime: 5 * 60_000,
     queryFn: async (): Promise<Profile | null> => {
       const { data, error } = await supabase
         .from("profiles")
@@ -69,6 +94,7 @@ export function useRoles(user: User | null) {
   return useQuery({
     queryKey: ["roles", user?.id],
     enabled: Boolean(user?.id),
+    staleTime: 10 * 60_000,
     queryFn: async (): Promise<AppRole[]> => {
       const { data, error } = await supabase
         .from("user_roles")
@@ -115,15 +141,22 @@ export function useAuth() {
   const roles = useRoles(user);
   const signOut = useSignOut();
 
-  return {
-    session,
-    user,
-    loading,
-    profile: profile.data ?? null,
-    roles: roles.data ?? [],
-    isBusiness: (roles.data ?? []).includes("business"),
-    isAdmin: (roles.data ?? []).includes("admin"),
-    signOut,
+  const roleList = roles.data ?? [];
+  const profileData = profile.data ?? null;
 
-  };
+  // Stable object identity keeps memoised consumers from re-rendering.
+  return useMemo(
+    () => ({
+      session,
+      user,
+      loading,
+      profile: profileData,
+      roles: roleList,
+      isBusiness: roleList.includes("business"),
+      isAdmin: roleList.includes("admin"),
+      signOut,
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [session, user, loading, profileData, roles.data, signOut],
+  );
 }

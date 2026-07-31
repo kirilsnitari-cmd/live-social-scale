@@ -65,14 +65,16 @@ export const eventStateLabel: Record<EventState, string> = {
   full: "Мест нет",
 };
 
-export const eventStateTone: Record<EventState, "live" | "social" | "neutral" | "danger" | "warning"> =
-  {
-    today: "live",
-    upcoming: "social",
-    finished: "neutral",
-    cancelled: "danger",
-    full: "warning",
-  };
+export const eventStateTone: Record<
+  EventState,
+  "live" | "social" | "neutral" | "danger" | "warning"
+> = {
+  today: "live",
+  upcoming: "social",
+  finished: "neutral",
+  cancelled: "danger",
+  full: "warning",
+};
 
 export function formatEventWhen(iso: string) {
   const date = new Date(iso);
@@ -85,7 +87,11 @@ export function formatEventWhen(iso: string) {
   }).format(date);
 }
 
-export const agendaKey = (userId: string | null | undefined) => ["events", "agenda", userId ?? null];
+export const agendaKey = (userId: string | null | undefined) => [
+  "events",
+  "agenda",
+  userId ?? null,
+];
 
 /** Every event the signed-in user joined, decorated with organiser + attendees. */
 export function useAgenda(userId: string | null | undefined) {
@@ -117,11 +123,13 @@ export function useAgenda(userId: string | null | undefined) {
       if (eventsError) throw eventsError;
       if (!events?.length) return [];
 
-
       const { data: participants } = await supabase
         .from("event_participants")
         .select("event_id, user_id, status")
-        .in("event_id", events.map((e) => e.id));
+        .in(
+          "event_id",
+          events.map((e) => e.id),
+        );
 
       const rows = participants ?? [];
       const profileIds = [
@@ -179,14 +187,10 @@ export function useRealtimeAgenda(userId: string | null | undefined) {
     if (!userId) return;
     const channel = supabase
       .channel(`agenda-${userId}`)
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "event_participants" },
-        () => {
-          void queryClient.invalidateQueries({ queryKey: ["events"] });
-          void queryClient.invalidateQueries({ queryKey: ["event"] });
-        },
-      )
+      .on("postgres_changes", { event: "*", schema: "public", table: "event_participants" }, () => {
+        void queryClient.invalidateQueries({ queryKey: ["events"] });
+        void queryClient.invalidateQueries({ queryKey: ["event"] });
+      })
       .on("postgres_changes", { event: "*", schema: "public", table: "events" }, () => {
         void queryClient.invalidateQueries({ queryKey: ["events"] });
         void queryClient.invalidateQueries({ queryKey: ["event"] });
@@ -206,8 +210,7 @@ export function useDeviceLocation() {
   useEffect(() => {
     if (typeof navigator === "undefined" || !navigator.geolocation) return;
     navigator.geolocation.getCurrentPosition(
-      (result) =>
-        setPosition({ lat: result.coords.latitude, lng: result.coords.longitude }),
+      (result) => setPosition({ lat: result.coords.latitude, lng: result.coords.longitude }),
       () => setPosition(null),
       { enableHighAccuracy: false, timeout: 8000, maximumAge: 300_000 },
     );
@@ -249,9 +252,11 @@ export function usePersonProfile(personId: string | null | undefined) {
       return {
         ...profile,
         avatar: (profile.avatar_url ? avatars.get(profile.avatar_url) : null) ?? null,
-        communities: (memberships ?? [])
-          .map((row) => row.community)
-          .filter(Boolean) as { id: string; name: string; category: string | null }[],
+        communities: (memberships ?? []).map((row) => row.community).filter(Boolean) as {
+          id: string;
+          name: string;
+          category: string | null;
+        }[],
         hosted: hosted ?? [],
       };
     },

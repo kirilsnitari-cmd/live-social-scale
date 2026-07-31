@@ -6,15 +6,7 @@
  * deliberately no event chat: Live Social coordinates, it does not message.
  */
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  ArrowLeft,
-  CalendarDays,
-  LogOut,
-  MapPin,
-  Navigation,
-  Star,
-  Users,
-} from "lucide-react";
+import { ArrowLeft, CalendarDays, LogOut, MapPin, Navigation, Star, Users } from "lucide-react";
 import { toast } from "sonner";
 
 import { openRoute } from "@/components/social/AgendaEventCard";
@@ -93,7 +85,9 @@ function EventPage() {
             {data ? formatEventWhen(data.starts_at) : "Загружаем…"}
           </p>
         </div>
-        {state ? <StatusBadge tone={eventStateTone[state]}>{eventStateLabel[state]}</StatusBadge> : null}
+        {state ? (
+          <StatusBadge tone={eventStateTone[state]}>{eventStateLabel[state]}</StatusBadge>
+        ) : null}
       </header>
 
       {event.isLoading ? (
@@ -160,7 +154,13 @@ function EventPage() {
               >
                 <span className="bg-live/15 text-live grid size-11 shrink-0 place-items-center overflow-hidden rounded-2xl text-xs font-semibold">
                   {data.host?.avatar ? (
-                    <img src={data.host.avatar} alt="" className="size-full object-cover" />
+                    <img
+                      loading="lazy"
+                      decoding="async"
+                      src={data.host.avatar}
+                      alt=""
+                      className="size-full object-cover"
+                    />
                   ) : (
                     (data.host?.display_name ?? "??").slice(0, 2).toUpperCase()
                   )}
@@ -187,7 +187,13 @@ function EventPage() {
                   >
                     <span className="bg-social/15 text-social grid size-9 shrink-0 place-items-center overflow-hidden rounded-2xl text-[0.65rem] font-semibold">
                       {person.avatar ? (
-                        <img src={person.avatar} alt="" className="size-full object-cover" />
+                        <img
+                          loading="lazy"
+                          decoding="async"
+                          src={person.avatar}
+                          alt=""
+                          className="size-full object-cover"
+                        />
                       ) : (
                         (person.display_name ?? "??").slice(0, 2).toUpperCase()
                       )}

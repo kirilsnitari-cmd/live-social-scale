@@ -13,7 +13,6 @@ import { useAuth } from "@/hooks/useAuth";
 import { geocodeAddress } from "@/lib/geocode";
 import { supabase } from "@/integrations/supabase/client";
 
-
 type BusinessMode = "menu" | "venue" | "offer" | "promo";
 
 /** Business branch of the "+" flow: venue registration, offers and promotions. */
@@ -275,7 +274,6 @@ function VenueForm({ onDone, onBack }: { onDone: () => void; onBack: () => void 
     </div>
   );
 }
-
 
 function OfferForm({
   kind,

@@ -107,12 +107,9 @@
 
   /* Expressive system */
   --gradient-live: linear-gradient(135deg, var(--live), var(--social));
-  --gradient-surface: linear-gradient(
-    160deg,
-    oklch(1 0 0 / 7%),
-    oklch(1 0 0 / 1.5%)
-  );
-  --gradient-aurora: radial-gradient(
+  --gradient-surface: linear-gradient(160deg, oklch(1 0 0 / 7%), oklch(1 0 0 / 1.5%));
+  --gradient-aurora:
+    radial-gradient(
       60% 45% at 15% 0%,
       color-mix(in oklab, var(--live) 30%, transparent),
       transparent 70%
@@ -221,7 +218,6 @@
 .mapboxgl-ctrl-bottom-left {
   margin-bottom: 5.5rem;
 }
-
 
 .ls-marker {
   position: relative;
@@ -397,7 +393,6 @@
   color: var(--muted-foreground) !important;
 }
 
-
 /* Owner-only place awaiting moderation */
 .ls-marker--pending .ls-marker__badge {
   border-style: dashed;
@@ -406,4 +401,40 @@
 }
 .ls-marker--pending .ls-marker__pulse {
   opacity: 0.15;
+}
+
+/* ---------------------------------------------------------------------------
+ * Mobile performance: heavy backdrop blur and infinite pulses are the most
+ * expensive part of the glass UI on phone GPUs. Keep the look, cut the cost.
+ * ------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  :root {
+    --blur-glass: 12px;
+  }
+  .glass {
+    backdrop-filter: blur(var(--blur-glass));
+    -webkit-backdrop-filter: blur(var(--blur-glass));
+  }
+  .ls-marker__badge,
+  .ls-cluster,
+  .mapboxgl-ctrl-group,
+  .mapboxgl-ctrl-attrib {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  body {
+    /* `fixed` attachment forces a full-page repaint on every scroll frame. */
+    background-attachment: scroll;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ls-marker__pulse,
+  .ls-cluster__ring {
+    animation: none;
+  }
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

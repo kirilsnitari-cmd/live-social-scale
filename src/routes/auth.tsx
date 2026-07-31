@@ -95,7 +95,6 @@ function AuthPage() {
     navigate({ to: safeRedirect });
   }
 
-
   return (
     <div className="mx-auto flex min-h-[100dvh] w-full max-w-lg flex-col justify-between px-5 pt-[max(2rem,env(safe-area-inset-top))] pb-8">
       <header className="pt-6">
@@ -229,7 +228,12 @@ function AuthPage() {
           <span className="h-px flex-1 bg-border" />
         </div>
 
-        <Button variant="glass" className="w-full" disabled={busy} onClick={() => handleGoogle(false)}>
+        <Button
+          variant="glass"
+          className="w-full"
+          disabled={busy}
+          onClick={() => handleGoogle(false)}
+        >
           Продолжить с Google
         </Button>
 
@@ -241,7 +245,6 @@ function AuthPage() {
         >
           Войти с другого аккаунта
         </Button>
-
       </div>
 
       <p className="mt-8 text-center text-xs text-muted-foreground">

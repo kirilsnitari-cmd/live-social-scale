@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { memo, useEffect, useRef } from "react";
 import * as mapboxgl from "mapbox-gl/esm";
 import type { GeoJSONSource, Map as MapboxMap, Marker as MapboxMarker } from "mapbox-gl/esm";
 import "mapbox-gl/dist/mapbox-gl.css";
@@ -45,7 +45,7 @@ function buildElement(marker: MapMarker, isFocus: boolean) {
   if (marker.kind === "person") {
     const initials = marker.title.slice(0, 2).toUpperCase();
     const avatar = marker.image
-      ? `<img src="${marker.image}" alt="" />`
+      ? `<img src="${marker.image}" alt="" loading="lazy" decoding="async" />`
       : `<span class="ls-marker__initials">${initials}</span>`;
     el.innerHTML = `<span class="ls-marker__pulse"></span><span class="ls-marker__avatar">${avatar}</span>${
       marker.isMine ? `<span class="ls-marker__you">Вы</span>` : ""
@@ -57,7 +57,6 @@ function buildElement(marker: MapMarker, isFocus: boolean) {
   }
   return el;
 }
-
 
 function buildCluster(count: number) {
   const el = document.createElement("button");
@@ -83,14 +82,7 @@ function toCollection(markers: MapMarker[]): FeatureCollection<Point> {
 }
 
 /** Real interactive Mapbox GL canvas. Rendered only in the browser. */
-export default function MapCanvas({
-  markers,
-  onSelect,
-  onReady,
-  onUserPosition,
-  focusId,
-  selectedId,
-}: Props) {
+function MapCanvas({ markers, onSelect, onReady, onUserPosition, focusId, selectedId }: Props) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapboxMap | null>(null);
   const loadedRef = useRef(false);
@@ -106,6 +98,8 @@ export default function MapCanvas({
   const selectedRef = useRef(selectedId);
   selectedRef.current = selectedId;
   const syncRef = useRef<() => void>(() => {});
+  /** Last geometry signature pushed into the GeoJSON source. */
+  const signatureRef = useRef<string>("");
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
@@ -292,12 +286,18 @@ export default function MapCanvas({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Push data changes into the clustered source
+  // Push data changes into the clustered source — only when geometry actually
+  // changed, so unrelated UI state never rebuilds the marker layer.
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !loadedRef.current) return;
     const source = map.getSource(SOURCE_ID) as GeoJSONSource | undefined;
     if (!source) return;
+    const signature = markers
+      .map((m) => `${m.id}:${m.lat.toFixed(5)}:${m.lng.toFixed(5)}`)
+      .join("|");
+    if (signature === signatureRef.current) return;
+    signatureRef.current = signature;
     source.setData(toCollection(markers));
     syncRef.current();
   }, [markers]);
@@ -332,3 +332,6 @@ export default function MapCanvas({
     </div>
   );
 }
+
+/** Memoised: the canvas only re-renders when its props actually change. */
+export default memo(MapCanvas);

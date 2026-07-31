@@ -80,7 +80,9 @@ export function Wizard({
       <div key={step.id} className="animate-fade-in space-y-4">
         {step.content}
         {touched && !step.valid ? (
-          <p className="text-live text-xs">{step.error ?? "Заполните этот шаг, чтобы продолжить"}</p>
+          <p className="text-live text-xs">
+            {step.error ?? "Заполните этот шаг, чтобы продолжить"}
+          </p>
         ) : null}
       </div>
 
@@ -91,13 +93,7 @@ export function Wizard({
             <span className="sr-only">Назад</span>
           </Button>
         ) : null}
-        <Button
-          variant="live"
-          size="lg"
-          className="flex-1"
-          disabled={submitting}
-          onClick={advance}
-        >
+        <Button variant="live" size="lg" className="flex-1" disabled={submitting} onClick={advance}>
           {last ? (
             <>
               {submitIcon ?? <Check className="size-4" aria-hidden />} {submitLabel}

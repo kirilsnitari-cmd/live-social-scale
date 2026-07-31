@@ -149,7 +149,13 @@ export function CommunityActions({
             <div key={request.user_id} className="flex items-center gap-2">
               <span className="bg-social/15 text-social grid size-7 shrink-0 place-items-center overflow-hidden rounded-full text-[0.6rem]">
                 {request.avatar ? (
-                  <img src={request.avatar} alt="" className="size-full object-cover" />
+                  <img
+                    loading="lazy"
+                    decoding="async"
+                    src={request.avatar}
+                    alt=""
+                    className="size-full object-cover"
+                  />
                 ) : (
                   (request.display_name ?? "?").slice(0, 1).toUpperCase()
                 )}
