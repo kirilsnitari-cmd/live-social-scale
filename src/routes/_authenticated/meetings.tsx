@@ -16,6 +16,7 @@ import { InteractionActions } from "@/components/social/InteractionActions";
 import { DemoBadge } from "@/components/dev/DemoBadge";
 
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { GlassCard, Section } from "@/components/ui/section";
 import { useAuth } from "@/hooks/useAuth";
 import { parseMeetingLabel } from "@/config/meetingActivities";
@@ -72,13 +73,23 @@ function MeetingsPage() {
   const data = inbox.data;
   const connections = data?.connections ?? [];
 
-  const upcoming = connections.filter(
-    (c) => c.meeting_status === "accepted" || c.meeting_status === "proposed",
-  );
+  // "Happening now" = confirmed meeting inside its live window, so the
+  // coordination panel is the only thing the user needs on screen.
+  const now = Date.now();
+  const isNow = (c: Connection) => {
+    if (c.meeting_status !== "accepted" || !c.meeting_at) return false;
+    const at = new Date(c.meeting_at).getTime();
+    return at - 60 * 60 * 1000 <= now && now <= at + 3 * 60 * 60 * 1000;
+  };
+
+  const happeningNow = connections.filter(isNow);
+  const upcoming = connections.filter((c) => c.meeting_status === "accepted" && !isNow(c));
+  const awaitingAnswer = connections.filter((c) => c.meeting_status === "proposed");
   const readyToPropose = connections.filter(
     (c) => c.meeting_status === "none" || c.meeting_status === "declined",
   );
   const past = connections.filter((c) => c.meeting_status === "completed");
+
 
   const act = (id: string, status: "accepted" | "declined" | "cancelled") =>
     respond.mutate(
@@ -136,23 +147,47 @@ function MeetingsPage() {
 
   return (
     <AppShell title="Встречи" subtitle="От привета до встречи офлайн">
-      <Section title="Ближайшие встречи">
+      {inbox.isLoading ? (
+        <Section title="Загружаем ваши встречи">
+          <div className="space-y-2">
+            {Array.from({ length: 3 }).map((_, index) => (
+              <Skeleton key={index} className="h-28 w-full rounded-3xl" />
+            ))}
+          </div>
+        </Section>
+      ) : null}
+
+      {happeningNow.length ? (
+        <Section title="Происходит сейчас">
+          <div className="space-y-2">{happeningNow.map((c) => renderConnection(c, true))}</div>
+        </Section>
+      ) : null}
+
+      <Section title="Подтверждённые встречи">
         {upcoming.length ? (
           <div className="space-y-2">{upcoming.map((c) => renderConnection(c, true))}</div>
-        ) : (
+        ) : !inbox.isLoading ? (
           <GlassCard>
             <p className="text-sm text-muted-foreground">
               Подтверждённых встреч пока нет. Взаимный привет → предложите активность → встретьтесь.
             </p>
           </GlassCard>
-        )}
+        ) : null}
       </Section>
+
+      {awaitingAnswer.length ? (
+        <Section title="Ждут вашего ответа">
+          <div className="space-y-2">{awaitingAnswer.map((c) => renderConnection(c, true))}</div>
+        </Section>
+      ) : null}
 
       {readyToPropose.length ? (
         <Section title="Готовы встретиться">
           <div className="space-y-2">{readyToPropose.map((c) => renderConnection(c, false))}</div>
         </Section>
       ) : null}
+
+
 
       <Section title="Новые приветы">
         {data?.incoming.length ? (
@@ -215,8 +250,14 @@ function MeetingsPage() {
       ) : null}
 
       {past.length ? (
-        <Section title="Состоявшиеся встречи">
-          <div className="space-y-2">{past.map((c) => renderConnection(c, true))}</div>
+        <Section title="История">
+          {/* History is collapsed by default: the hub is about what happens next. */}
+          <details className="glass rounded-3xl px-4 py-3">
+            <summary className="cursor-pointer text-sm text-muted-foreground">
+              Состоявшиеся встречи ({past.length})
+            </summary>
+            <div className="mt-3 space-y-2">{past.map((c) => renderConnection(c, true))}</div>
+          </details>
         </Section>
       ) : null}
     </AppShell>

@@ -5,6 +5,8 @@ import { interestLabel } from "@/config/interests";
 
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { InteractionActions } from "@/components/social/InteractionActions";
+import { EventActions } from "@/components/social/EventActions";
+import { CommunityActions } from "@/components/social/CommunityActions";
 import { DemoBadge } from "@/components/dev/DemoBadge";
 import { useAuth } from "@/hooks/useAuth";
 import { useBlockUser, useReportUser } from "@/lib/social";
@@ -18,6 +20,31 @@ const kindLabel: Record<MapMarker["kind"], string> = {
   community: "Сообщество",
   event: "Событие",
 };
+
+/** Opens the OS/maps route to a marker. Person pins are deliberately fuzzed. */
+function openRoute(marker: MapMarker) {
+  window.open(
+    `https://www.google.com/maps/dir/?api=1&destination=${marker.lat},${marker.lng}`,
+    "_blank",
+    "noopener,noreferrer",
+  );
+}
+
+/** Native share when available, clipboard fallback otherwise. */
+async function shareMarker(marker: MapMarker) {
+  const url = `${window.location.origin}/?live=${marker.id}`;
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: marker.title, url });
+      return;
+    }
+    await navigator.clipboard.writeText(url);
+    toast.success("Ссылка скопирована");
+  } catch {
+    toast.error("Не удалось поделиться");
+  }
+}
+
 
 /** Quick-action bottom sheet — opens on any marker tap. */
 export function MarkerSheet({
@@ -136,41 +163,63 @@ export function MarkerSheet({
               </>
             ) : null}
 
-            <div className="grid grid-cols-3 gap-2">
-              <SheetAction
-                icon={Share2}
-                label="Поделиться"
-                onClick={() => toast.success("Ссылка скопирована")}
+            {marker.kind === "event" ? (
+              <EventActions
+                eventId={marker.id}
+                distance={distance}
+                onNavigate={() => openRoute(marker)}
               />
-              <SheetAction
-                icon={ShieldBan}
-                label="Заблокировать"
-                disabled={!peerId}
-                onClick={() =>
-                  peerId &&
-                  block.mutate(peerId, {
-                    onSuccess: () => {
-                      toast.success("Пользователь заблокирован");
-                      onOpenChange(false);
-                    },
-                  })
-                }
-              />
-              <SheetAction
-                icon={Flag}
-                label="Пожаловаться"
-                disabled={!peerId}
-                onClick={() => {
-                  if (!peerId) return;
-                  const reason = window.prompt("Что произошло? Опишите коротко");
-                  if (!reason?.trim()) return;
-                  report.mutate(
-                    { peerId, reason },
-                    { onSuccess: () => toast.success("Жалоба отправлена") },
-                  );
-                }}
-              />
-            </div>
+            ) : null}
+
+            {marker.kind === "community" ? <CommunityActions communityId={marker.id} /> : null}
+
+            {marker.kind === "person" ? (
+              <div className="grid grid-cols-3 gap-2">
+                <SheetAction
+                  icon={Share2}
+                  label="Поделиться"
+                  onClick={() => void shareMarker(marker)}
+                />
+                <SheetAction
+                  icon={ShieldBan}
+                  label="Заблокировать"
+                  disabled={!peerId}
+                  onClick={() =>
+                    peerId &&
+                    block.mutate(peerId, {
+                      onSuccess: () => {
+                        toast.success("Пользователь заблокирован");
+                        onOpenChange(false);
+                      },
+                    })
+                  }
+                />
+                <SheetAction
+                  icon={Flag}
+                  label="Пожаловаться"
+                  disabled={!peerId}
+                  onClick={() => {
+                    if (!peerId) return;
+                    const reason = window.prompt("Что произошло? Опишите коротко");
+                    if (!reason?.trim()) return;
+                    report.mutate(
+                      { peerId, reason },
+                      { onSuccess: () => toast.success("Жалоба отправлена") },
+                    );
+                  }}
+                />
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-2">
+                <SheetAction
+                  icon={Share2}
+                  label="Поделиться"
+                  onClick={() => void shareMarker(marker)}
+                />
+                <SheetAction icon={Compass} label="Маршрут" onClick={() => openRoute(marker)} />
+              </div>
+            )}
+
           </div>
         ) : null}
       </DrawerContent>
