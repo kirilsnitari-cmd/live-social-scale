@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { lovable } from "@/integrations/lovable/index";
 import { supabase } from "@/integrations/supabase/client";
-import { useSession } from "@/hooks/useAuth";
+import { useSession, useSignOut } from "@/hooks/useAuth";
 
 const searchSchema = z.object({
   redirect: z.string().optional(),
@@ -43,6 +43,7 @@ function AuthPage() {
   const navigate = useNavigate();
   const { redirect } = Route.useSearch();
   const { session, loading } = useSession();
+  const signOutFully = useSignOut();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
