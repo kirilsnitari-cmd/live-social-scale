@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
  * Tiny pub/sub so any screen (empty states, cards) can open the central "+"
  * sheet on a specific step without threading props through the whole shell.
  */
-export type CreateMode = "menu" | "live" | "event" | "community" | "business";
+export type CreateMode = "menu" | "live" | "meetup" | "event" | "community" | "business";
 
 const listeners = new Set<(mode: CreateMode) => void>();
 
