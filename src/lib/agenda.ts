@@ -93,13 +93,19 @@ export function useAgenda(userId: string | null | undefined) {
     queryKey: agendaKey(userId),
     enabled: Boolean(userId),
     queryFn: async (): Promise<AgendaEvent[]> => {
-      const { data: mine, error } = await supabase
-        .from("event_participants")
-        .select("status, event_id")
-        .eq("user_id", userId!);
+      const [{ data: mine, error }, { data: hosted, error: hostedError }] = await Promise.all([
+        supabase.from("event_participants").select("status, event_id").eq("user_id", userId!),
+        supabase.from("events").select("id").eq("host_id", userId!),
+      ]);
       if (error) throw error;
+      if (hostedError) throw hostedError;
 
-      const ids = [...new Set((mine ?? []).map((row) => row.event_id))];
+      const ids = [
+        ...new Set([
+          ...(mine ?? []).map((row) => row.event_id),
+          ...(hosted ?? []).map((row) => row.id),
+        ]),
+      ];
       if (!ids.length) return [];
 
       const { data: events, error: eventsError } = await supabase
@@ -110,6 +116,7 @@ export function useAgenda(userId: string | null | undefined) {
         .in("id", ids);
       if (eventsError) throw eventsError;
       if (!events?.length) return [];
+
 
       const { data: participants } = await supabase
         .from("event_participants")
