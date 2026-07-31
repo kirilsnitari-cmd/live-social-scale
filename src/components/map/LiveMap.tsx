@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useMemo, useRef, useState } from "react";
 import { ClientOnly } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Locate, Search } from "lucide-react";
+import { Locate, Search, X } from "lucide-react";
 
 import { BrandMark } from "@/components/brand/BrandMark";
 import { MarkerSheet } from "@/components/map/MarkerSheet";
