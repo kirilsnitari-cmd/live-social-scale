@@ -83,7 +83,7 @@ function toCollection(markers: MapMarker[]): FeatureCollection<Point> {
 }
 
 /** Real interactive Mapbox GL canvas. Rendered only in the browser. */
-export default function MapCanvas({
+function MapCanvas({
   markers,
   onSelect,
   onReady,
@@ -91,6 +91,7 @@ export default function MapCanvas({
   focusId,
   selectedId,
 }: Props) {
+
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapboxMap | null>(null);
   const loadedRef = useRef(false);
