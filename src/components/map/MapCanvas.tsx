@@ -45,7 +45,7 @@ function buildElement(marker: MapMarker, isFocus: boolean) {
   if (marker.kind === "person") {
     const initials = marker.title.slice(0, 2).toUpperCase();
     const avatar = marker.image
-      ? `<img src="${marker.image}" alt="" />`
+      ? `<img src="${marker.image}" alt="" loading="lazy" decoding="async" />`
       : `<span class="ls-marker__initials">${initials}</span>`;
     el.innerHTML = `<span class="ls-marker__pulse"></span><span class="ls-marker__avatar">${avatar}</span>${
       marker.isMine ? `<span class="ls-marker__you">Вы</span>` : ""
