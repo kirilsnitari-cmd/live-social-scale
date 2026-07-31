@@ -198,6 +198,10 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
     return [...demoMarkers, ...live, ...comms, ...spots, ...happenings];
   }, [data.data, focusId]);
 
+  // Typing must not block the main thread: filtering (and therefore the marker
+  // layer update) runs on a deferred copy of the query.
+  const deferredQuery = useDeferredValue(query);
+
   const visible = useMemo(() => {
     const kindByLayer: Record<Exclude<LayerId, "all">, MapMarker["kind"]> = {
       people: "person",
@@ -205,7 +209,7 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
       communities: "community",
       events: "event",
     };
-    const needle = query.trim().toLowerCase();
+    const needle = deferredQuery.trim().toLowerCase();
     const now = Date.now();
 
     return markers.filter((m) => {
@@ -223,12 +227,13 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
         .filter(Boolean)
         .some((value) => String(value).toLowerCase().includes(needle));
     });
-  }, [layer, liveOnly, markers, query]);
+  }, [layer, liveOnly, markers, deferredQuery]);
 
   const results = useMemo(
-    () => (query.trim() ? visible.slice(0, 6) : []),
-    [query, visible],
+    () => (deferredQuery.trim() ? visible.slice(0, 6) : []),
+    [deferredQuery, visible],
   );
+
 
   const handleReady = useCallback((api: MapApi) => {
     apiRef.current = api;
