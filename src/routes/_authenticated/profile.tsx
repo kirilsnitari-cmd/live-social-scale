@@ -18,7 +18,8 @@ import { resolveAvatar } from "@/lib/avatar";
 
 import { AppShell } from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
-import { GlassCard, Section } from "@/components/ui/section";
+import { EmptyState, GlassCard, Section } from "@/components/ui/section";
+import { openCreate } from "@/components/create/create-store";
 import { useAuth } from "@/hooks/useAuth";
 import { parseMeetingLabel } from "@/config/meetingActivities";
 import { formatMeetingTime } from "@/lib/interaction";
@@ -285,11 +286,15 @@ function MyPlaces({ userId, isBusiness }: { userId?: string; isBusiness: boolean
 
   if (!places.data?.length) {
     return (
-      <GlassCard className="text-sm text-muted-foreground">
-        {isBusiness
-          ? "Пока нет площадок. Добавьте место через «+» — оно появится здесь со статусом «на проверке»."
-          : "Здесь появятся ваши площадки после регистрации через «+»."}
-      </GlassCard>
+      <EmptyState
+        title="Площадок пока нет"
+        description="Добавьте место — после короткой проверки оно появится на живой карте города."
+        action={
+          <Button variant="social" onClick={() => openCreate("business")}>
+            Добавить место
+          </Button>
+        }
+      />
     );
   }
 
@@ -329,9 +334,20 @@ function MyCommunities({ userId }: { userId?: string }) {
 
   if (!communities.data?.length) {
     return (
-      <GlassCard className="text-sm text-muted-foreground">
-        Вы пока не состоите в сообществах. Найдите своё на вкладке «Сообщества».
-      </GlassCard>
+      <EmptyState
+        title="Вы пока без сообществ"
+        description="Найдите своих по интересам или соберите собственную группу в Лимассоле."
+        action={
+          <div className="flex flex-wrap justify-center gap-2">
+            <Button variant="glass" asChild>
+              <Link to="/communities">Смотреть сообщества</Link>
+            </Button>
+            <Button variant="social" onClick={() => openCreate("community")}>
+              Создать своё
+            </Button>
+          </div>
+        }
+      />
     );
   }
 
@@ -369,9 +385,20 @@ function MyEvents({ userId }: { userId?: string }) {
 
   if (!events.data?.length) {
     return (
-      <GlassCard className="text-sm text-muted-foreground">
-        Пока нет событий. Откройте событие на карте и нажмите «Пойду».
-      </GlassCard>
+      <EmptyState
+        title="Событий пока нет"
+        description="Присоединяйтесь к событию на карте или проведите своё — с местом, временем и числом гостей."
+        action={
+          <div className="flex flex-wrap justify-center gap-2">
+            <Button variant="glass" asChild>
+              <Link to="/">Открыть карту</Link>
+            </Button>
+            <Button variant="live" onClick={() => openCreate("event")}>
+              Создать событие
+            </Button>
+          </div>
+        }
+      />
     );
   }
 

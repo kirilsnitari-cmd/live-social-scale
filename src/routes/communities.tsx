@@ -5,6 +5,8 @@ import { Plus } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
 import { EmptyState, GlassCard, Section } from "@/components/ui/section";
+import { Button } from "@/components/ui/button";
+import { openCreate } from "@/components/create/create-store";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CommunityActions } from "@/components/social/CommunityActions";
 import { supabase } from "@/integrations/supabase/client";
@@ -80,8 +82,13 @@ function CommunitiesPage() {
 
           {!communities.isLoading && (communities.data?.length ?? 0) === 0 ? (
             <EmptyState
-              title="Сообществ пока нет"
-              description="Модуль сообществ подключён к базе и готов принимать первые группы."
+              title="Соберите первое сообщество"
+              description="Люди с общим интересом находят друг друга здесь. Создайте группу — это пять коротких шагов."
+              action={
+                <Button variant="live" size="lg" onClick={() => openCreate("community")}>
+                  <Users className="size-4" aria-hidden /> Создать сообщество
+                </Button>
+              }
             />
           ) : null}
         </div>

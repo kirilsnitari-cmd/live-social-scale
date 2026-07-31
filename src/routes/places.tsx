@@ -4,6 +4,8 @@ import { BadgeCheck, Clock3, Globe, Phone } from "lucide-react";
 
 import { AppShell } from "@/components/layout/AppShell";
 import { EmptyState, GlassCard, Section } from "@/components/ui/section";
+import { Button } from "@/components/ui/button";
+import { openCreate } from "@/components/create/create-store";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { supabase } from "@/integrations/supabase/client";
@@ -110,8 +112,13 @@ function PlacesPage() {
 
           {!places.isLoading && (places.data?.length ?? 0) === 0 ? (
             <EmptyState
-              title="Мест пока нет"
-              description="Бизнес-аккаунты смогут добавлять и подтверждать свои площадки в следующем модуле."
+              title="Добавьте своё место на карту города"
+              description="Кафе, бар, коворкинг или студия: место появится на живой карте после короткой проверки."
+              action={
+                <Button variant="social" size="lg" onClick={() => openCreate("business")}>
+                  <Briefcase className="size-4" aria-hidden /> Добавить бизнес
+                </Button>
+              }
             />
           ) : null}
         </div>

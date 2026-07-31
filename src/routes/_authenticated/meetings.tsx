@@ -8,7 +8,7 @@
  * chatting, everything pushes to the next step offline.
  */
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CalendarCheck, Hand, ShieldBan, Users } from "lucide-react";
+import { CalendarCheck, Hand, Map as MapIcon, ShieldBan, Users } from "lucide-react";
 import { toast } from "sonner";
 
 import { AppShell } from "@/components/layout/AppShell";
@@ -18,7 +18,8 @@ import { DemoBadge } from "@/components/dev/DemoBadge";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { GlassCard, Section } from "@/components/ui/section";
+import { EmptyState, GlassCard, Section } from "@/components/ui/section";
+import { openCreate } from "@/components/create/create-store";
 import { useAuth } from "@/hooks/useAuth";
 import { parseMeetingLabel } from "@/config/meetingActivities";
 import { formatMeetingTime } from "@/lib/interaction";
@@ -198,11 +199,22 @@ function MeetingsPage() {
             {upcoming.map((c) => renderConnection(c, true))}
           </div>
         ) : !inbox.isLoading && !agenda.isLoading ? (
-          <GlassCard>
-            <p className="text-sm text-muted-foreground">
-              Планов пока нет. Присоединитесь к событию на карте или доведите привет до встречи.
-            </p>
-          </GlassCard>
+          <EmptyState
+            title="В планах пока пусто"
+            description="Live Social нужен для встреч в реальности. Откройте карту и присоединяйтесь к тем, кто свободен сейчас."
+            action={
+              <div className="flex flex-wrap justify-center gap-2">
+                <Button variant="live" size="lg" asChild>
+                  <Link to="/">
+                    <MapIcon className="size-4" aria-hidden /> Открыть карту
+                  </Link>
+                </Button>
+                <Button variant="glass" size="lg" onClick={() => openCreate("meetup")}>
+                  <Hand className="size-4" aria-hidden /> Создать встречу
+                </Button>
+              </div>
+            }
+          />
         ) : null}
       </Section>
 
