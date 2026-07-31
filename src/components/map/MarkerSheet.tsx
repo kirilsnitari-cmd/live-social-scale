@@ -171,6 +171,8 @@ export function MarkerSheet({
               />
             ) : null}
 
+            {marker.kind === "place" ? <PlaceDetails placeId={marker.id} /> : null}
+
             {marker.kind === "community" ? <CommunityActions communityId={marker.id} /> : null}
 
             {marker.kind === "person" ? (
