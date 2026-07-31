@@ -179,18 +179,21 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
     }));
 
 
-    const happenings: MapMarker[] = (data.data?.events ?? []).map((row) => ({
-      id: row.id,
-      kind: "event" as const,
-      title: row.name,
-      activity: "Событие",
-      intention: [row.place, row.city].filter(Boolean).join(" · ") || "Рядом",
-      accent: "live" as const,
-      expiresAt: row.starts_at,
-      ...(row.lat != null && row.lng != null
-        ? { lat: row.lat, lng: row.lng }
-        : scatterAround(row.id)),
-    }));
+    // Real user events must sit on their real coordinates — no random fallback.
+    const happenings: MapMarker[] = (data.data?.events ?? [])
+      .filter((row) => row.lat != null && row.lng != null)
+      .map((row) => ({
+        id: row.id,
+        kind: "event" as const,
+        title: row.name,
+        activity: "Событие",
+        intention: [row.place, row.city].filter(Boolean).join(" · ") || "Рядом",
+        accent: "live" as const,
+        expiresAt: row.starts_at,
+        lat: row.lat as number,
+        lng: row.lng as number,
+      }));
+
 
     return [...demoMarkers, ...live, ...comms, ...spots, ...happenings];
   }, [data.data, focusId]);
