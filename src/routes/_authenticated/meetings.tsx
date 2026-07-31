@@ -13,6 +13,7 @@ import { toast } from "sonner";
 
 import { AppShell } from "@/components/layout/AppShell";
 import { InteractionActions } from "@/components/social/InteractionActions";
+import { AgendaEventCard } from "@/components/social/AgendaEventCard";
 import { DemoBadge } from "@/components/dev/DemoBadge";
 
 import { Button } from "@/components/ui/button";
@@ -21,6 +22,7 @@ import { GlassCard, Section } from "@/components/ui/section";
 import { useAuth } from "@/hooks/useAuth";
 import { parseMeetingLabel } from "@/config/meetingActivities";
 import { formatMeetingTime } from "@/lib/interaction";
+import { eventState, useAgenda, useDeviceLocation, useRealtimeAgenda } from "@/lib/agenda";
 import {
   requestKindLabel,
   useBlockUser,
@@ -31,6 +33,7 @@ import {
   type ConnectionRequest,
   type PeerProfile,
 } from "@/lib/social";
+
 
 export const Route = createFileRoute("/_authenticated/meetings")({
   head: () => ({
@@ -66,7 +69,10 @@ function Avatar({ peer }: { peer: PeerProfile | null }) {
 function MeetingsPage() {
   const { user } = useAuth();
   useRealtimeInbox(user?.id);
+  useRealtimeAgenda(user?.id);
   const inbox = useInbox(user?.id);
+  const agenda = useAgenda(user?.id);
+  const myLocation = useDeviceLocation();
   const respond = useRespondRequest(user?.id);
   const block = useBlockUser(user?.id);
 
@@ -89,6 +95,19 @@ function MeetingsPage() {
     (c) => c.meeting_status === "none" || c.meeting_status === "declined",
   );
   const past = connections.filter((c) => c.meeting_status === "completed");
+
+  // Joined events split by their own lifecycle: finished ones become history.
+  const events = agenda.data ?? [];
+  const upcomingEvents = events.filter((event) => {
+    const state = eventState(event);
+    return state === "today" || state === "upcoming" || state === "full";
+  });
+  const pastEvents = events.filter((event) => {
+    const state = eventState(event);
+    return state === "finished" || state === "cancelled";
+  });
+
+
 
 
   const act = (id: string, status: "accepted" | "declined" | "cancelled") =>
@@ -147,8 +166,8 @@ function MeetingsPage() {
 
   return (
     <AppShell title="Встречи" subtitle="От привета до встречи офлайн">
-      {inbox.isLoading ? (
-        <Section title="Загружаем ваши встречи">
+      {inbox.isLoading || agenda.isLoading ? (
+        <Section title="Загружаем ваши планы">
           <div className="space-y-2">
             {Array.from({ length: 3 }).map((_, index) => (
               <Skeleton key={index} className="h-28 w-full rounded-3xl" />
@@ -163,23 +182,36 @@ function MeetingsPage() {
         </Section>
       ) : null}
 
-      <Section title="Подтверждённые встречи">
-        {upcoming.length ? (
-          <div className="space-y-2">{upcoming.map((c) => renderConnection(c, true))}</div>
-        ) : !inbox.isLoading ? (
+      <Section
+        title="Предстоит"
+        hint={
+          upcoming.length + upcomingEvents.length
+            ? `${upcoming.length + upcomingEvents.length} в планах`
+            : undefined
+        }
+      >
+        {upcoming.length || upcomingEvents.length ? (
+          <div className="space-y-2">
+            {upcomingEvents.map((event) => (
+              <AgendaEventCard key={event.id} event={event} myLocation={myLocation} />
+            ))}
+            {upcoming.map((c) => renderConnection(c, true))}
+          </div>
+        ) : !inbox.isLoading && !agenda.isLoading ? (
           <GlassCard>
             <p className="text-sm text-muted-foreground">
-              Подтверждённых встреч пока нет. Взаимный привет → предложите активность → встретьтесь.
+              Планов пока нет. Присоединитесь к событию на карте или доведите привет до встречи.
             </p>
           </GlassCard>
         ) : null}
       </Section>
 
       {awaitingAnswer.length ? (
-        <Section title="Ждут вашего ответа">
+        <Section title="Приглашения">
           <div className="space-y-2">{awaitingAnswer.map((c) => renderConnection(c, true))}</div>
         </Section>
       ) : null}
+
 
       {readyToPropose.length ? (
         <Section title="Готовы встретиться">
@@ -249,17 +281,23 @@ function MeetingsPage() {
         </Section>
       ) : null}
 
-      {past.length ? (
-        <Section title="История">
+      {past.length || pastEvents.length ? (
+        <Section title="Прошедшее">
           {/* History is collapsed by default: the hub is about what happens next. */}
           <details className="glass rounded-3xl px-4 py-3">
             <summary className="cursor-pointer text-sm text-muted-foreground">
-              Состоявшиеся встречи ({past.length})
+              Завершённые планы ({past.length + pastEvents.length})
             </summary>
-            <div className="mt-3 space-y-2">{past.map((c) => renderConnection(c, true))}</div>
+            <div className="mt-3 space-y-2">
+              {pastEvents.map((event) => (
+                <AgendaEventCard key={event.id} event={event} myLocation={myLocation} />
+              ))}
+              {past.map((c) => renderConnection(c, true))}
+            </div>
           </details>
         </Section>
       ) : null}
+
     </AppShell>
   );
 }

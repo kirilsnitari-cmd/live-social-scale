@@ -25,6 +25,9 @@ export type EventDetails = {
   visibility: string;
   status: string;
   host_id: string;
+  lat: number | null;
+  lng: number | null;
+
   host: { id: string; display_name: string | null; avatar: string | null } | null;
   going: number;
   interested: number;
@@ -50,8 +53,9 @@ export function useEvent(eventId: string | null | undefined, userId: string | nu
       const { data: event, error } = await supabase
         .from("events")
         .select(
-          "id, name, description, place, city, starts_at, capacity, visibility, status, host_id",
+          "id, name, description, place, city, starts_at, capacity, visibility, status, host_id, lat, lng",
         )
+
         .eq("id", eventId!)
         .maybeSingle();
       if (error) throw error;
@@ -66,7 +70,7 @@ export function useEvent(eventId: string | null | undefined, userId: string | nu
       const participants = rows ?? [];
       const going = participants.filter((r) => r.status === "going");
       const profileIds = [
-        ...new Set([event.host_id, ...going.slice(0, 8).map((r) => r.user_id)]),
+        ...new Set([event.host_id, ...going.slice(0, 24).map((r) => r.user_id)]),
       ];
       const { data: profiles } = await supabase
         .from("profiles")
@@ -92,7 +96,7 @@ export function useEvent(eventId: string | null | undefined, userId: string | nu
         going: going.length,
         interested: participants.filter((r) => r.status === "interested").length,
         attendees: going
-          .slice(0, 8)
+          .slice(0, 24)
           .map((r) => decorate(r.user_id))
           .filter(Boolean) as EventDetails["attendees"],
         mine: (mineRow?.status as EventAttendance) ?? null,
@@ -147,7 +151,7 @@ export function useSetAttendance(eventId: string | null | undefined, userId: str
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: key });
       void queryClient.invalidateQueries({ queryKey: ["map", "markers"] });
-      void queryClient.invalidateQueries({ queryKey: ["events", "mine"] });
+      void queryClient.invalidateQueries({ queryKey: ["events"] });
     },
   });
 }

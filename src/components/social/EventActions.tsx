@@ -6,6 +6,8 @@
  * actions (leaving) live behind an overflow menu with a confirmation.
  */
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
+
 import { CalendarDays, Check, Clock, MapPin, MoreHorizontal, Navigation, Star, UserRound, Users } from "lucide-react";
 import { toast } from "sonner";
 
@@ -93,7 +95,17 @@ export function EventActions({
 
   return (
     <div className={cn("space-y-3", className)}>
-      <p className="text-[0.68rem] text-muted-foreground">{status}</p>
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-[0.68rem] text-muted-foreground">{status}</p>
+        <Link
+          to="/event/$eventId"
+          params={{ eventId }}
+          className="hover:text-live text-[0.68rem] font-semibold text-muted-foreground"
+        >
+          Подробнее
+        </Link>
+      </div>
+
 
       <div className="grid gap-1.5 text-xs text-muted-foreground">
         <span className="flex items-center gap-2">
