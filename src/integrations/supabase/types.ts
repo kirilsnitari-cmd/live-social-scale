@@ -92,6 +92,7 @@ export type Database = {
           created_at: string
           id: string
           role: string
+          status: string
           user_id: string
         }
         Insert: {
@@ -99,6 +100,7 @@ export type Database = {
           created_at?: string
           id?: string
           role?: string
+          status?: string
           user_id: string
         }
         Update: {
@@ -106,6 +108,7 @@ export type Database = {
           created_at?: string
           id?: string
           role?: string
+          status?: string
           user_id?: string
         }
         Relationships: [
@@ -351,11 +354,41 @@ export type Database = {
         }
         Relationships: []
       }
+      event_participants: {
+        Row: {
+          created_at: string
+          event_id: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          event_id: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          event_id?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_participants_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       events: {
         Row: {
           capacity: number | null
           city: string | null
           created_at: string
+          description: string | null
           host_id: string
           id: string
           lat: number | null
@@ -363,6 +396,7 @@ export type Database = {
           name: string
           place: string
           starts_at: string
+          status: Database["public"]["Enums"]["event_status"]
           updated_at: string
           visibility: Database["public"]["Enums"]["event_visibility"]
         }
@@ -370,6 +404,7 @@ export type Database = {
           capacity?: number | null
           city?: string | null
           created_at?: string
+          description?: string | null
           host_id: string
           id?: string
           lat?: number | null
@@ -377,6 +412,7 @@ export type Database = {
           name: string
           place: string
           starts_at: string
+          status?: Database["public"]["Enums"]["event_status"]
           updated_at?: string
           visibility?: Database["public"]["Enums"]["event_visibility"]
         }
@@ -384,6 +420,7 @@ export type Database = {
           capacity?: number | null
           city?: string | null
           created_at?: string
+          description?: string | null
           host_id?: string
           id?: string
           lat?: number | null
@@ -391,6 +428,7 @@ export type Database = {
           name?: string
           place?: string
           starts_at?: string
+          status?: Database["public"]["Enums"]["event_status"]
           updated_at?: string
           visibility?: Database["public"]["Enums"]["event_visibility"]
         }
@@ -718,6 +756,8 @@ export type Database = {
       demo_state: { Args: { _demo: string; _owner: string }; Returns: string }
       demo_tick: { Args: never; Returns: Json }
       expire_connection_requests: { Args: never; Returns: undefined }
+      join_community: { Args: { _community: string }; Returns: string }
+      leave_community: { Args: { _community: string }; Returns: undefined }
       make_connection_permanent: {
         Args: { _connection_id: string }
         Returns: {
@@ -779,6 +819,14 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      remove_community_member: {
+        Args: { _community: string; _user: string }
+        Returns: undefined
+      }
+      respond_community_request: {
+        Args: { _accept: boolean; _community: string; _user: string }
+        Returns: undefined
       }
       respond_connection_request: {
         Args: {
@@ -865,11 +913,16 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      transfer_community_ownership: {
+        Args: { _community: string; _user: string }
+        Returns: undefined
+      }
     }
     Enums: {
       account_type: "user" | "business"
       app_role: "user" | "business" | "admin"
       community_visibility: "public" | "private"
+      event_status: "active" | "cancelled"
       event_visibility: "public" | "invite"
       meeting_status:
         | "none"
@@ -1016,6 +1069,7 @@ export const Constants = {
       account_type: ["user", "business"],
       app_role: ["user", "business", "admin"],
       community_visibility: ["public", "private"],
+      event_status: ["active", "cancelled"],
       event_visibility: ["public", "invite"],
       meeting_status: ["none", "proposed", "accepted", "declined", "completed"],
       offer_kind: ["offer", "promo"],
