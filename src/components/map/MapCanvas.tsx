@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { memo, useEffect, useRef } from "react";
 import * as mapboxgl from "mapbox-gl/esm";
 import type { GeoJSONSource, Map as MapboxMap, Marker as MapboxMarker } from "mapbox-gl/esm";
 import "mapbox-gl/dist/mapbox-gl.css";
