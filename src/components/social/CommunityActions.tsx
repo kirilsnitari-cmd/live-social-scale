@@ -1,0 +1,216 @@
+/**
+ * Community card actions.
+ *
+ * Public communities join instantly; private ones create a pending request
+ * that the owner approves from the same card. Leaving is destructive and
+ * therefore hidden behind an overflow menu with a confirmation dialog.
+ */
+import { useState } from "react";
+import { Check, Clock, Lock, MoreHorizontal, Users } from "lucide-react";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useAuth } from "@/hooks/useAuth";
+import {
+  useCommunity,
+  useJoinCommunity,
+  useLeaveCommunity,
+  useRespondCommunityRequest,
+} from "@/lib/participation";
+import { cn } from "@/lib/utils";
+
+export function CommunityActions({
+  communityId,
+  compact,
+  className,
+}: {
+  communityId: string;
+  /** Compact mode is used inside list cards: CTA only, no meta block. */
+  compact?: boolean;
+  className?: string;
+}) {
+  const { user } = useAuth();
+  const community = useCommunity(communityId, user?.id);
+  const join = useJoinCommunity(communityId, user?.id);
+  const leave = useLeaveCommunity(communityId, user?.id);
+  const respond = useRespondCommunityRequest(communityId, user?.id);
+  const [confirmLeave, setConfirmLeave] = useState(false);
+
+  if (community.isLoading) return <Skeleton className="h-11 w-full rounded-2xl" />;
+
+  const data = community.data;
+  if (!data) return null;
+
+  const isPrivate = data.visibility === "private";
+  const status = data.isOwner
+    ? "Вы владелец"
+    : data.mine === "member"
+      ? "Вы участник"
+      : data.mine === "pending"
+        ? "Заявка на рассмотрении"
+        : isPrivate
+          ? "Закрытое сообщество"
+          : "Открытое сообщество";
+
+  return (
+    <div className={cn("space-y-3", className)}>
+      <p className="text-[0.68rem] text-muted-foreground">{status}</p>
+
+      {!compact ? (
+        <div className="grid gap-1.5 text-xs text-muted-foreground">
+          <span className="flex items-center gap-2">
+            <Users className="size-3.5 text-social" aria-hidden /> {data.member_count} участников
+            {data.category ? ` · ${data.category}` : ""}
+          </span>
+          {isPrivate ? (
+            <span className="flex items-center gap-2">
+              <Lock className="size-3.5 text-social" aria-hidden /> Вступление по заявке
+            </span>
+          ) : null}
+          {data.owner ? (
+            <span className="flex items-center gap-2">
+              <Check className="size-3.5 text-social" aria-hidden /> Организатор:{" "}
+              {data.owner.display_name ?? "Владелец"}
+            </span>
+          ) : null}
+          {data.description ? (
+            <p className="text-sm text-muted-foreground">{data.description}</p>
+          ) : null}
+        </div>
+      ) : null}
+
+      {data.isOwner ? (
+        <Button variant="glass" className="w-full" disabled>
+          <Check className="size-4 text-social" /> Вы владелец
+        </Button>
+      ) : data.mine === "member" ? (
+        <div className="flex gap-2">
+          <Button variant="glass" className="flex-1" disabled>
+            <Check className="size-4 text-social" /> Вы участник
+          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="glass" size="icon" aria-label="Ещё">
+                <MoreHorizontal className="size-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="glass">
+              <DropdownMenuItem className="text-destructive" onSelect={() => setConfirmLeave(true)}>
+                Покинуть сообщество
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      ) : data.mine === "pending" ? (
+        <Button variant="glass" className="w-full" disabled>
+          <Clock className="size-4" /> Заявка отправлена
+        </Button>
+      ) : (
+        <Button
+          variant="social"
+          className="w-full"
+          disabled={join.isPending}
+          onClick={() =>
+            join.mutate(undefined, {
+              onSuccess: (result) =>
+                toast.success(
+                  result === "pending" ? "Заявка отправлена владельцу" : "Вы вступили в сообщество",
+                ),
+              onError: (error: Error) => toast.error(error.message),
+            })
+          }
+        >
+          <Users className="size-4" />
+          {join.isPending ? "Отправляем…" : isPrivate ? "Подать заявку" : "Вступить"}
+        </Button>
+      )}
+
+      {data.isOwner && data.requests.length ? (
+        <div className="glass space-y-2 rounded-2xl p-3">
+          <p className="text-[0.68rem] font-semibold">Заявки на вступление</p>
+          {data.requests.map((request) => (
+            <div key={request.user_id} className="flex items-center gap-2">
+              <span className="bg-social/15 text-social grid size-7 shrink-0 place-items-center overflow-hidden rounded-full text-[0.6rem]">
+                {request.avatar ? (
+                  <img src={request.avatar} alt="" className="size-full object-cover" />
+                ) : (
+                  (request.display_name ?? "?").slice(0, 1).toUpperCase()
+                )}
+              </span>
+              <p className="min-w-0 flex-1 truncate text-xs">
+                {request.display_name ?? "Участник"}
+              </p>
+              <Button
+                size="sm"
+                variant="social"
+                disabled={respond.isPending}
+                onClick={() =>
+                  respond.mutate(
+                    { member: request.user_id, accept: true },
+                    { onSuccess: () => toast.success("Заявка принята") },
+                  )
+                }
+              >
+                Принять
+              </Button>
+              <Button
+                size="sm"
+                variant="glass"
+                disabled={respond.isPending}
+                onClick={() =>
+                  respond.mutate(
+                    { member: request.user_id, accept: false },
+                    { onSuccess: () => toast.success("Заявка отклонена") },
+                  )
+                }
+              >
+                Отклонить
+              </Button>
+            </div>
+          ))}
+        </div>
+      ) : null}
+
+      <AlertDialog open={confirmLeave} onOpenChange={setConfirmLeave}>
+        <AlertDialogContent className="glass">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Покинуть сообщество?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Вы перестанете видеть встречи сообщества. Вернуться можно в любой момент.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Остаться</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() =>
+                leave.mutate(undefined, {
+                  onSuccess: () => toast.success("Вы вышли из сообщества"),
+                  onError: (error: Error) => toast.error(error.message),
+                })
+              }
+            >
+              Покинуть
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}
