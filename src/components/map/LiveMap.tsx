@@ -45,6 +45,10 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
   const data = useQuery({
     queryKey: ["map", "markers", user?.id ?? null],
     refetchInterval: 60_000,
+    // Live surface: refresh on return only when the cached city is stale.
+    staleTime: 30_000,
+    refetchOnMount: true,
+
     queryFn: async () => {
       const [statuses, communities, places, events, ownPlaces] = await Promise.all([
         supabase
