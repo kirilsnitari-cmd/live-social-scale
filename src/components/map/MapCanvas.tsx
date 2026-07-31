@@ -107,6 +107,9 @@ function MapCanvas({
   const selectedRef = useRef(selectedId);
   selectedRef.current = selectedId;
   const syncRef = useRef<() => void>(() => {});
+  /** Last geometry signature pushed into the GeoJSON source. */
+  const signatureRef = useRef<string>("");
+
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
