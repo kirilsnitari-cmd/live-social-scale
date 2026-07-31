@@ -1,0 +1,195 @@
+/**
+ * Agenda event card — a joined event as it appears in "Встречи".
+ *
+ * Everything shown here comes from the real participation row: status,
+ * counts and remaining capacity. One primary action opens the event, the
+ * secondary ones give a route and let the user leave.
+ */
+import { useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { CalendarDays, LogOut, MapPin, Navigation, Users } from "lucide-react";
+import { toast } from "sonner";
+
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { GlassCard } from "@/components/ui/section";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { useAuth } from "@/hooks/useAuth";
+import {
+  eventState,
+  eventStateLabel,
+  eventStateTone,
+  formatEventWhen,
+  type AgendaEvent,
+} from "@/lib/agenda";
+import { distanceMeters, formatDistance } from "@/lib/geo";
+import { useSetAttendance } from "@/lib/participation";
+
+export function openRoute(event: Pick<AgendaEvent, "lat" | "lng" | "place" | "city">) {
+  const query =
+    event.lat != null && event.lng != null
+      ? `${event.lat},${event.lng}`
+      : [event.place, event.city].filter(Boolean).join(", ");
+  window.open(
+    `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(query)}`,
+    "_blank",
+    "noopener,noreferrer",
+  );
+}
+
+/** Cover placeholder: events have no photo yet, so the initial carries the brand. */
+function Cover({ event }: { event: AgendaEvent }) {
+  return (
+    <span
+      className="from-live/25 to-social/25 grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br text-lg font-semibold"
+      aria-hidden
+    >
+      {event.name.slice(0, 1).toUpperCase()}
+    </span>
+  );
+}
+
+export function AgendaEventCard({
+  event,
+  myLocation,
+}: {
+  event: AgendaEvent;
+  myLocation?: { lat: number; lng: number } | null;
+}) {
+  const { user } = useAuth();
+  const attendance = useSetAttendance(event.id, user?.id);
+  const [confirmLeave, setConfirmLeave] = useState(false);
+
+  const state = eventState(event);
+  const distance =
+    myLocation && event.lat != null && event.lng != null
+      ? formatDistance(distanceMeters(myLocation, { lat: event.lat, lng: event.lng }))
+      : null;
+
+  return (
+    <GlassCard className="space-y-3">
+      <div className="flex items-start gap-3">
+        <Cover event={event} />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-2">
+            <p className="truncate text-sm font-semibold">{event.name}</p>
+            <StatusBadge tone={eventStateTone[state]}>{eventStateLabel[state]}</StatusBadge>
+          </div>
+          <div className="mt-1 grid gap-1 text-xs text-muted-foreground">
+            <span className="flex items-center gap-2">
+              <CalendarDays className="text-social size-3.5" aria-hidden />
+              {formatEventWhen(event.starts_at)}
+            </span>
+            <span className="flex items-center gap-2">
+              <MapPin className="text-social size-3.5" aria-hidden />
+              <span className="truncate">
+                {[event.place, event.city].filter(Boolean).join(" · ")}
+                {distance ? ` · ${distance}` : ""}
+              </span>
+            </span>
+            <span className="flex items-center gap-2">
+              <Users className="text-social size-3.5" aria-hidden />
+              {event.going} идут
+              {event.capacity ? ` из ${event.capacity}` : ""}
+              {event.remaining != null ? ` · осталось мест: ${event.remaining}` : ""}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between gap-3">
+        <Link
+          to="/event/$eventId"
+          params={{ eventId: event.id }}
+          className="hover:text-foreground flex min-w-0 items-center gap-2 text-xs text-muted-foreground"
+        >
+          <span className="bg-live/15 text-live grid size-6 shrink-0 place-items-center overflow-hidden rounded-full text-[0.55rem] font-semibold">
+            {event.host?.avatar ? (
+              <img src={event.host.avatar} alt="" className="size-full object-cover" />
+            ) : (
+              (event.host?.display_name ?? "?").slice(0, 1).toUpperCase()
+            )}
+          </span>
+          <span className="truncate">Организатор: {event.host?.display_name ?? "Хост"}</span>
+        </Link>
+        <StatusBadge tone={event.isHost ? "social" : "success"}>
+          {event.isHost ? "Вы организатор" : event.mine === "going" ? "Вы идёте" : "Интересно"}
+        </StatusBadge>
+      </div>
+
+      {event.attendees.length ? (
+        <div className="flex -space-x-2">
+          {event.attendees.map((person) => (
+            <Link
+              key={person.id}
+              to="/person/$personId"
+              params={{ personId: person.id }}
+              title={person.display_name ?? ""}
+              className="bg-social/15 text-social grid size-7 place-items-center overflow-hidden rounded-full border border-border text-[0.6rem] font-semibold"
+            >
+              {person.avatar ? (
+                <img src={person.avatar} alt="" className="size-full object-cover" />
+              ) : (
+                (person.display_name ?? "?").slice(0, 1).toUpperCase()
+              )}
+            </Link>
+          ))}
+        </div>
+      ) : null}
+
+      <div className="flex gap-2">
+        <Button variant="live" className="flex-1" asChild>
+          <Link to="/event/$eventId" params={{ eventId: event.id }}>
+            Открыть событие
+          </Link>
+        </Button>
+        <Button variant="glass" className="flex-1" onClick={() => openRoute(event)}>
+          <Navigation className="size-4" aria-hidden /> Маршрут
+        </Button>
+        {event.isHost ? null : (
+          <Button
+            variant="glass"
+            size="icon"
+            aria-label="Отменить участие"
+            onClick={() => setConfirmLeave(true)}
+          >
+            <LogOut className="size-4" aria-hidden />
+          </Button>
+        )}
+      </div>
+
+      <AlertDialog open={confirmLeave} onOpenChange={setConfirmLeave}>
+        <AlertDialogContent className="glass">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Отменить участие?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Событие исчезнет из ваших планов, а организатор увидит обновлённый список.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Остаться</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() =>
+                attendance.mutate(null, {
+                  onSuccess: () => toast.success("Участие отменено"),
+                  onError: (error: Error) => toast.error(error.message),
+                })
+              }
+            >
+              Отменить участие
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </GlassCard>
+  );
+}

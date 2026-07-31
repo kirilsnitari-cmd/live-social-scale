@@ -1,0 +1,259 @@
+/**
+ * Personal agenda — everything the user is going to attend in real life.
+ *
+ * The agenda is derived from real rows only: `event_participants` joined to
+ * `events`. Nothing here is cached in component state, so joining or leaving
+ * an event updates the agenda instantly through the shared query cache and a
+ * realtime subscription on participation rows.
+ */
+import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+
+import { supabase } from "@/integrations/supabase/client";
+import { resolveAvatars } from "@/lib/avatar";
+
+export type AgendaPerson = { id: string; display_name: string | null; avatar: string | null };
+
+export type AgendaEvent = {
+  id: string;
+  name: string;
+  description: string | null;
+  place: string;
+  city: string | null;
+  starts_at: string;
+  capacity: number | null;
+  visibility: string;
+  status: string;
+  host_id: string;
+  lat: number | null;
+  lng: number | null;
+  host: AgendaPerson | null;
+  going: number;
+  interested: number;
+  attendees: AgendaPerson[];
+  mine: "going" | "interested";
+  isHost: boolean;
+  isFull: boolean;
+  remaining: number | null;
+};
+
+export type EventState = "today" | "upcoming" | "finished" | "cancelled" | "full";
+
+/** Events are treated as finished three hours after their start time. */
+export const EVENT_WINDOW_MS = 3 * 60 * 60 * 1000;
+
+export function eventState(event: {
+  starts_at: string;
+  status: string;
+  isFull?: boolean;
+}): EventState {
+  if (event.status === "cancelled") return "cancelled";
+  const at = new Date(event.starts_at).getTime();
+  const now = Date.now();
+  if (Number.isFinite(at) && at + EVENT_WINDOW_MS < now) return "finished";
+  if (event.isFull) return "full";
+  if (Number.isFinite(at) && new Date(event.starts_at).toDateString() === new Date().toDateString())
+    return "today";
+  return "upcoming";
+}
+
+export const eventStateLabel: Record<EventState, string> = {
+  today: "Сегодня",
+  upcoming: "Предстоит",
+  finished: "Завершено",
+  cancelled: "Отменено",
+  full: "Мест нет",
+};
+
+export const eventStateTone: Record<EventState, "live" | "social" | "neutral" | "danger" | "warning"> =
+  {
+    today: "live",
+    upcoming: "social",
+    finished: "neutral",
+    cancelled: "danger",
+    full: "warning",
+  };
+
+export function formatEventWhen(iso: string) {
+  const date = new Date(iso);
+  return new Intl.DateTimeFormat("ru-RU", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date);
+}
+
+export const agendaKey = (userId: string | null | undefined) => ["events", "agenda", userId ?? null];
+
+/** Every event the signed-in user joined, decorated with organiser + attendees. */
+export function useAgenda(userId: string | null | undefined) {
+  return useQuery({
+    queryKey: agendaKey(userId),
+    enabled: Boolean(userId),
+    queryFn: async (): Promise<AgendaEvent[]> => {
+      const [{ data: mine, error }, { data: hosted, error: hostedError }] = await Promise.all([
+        supabase.from("event_participants").select("status, event_id").eq("user_id", userId!),
+        supabase.from("events").select("id").eq("host_id", userId!),
+      ]);
+      if (error) throw error;
+      if (hostedError) throw hostedError;
+
+      const ids = [
+        ...new Set([
+          ...(mine ?? []).map((row) => row.event_id),
+          ...(hosted ?? []).map((row) => row.id),
+        ]),
+      ];
+      if (!ids.length) return [];
+
+      const { data: events, error: eventsError } = await supabase
+        .from("events")
+        .select(
+          "id, name, description, place, city, starts_at, capacity, visibility, status, host_id, lat, lng",
+        )
+        .in("id", ids);
+      if (eventsError) throw eventsError;
+      if (!events?.length) return [];
+
+
+      const { data: participants } = await supabase
+        .from("event_participants")
+        .select("event_id, user_id, status")
+        .in("event_id", events.map((e) => e.id));
+
+      const rows = participants ?? [];
+      const profileIds = [
+        ...new Set([
+          ...events.map((e) => e.host_id),
+          ...rows.filter((r) => r.status === "going").map((r) => r.user_id),
+        ]),
+      ];
+      const { data: profiles } = await supabase
+        .from("profiles")
+        .select("id, display_name, avatar_url")
+        .in("id", profileIds);
+      const avatars = await resolveAvatars((profiles ?? []).map((p) => p.avatar_url));
+      const decorate = (id: string): AgendaPerson | null => {
+        const p = (profiles ?? []).find((row) => row.id === id);
+        if (!p) return null;
+        return {
+          id: p.id,
+          display_name: p.display_name,
+          avatar: (p.avatar_url ? avatars.get(p.avatar_url) : null) ?? null,
+        };
+      };
+
+      return events
+        .map((event) => {
+          const own = (mine ?? []).find((row) => row.event_id === event.id);
+          const forEvent = rows.filter((r) => r.event_id === event.id);
+          const going = forEvent.filter((r) => r.status === "going");
+          const isFull = event.capacity != null && going.length >= event.capacity;
+          return {
+            ...event,
+            host: decorate(event.host_id),
+            going: going.length,
+            interested: forEvent.filter((r) => r.status === "interested").length,
+            attendees: going
+              .slice(0, 12)
+              .map((r) => decorate(r.user_id))
+              .filter(Boolean) as AgendaPerson[],
+            mine: (own?.status as "going" | "interested") ?? "going",
+            isHost: event.host_id === userId,
+            isFull,
+            remaining: event.capacity != null ? Math.max(0, event.capacity - going.length) : null,
+          } satisfies AgendaEvent;
+        })
+        .sort((a, b) => new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime());
+    },
+  });
+}
+
+/** Live participation updates: counts and agenda membership stay in sync. */
+export function useRealtimeAgenda(userId: string | null | undefined) {
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    if (!userId) return;
+    const channel = supabase
+      .channel(`agenda-${userId}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "event_participants" },
+        () => {
+          void queryClient.invalidateQueries({ queryKey: ["events"] });
+          void queryClient.invalidateQueries({ queryKey: ["event"] });
+        },
+      )
+      .on("postgres_changes", { event: "*", schema: "public", table: "events" }, () => {
+        void queryClient.invalidateQueries({ queryKey: ["events"] });
+        void queryClient.invalidateQueries({ queryKey: ["event"] });
+      })
+      .subscribe();
+
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [queryClient, userId]);
+}
+
+/** One-shot device position — used only to show distance to a venue. */
+export function useDeviceLocation() {
+  const [position, setPosition] = useState<{ lat: number; lng: number } | null>(null);
+
+  useEffect(() => {
+    if (typeof navigator === "undefined" || !navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      (result) =>
+        setPosition({ lat: result.coords.latitude, lng: result.coords.longitude }),
+      () => setPosition(null),
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 300_000 },
+    );
+  }, []);
+
+  return position;
+}
+
+/** Public profile of another member — organiser or participant. */
+export function usePersonProfile(personId: string | null | undefined) {
+  return useQuery({
+    queryKey: ["person", personId ?? null],
+    enabled: Boolean(personId),
+    queryFn: async () => {
+      const { data: profile, error } = await supabase
+        .from("profiles")
+        .select("id, display_name, username, avatar_url, bio, city, interests, is_demo")
+        .eq("id", personId!)
+        .maybeSingle();
+      if (error) throw error;
+      if (!profile) return null;
+
+      const avatars = await resolveAvatars([profile.avatar_url]);
+
+      const [{ data: memberships }, { data: hosted }] = await Promise.all([
+        supabase
+          .from("community_members")
+          .select("status, community:communities(id, name, category, visibility, member_count)")
+          .eq("user_id", personId!)
+          .eq("status", "member"),
+        supabase
+          .from("events")
+          .select("id, name, place, starts_at, status, visibility")
+          .eq("host_id", personId!)
+          .order("starts_at", { ascending: false })
+          .limit(10),
+      ]);
+
+      return {
+        ...profile,
+        avatar: (profile.avatar_url ? avatars.get(profile.avatar_url) : null) ?? null,
+        communities: (memberships ?? [])
+          .map((row) => row.community)
+          .filter(Boolean) as { id: string; name: string; category: string | null }[],
+        hosted: hosted ?? [],
+      };
+    },
+  });
+}
