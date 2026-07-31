@@ -5,6 +5,8 @@ import { Plus } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
 import { EmptyState, GlassCard, Section } from "@/components/ui/section";
+import { Skeleton } from "@/components/ui/skeleton";
+import { CommunityActions } from "@/components/social/CommunityActions";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/communities")({
@@ -32,7 +34,7 @@ function CommunitiesPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("communities")
-        .select("id, name, description, category, city, member_count")
+        .select("id, name, description, category, city, member_count, visibility")
         .eq("visibility", "public")
         .order("member_count", { ascending: false })
         .limit(30);
@@ -54,9 +56,9 @@ function CommunitiesPage() {
       <Section title="Открытые сообщества" hint={communities.isLoading ? "Загрузка…" : undefined}>
         <div className="grid gap-3">
           {(communities.data ?? []).map((community) => (
-            <GlassCard key={community.id}>
+            <GlassCard key={community.id} className="space-y-3">
               <div className="flex items-start justify-between gap-3">
-                <div>
+                <div className="min-w-0">
                   <p className="text-sm font-semibold">{community.name}</p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     {community.description ?? community.category ?? "Сообщество Live Social"}
@@ -66,8 +68,15 @@ function CommunitiesPage() {
                   {community.member_count} чел.
                 </span>
               </div>
+              <CommunityActions communityId={community.id} compact />
             </GlassCard>
           ))}
+
+          {communities.isLoading
+            ? Array.from({ length: 3 }).map((_, index) => (
+                <Skeleton key={index} className="h-28 w-full rounded-3xl" />
+              ))
+            : null}
 
           {!communities.isLoading && (communities.data?.length ?? 0) === 0 ? (
             <EmptyState
