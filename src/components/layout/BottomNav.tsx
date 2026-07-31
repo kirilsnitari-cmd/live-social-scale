@@ -1,8 +1,8 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
-import { useState } from "react";
 
 import { CreateSheet } from "@/components/create/CreateSheet";
+import { useCreateLauncher } from "@/components/create/create-store";
 import { primaryNav } from "@/config/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import { usePendingCount } from "@/lib/social";
@@ -12,7 +12,13 @@ export function BottomNav() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { user } = useAuth();
   const pending = usePendingCount(user?.id);
-  const [createOpen, setCreateOpen] = useState(false);
+  const {
+    open: createOpen,
+    setOpen: setCreateOpen,
+    mode: createMode,
+    requestId,
+    openMenu,
+  } = useCreateLauncher();
   const left = primaryNav.slice(0, 2);
   const right = primaryNav.slice(2);
 
@@ -64,7 +70,7 @@ export function BottomNav() {
           <div className="w-16 shrink-0" aria-hidden />
           <button
             type="button"
-            onClick={() => setCreateOpen(true)}
+            onClick={openMenu}
             aria-label="Создать: Go Live, событие, сообщество или бизнес"
             aria-haspopup="dialog"
             aria-expanded={createOpen}
@@ -84,7 +90,12 @@ export function BottomNav() {
         </div>
       </nav>
 
-      <CreateSheet open={createOpen} onOpenChange={setCreateOpen} />
+      <CreateSheet
+        open={createOpen}
+        onOpenChange={setCreateOpen}
+        initialMode={createMode}
+        requestId={requestId}
+      />
     </>
   );
 
