@@ -245,33 +245,41 @@ function ProfilePage() {
   );
 }
 
-const placeStatusLabel: Record<string, string> = {
-  pending: "На модерации",
-  approved: "Опубликовано",
-  rejected: "Отклонено",
-};
-
 /** Owner-side list of registered venues, including the ones awaiting moderation. */
 function MyPlaces({ userId, isBusiness }: { userId?: string; isBusiness: boolean }) {
+  const [managed, setManaged] = useState<OwnedPlace | null>(null);
+
   const places = useQuery({
     queryKey: ["places", "mine", userId],
     enabled: Boolean(userId),
     queryFn: async () => {
       const { data, error } = await supabase
         .from("places")
-        .select("id, name, category, address, city, status")
+        .select(
+          "id, name, category, address, city, status, description, photos, opening_hours, phone, website, review_note",
+        )
         .eq("owner_id", userId!)
         .order("created_at", { ascending: false });
       if (error) throw error;
-      return data;
+      return data as OwnedPlace[];
     },
   });
+
+  if (places.isLoading) {
+    return (
+      <div className="space-y-2">
+        {[0, 1].map((i) => (
+          <Skeleton key={i} className="h-20 rounded-3xl" />
+        ))}
+      </div>
+    );
+  }
 
   if (!places.data?.length) {
     return (
       <GlassCard className="text-sm text-muted-foreground">
         {isBusiness
-          ? "Пока нет площадок. Добавьте место через «+» — оно появится здесь со статусом «на модерации»."
+          ? "Пока нет площадок. Добавьте место через «+» — оно появится здесь со статусом «на проверке»."
           : "Здесь появятся ваши площадки после регистрации через «+»."}
       </GlassCard>
     );
@@ -279,26 +287,33 @@ function MyPlaces({ userId, isBusiness }: { userId?: string; isBusiness: boolean
 
   return (
     <div className="space-y-2">
-      {places.data.map((place) => (
-        <GlassCard key={place.id} className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold">{place.name}</p>
-            <p className="mt-1 truncate text-xs text-muted-foreground">
-              {place.category ?? "Место"} · {place.address ?? place.city ?? "Лимассол"}
-            </p>
-          </div>
-          <span
-            className={`glass shrink-0 rounded-full px-2.5 py-1 text-[0.65rem] ${
-              place.status === "approved" ? "text-social" : "text-muted-foreground"
-            }`}
+      {places.data.map((place) => {
+        const state = placeReviewState(place);
+        return (
+          <button
+            key={place.id}
+            type="button"
+            onClick={() => setManaged(place)}
+            className="glass flex w-full items-start justify-between gap-3 rounded-3xl p-4 text-left transition-all duration-200 active:scale-[0.99]"
           >
-            {placeStatusLabel[place.status] ?? place.status}
-          </span>
-        </GlassCard>
-      ))}
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold">{place.name}</p>
+              <p className="mt-1 truncate text-xs text-muted-foreground">
+                {place.category ?? "Место"} · {place.address ?? place.city ?? "Лимассол"}
+              </p>
+              {place.status === "rejected" && place.review_note ? (
+                <p className="text-destructive mt-1 line-clamp-2 text-xs">{place.review_note}</p>
+              ) : null}
+            </div>
+            <StatusBadge tone={state.tone}>{state.label}</StatusBadge>
+          </button>
+        );
+      })}
+      <VenueManagerSheet place={managed} onOpenChange={(open) => !open && setManaged(null)} />
     </div>
   );
 }
+
 
 /** Communities the user joined or requested to join. */
 function MyCommunities({ userId }: { userId?: string }) {
