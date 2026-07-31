@@ -80,10 +80,40 @@ export function useRoles(user: User | null) {
   });
 }
 
+/**
+ * Full sign-out teardown: stop in-flight queries, drop every cached
+ * user-scoped entity, end the Supabase session everywhere and wipe any
+ * leftover persisted session so the next visit never auto-restores it.
+ */
+export function useSignOut() {
+  const queryClient = useQueryClient();
+
+  return useCallback(async () => {
+    await queryClient.cancelQueries();
+    queryClient.removeQueries();
+    queryClient.clear();
+
+    try {
+      await supabase.auth.signOut({ scope: "global" });
+    } catch {
+      // Network hiccups must not leave the client stuck in a signed-in shell.
+    }
+
+    if (typeof window !== "undefined") {
+      for (const store of [window.localStorage, window.sessionStorage]) {
+        for (const key of Object.keys(store)) {
+          if (key.startsWith("sb-") || key.includes("supabase")) store.removeItem(key);
+        }
+      }
+    }
+  }, [queryClient]);
+}
+
 export function useAuth() {
   const { session, user, loading } = useSession();
   const profile = useProfile(user);
   const roles = useRoles(user);
+  const signOut = useSignOut();
 
   return {
     session,
@@ -93,6 +123,7 @@ export function useAuth() {
     roles: roles.data ?? [],
     isBusiness: (roles.data ?? []).includes("business"),
     isAdmin: (roles.data ?? []).includes("admin"),
-    signOut: () => supabase.auth.signOut(),
+    signOut,
+
   };
 }
