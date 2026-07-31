@@ -80,14 +80,20 @@ function AuthPage() {
     toast.success("Аккаунт создан. Проверьте почту, если требуется подтверждение.");
   }
 
-  async function handleGoogle() {
+  async function handleGoogle(switchAccount = false) {
+    setBusy(true);
+    // An explicit tap must never silently reuse the last Google account.
+    if (switchAccount) await signOutFully();
     const result = await lovable.auth.signInWithOAuth("google", {
       redirect_uri: window.location.origin,
+      extraParams: { prompt: "select_account" },
     });
+    setBusy(false);
     if (result.error) return toast.error("Не удалось войти через Google");
     if (result.redirected) return;
     navigate({ to: safeRedirect });
   }
+
 
   return (
     <div className="mx-auto flex min-h-[100dvh] w-full max-w-lg flex-col justify-between px-5 pt-[max(2rem,env(safe-area-inset-top))] pb-8">
