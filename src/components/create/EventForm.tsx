@@ -5,8 +5,12 @@ import { CalendarPlus, LocateFixed, MapPin } from "lucide-react";
 import { toast } from "sonner";
 
 import { Chip, Field, FormCard } from "@/components/create/primitives";
+import { SuccessPanel } from "@/components/create/SuccessPanel";
+import { Wizard, type WizardStep } from "@/components/create/Wizard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { useAuth } from "@/hooks/useAuth";
 import { geocodeAddress } from "@/lib/geocode";
 import { supabase } from "@/integrations/supabase/client";
@@ -29,13 +33,23 @@ const dateTimeFormat = new Intl.DateTimeFormat("ru-RU", {
   timeStyle: "short",
 });
 
-/** Create a real-world event that lands on the live map. */
+/** Cover art is generated from the title — events have no uploaded image yet. */
+function CoverPreview({ name }: { name: string }) {
+  return (
+    <div className="from-live/30 to-social/30 grid h-32 place-items-center rounded-2xl bg-gradient-to-br text-4xl font-semibold">
+      {(name.trim().slice(0, 1) || "?").toUpperCase()}
+    </div>
+  );
+}
+
+/** Guided creation of a real-world event that lands on the live map. */
 export function EventForm({ onDone }: { onDone: () => void }) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
   const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
   const [place, setPlace] = useState("");
   const [startsAt, setStartsAt] = useState("");
   const [capacity, setCapacity] = useState("");
@@ -43,6 +57,7 @@ export function EventForm({ onDone }: { onDone: () => void }) {
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [coordsLabel, setCoordsLabel] = useState<string | null>(null);
   const [locating, setLocating] = useState(false);
+  const [publishedId, setPublishedId] = useState<string | null>(null);
 
   // Approved venues the user already owns are the fastest way to pick a point.
   const venues = useQuery({
@@ -127,6 +142,7 @@ export function EventForm({ onDone }: { onDone: () => void }) {
         .insert({
           host_id: user!.id,
           name: name.trim(),
+          description: description.trim() || null,
           place: place.trim(),
           // Local wall-clock time → the matching UTC instant.
           starts_at: startsAtDate.toISOString(),
@@ -142,158 +158,237 @@ export function EventForm({ onDone }: { onDone: () => void }) {
       return data;
     },
     onSuccess: async (event) => {
-      toast.success("Событие создано", { description: name.trim() });
       await queryClient.invalidateQueries({ queryKey: ["map", "markers"] });
-      onDone();
-      navigate({ to: "/", search: { live: event.id } });
+      await queryClient.invalidateQueries({ queryKey: ["events"] });
+      setPublishedId(event.id as string);
     },
     onError: (error: Error) => toast.error(error.message),
   });
 
-  return (
-    <div className="space-y-4">
-      <FormCard>
-        <Field label="Название">
-          <Input
-            value={name}
-            maxLength={80}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Sunset Run на Molos"
-          />
-        </Field>
-        <Field label="Место">
-          <Input
-            value={place}
-            maxLength={120}
-            onChange={(e) => {
-              setPlace(e.target.value);
-              setCoords(null);
-              setCoordsLabel(null);
-            }}
-            placeholder="Набережная Molos, вход у скульптуры"
-          />
-        </Field>
+  if (publishedId) {
+    return (
+      <SuccessPanel
+        title="Ваше событие в эфире"
+        description={`«${name.trim()}» уже видно людям рядом — ${dateTimeFormat.format(startsAtDate!)}`}
+        shareTitle={name.trim()}
+        shareText={`${name.trim()} · ${place.trim()} · ${dateTimeFormat.format(startsAtDate!)}`}
+        onViewMap={() => {
+          onDone();
+          navigate({ to: "/", search: { live: publishedId } });
+        }}
+        onDone={onDone}
+      />
+    );
+  }
 
-        <Field
-          label="Точка на карте"
-          hint={
-            coordsValid
-              ? `${coordsLabel ?? "Координаты"} · ${coords!.lat.toFixed(5)}, ${coords!.lng.toFixed(5)}`
-              : "Без координат событие нельзя опубликовать — выберите точку"
-          }
-        >
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              variant="glass"
-              size="sm"
-              disabled={place.trim().length < 3 || resolveAddress.isPending}
-              onClick={() => resolveAddress.mutate()}
-            >
-              <MapPin className="size-4" aria-hidden /> Найти по адресу
-            </Button>
-            <Button
-              type="button"
-              variant="glass"
-              size="sm"
-              disabled={locating}
-              onClick={useCurrentLocation}
-            >
-              <LocateFixed className="size-4" aria-hidden /> Я здесь
-            </Button>
-          </div>
-          {venues.data?.length ? (
-            <div className="mt-2 flex flex-wrap gap-2">
-              {venues.data.map((venue) => (
-                <Chip
-                  key={venue.id}
-                  accent="social"
-                  active={coordsLabel === venue.name}
-                  onClick={() => {
-                    setCoords({ lat: venue.lat as number, lng: venue.lng as number });
-                    setCoordsLabel(venue.name);
-                    if (!place.trim()) setPlace(venue.name);
-                  }}
-                >
-                  {venue.name}
-                </Chip>
-              ))}
-            </div>
+  const steps: WizardStep[] = [
+    {
+      id: "about",
+      label: "Название и суть",
+      hint: "Так событие увидят на карте — коротко и понятно",
+      valid: name.trim().length > 1,
+      error: "Введите название события",
+      content: (
+        <FormCard>
+          <CoverPreview name={name} />
+          <Field label="Название">
+            <Input
+              value={name}
+              maxLength={80}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Sunset Run на Molos"
+            />
+          </Field>
+          <Field label="Описание" hint="Необязательно · до 280 символов">
+            <Textarea
+              value={description}
+              maxLength={280}
+              rows={3}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Что будет, для кого и что взять с собой"
+            />
+          </Field>
+        </FormCard>
+      ),
+    },
+    {
+      id: "when",
+      label: "Дата и время",
+      hint: "Время указывается в вашем часовом поясе",
+      valid: Boolean(startsAtDate) && !timeError,
+      error: timeError ?? "Выберите дату и время в будущем",
+      content: (
+        <FormCard>
+          <Field label="Когда">
+            <Input
+              type="datetime-local"
+              value={startsAt}
+              onChange={(e) => setStartsAt(e.target.value)}
+            />
+            {timeError ? <p className="text-live mt-2 text-[0.7rem]">{timeError}</p> : null}
+          </Field>
+          {startsAtDate && !timeError ? (
+            <p className="text-social text-xs">{dateTimeFormat.format(startsAtDate)}</p>
           ) : null}
-        </Field>
+        </FormCard>
+      ),
+    },
+    {
+      id: "where",
+      label: "Место встречи",
+      hint: "Без точки на карте событие нельзя опубликовать",
+      valid: place.trim().length > 1 && coordsValid,
+      error: "Укажите место и точку на карте",
+      content: (
+        <FormCard>
+          <Field label="Место">
+            <Input
+              value={place}
+              maxLength={120}
+              onChange={(e) => {
+                setPlace(e.target.value);
+                setCoords(null);
+                setCoordsLabel(null);
+              }}
+              placeholder="Набережная Molos, вход у скульптуры"
+            />
+          </Field>
 
-        <Field label="Дата и время" hint="Время указывается в вашем часовом поясе">
-          <Input
-            type="datetime-local"
-            value={startsAt}
-            onChange={(e) => setStartsAt(e.target.value)}
-          />
-          {timeError ? <p className="text-live mt-2 text-[0.7rem]">{timeError}</p> : null}
-        </Field>
-
-        <Field label="Сколько человек" hint="Оставьте пустым, если без ограничений">
-          <Input
-            type="number"
-            min={2}
-            max={500}
-            value={capacity}
-            onChange={(e) => setCapacity(e.target.value)}
-            placeholder="12"
-          />
-        </Field>
-
-        <Field
-          label="Доступ"
-          hint={
-            visibility === "public"
-              ? "Открытое: событие видно всем на карте и в поиске"
-              : "По приглашению: событие видит только вы и приглашённые"
-          }
-        >
-          <div className="flex flex-wrap gap-2">
-            <Chip
-              active={visibility === "public"}
-              accent="social"
-              onClick={() => setVisibility("public")}
-            >
-              Открытое
-            </Chip>
-            <Chip active={visibility === "invite"} onClick={() => setVisibility("invite")}>
-              По приглашению
-            </Chip>
+          <Field
+            label="Точка на карте"
+            hint={
+              coordsValid
+                ? `${coordsLabel ?? "Координаты"} · ${coords!.lat.toFixed(5)}, ${coords!.lng.toFixed(5)}`
+                : "Найдите адрес или отметьте текущее местоположение"
+            }
+          >
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="glass"
+                size="sm"
+                disabled={place.trim().length < 3 || resolveAddress.isPending}
+                onClick={() => resolveAddress.mutate()}
+              >
+                <MapPin className="size-4" aria-hidden /> Найти по адресу
+              </Button>
+              <Button
+                type="button"
+                variant="glass"
+                size="sm"
+                disabled={locating}
+                onClick={useCurrentLocation}
+              >
+                <LocateFixed className="size-4" aria-hidden /> Я здесь
+              </Button>
+            </div>
+            {venues.data?.length ? (
+              <div className="mt-2 flex flex-wrap gap-2">
+                {venues.data.map((venue) => (
+                  <Chip
+                    key={venue.id}
+                    accent="social"
+                    active={coordsLabel === venue.name}
+                    onClick={() => {
+                      setCoords({ lat: venue.lat as number, lng: venue.lng as number });
+                      setCoordsLabel(venue.name);
+                      if (!place.trim()) setPlace(venue.name);
+                    }}
+                  >
+                    {venue.name}
+                  </Chip>
+                ))}
+              </div>
+            ) : null}
+          </Field>
+        </FormCard>
+      ),
+    },
+    {
+      id: "access",
+      label: "Доступ и места",
+      hint: "Открытое событие видно всем на карте и в поиске",
+      valid: visibility === "public" || visibility === "invite",
+      content: (
+        <FormCard>
+          <Field
+            label="Кто видит событие"
+            hint={
+              visibility === "public"
+                ? "Открытое: событие видно всем на карте и в поиске"
+                : "По приглашению: событие видите вы и приглашённые"
+            }
+          >
+            <div className="flex flex-wrap gap-2">
+              <Chip
+                active={visibility === "public"}
+                accent="social"
+                onClick={() => setVisibility("public")}
+              >
+                Открытое
+              </Chip>
+              <Chip active={visibility === "invite"} onClick={() => setVisibility("invite")}>
+                По приглашению
+              </Chip>
+            </div>
+          </Field>
+          <Field label="Сколько человек" hint="Оставьте пустым, если без ограничений">
+            <Input
+              type="number"
+              min={2}
+              max={500}
+              value={capacity}
+              onChange={(e) => setCapacity(e.target.value)}
+              placeholder="12"
+            />
+          </Field>
+        </FormCard>
+      ),
+    },
+    {
+      id: "preview",
+      label: "Проверьте и публикуйте",
+      hint: "Ровно так событие увидят люди рядом",
+      valid,
+      error: "Вернитесь назад и заполните пропущенные шаги",
+      content: (
+        <FormCard className="space-y-3">
+          <CoverPreview name={name} />
+          <div className="space-y-1">
+            <p className="text-base font-semibold">{name.trim() || "Без названия"}</p>
+            <p className="text-xs text-muted-foreground">
+              {startsAtDate && !timeError
+                ? dateTimeFormat.format(startsAtDate)
+                : "Время не выбрано"}
+            </p>
+            <p className="text-xs text-muted-foreground">{place.trim() || "Место не выбрано"}</p>
+            {description.trim() ? (
+              <p className="pt-1 text-sm text-muted-foreground">{description.trim()}</p>
+            ) : null}
           </div>
-        </Field>
-      </FormCard>
+          <div className="flex flex-wrap gap-2">
+            <StatusBadge tone={visibility === "public" ? "social" : "warning"}>
+              {visibility === "public" ? "Открытое" : "По приглашению"}
+            </StatusBadge>
+            <StatusBadge tone={coordsValid ? "success" : "danger"}>
+              {coordsValid
+                ? `${coords!.lat.toFixed(4)}, ${coords!.lng.toFixed(4)}`
+                : "Нет координат"}
+            </StatusBadge>
+            {capacity ? <StatusBadge>до {capacity} чел.</StatusBadge> : null}
+          </div>
+        </FormCard>
+      ),
+    },
+  ];
 
-      {/* Final preview before publishing */}
-      <div className="glass space-y-1 rounded-3xl p-4 text-xs">
-        <p className="text-[0.65rem] font-medium tracking-wide text-muted-foreground uppercase">
-          Проверьте перед публикацией
-        </p>
-        <p className="text-sm font-semibold">{name.trim() || "Без названия"}</p>
-        <p className="text-muted-foreground">{place.trim() || "Место не выбрано"}</p>
-        <p className="text-muted-foreground">
-          {startsAtDate && !timeError ? dateTimeFormat.format(startsAtDate) : "Время не выбрано"}
-        </p>
-        <p className="text-muted-foreground">
-          {coordsValid
-            ? `Координаты: ${coords!.lat.toFixed(5)}, ${coords!.lng.toFixed(5)}`
-            : "Координаты не выбраны"}
-        </p>
-        <p className={visibility === "public" ? "text-social" : "text-muted-foreground"}>
-          Доступ: {visibility === "public" ? "Открытое" : "По приглашению"}
-        </p>
-      </div>
-
-      <Button
-        variant="live"
-        size="lg"
-        className="w-full"
-        disabled={!valid || create.isPending}
-        onClick={() => create.mutate()}
-      >
-        <CalendarPlus className="size-4" aria-hidden /> Создать событие
-      </Button>
-    </div>
+  return (
+    <Wizard
+      steps={steps}
+      submitLabel="Опубликовать событие"
+      submitIcon={<CalendarPlus className="size-4" aria-hidden />}
+      submitting={create.isPending}
+      onSubmit={() => create.mutate()}
+    />
   );
 }

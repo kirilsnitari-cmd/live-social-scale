@@ -1,20 +1,22 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Briefcase, CalendarPlus, ChevronRight, Radio, Users } from "lucide-react";
+import { Briefcase, CalendarPlus, ChevronRight, Coffee, Radio, Users } from "lucide-react";
 
 import { BusinessForm } from "@/components/create/BusinessForm";
 import { CommunityForm } from "@/components/create/CommunityForm";
 import { EventForm } from "@/components/create/EventForm";
 import { GoLiveForm } from "@/components/create/GoLiveForm";
+import type { CreateMode } from "@/components/create/create-store";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useAuth } from "@/hooks/useAuth";
 
-export type CreateMode = "menu" | "live" | "event" | "community" | "business";
+export type { CreateMode };
 
 const options: {
   id: Exclude<CreateMode, "menu">;
   title: string;
   hint: string;
+  meta: string;
   icon: typeof Radio;
   accent: "live" | "social";
 }[] = [
@@ -22,20 +24,31 @@ const options: {
     id: "live",
     title: "Go Live",
     hint: "Я свободен сейчас — покажите меня на карте",
+    meta: "20 секунд",
     icon: Radio,
     accent: "live",
   },
   {
+    id: "meetup",
+    title: "Мини-встреча",
+    hint: "Быстрое приглашение на кофе или прогулку рядом",
+    meta: "30 секунд",
+    icon: Coffee,
+    accent: "live",
+  },
+  {
     id: "event",
-    title: "Создать событие",
+    title: "Событие",
     hint: "Место, время и сколько человек ждём",
+    meta: "5 шагов",
     icon: CalendarPlus,
     accent: "live",
   },
   {
     id: "community",
-    title: "Создать сообщество",
+    title: "Сообщество",
     hint: "Люди с общим интересом в городе",
+    meta: "5 шагов",
     icon: Users,
     accent: "social",
   },
@@ -43,14 +56,16 @@ const options: {
     id: "business",
     title: "Бизнес",
     hint: "Место, предложение или акция",
+    meta: "Для владельцев",
     icon: Briefcase,
     accent: "social",
   },
 ];
 
 const titles: Record<CreateMode, string> = {
-  menu: "Go Live",
+  menu: "Что создаём?",
   live: "Go Live",
+  meetup: "Мини-встреча",
   event: "Новое событие",
   community: "Новое сообщество",
   business: "Бизнес",
@@ -59,6 +74,7 @@ const titles: Record<CreateMode, string> = {
 const subtitles: Record<CreateMode, string> = {
   menu: "Всё начинается с действия в реальном мире",
   live: "Появитесь на живой карте прямо сейчас",
+  meetup: "Одно предложение — и люди рядом откликнутся",
   event: "Событие увидят люди рядом",
   community: "Соберите своих в Лимассоле",
   business: "Ваше место на живой карте города",
@@ -68,17 +84,22 @@ const subtitles: Record<CreateMode, string> = {
 export function CreateSheet({
   open,
   onOpenChange,
+  initialMode = "menu",
+  requestId = 0,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  initialMode?: CreateMode;
+  requestId?: number;
 }) {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [mode, setMode] = useState<CreateMode>("menu");
+  const [mode, setMode] = useState<CreateMode>(initialMode);
 
+  // Re-seed on every open request so deep links land on the right flow.
   useEffect(() => {
-    if (open) setMode("menu");
-  }, [open]);
+    if (open) setMode(initialMode);
+  }, [open, initialMode, requestId]);
 
   useEffect(() => {
     if (open && !user) {
@@ -93,21 +114,21 @@ export function CreateSheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="bottom"
-        className="mx-auto max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl border-t px-4 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+        className="mx-auto max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl border-t px-4 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
       >
         <span
-          className="mx-auto mb-3 block h-1 w-10 rounded-full bg-muted-foreground/30"
+          className="mx-auto mb-4 block h-1 w-10 rounded-full bg-muted-foreground/30"
           aria-hidden
         />
-        <SheetHeader className="mb-4 space-y-1 text-left">
-          <SheetTitle className="text-gradient-live text-2xl font-semibold">
+        <SheetHeader className="mb-5 space-y-1.5 text-left">
+          <SheetTitle className="text-gradient-live text-2xl font-semibold tracking-tight">
             {titles[mode]}
           </SheetTitle>
-          <p className="text-xs text-muted-foreground">{subtitles[mode]}</p>
+          <p className="text-xs leading-relaxed text-muted-foreground">{subtitles[mode]}</p>
         </SheetHeader>
 
         {mode === "menu" ? (
-          <div className="space-y-2.5 pb-2">
+          <div className="space-y-3 pb-2">
             {options.map((item) => {
               const Icon = item.icon;
               return (
@@ -115,24 +136,31 @@ export function CreateSheet({
                   key={item.id}
                   type="button"
                   onClick={() => setMode(item.id)}
-                  className="glass flex w-full items-center gap-3 rounded-3xl px-4 py-4 text-left transition-all duration-300 active:scale-[0.99]"
+                  className="glass flex w-full items-center gap-4 rounded-3xl px-4 py-4.5 text-left transition-all duration-300 hover:brightness-125 active:scale-[0.985]"
                 >
                   <span
                     className={
                       item.accent === "live"
-                        ? "bg-gradient-live grid size-11 shrink-0 place-items-center rounded-2xl"
-                        : "bg-social/15 text-social grid size-11 shrink-0 place-items-center rounded-2xl"
+                        ? "bg-gradient-live glow-live grid size-12 shrink-0 place-items-center rounded-2xl"
+                        : "bg-social/15 text-social grid size-12 shrink-0 place-items-center rounded-2xl"
                     }
                   >
                     <Icon
                       className={
-                        item.accent === "live" ? "size-5 text-live-foreground" : "size-5"
+                        item.accent === "live" ? "size-5.5 text-live-foreground" : "size-5.5"
                       }
                       aria-hidden
                     />
                   </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold">{item.title}</span>
+                  <span className="min-w-0 flex-1 space-y-0.5">
+                    <span className="flex items-baseline gap-2">
+                      <span className="text-[0.95rem] font-semibold tracking-tight">
+                        {item.title}
+                      </span>
+                      <span className="text-[0.6rem] font-medium tracking-wide text-muted-foreground uppercase">
+                        {item.meta}
+                      </span>
+                    </span>
                     <span className="block truncate text-xs text-muted-foreground">
                       {item.hint}
                     </span>
@@ -143,8 +171,7 @@ export function CreateSheet({
             })}
           </div>
         ) : (
-          <div className="space-y-3 pb-2">
-
+          <div className="space-y-4 pb-2">
             <button
               type="button"
               onClick={() => setMode("menu")}
@@ -153,6 +180,7 @@ export function CreateSheet({
               ← Все действия
             </button>
             {mode === "live" ? <GoLiveForm onDone={close} /> : null}
+            {mode === "meetup" ? <GoLiveForm onDone={close} variant="meetup" /> : null}
             {mode === "event" ? <EventForm onDone={close} /> : null}
             {mode === "community" ? <CommunityForm onDone={close} /> : null}
             {mode === "business" ? <BusinessForm onDone={close} /> : null}
