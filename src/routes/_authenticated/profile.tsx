@@ -16,6 +16,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { parseMeetingLabel } from "@/config/meetingActivities";
 import { formatMeetingTime } from "@/lib/interaction";
 import { useInbox } from "@/lib/social";
+import { useMyCommunities, useMyEvents } from "@/lib/participation";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({
@@ -56,12 +57,25 @@ function ProfilePage() {
       if (error) throw error;
       return hidden;
     },
+    // Optimistic: the switch flips instantly, the map query is refetched after.
+    onMutate: async (hidden) => {
+      await queryClient.cancelQueries({ queryKey: ["profile"] });
+      const previous = queryClient.getQueryData(["profile", user?.id]);
+      queryClient.setQueryData(["profile", user?.id], (old: unknown) =>
+        old && typeof old === "object" ? { ...old, hide_from_map: hidden } : old,
+      );
+      return { previous };
+    },
     onSuccess: async (hidden) => {
       await queryClient.invalidateQueries({ queryKey: ["profile"] });
       await queryClient.invalidateQueries({ queryKey: ["map", "markers"] });
       toast.success(hidden ? "Вы скрыты с карты" : "Вы снова видны на карте");
     },
-    onError: (error: Error) => toast.error(error.message),
+    onError: (error: Error, _hidden, context) => {
+      if (context?.previous !== undefined)
+        queryClient.setQueryData(["profile", user?.id], context.previous);
+      toast.error(error.message);
+    },
   });
 
   return (
@@ -187,7 +201,20 @@ function ProfilePage() {
             Другие видят только приблизительную зону вашего чек-ина, точные координаты никогда не
             передаются. С этим переключателем вы исчезаете с карты мгновенно.
           </p>
+          {profile?.hide_from_map ? (
+            <p className="rounded-2xl border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs text-amber-300">
+              Вы скрыты: ваши Live-статусы видны только вам и не попадают в публичные запросы.
+            </p>
+          ) : null}
         </GlassCard>
+      </Section>
+
+      <Section title="Мои сообщества">
+        <MyCommunities userId={user?.id} />
+      </Section>
+
+      <Section title="Мои события">
+        <MyEvents userId={user?.id} />
       </Section>
 
       <Section title="Мои места">
@@ -269,6 +296,93 @@ function MyPlaces({ userId, isBusiness }: { userId?: string; isBusiness: boolean
           </span>
         </GlassCard>
       ))}
+    </div>
+  );
+}
+
+/** Communities the user joined or requested to join. */
+function MyCommunities({ userId }: { userId?: string }) {
+  const communities = useMyCommunities(userId);
+
+  if (!communities.data?.length) {
+    return (
+      <GlassCard className="text-sm text-muted-foreground">
+        Вы пока не состоите в сообществах. Найдите своё на вкладке «Сообщества».
+      </GlassCard>
+    );
+  }
+
+  return (
+    <div className="space-y-2">
+      {communities.data.map((row) => {
+        const community = row.community as {
+          id: string;
+          name: string;
+          category: string | null;
+          member_count: number;
+        } | null;
+        if (!community) return null;
+        return (
+          <GlassCard key={community.id} className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold">{community.name}</p>
+              <p className="truncate text-xs text-muted-foreground">
+                {community.category ?? "Сообщество"} · {community.member_count} участников
+              </p>
+            </div>
+            <span className="glass shrink-0 rounded-full px-2.5 py-1 text-[0.65rem] text-muted-foreground">
+              {row.status === "pending" ? "Заявка" : row.role === "owner" ? "Владелец" : "Участник"}
+            </span>
+          </GlassCard>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Events the user is going to or marked as interesting. */
+function MyEvents({ userId }: { userId?: string }) {
+  const events = useMyEvents(userId);
+
+  if (!events.data?.length) {
+    return (
+      <GlassCard className="text-sm text-muted-foreground">
+        Пока нет событий. Откройте событие на карте и нажмите «Пойду».
+      </GlassCard>
+    );
+  }
+
+  return (
+    <div className="space-y-2">
+      {events.data.map((row) => {
+        const event = row.event as {
+          id: string;
+          name: string;
+          place: string;
+          city: string | null;
+          starts_at: string;
+        } | null;
+        if (!event) return null;
+        return (
+          <GlassCard key={event.id} className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold">{event.name}</p>
+              <p className="truncate text-xs text-muted-foreground">
+                {[event.place, event.city].filter(Boolean).join(" · ")} ·{" "}
+                {new Date(event.starts_at).toLocaleString("ru-RU", {
+                  day: "numeric",
+                  month: "short",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </p>
+            </div>
+            <span className="glass shrink-0 rounded-full px-2.5 py-1 text-[0.65rem] text-muted-foreground">
+              {row.status === "going" ? "Иду" : "Интересно"}
+            </span>
+          </GlassCard>
+        );
+      })}
     </div>
   );
 }
