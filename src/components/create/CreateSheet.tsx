@@ -1,16 +1,39 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Briefcase, CalendarPlus, ChevronRight, Coffee, Radio, Users } from "lucide-react";
 
-import { BusinessForm } from "@/components/create/BusinessForm";
-import { CommunityForm } from "@/components/create/CommunityForm";
-import { EventForm } from "@/components/create/EventForm";
-import { GoLiveForm } from "@/components/create/GoLiveForm";
 import type { CreateMode } from "@/components/create/create-store";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/useAuth";
 
+// Heavy multi-step wizards stay out of the initial bundle: the menu must appear
+// the instant "+" is tapped, forms stream in when a flow is picked.
+const GoLiveForm = lazy(() =>
+  import("@/components/create/GoLiveForm").then((m) => ({ default: m.GoLiveForm })),
+);
+const EventForm = lazy(() =>
+  import("@/components/create/EventForm").then((m) => ({ default: m.EventForm })),
+);
+const CommunityForm = lazy(() =>
+  import("@/components/create/CommunityForm").then((m) => ({ default: m.CommunityForm })),
+);
+const BusinessForm = lazy(() =>
+  import("@/components/create/BusinessForm").then((m) => ({ default: m.BusinessForm })),
+);
+
+function FormFallback() {
+  return (
+    <div className="space-y-3">
+      <Skeleton className="h-11 w-full rounded-2xl" />
+      <Skeleton className="h-11 w-full rounded-2xl" />
+      <Skeleton className="h-24 w-full rounded-2xl" />
+    </div>
+  );
+}
+
 export type { CreateMode };
+
 
 const options: {
   id: Exclude<CreateMode, "menu">;
