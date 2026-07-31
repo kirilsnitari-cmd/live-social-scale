@@ -307,10 +307,8 @@ export function InteractionActions({
     <div className={cn("space-y-2", className)}>
       <div className="flex items-center justify-between gap-2">
         <p className="text-[0.68rem] text-muted-foreground">{resolution.status}</p>
-        <span className="glass rounded-full px-2 py-0.5 font-mono text-[0.55rem] tracking-wide text-muted-foreground uppercase">
-          DEBUG STATE: {resolution.state}
-        </span>
       </div>
+
 
       {resolution.meeting?.label ? (
         <div className="glass flex items-start gap-2 rounded-2xl px-3 py-2.5 text-xs">
