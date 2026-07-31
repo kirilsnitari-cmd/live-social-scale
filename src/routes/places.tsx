@@ -1,9 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { BadgeCheck } from "lucide-react";
+import { BadgeCheck, Clock3, Globe, Phone } from "lucide-react";
 
 import { AppShell } from "@/components/layout/AppShell";
 import { EmptyState, GlassCard, Section } from "@/components/ui/section";
+import { Skeleton } from "@/components/ui/skeleton";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/places")({
