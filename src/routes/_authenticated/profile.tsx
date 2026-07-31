@@ -93,7 +93,7 @@ function ProfilePage() {
           <div className="flex items-center gap-3">
             <span className="bg-gradient-live glow-live flex size-12 items-center justify-center overflow-hidden rounded-2xl">
               {avatar ? (
-                <img src={avatar} alt="" className="size-full object-cover" />
+                <img loading="lazy" decoding="async" src={avatar} alt="" className="size-full object-cover" />
               ) : (
                 <UserRound className="size-5 text-live-foreground" aria-hidden />
               )}

@@ -59,7 +59,7 @@ function Avatar({ peer }: { peer: PeerProfile | null }) {
   return (
     <span className="bg-live/15 text-live grid size-11 shrink-0 place-items-center overflow-hidden rounded-2xl text-xs font-semibold">
       {peer?.avatar ? (
-        <img src={peer.avatar} alt="" className="size-full object-cover" />
+        <img loading="lazy" decoding="async" src={peer.avatar} alt="" className="size-full object-cover" />
       ) : (
         (peer?.display_name ?? "??").slice(0, 2).toUpperCase()
       )}

@@ -407,3 +407,39 @@
 .ls-marker--pending .ls-marker__pulse {
   opacity: 0.15;
 }
+
+/* ---------------------------------------------------------------------------
+ * Mobile performance: heavy backdrop blur and infinite pulses are the most
+ * expensive part of the glass UI on phone GPUs. Keep the look, cut the cost.
+ * ------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  :root {
+    --blur-glass: 12px;
+  }
+  .glass {
+    backdrop-filter: blur(var(--blur-glass));
+    -webkit-backdrop-filter: blur(var(--blur-glass));
+  }
+  .ls-marker__badge,
+  .ls-cluster,
+  .mapboxgl-ctrl-group,
+  .mapboxgl-ctrl-attrib {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  body {
+    /* `fixed` attachment forces a full-page repaint on every scroll frame. */
+    background-attachment: scroll;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ls-marker__pulse,
+  .ls-cluster__ring {
+    animation: none;
+  }
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

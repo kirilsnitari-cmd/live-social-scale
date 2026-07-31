@@ -160,7 +160,7 @@ function EventPage() {
               >
                 <span className="bg-live/15 text-live grid size-11 shrink-0 place-items-center overflow-hidden rounded-2xl text-xs font-semibold">
                   {data.host?.avatar ? (
-                    <img src={data.host.avatar} alt="" className="size-full object-cover" />
+                    <img loading="lazy" decoding="async" src={data.host.avatar} alt="" className="size-full object-cover" />
                   ) : (
                     (data.host?.display_name ?? "??").slice(0, 2).toUpperCase()
                   )}
@@ -187,7 +187,7 @@ function EventPage() {
                   >
                     <span className="bg-social/15 text-social grid size-9 shrink-0 place-items-center overflow-hidden rounded-2xl text-[0.65rem] font-semibold">
                       {person.avatar ? (
-                        <img src={person.avatar} alt="" className="size-full object-cover" />
+                        <img loading="lazy" decoding="async" src={person.avatar} alt="" className="size-full object-cover" />
                       ) : (
                         (person.display_name ?? "??").slice(0, 2).toUpperCase()
                       )}

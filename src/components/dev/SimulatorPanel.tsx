@@ -253,6 +253,8 @@ export function SimulatorPanel() {
                   )}
                 >
                   <img
+                    loading="lazy"
+                    decoding="async"
                     src={persona.avatar_url}
                     alt=""
                     className="size-6 rounded-full bg-white/10"
@@ -266,6 +268,8 @@ export function SimulatorPanel() {
               <div className="glass space-y-3 rounded-2xl p-3">
                 <div className="flex items-start gap-3">
                   <img
+                    loading="lazy"
+                    decoding="async"
                     src={selected.avatar_url}
                     alt=""
                     className="size-12 rounded-2xl bg-white/10"

@@ -86,7 +86,7 @@ function PersonPage() {
               <div className="flex items-center gap-3">
                 <span className="bg-live/15 text-live grid size-16 shrink-0 place-items-center overflow-hidden rounded-3xl text-sm font-semibold">
                   {data.avatar ? (
-                    <img src={data.avatar} alt="" className="size-full object-cover" />
+                    <img loading="lazy" decoding="async" src={data.avatar} alt="" className="size-full object-cover" />
                   ) : (
                     (data.display_name ?? "??").slice(0, 2).toUpperCase()
                   )}

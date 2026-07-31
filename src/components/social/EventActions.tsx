@@ -143,7 +143,7 @@ export function EventActions({
               className="bg-social/15 text-social grid size-7 place-items-center overflow-hidden rounded-full border border-border text-[0.6rem] font-semibold"
             >
               {person.avatar ? (
-                <img src={person.avatar} alt="" className="size-full object-cover" />
+                <img loading="lazy" decoding="async" src={person.avatar} alt="" className="size-full object-cover" />
               ) : (
                 (person.display_name ?? "?").slice(0, 1).toUpperCase()
               )}

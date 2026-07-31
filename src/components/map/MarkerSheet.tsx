@@ -85,7 +85,7 @@ export function MarkerSheet({
                 aria-hidden
               >
                 {marker.image ? (
-                  <img src={marker.image} alt="" className="size-full object-cover" />
+                  <img loading="lazy" decoding="async" src={marker.image} alt="" className="size-full object-cover" />
                 ) : (
                   marker.title.slice(0, 2).toUpperCase()
                 )}
