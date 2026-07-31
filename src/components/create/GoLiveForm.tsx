@@ -5,6 +5,7 @@ import { Check, MapPin, Radio } from "lucide-react";
 import { toast } from "sonner";
 
 import { Chip, Field, FormCard } from "@/components/create/primitives";
+import { SuccessPanel } from "@/components/create/SuccessPanel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -18,8 +19,19 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 
-/** Step 1 of the "+" flow: publish a live intention on the map. */
-export function GoLiveForm({ onDone }: { onDone: () => void }) {
+/**
+ * Step 1 of the "+" flow: publish a live intention on the map.
+ * The "meetup" variant is the lightweight format — an activity, a note and a
+ * duration, published in well under 30 seconds.
+ */
+export function GoLiveForm({
+  onDone,
+  variant = "live",
+}: {
+  onDone: () => void;
+  variant?: "live" | "meetup";
+}) {
+  const meetup = variant === "meetup";
   const { user } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -30,6 +42,7 @@ export function GoLiveForm({ onDone }: { onDone: () => void }) {
   const [radiusId, setRadiusId] = useState("1500");
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [geoState, setGeoState] = useState<"loading" | "ready" | "denied">("loading");
+  const [publishedId, setPublishedId] = useState<string | null>(null);
 
   const activity = findLiveActivity(activityId);
   const duration = liveDurations.find((d) => d.id === durationId)!;
@@ -49,7 +62,8 @@ export function GoLiveForm({ onDone }: { onDone: () => void }) {
 
   const goLive = useMutation({
     mutationFn: async () => {
-      const intention = note.trim() ? `${activity!.label} — ${note.trim()}` : activity!.label;
+      const base = meetup ? `Встреча: ${activity!.label}` : activity!.label;
+      const intention = note.trim() ? `${base} — ${note.trim()}` : base;
       const { data, error } = await supabase
         .from("live_statuses")
         .insert({
@@ -67,20 +81,36 @@ export function GoLiveForm({ onDone }: { onDone: () => void }) {
       return data.id as string;
     },
     onSuccess: async (id) => {
-      toast.success("Вы в эфире — вас видно на карте", {
-        description: `${activity?.label} · ${duration.label} · ${radius.label}`,
-      });
       await queryClient.invalidateQueries({ queryKey: ["map", "markers"] });
-      onDone();
-      navigate({ to: "/", search: { live: id } });
+      setPublishedId(id);
     },
     onError: (error: Error) => toast.error(error.message),
   });
 
+  if (publishedId) {
+    return (
+      <SuccessPanel
+        title={meetup ? "Приглашение в эфире" : "Вы в эфире"}
+        description={`${activity?.label} · ${duration.label} · ${radius.label} — люди рядом уже видят вас на карте`}
+        shareTitle="Live Social"
+        shareText={
+          meetup
+            ? `Ищу компанию: ${activity?.label} (${duration.label})`
+            : `Я свободен сейчас: ${activity?.label} (${duration.label})`
+        }
+        onViewMap={() => {
+          onDone();
+          navigate({ to: "/", search: { live: publishedId } });
+        }}
+        onDone={onDone}
+      />
+    );
+  }
+
   return (
     <div className="space-y-4">
       <FormCard>
-        <Field label="Активность">
+        <Field label={meetup ? "На что приглашаете" : "Активность"}>
           <div className="grid grid-cols-3 gap-2">
             {liveActivities.map((item) => {
               const Icon = item.icon;
@@ -124,7 +154,9 @@ export function GoLiveForm({ onDone }: { onDone: () => void }) {
             value={note}
             maxLength={NOTE_MAX}
             onChange={(e) => setNote(e.target.value)}
-            placeholder="Например: свободен до вечера"
+            placeholder={
+              meetup ? "Например: кофе через 30 минут на Molos" : "Например: свободен до вечера"
+            }
           />
         </Field>
 
@@ -179,7 +211,7 @@ export function GoLiveForm({ onDone }: { onDone: () => void }) {
         ) : (
           <Check className="size-4" aria-hidden />
         )}
-        Опубликовать на карте
+        {meetup ? "Опубликовать приглашение" : "Опубликовать на карте"}
       </Button>
     </div>
   );
