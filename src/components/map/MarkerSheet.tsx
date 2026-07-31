@@ -5,6 +5,8 @@ import { interestLabel } from "@/config/interests";
 
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { InteractionActions } from "@/components/social/InteractionActions";
+import { EventActions } from "@/components/social/EventActions";
+import { CommunityActions } from "@/components/social/CommunityActions";
 import { DemoBadge } from "@/components/dev/DemoBadge";
 import { useAuth } from "@/hooks/useAuth";
 import { useBlockUser, useReportUser } from "@/lib/social";
@@ -18,6 +20,31 @@ const kindLabel: Record<MapMarker["kind"], string> = {
   community: "Сообщество",
   event: "Событие",
 };
+
+/** Opens the OS/maps route to a marker. Person pins are deliberately fuzzed. */
+function openRoute(marker: MapMarker) {
+  window.open(
+    `https://www.google.com/maps/dir/?api=1&destination=${marker.lat},${marker.lng}`,
+    "_blank",
+    "noopener,noreferrer",
+  );
+}
+
+/** Native share when available, clipboard fallback otherwise. */
+async function shareMarker(marker: MapMarker) {
+  const url = `${window.location.origin}/?live=${marker.id}`;
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: marker.title, url });
+      return;
+    }
+    await navigator.clipboard.writeText(url);
+    toast.success("Ссылка скопирована");
+  } catch {
+    toast.error("Не удалось поделиться");
+  }
+}
+
 
 /** Quick-action bottom sheet — opens on any marker tap. */
 export function MarkerSheet({
