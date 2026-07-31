@@ -228,9 +228,19 @@ function AuthPage() {
           <span className="h-px flex-1 bg-border" />
         </div>
 
-        <Button variant="glass" className="w-full" onClick={handleGoogle}>
+        <Button variant="glass" className="w-full" disabled={busy} onClick={() => handleGoogle(false)}>
           Продолжить с Google
         </Button>
+
+        <Button
+          variant="ghost"
+          className="mt-2 w-full text-xs text-muted-foreground"
+          disabled={busy}
+          onClick={() => handleGoogle(true)}
+        >
+          Войти с другого аккаунта
+        </Button>
+
       </div>
 
       <p className="mt-8 text-center text-xs text-muted-foreground">
