@@ -32,6 +32,9 @@ const layers: { id: LayerId; label: string; accent: "live" | "social" }[] = [
  */
 export function LiveMap({ focusId }: { focusId?: string | null }) {
   const [layer, setLayer] = useState<LayerId>("all");
+  const [liveOnly, setLiveOnly] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<MapMarker | null>(null);
   const [origin, setOrigin] = useState(LIMASSOL);
   const apiRef = useRef<MapApi | null>(null);
