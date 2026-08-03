@@ -17,6 +17,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as EventEventIdRouteImport } from './routes/event.$eventId'
+import { Route as CommunityCommunityIdRouteImport } from './routes/community.$communityId'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedMeetingsRouteImport } from './routes/_authenticated/meetings'
@@ -63,6 +64,11 @@ const IndexRoute = IndexRouteImport.update({
 const EventEventIdRoute = EventEventIdRouteImport.update({
   id: '/event/$eventId',
   path: '/event/$eventId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CommunityCommunityIdRoute = CommunityCommunityIdRouteImport.update({
+  id: '/community/$communityId',
+  path: '/community/$communityId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
@@ -121,6 +127,7 @@ export interface FileRoutesByFullPath {
   '/meetings': typeof AuthenticatedMeetingsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/community/$communityId': typeof CommunityCommunityIdRoute
   '/event/$eventId': typeof EventEventIdRoute
   '/coordinate/$connectionId': typeof AuthenticatedCoordinateConnectionIdRoute
   '/meeting/$connectionId': typeof AuthenticatedMeetingConnectionIdRoute
@@ -138,6 +145,7 @@ export interface FileRoutesByTo {
   '/meetings': typeof AuthenticatedMeetingsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/community/$communityId': typeof CommunityCommunityIdRoute
   '/event/$eventId': typeof EventEventIdRoute
   '/coordinate/$connectionId': typeof AuthenticatedCoordinateConnectionIdRoute
   '/meeting/$connectionId': typeof AuthenticatedMeetingConnectionIdRoute
@@ -157,6 +165,7 @@ export interface FileRoutesById {
   '/_authenticated/meetings': typeof AuthenticatedMeetingsRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
+  '/community/$communityId': typeof CommunityCommunityIdRoute
   '/event/$eventId': typeof EventEventIdRoute
   '/_authenticated/coordinate/$connectionId': typeof AuthenticatedCoordinateConnectionIdRoute
   '/_authenticated/meeting/$connectionId': typeof AuthenticatedMeetingConnectionIdRoute
@@ -176,6 +185,7 @@ export interface FileRouteTypes {
     | '/meetings'
     | '/onboarding'
     | '/profile'
+    | '/community/$communityId'
     | '/event/$eventId'
     | '/coordinate/$connectionId'
     | '/meeting/$connectionId'
@@ -193,6 +203,7 @@ export interface FileRouteTypes {
     | '/meetings'
     | '/onboarding'
     | '/profile'
+    | '/community/$communityId'
     | '/event/$eventId'
     | '/coordinate/$connectionId'
     | '/meeting/$connectionId'
@@ -211,6 +222,7 @@ export interface FileRouteTypes {
     | '/_authenticated/meetings'
     | '/_authenticated/onboarding'
     | '/_authenticated/profile'
+    | '/community/$communityId'
     | '/event/$eventId'
     | '/_authenticated/coordinate/$connectionId'
     | '/_authenticated/meeting/$connectionId'
@@ -226,6 +238,7 @@ export interface RootRouteChildren {
   PlacesRoute: typeof PlacesRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   WelcomeRoute: typeof WelcomeRoute
+  CommunityCommunityIdRoute: typeof CommunityCommunityIdRoute
   EventEventIdRoute: typeof EventEventIdRoute
   ApiPublicEventCardEventIdRoute: typeof ApiPublicEventCardEventIdRoute
 }
@@ -286,6 +299,13 @@ declare module '@tanstack/react-router' {
       path: '/event/$eventId'
       fullPath: '/event/$eventId'
       preLoaderRoute: typeof EventEventIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/community/$communityId': {
+      id: '/community/$communityId'
+      path: '/community/$communityId'
+      fullPath: '/community/$communityId'
+      preLoaderRoute: typeof CommunityCommunityIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/profile': {
@@ -379,6 +399,7 @@ const rootRouteChildren: RootRouteChildren = {
   PlacesRoute: PlacesRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   WelcomeRoute: WelcomeRoute,
+  CommunityCommunityIdRoute: CommunityCommunityIdRoute,
   EventEventIdRoute: EventEventIdRoute,
   ApiPublicEventCardEventIdRoute: ApiPublicEventCardEventIdRoute,
 }

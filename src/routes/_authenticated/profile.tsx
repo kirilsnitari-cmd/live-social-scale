@@ -46,7 +46,7 @@ export const Route = createFileRoute("/_authenticated/profile")({
 });
 
 function ProfilePage() {
-  const { user, profile, roles, isBusiness, isAdmin, signOut } = useAuth();
+  const { user, profile, roles, isBusiness, signOut } = useAuth();
   const { t } = useI18n();
   const { city } = useCity();
   const [cityPickerOpen, setCityPickerOpen] = useState(false);
@@ -265,14 +265,6 @@ function ProfilePage() {
       <Section title="Мои места">
         <MyPlaces userId={user?.id} isBusiness={isBusiness} />
       </Section>
-
-      {isAdmin ? (
-        <Section title="Администрирование">
-          <GlassCard className="text-sm text-muted-foreground">
-            Модерация сообществ, мест и жалоб доступна на уровне ролей.
-          </GlassCard>
-        </Section>
-      ) : null}
 
       <Section title="Сессия">
         <Button

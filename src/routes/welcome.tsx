@@ -87,7 +87,7 @@ function WelcomePage() {
       <div className="mt-5">
         <DemoMap />
         <p className="mt-2 text-center text-[0.7rem] text-muted-foreground">
-          Демо-карта — коснитесь точек и фильтров
+          Коснитесь точек и фильтров, чтобы осмотреться
         </p>
       </div>
 

@@ -159,6 +159,29 @@ export const en = {
     openOn: "Open the event on Live Social:",
     privateNote: "This event is invite-only — the link works only for invited people.",
   },
+  shareCommunity: {
+    action: "Share",
+    copied: "Community link copied — paste it anywhere.",
+    failed: "Could not share this community. Try again.",
+    missing: "This community cannot be shared yet.",
+    invite: "Join the {title} community",
+    openOn: "Open the community on Live Social:",
+    privateNote: "This community is request-only — new members need approval.",
+  },
+  communityPage: {
+    title: "Community",
+    about: "About this community",
+    members: "{count} members",
+    owner: "Organiser: {name}",
+    joinTitle: "Join this community",
+    joinBody:
+      "Sign in or create a free account to join, meet members and see what is happening nearby.",
+    joinCta: "Join on Live Social",
+    browse: "Browse communities",
+    unavailableTitle: "This community is not available",
+    unavailableBody:
+      "It may be request-only or removed by its organiser. Explore open communities instead.",
+  },
   eventPage: {
     about: "About this event",
     going: "{count} going",

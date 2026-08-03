@@ -1,12 +1,13 @@
 /**
- * One implementation of event sharing for the whole app.
+ * One implementation of sharing for the whole app — events and communities.
  *
- * Every Share button — card, details page, map preview, agenda — calls
- * `shareEvent`. It builds the canonical public URL, composes the invitation
- * text in the active language, tries the Web Share API, falls back to the
- * clipboard, and never fails silently. Closing the native sheet is not an
- * error and produces no toast.
+ * Every Share button calls `shareEvent` or `shareCommunity`. Each builds its own
+ * canonical public URL and its own invitation text in the active language, tries
+ * the Web Share API, falls back to the clipboard, and never fails silently.
+ * Community sharing has its own copy, so a community can never report an event
+ * error. Closing the native sheet is not an error and produces no toast.
  */
+
 import { toast } from "sonner";
 
 import { intlLocale, type Locale, type TranslateFn } from "@/i18n";
@@ -131,6 +132,72 @@ export async function shareEvent(
     return "copied";
   } catch {
     toast.error(t("share.failed"));
+    return "error";
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Communities — a separate implementation with its own copy and URLs. *
+ * ------------------------------------------------------------------ */
+
+export type ShareableCommunity = {
+  id: string;
+  name: string;
+  category?: string | null;
+  city?: string | null;
+  visibility?: string | null;
+};
+
+/** Public, stable URL of a community. Works for signed-out visitors. */
+export function communityShareUrl(communityId: string) {
+  return `${PUBLIC_SITE_URL}/community/${communityId}`;
+}
+
+/** The exact text pushed into the native share sheet or the clipboard. */
+export function buildCommunityShareText(community: ShareableCommunity, t: TranslateFn) {
+  const lines = [
+    t("shareCommunity.invite", { title: community.name }),
+    [community.category, community.city].filter(Boolean).join(" · "),
+  ].filter(Boolean);
+
+  return `${lines.join("\n")}\n\n${t("shareCommunity.openOn")}\n${communityShareUrl(community.id)}`;
+}
+
+/** Shares a community. Never emits event-related messaging. */
+export async function shareCommunity(
+  community: ShareableCommunity | null | undefined,
+  t: TranslateFn,
+): Promise<ShareResult> {
+  if (!community?.id || !community.name) {
+    toast.error(t("shareCommunity.missing"));
+    return "error";
+  }
+
+  const url = communityShareUrl(community.id);
+  const text = buildCommunityShareText(community, t);
+  const isPrivate = community.visibility === "private";
+
+  if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+    try {
+      await navigator.share({ title: community.name, text, url });
+      if (isPrivate) toast.message(t("shareCommunity.privateNote"));
+      return "shared";
+    } catch (error) {
+      if (isAbort(error)) return "cancelled";
+    }
+  }
+
+  try {
+    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(url);
+    } else if (!legacyCopy(url)) {
+      throw new Error("clipboard unavailable");
+    }
+    toast.success(t("shareCommunity.copied"));
+    if (isPrivate) toast.message(t("shareCommunity.privateNote"));
+    return "copied";
+  } catch {
+    toast.error(t("shareCommunity.failed"));
     return "error";
   }
 }

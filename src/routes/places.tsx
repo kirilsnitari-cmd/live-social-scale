@@ -3,13 +3,12 @@ import { useQuery } from "@tanstack/react-query";
 import { BadgeCheck, Briefcase, Clock3, Globe, Phone } from "lucide-react";
 
 import { AppShell } from "@/components/layout/AppShell";
-import { EmptyState, GlassCard, Section } from "@/components/ui/section";
-import { Button } from "@/components/ui/button";
-import { openCreate } from "@/components/create/create-store";
+import { GlassCard, Section } from "@/components/ui/section";
 import { EmptyCityState } from "@/components/city/EmptyCityState";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { supabase } from "@/integrations/supabase/client";
+import { useCity } from "@/lib/city";
 
 export const Route = createFileRoute("/places")({
   head: () => ({
@@ -31,21 +30,30 @@ export const Route = createFileRoute("/places")({
 });
 
 function PlacesPage() {
+  // One global active city drives this list, exactly like the map.
+  const { city } = useCity();
+  const cityName = city?.name?.trim() || null;
+
   const places = useQuery({
-    queryKey: ["places", "verified"],
+    queryKey: ["places", "verified", cityName],
     queryFn: async () => {
-      const { data, error } = await supabase
+      let query = supabase
         .from("places")
         .select("id, name, category, address, city, opening_hours, phone, website, photos")
         .eq("status", "approved")
         .limit(30);
+      if (cityName) query = query.ilike("city", cityName);
+      const { data, error } = await query;
       if (error) throw error;
       return data;
     },
   });
 
   return (
-    <AppShell title="Места" subtitle="Бизнесы и площадки рядом">
+    <AppShell
+      title="Места"
+      subtitle={cityName ? `Бизнесы и площадки · ${cityName}` : "Бизнесы и площадки рядом"}
+    >
       <Section title="Подтверждённые места">
         <div className="grid gap-3">
           {places.isLoading
@@ -112,7 +120,7 @@ function PlacesPage() {
           ))}
 
           {!places.isLoading && (places.data?.length ?? 0) === 0 ? (
-            <EmptyCityState compact />
+            <EmptyCityState cityName={cityName ?? undefined} compact />
           ) : null}
         </div>
       </Section>

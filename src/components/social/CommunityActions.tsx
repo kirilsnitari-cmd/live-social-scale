@@ -59,10 +59,11 @@ export function CommunityActions({
   if (!data) return null;
 
   const isPrivate = data.visibility === "private";
-  const status = data.isOwner
-    ? "Вы владелец"
-    : data.mine === "member"
-      ? "Вы участник"
+  // Owners and members already read their standing on the CTA below — repeating
+  // it above would be the same sentence twice on one card.
+  const status =
+    data.isOwner || data.mine === "member"
+      ? null
       : data.mine === "pending"
         ? "Заявка на рассмотрении"
         : isPrivate
@@ -71,7 +72,8 @@ export function CommunityActions({
 
   return (
     <div className={cn("space-y-3", className)}>
-      <p className="text-[0.68rem] text-muted-foreground">{status}</p>
+      {status ? <p className="text-[0.68rem] text-muted-foreground">{status}</p> : null}
+
 
       {!compact ? (
         <div className="grid gap-1.5 text-xs text-muted-foreground">
