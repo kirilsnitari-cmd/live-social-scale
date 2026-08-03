@@ -12,6 +12,7 @@ import { placeCategories } from "@/config/liveActivities";
 import { useAuth } from "@/hooks/useAuth";
 import { geocodeAddress } from "@/lib/geocode";
 import { supabase } from "@/integrations/supabase/client";
+import { useCity } from "@/lib/city";
 
 type BusinessMode = "menu" | "venue" | "offer" | "promo";
 
@@ -166,7 +167,7 @@ function VenueForm({ onDone, onBack }: { onDone: () => void; onBack: () => void 
           category,
           address: address.trim() || null,
           description: description.trim() || null,
-          city: "Лимассол",
+          city: activeCity?.name || null,
           lat: coords!.lat,
           lng: coords!.lng,
         })
@@ -220,7 +221,7 @@ function VenueForm({ onDone, onBack }: { onDone: () => void; onBack: () => void 
               setCoords(null);
               setCoordsLabel(null);
             }}
-            placeholder="Anexartisias 82, Лимассол"
+            placeholder={activeCity?.name ? `Main street 1, ${activeCity.name}` : "Main street 1"}
           />
         </Field>
         <Field

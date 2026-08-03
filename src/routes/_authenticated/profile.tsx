@@ -317,7 +317,7 @@ function MyPlaces({ userId, isBusiness }: { userId?: string; isBusiness: boolean
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold">{place.name}</p>
               <p className="mt-1 truncate text-xs text-muted-foreground">
-                {place.category ?? "Место"} · {place.address ?? place.city ?? "Лимассол"}
+                {place.category ?? "Место"} · {place.address ?? place.city ?? "—"}
               </p>
               {place.status === "rejected" && place.review_note ? (
                 <p className="text-destructive mt-1 line-clamp-2 text-xs">{place.review_note}</p>
@@ -340,7 +340,7 @@ function MyCommunities({ userId }: { userId?: string }) {
     return (
       <EmptyState
         title="Вы пока без сообществ"
-        description="Найдите своих по интересам или соберите собственную группу в Лимассоле."
+        description="Найдите своих по интересам или соберите собственную группу рядом."
         action={
           <div className="flex flex-wrap justify-center gap-2">
             <Button variant="glass" asChild>

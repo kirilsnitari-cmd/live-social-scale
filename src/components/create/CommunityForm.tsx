@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { communityCategories } from "@/config/liveActivities";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
+import { useCity } from "@/lib/city";
 import { uploadAvatar } from "@/lib/avatar";
 
 /** Guided creation of a community people can discover and join. */
@@ -40,7 +41,7 @@ export function CommunityForm({ onDone }: { onDone: () => void }) {
         category,
         description: description.trim() || null,
         cover_url: coverPath,
-        city: "Лимассол",
+        city: activeCity?.name || null,
         visibility,
       });
       if (error) throw error;
@@ -211,7 +212,8 @@ export function CommunityForm({ onDone }: { onDone: () => void }) {
           <div className="space-y-1">
             <p className="text-base font-semibold">{name.trim() || "Без названия"}</p>
             <p className="text-xs text-muted-foreground">
-              {category ?? "Категория не выбрана"} · Лимассол
+              {category ?? "Категория не выбрана"}
+              {activeCity?.name ? ` · ${activeCity.name}` : ""}
             </p>
             {description.trim() ? (
               <p className="pt-1 text-sm text-muted-foreground">{description.trim()}</p>

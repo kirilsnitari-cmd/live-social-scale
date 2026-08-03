@@ -14,6 +14,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { useAuth } from "@/hooks/useAuth";
 import { geocodeAddress } from "@/lib/geocode";
 import { supabase } from "@/integrations/supabase/client";
+import { useCity } from "@/lib/city";
 
 /**
  * `datetime-local` gives "YYYY-MM-DDTHH:mm" without a zone. We parse the parts
@@ -148,7 +149,7 @@ export function EventForm({ onDone }: { onDone: () => void }) {
           starts_at: startsAtDate.toISOString(),
           capacity: capacity ? Number(capacity) : null,
           visibility,
-          city: "Лимассол",
+          city: activeCity?.name || null,
           lat: coords.lat,
           lng: coords.lng,
         })
