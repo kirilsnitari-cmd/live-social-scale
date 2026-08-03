@@ -410,16 +410,23 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
                   : "text-muted-foreground",
               )}
             >
-              {item.label}
+              {t(item.labelKey)}
             </button>
           ))}
         </div>
       </div>
 
+      {/* Empty city: an opportunity, never a dead screen. */}
+      {!data.isLoading && visible.length === 0 ? (
+        <div className="pointer-events-auto absolute inset-x-4 top-1/2 -translate-y-1/2">
+          <EmptyCityState cityName={city?.name} />
+        </div>
+      ) : null}
+
       {/* Locate */}
       <button
         type="button"
-        aria-label="Моё местоположение"
+        aria-label={t("map.recenter")}
         onClick={() => apiRef.current?.locate()}
         className="glass absolute right-3 bottom-40 grid size-11 place-items-center rounded-2xl transition-transform duration-200 active:scale-95"
       >
@@ -428,9 +435,12 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
 
       <MarkerSheet
         marker={selected}
-        origin={origin}
+        origin={origin ?? center}
         onOpenChange={(open) => !open && setSelected(null)}
       />
+
+      <CityPicker open={cityPickerOpen} onOpenChange={setCityPickerOpen} />
     </div>
   );
 }
+
