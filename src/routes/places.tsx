@@ -6,6 +6,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { EmptyState, GlassCard, Section } from "@/components/ui/section";
 import { Button } from "@/components/ui/button";
 import { openCreate } from "@/components/create/create-store";
+import { EmptyCityState } from "@/components/city/EmptyCityState";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { supabase } from "@/integrations/supabase/client";
@@ -111,15 +112,7 @@ function PlacesPage() {
           ))}
 
           {!places.isLoading && (places.data?.length ?? 0) === 0 ? (
-            <EmptyState
-              title="Добавьте своё место на карту города"
-              description="Кафе, бар, коворкинг или студия: место появится на живой карте после короткой проверки."
-              action={
-                <Button variant="social" size="lg" onClick={() => openCreate("business")}>
-                  <Briefcase className="size-4" aria-hidden /> Добавить бизнес
-                </Button>
-              }
-            />
+            <EmptyCityState compact />
           ) : null}
         </div>
       </Section>
