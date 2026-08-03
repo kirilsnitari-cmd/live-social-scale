@@ -67,7 +67,7 @@ export function buildEventShareText(event: ShareableEvent, t: TranslateFn, local
 }
 
 function isAbort(error: unknown) {
-  return error instanceof DOMException && (error.name === "AbortError" || error.name === "NotAllowedError" && false);
+  return error instanceof Error && error.name === "AbortError";
 }
 
 /** Legacy clipboard path for browsers without the async clipboard API. */
