@@ -21,7 +21,9 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { ShareEventButton } from "@/components/social/ShareEventButton";
 import { Button } from "@/components/ui/button";
+
 import {
   AlertDialog,
   AlertDialogAction,
@@ -219,6 +221,10 @@ export function EventActions({
           </Button>
         </div>
       )}
+
+      <ShareEventButton event={data} className="w-full" />
+
+
 
       {data.capacity && !data.isFull ? (
         <p className="flex items-center gap-1.5 text-[0.65rem] text-muted-foreground">

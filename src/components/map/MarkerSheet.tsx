@@ -11,6 +11,8 @@ import { PlaceDetails } from "@/components/business/PlaceDetails";
 import { DemoBadge } from "@/components/dev/DemoBadge";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useAuth } from "@/hooks/useAuth";
+import { useI18n, type Locale, type TranslateFn } from "@/i18n";
+import { shareEvent } from "@/lib/share";
 import { useBlockUser, useReportUser } from "@/lib/social";
 import { formatDistance, formatRemaining, type MapMarker } from "@/lib/geo";
 import { distanceMeters } from "@/lib/geo";
@@ -32,8 +34,26 @@ function openRoute(marker: MapMarker) {
   );
 }
 
-/** Native share when available, clipboard fallback otherwise. */
-async function shareMarker(marker: MapMarker) {
+/**
+ * Native share when available, clipboard fallback otherwise.
+ * Event markers go through the shared event-sharing utility so the map
+ * produces exactly the same public link and text as every other surface.
+ */
+async function shareMarker(marker: MapMarker, t: TranslateFn, locale: Locale) {
+  if (marker.kind === "event") {
+    await shareEvent(
+      {
+        id: marker.id,
+        name: marker.title,
+        starts_at: marker.expiresAt ?? new Date().toISOString(),
+        place: marker.intention ?? null,
+      },
+      t,
+      locale,
+    );
+    return;
+  }
+
   const url = `${window.location.origin}/?live=${marker.id}`;
   try {
     if (navigator.share) {
@@ -41,11 +61,12 @@ async function shareMarker(marker: MapMarker) {
       return;
     }
     await navigator.clipboard.writeText(url);
-    toast.success("Ссылка скопирована");
+    toast.success(t("share.copied"));
   } catch {
-    toast.error("Не удалось поделиться");
+    toast.error(t("share.failed"));
   }
 }
+
 
 /** Quick-action bottom sheet — opens on any marker tap. */
 export function MarkerSheet({
@@ -58,6 +79,7 @@ export function MarkerSheet({
   onOpenChange: (open: boolean) => void;
 }) {
   const { user } = useAuth();
+  const { t, locale } = useI18n();
   const peerId = marker?.kind === "person" ? (marker.userId ?? null) : null;
   const block = useBlockUser(user?.id);
   const report = useReportUser(user?.id);
@@ -183,7 +205,7 @@ export function MarkerSheet({
                 <SheetAction
                   icon={Share2}
                   label="Поделиться"
-                  onClick={() => void shareMarker(marker)}
+                  onClick={() => void shareMarker(marker, t, locale)}
                 />
                 <SheetAction
                   icon={ShieldBan}
@@ -219,7 +241,7 @@ export function MarkerSheet({
                 <SheetAction
                   icon={Share2}
                   label="Поделиться"
-                  onClick={() => void shareMarker(marker)}
+                  onClick={() => void shareMarker(marker, t, locale)}
                 />
                 <SheetAction icon={Compass} label="Маршрут" onClick={() => openRoute(marker)} />
               </div>

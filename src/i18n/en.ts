@@ -149,6 +149,28 @@ export const en = {
     closeSearch: "Close search",
     nothingFound: "Nothing found",
   },
+  share: {
+    event: "Share",
+    preparing: "Preparing…",
+    copied: "Event link copied — paste it anywhere.",
+    failed: "Could not share this event. Try again.",
+    missing: "This event cannot be shared yet.",
+    invite: "Join me at {title}",
+    openOn: "Open the event on Live Social:",
+    privateNote: "This event is invite-only — the link works only for invited people.",
+  },
+  eventPage: {
+    about: "About this event",
+    going: "{count} going",
+    host: "Host: {name}",
+    joinTitle: "Join this event",
+    joinBody: "Sign in or create a free account to join, see who is going and get directions.",
+    joinCta: "Join on Live Social",
+    openMap: "Open the map",
+    unavailableTitle: "This event is not available",
+    unavailableBody:
+      "It may be invite-only, cancelled or removed by the host. Explore live plans near you instead.",
+  },
 } as const;
 
 export type Dictionary = typeof en;

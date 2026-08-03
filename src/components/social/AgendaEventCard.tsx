@@ -20,7 +20,9 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { ShareEventButton } from "@/components/social/ShareEventButton";
 import { Button } from "@/components/ui/button";
+
 import { GlassCard } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useAuth } from "@/hooks/useAuth";
@@ -167,6 +169,8 @@ export function AgendaEventCard({
         <Button variant="glass" className="flex-1" onClick={() => openRoute(event)}>
           <Navigation className="size-4" aria-hidden /> Маршрут
         </Button>
+        <ShareEventButton event={event} withLabel={false} />
+
         {event.isHost ? null : (
           <Button
             variant="glass"

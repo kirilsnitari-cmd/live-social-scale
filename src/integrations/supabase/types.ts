@@ -776,6 +776,7 @@ export type Database = {
       demo_set_enabled: { Args: { _enabled: boolean }; Returns: boolean }
       demo_state: { Args: { _demo: string; _owner: string }; Returns: string }
       demo_tick: { Args: never; Returns: Json }
+      event_public_card: { Args: { _event_id: string }; Returns: Json }
       expire_connection_requests: { Args: never; Returns: undefined }
       join_community: { Args: { _community: string }; Returns: string }
       leave_community: { Args: { _community: string }; Returns: undefined }

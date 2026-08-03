@@ -1,15 +1,16 @@
 /**
- * Event details — the rich view behind a joined or discovered event.
+ * Rich event details for signed-in users.
  *
- * Everything the user needs before showing up in person: organiser,
- * participants, description, venue, capacity and navigation. There is
- * deliberately no event chat: Live Social coordinates, it does not message.
+ * Extracted from the old authenticated-only route so the public
+ * `/event/$eventId` page can render either this or the signed-out preview
+ * without duplicating the interaction UI.
  */
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { ArrowLeft, CalendarDays, LogOut, MapPin, Navigation, Star, Users } from "lucide-react";
 import { toast } from "sonner";
 
 import { openRoute } from "@/components/social/AgendaEventCard";
+import { ShareEventButton } from "@/components/social/ShareEventButton";
 import { Button } from "@/components/ui/button";
 import { GlassCard, Section } from "@/components/ui/section";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -25,30 +26,9 @@ import {
 } from "@/lib/agenda";
 import { distanceMeters, formatDistance } from "@/lib/geo";
 import { useEvent, useSetAttendance } from "@/lib/participation";
+import { eventShareCardUrl } from "@/lib/share";
 
-export const Route = createFileRoute("/_authenticated/event/$eventId")({
-  head: () => ({
-    meta: [
-      { title: "Событие — Live Social" },
-      {
-        name: "description",
-        content:
-          "Организатор, участники, место и время события Live Social — всё, чтобы прийти и встретиться офлайн.",
-      },
-      { property: "og:title", content: "Событие — Live Social" },
-      {
-        property: "og:description",
-        content: "Живые планы Live Social: событие, участники и маршрут до места встречи.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
-  component: EventPage,
-});
-
-function EventPage() {
-  const { eventId } = Route.useParams();
+export function EventDetails({ eventId }: { eventId: string }) {
   const { user } = useAuth();
   useRealtimeAgenda(user?.id);
   const event = useEvent(eventId, user?.id);
@@ -88,6 +68,7 @@ function EventPage() {
         {state ? (
           <StatusBadge tone={eventStateTone[state]}>{eventStateLabel[state]}</StatusBadge>
         ) : null}
+        <ShareEventButton event={data ?? null} withLabel={false} />
       </header>
 
       {event.isLoading ? (
@@ -109,9 +90,13 @@ function EventPage() {
         <>
           <Section title="О событии">
             <GlassCard className="space-y-3">
-              <div className="from-live/25 to-social/25 grid h-28 place-items-center rounded-2xl bg-gradient-to-br text-3xl font-semibold">
-                {data.name.slice(0, 1).toUpperCase()}
-              </div>
+              <img
+                src={eventShareCardUrl(data.id)}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="h-32 w-full rounded-2xl object-cover"
+              />
               <div className="grid gap-1.5 text-xs text-muted-foreground">
                 <span className="flex items-center gap-2">
                   <CalendarDays className="text-social size-3.5" aria-hidden />
@@ -214,6 +199,7 @@ function EventPage() {
               <Button variant="live" className="w-full" onClick={() => openRoute(data)}>
                 <Navigation className="size-4" aria-hidden /> Открыть навигацию
               </Button>
+              <ShareEventButton event={data} className="w-full" />
               {data.isHost ? (
                 <p className="text-xs text-muted-foreground">
                   Вы организатор — участие отменить нельзя.
