@@ -32,7 +32,7 @@ export function eventShareUrl(eventId: string) {
 
 /** Branded share card for link previews and in-app covers. */
 export function eventShareCardUrl(eventId: string, absolute = false) {
-  const path = `/api/public/event-card/${eventId}.svg`;
+  const path = `/api/public/event-card/${eventId}`;
   return absolute ? `${PUBLIC_SITE_URL}${path}` : path;
 }
 
