@@ -167,6 +167,8 @@ export function AgendaEventCard({
         <Button variant="glass" className="flex-1" onClick={() => openRoute(event)}>
           <Navigation className="size-4" aria-hidden /> Маршрут
         </Button>
+        <ShareEventButton event={event} withLabel={false} />
+
         {event.isHost ? null : (
           <Button
             variant="glass"
