@@ -340,3 +340,73 @@ export function useMyEvents(userId: string | null | undefined) {
     },
   });
 }
+
+export type CommunityMemberRole = "owner" | "admin" | "member";
+
+export type CommunityMember = {
+  user_id: string;
+  role: CommunityMemberRole;
+  display_name: string | null;
+  avatar: string | null;
+};
+
+export const communityMembersKey = (id: string | null | undefined) => ["community", id ?? null, "members"];
+
+const roleWeight: Record<CommunityMemberRole, number> = { owner: 0, admin: 1, member: 2 };
+
+/**
+ * Approved members of a community, owner first, then admins, then members.
+ *
+ * Only `status = 'member'` rows count, which is exactly what the
+ * `member_count` trigger maintains — so the list length and every badge in the
+ * app come from the same source of truth. RLS decides visibility: public
+ * communities are readable by any signed-in user, private ones only by
+ * approved members and the owner.
+ */
+export function useCommunityMembers(communityId: string | null | undefined, enabled = true) {
+  return useQuery({
+    queryKey: communityMembersKey(communityId),
+    enabled: Boolean(communityId) && enabled,
+    queryFn: async (): Promise<CommunityMember[]> => {
+      const { data: rows, error } = await supabase
+        .from("community_members")
+        .select("user_id, role, status")
+        .eq("community_id", communityId!)
+        .eq("status", "member");
+      if (error) throw error;
+
+      const members = rows ?? [];
+      if (!members.length) return [];
+
+      const { data: profiles, error: profilesError } = await supabase
+        .from("profiles")
+        .select("id, display_name, avatar_url")
+        .in(
+          "id",
+          members.map((row) => row.user_id),
+        );
+      if (profilesError) throw profilesError;
+
+      const avatars = await resolveAvatars((profiles ?? []).map((p) => p.avatar_url));
+
+      return members
+        .map((row) => {
+          const profile = (profiles ?? []).find((p) => p.id === row.user_id);
+          const role = (
+            row.role === "owner" || row.role === "admin" ? row.role : "member"
+          ) as CommunityMemberRole;
+          return {
+            user_id: row.user_id,
+            role,
+            display_name: profile?.display_name ?? null,
+            avatar: (profile?.avatar_url ? avatars.get(profile.avatar_url) : null) ?? null,
+          };
+        })
+        .sort(
+          (a, b) =>
+            roleWeight[a.role] - roleWeight[b.role] ||
+            (a.display_name ?? "").localeCompare(b.display_name ?? ""),
+        );
+    },
+  });
+}
