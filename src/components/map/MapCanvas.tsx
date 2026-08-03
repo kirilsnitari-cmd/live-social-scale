@@ -52,7 +52,9 @@ function buildElement(marker: MapMarker, isFocus: boolean) {
       ? `<img src="${marker.image}" alt="" loading="lazy" decoding="async" />`
       : `<span class="ls-marker__initials">${initials}</span>`;
     el.innerHTML = `<span class="ls-marker__pulse"></span><span class="ls-marker__avatar">${avatar}</span>${
-      marker.isMine ? `<span class="ls-marker__you">${translate(getLocale(), "map.you")}</span>` : ""
+      marker.isMine
+        ? `<span class="ls-marker__you">${translate(getLocale(), "map.you")}</span>`
+        : ""
     }`;
   } else {
     el.innerHTML = `<span class="ls-marker__pulse"></span><span class="ls-marker__badge">${icons[marker.kind]}</span>${
@@ -362,7 +364,6 @@ function MapCanvas({
       curve: 1.5,
     });
   }, [initialCenter, initialZoom]);
-
 
   return (
     <div className="absolute inset-0">

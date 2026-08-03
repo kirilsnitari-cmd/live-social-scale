@@ -94,18 +94,11 @@ export type TranslateFn = (key: string, vars?: Vars) => string;
 
 /** Subscribe to the active locale and get a stable `t()` for that locale. */
 export function useI18n() {
-  const locale = useSyncExternalStore(
-    subscribe,
-    getLocale,
-    () => "en" as Locale,
-  );
+  const locale = useSyncExternalStore(subscribe, getLocale, () => "en" as Locale);
 
   const t = useCallback<TranslateFn>((key, vars) => translate(locale, key, vars), [locale]);
 
-  return useMemo(
-    () => ({ locale, t, setLocale, intlLocale: intlLocale[locale] }),
-    [locale, t],
-  );
+  return useMemo(() => ({ locale, t, setLocale, intlLocale: intlLocale[locale] }), [locale, t]);
 }
 
 /** Convenience hook when only the translate function is needed. */

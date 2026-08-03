@@ -236,7 +236,9 @@ function AuthPage() {
               disabled={busy || cooldown > 0}
               onClick={handleResend}
             >
-              {cooldown > 0 ? t("auth.resendCooldown", { seconds: cooldown }) : t("auth.resendEmail")}
+              {cooldown > 0
+                ? t("auth.resendCooldown", { seconds: cooldown })
+                : t("auth.resendEmail")}
             </Button>
             <Button
               variant="ghost"

@@ -332,7 +332,10 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
                       <span className="truncate">
                         {t("city.nearbyNow", { city: city?.name || t("city.unknownCity") })}
                       </span>
-                      <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+                      <ChevronDown
+                        className="size-3.5 shrink-0 text-muted-foreground"
+                        aria-hidden
+                      />
                     </>
                   )}
                 </p>
@@ -393,7 +396,6 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
             {t("map.demoMode")}
           </div>
         ) : null}
-
 
         <div className="pointer-events-auto flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none]">
           <button
@@ -461,4 +463,3 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
     </div>
   );
 }
-

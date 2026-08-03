@@ -66,7 +66,8 @@ function toSuggestion(feature: MapboxFeature): CitySuggestion | null {
     label: feature.place_name ?? feature.text,
     lng: feature.center[0],
     lat: feature.center[1],
-    countryCode: (country?.short_code ?? feature.properties?.short_code ?? null)?.toUpperCase() ?? null,
+    countryCode:
+      (country?.short_code ?? feature.properties?.short_code ?? null)?.toUpperCase() ?? null,
   };
 }
 
@@ -87,10 +88,7 @@ export async function searchCities(query: string, limit = 6): Promise<CitySugges
 }
 
 /** Turn device coordinates into the closest city name. */
-export async function reverseGeocodeCity(
-  lat: number,
-  lng: number,
-): Promise<CitySuggestion | null> {
+export async function reverseGeocodeCity(lat: number, lng: number): Promise<CitySuggestion | null> {
   const params = new URLSearchParams({
     types: "place,locality",
     limit: "1",

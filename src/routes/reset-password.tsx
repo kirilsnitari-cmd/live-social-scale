@@ -127,7 +127,12 @@ function ResetPasswordPage() {
                 {error}
               </p>
             ) : null}
-            <Button type="submit" variant="live" className="w-full" disabled={busy || ready === null}>
+            <Button
+              type="submit"
+              variant="live"
+              className="w-full"
+              disabled={busy || ready === null}
+            >
               {t("auth.updatePassword")}
             </Button>
           </form>

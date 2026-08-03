@@ -24,10 +24,14 @@ export function authErrorMessage(error: AuthError | Error | null | undefined): s
   if (code === "user_already_exists" || message.includes("already registered")) {
     return key("userExists");
   }
-  if (code === "over_email_send_rate_limit" || code === "over_request_rate_limit" || status === 429) {
+  if (
+    code === "over_email_send_rate_limit" ||
+    code === "over_request_rate_limit" ||
+    status === 429
+  ) {
     return key("rateLimited");
   }
-  if (code === "weak_password" || message.includes("password") && message.includes("weak")) {
+  if (code === "weak_password" || (message.includes("password") && message.includes("weak"))) {
     return key("weakPassword");
   }
   if (

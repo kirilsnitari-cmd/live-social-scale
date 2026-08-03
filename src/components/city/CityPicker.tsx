@@ -18,7 +18,13 @@ import { searchCities, type CitySuggestion } from "@/lib/geocode";
  * Manual city selection. Opened from the map header or automatically when the
  * app has no city yet and device location is unavailable.
  */
-export function CityPicker({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
+export function CityPicker({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+}) {
   const { t } = useI18n();
   const { status, select, detect } = useCity();
   const [query, setQuery] = useState("");
@@ -84,9 +90,7 @@ export function CityPicker({ open, onOpenChange }: { open: boolean; onOpenChange
           {t("city.useMyLocation")}
         </Button>
 
-        {error ?? hint ? (
-          <p className="text-xs text-muted-foreground">{error ?? hint}</p>
-        ) : null}
+        {(error ?? hint) ? <p className="text-xs text-muted-foreground">{error ?? hint}</p> : null}
 
         <Input
           value={query}
