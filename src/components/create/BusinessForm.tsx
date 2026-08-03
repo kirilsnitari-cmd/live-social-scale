@@ -146,7 +146,7 @@ function VenueForm({ onDone, onBack }: { onDone: () => void; onBack: () => void 
   };
 
   const resolveAddress = useMutation({
-    mutationFn: async () => geocodeAddress(address.trim()),
+    mutationFn: async () => geocodeAddress(address.trim(), center),
     onSuccess: (result) => {
       if (!result) {
         toast.error("Адрес не найден — уточните его или используйте текущее местоположение");

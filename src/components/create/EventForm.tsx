@@ -96,7 +96,7 @@ export function EventForm({ onDone }: { onDone: () => void }) {
     Math.abs(coords.lng) <= 180;
 
   const resolveAddress = useMutation({
-    mutationFn: async () => geocodeAddress(place.trim()),
+    mutationFn: async () => geocodeAddress(place.trim(), center),
     onSuccess: (result) => {
       if (!result) {
         toast.error("Место не найдено — уточните адрес или используйте «Я здесь»");
