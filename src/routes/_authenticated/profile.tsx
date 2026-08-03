@@ -21,6 +21,10 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, GlassCard, Section } from "@/components/ui/section";
 import { openCreate } from "@/components/create/create-store";
 import { useAuth } from "@/hooks/useAuth";
+import { useI18n } from "@/i18n";
+import { useCity } from "@/lib/city";
+import { CityPicker } from "@/components/city/CityPicker";
+import { LanguageSwitcher } from "@/components/settings/LanguageSwitcher";
 import { parseMeetingLabel } from "@/config/meetingActivities";
 import { formatMeetingTime } from "@/lib/interaction";
 import { useInbox } from "@/lib/social";
@@ -43,6 +47,9 @@ export const Route = createFileRoute("/_authenticated/profile")({
 
 function ProfilePage() {
   const { user, profile, roles, isBusiness, isAdmin, signOut } = useAuth();
+  const { t } = useI18n();
+  const { city } = useCity();
+  const [cityPickerOpen, setCityPickerOpen] = useState(false);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [avatar, setAvatar] = useState<string | null>(null);
