@@ -199,6 +199,29 @@ function ProfilePage() {
         )}
       </Section>
 
+      <Section title={t("common.language")}>
+        <GlassCard className="flex items-center justify-between gap-3">
+          <p className="text-sm text-muted-foreground">
+            {t("common.english")} · {t("common.russian")}
+          </p>
+          <LanguageSwitcher />
+        </GlassCard>
+      </Section>
+
+      <Section title={t("city.changeCity")}>
+        <GlassCard className="flex items-center justify-between gap-3">
+          <p className="min-w-0 text-sm">
+            <span className="block truncate font-medium">{city?.name || t("city.unknownCity")}</span>
+            <span className="block text-xs text-muted-foreground">{t("city.chooseCityBody")}</span>
+          </p>
+          <Button variant="glass" size="sm" onClick={() => setCityPickerOpen(true)}>
+            {t("city.changeCity")}
+          </Button>
+        </GlassCard>
+      </Section>
+      <CityPicker open={cityPickerOpen} onOpenChange={setCityPickerOpen} />
+
+
       <Section title="Приватность">
         <GlassCard className="space-y-3">
           <label className="flex items-center justify-between gap-3 text-sm">
