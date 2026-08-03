@@ -24,6 +24,7 @@ import { Route as AuthenticatedPersonPersonIdRouteImport } from './routes/_authe
 import { Route as AuthenticatedMeetingConnectionIdRouteImport } from './routes/_authenticated/meeting.$connectionId'
 import { Route as AuthenticatedEventEventIdRouteImport } from './routes/_authenticated/event.$eventId'
 import { Route as AuthenticatedCoordinateConnectionIdRouteImport } from './routes/_authenticated/coordinate.$connectionId'
+import { Route as ApiPublicEventCardEventIdRouteImport } from './routes/api/public/event-card.$eventId'
 
 const WelcomeRoute = WelcomeRouteImport.update({
   id: '/welcome',
@@ -103,6 +104,12 @@ const AuthenticatedCoordinateConnectionIdRoute =
     path: '/coordinate/$connectionId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPublicEventCardEventIdRoute =
+  ApiPublicEventCardEventIdRouteImport.update({
+    id: '/api/public/event-card/$eventId',
+    path: '/api/public/event-card/$eventId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -119,6 +126,7 @@ export interface FileRoutesByFullPath {
   '/event/$eventId': typeof AuthenticatedEventEventIdRoute
   '/meeting/$connectionId': typeof AuthenticatedMeetingConnectionIdRoute
   '/person/$personId': typeof AuthenticatedPersonPersonIdRoute
+  '/api/public/event-card/$eventId': typeof ApiPublicEventCardEventIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -135,6 +143,7 @@ export interface FileRoutesByTo {
   '/event/$eventId': typeof AuthenticatedEventEventIdRoute
   '/meeting/$connectionId': typeof AuthenticatedMeetingConnectionIdRoute
   '/person/$personId': typeof AuthenticatedPersonPersonIdRoute
+  '/api/public/event-card/$eventId': typeof ApiPublicEventCardEventIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -153,6 +162,7 @@ export interface FileRoutesById {
   '/_authenticated/event/$eventId': typeof AuthenticatedEventEventIdRoute
   '/_authenticated/meeting/$connectionId': typeof AuthenticatedMeetingConnectionIdRoute
   '/_authenticated/person/$personId': typeof AuthenticatedPersonPersonIdRoute
+  '/api/public/event-card/$eventId': typeof ApiPublicEventCardEventIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -171,6 +181,7 @@ export interface FileRouteTypes {
     | '/event/$eventId'
     | '/meeting/$connectionId'
     | '/person/$personId'
+    | '/api/public/event-card/$eventId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -187,6 +198,7 @@ export interface FileRouteTypes {
     | '/event/$eventId'
     | '/meeting/$connectionId'
     | '/person/$personId'
+    | '/api/public/event-card/$eventId'
   id:
     | '__root__'
     | '/'
@@ -204,6 +216,7 @@ export interface FileRouteTypes {
     | '/_authenticated/event/$eventId'
     | '/_authenticated/meeting/$connectionId'
     | '/_authenticated/person/$personId'
+    | '/api/public/event-card/$eventId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -214,6 +227,7 @@ export interface RootRouteChildren {
   PlacesRoute: typeof PlacesRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   WelcomeRoute: typeof WelcomeRoute
+  ApiPublicEventCardEventIdRoute: typeof ApiPublicEventCardEventIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -323,6 +337,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCoordinateConnectionIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/event-card/$eventId': {
+      id: '/api/public/event-card/$eventId'
+      path: '/api/public/event-card/$eventId'
+      fullPath: '/api/public/event-card/$eventId'
+      preLoaderRoute: typeof ApiPublicEventCardEventIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -360,6 +381,7 @@ const rootRouteChildren: RootRouteChildren = {
   PlacesRoute: PlacesRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   WelcomeRoute: WelcomeRoute,
+  ApiPublicEventCardEventIdRoute: ApiPublicEventCardEventIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
