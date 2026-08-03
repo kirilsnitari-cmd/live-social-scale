@@ -12,6 +12,7 @@ import { placeCategories } from "@/config/liveActivities";
 import { useAuth } from "@/hooks/useAuth";
 import { geocodeAddress } from "@/lib/geocode";
 import { supabase } from "@/integrations/supabase/client";
+import { useCity } from "@/lib/city";
 
 type BusinessMode = "menu" | "venue" | "offer" | "promo";
 
@@ -113,6 +114,7 @@ function BackLink({ onBack }: { onBack: () => void }) {
 
 function VenueForm({ onDone, onBack }: { onDone: () => void; onBack: () => void }) {
   const { user } = useAuth();
+  const { city: activeCity, center } = useCity();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [name, setName] = useState("");
@@ -144,7 +146,7 @@ function VenueForm({ onDone, onBack }: { onDone: () => void; onBack: () => void 
   };
 
   const resolveAddress = useMutation({
-    mutationFn: async () => geocodeAddress(address.trim()),
+    mutationFn: async () => geocodeAddress(address.trim(), center),
     onSuccess: (result) => {
       if (!result) {
         toast.error("Адрес не найден — уточните его или используйте текущее местоположение");
@@ -166,7 +168,7 @@ function VenueForm({ onDone, onBack }: { onDone: () => void; onBack: () => void 
           category,
           address: address.trim() || null,
           description: description.trim() || null,
-          city: "Лимассол",
+          city: activeCity?.name || null,
           lat: coords!.lat,
           lng: coords!.lng,
         })
@@ -220,7 +222,7 @@ function VenueForm({ onDone, onBack }: { onDone: () => void; onBack: () => void 
               setCoords(null);
               setCoordsLabel(null);
             }}
-            placeholder="Anexartisias 82, Лимассол"
+            placeholder={activeCity?.name ? `Main street 1, ${activeCity.name}` : "Main street 1"}
           />
         </Field>
         <Field

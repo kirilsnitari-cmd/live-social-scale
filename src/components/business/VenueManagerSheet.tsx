@@ -106,7 +106,7 @@ export function VenueManagerSheet({
               <div className="min-w-0">
                 <DrawerTitle className="truncate text-base">{place.name}</DrawerTitle>
                 <p className="truncate text-xs text-muted-foreground">
-                  {place.category ?? "Место"} · {place.address ?? place.city ?? "Лимассол"}
+                  {place.category ?? "Место"} · {place.address ?? place.city ?? "—"}
                 </p>
               </div>
               <StatusBadge tone={state.tone}>{state.label}</StatusBadge>

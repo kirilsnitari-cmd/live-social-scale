@@ -1,7 +1,16 @@
-import { lazy, Suspense, useCallback, useDeferredValue, useMemo, useRef, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { ClientOnly } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Locate, Search, X } from "lucide-react";
+import { ChevronDown, Locate, Loader2, Search, X } from "lucide-react";
 
 import { BrandMark } from "@/components/brand/BrandMark";
 import { MarkerSheet } from "@/components/map/MarkerSheet";
@@ -10,25 +19,29 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { resolveAvatars } from "@/lib/avatar";
 import { SIMULATOR_AVAILABLE, useDemoSession } from "@/lib/demo";
-import { demoMarkers, LIMASSOL, scatterAround, type MapMarker } from "@/lib/geo";
+import { CityPicker } from "@/components/city/CityPicker";
+import { EmptyCityState } from "@/components/city/EmptyCityState";
+import { useI18n } from "@/i18n";
+import { useCity } from "@/lib/city";
+import { makeDemoMarkers, scatterAround, type MapMarker } from "@/lib/geo";
 import { cn } from "@/lib/utils";
 
 const MapCanvas = lazy(() => import("@/components/map/MapCanvas"));
 
 type LayerId = "all" | "people" | "places" | "communities" | "events";
 
-const layers: { id: LayerId; label: string; accent: "live" | "social" }[] = [
-  { id: "all", label: "Всё", accent: "social" },
-  { id: "people", label: "Люди", accent: "live" },
-  { id: "places", label: "Места", accent: "social" },
-  { id: "communities", label: "Сообщества", accent: "social" },
-  { id: "events", label: "События", accent: "live" },
+const layers: { id: LayerId; labelKey: string; accent: "live" | "social" }[] = [
+  { id: "all", labelKey: "map.layerAll", accent: "social" },
+  { id: "people", labelKey: "map.layerPeople", accent: "live" },
+  { id: "places", labelKey: "map.layerPlaces", accent: "social" },
+  { id: "communities", labelKey: "map.layerCommunities", accent: "social" },
+  { id: "events", labelKey: "map.layerEvents", accent: "live" },
 ];
 
 /**
- * The heart of the product: a real MapLibre canvas centred on Limassol with the
- * Live Social glass UI floating on top. Backend rows are merged with a demo
- * layer so the city always feels alive.
+ * The heart of the product: a real Mapbox canvas centred on the user's active
+ * city (detected or manually chosen — never hardcoded) with the Live Social
+ * glass UI floating on top.
  */
 export function LiveMap({ focusId }: { focusId?: string | null }) {
   const [layer, setLayer] = useState<LayerId>("all");
@@ -36,7 +49,10 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<MapMarker | null>(null);
-  const [origin, setOrigin] = useState(LIMASSOL);
+  const [cityPickerOpen, setCityPickerOpen] = useState(false);
+  const { t } = useI18n();
+  const { city, status, center, zoom, detect } = useCity();
+  const [origin, setOrigin] = useState<{ lat: number; lng: number } | null>(null);
   const apiRef = useRef<MapApi | null>(null);
   const { user } = useAuth();
   const demoSession = useDemoSession(user?.id);
@@ -133,7 +149,7 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
       const coords =
         row.approx_lat != null && row.approx_lng != null
           ? { lat: row.approx_lat, lng: row.approx_lng }
-          : scatterAround(row.id);
+          : scatterAround(row.id, center);
       return {
         id: row.id,
         kind: "person" as const,
@@ -161,7 +177,7 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
       accent: "social" as const,
       ...(row.lat != null && row.lng != null
         ? { lat: row.lat, lng: row.lng }
-        : scatterAround(row.id)),
+        : scatterAround(row.id, center)),
     }));
 
     const spots: MapMarker[] = (data.data?.places ?? []).map((row) => ({
@@ -175,7 +191,7 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
       isMine: row.id === focusId,
       ...(row.lat != null && row.lng != null
         ? { lat: row.lat, lng: row.lng }
-        : scatterAround(row.id)),
+        : scatterAround(row.id, center)),
     }));
 
     // Real user events must sit on their real coordinates — no random fallback.
@@ -193,8 +209,10 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
         lng: row.lng as number,
       }));
 
-    return [...demoMarkers, ...live, ...comms, ...spots, ...happenings];
-  }, [data.data, focusId]);
+    // The demo layer only exists in demo mode; a real empty city must look empty.
+    const demo = demoMode ? makeDemoMarkers(center) : [];
+    return [...demo, ...live, ...comms, ...spots, ...happenings];
+  }, [data.data, focusId, center, demoMode]);
 
   // Typing must not block the main thread: filtering (and therefore the marker
   // layer update) runs on a deferred copy of the query.
@@ -232,6 +250,15 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
     [deferredQuery, visible],
   );
 
+  // First launch: ask for geolocation once, then centre on the detected city.
+  // A manual pick is persisted, so this never runs again for returning users.
+  const askedRef = useRef(false);
+  useEffect(() => {
+    if (askedRef.current || city || status !== "unknown") return;
+    askedRef.current = true;
+    void detect();
+  }, [city, status, detect]);
+
   const handleReady = useCallback((api: MapApi) => {
     apiRef.current = api;
   }, []);
@@ -255,6 +282,8 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
             onSelect={setSelected}
             onReady={handleReady}
             onUserPosition={setOrigin}
+            initialCenter={center}
+            initialZoom={zoom}
           />
         </Suspense>
       </ClientOnly>
@@ -269,13 +298,13 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
                 autoFocus
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Люди, события, места, сообщества"
-                aria-label="Поиск по карте"
+                placeholder={t("map.searchPlaceholder")}
+                aria-label={t("map.searchPlaceholder")}
                 className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
               />
               <button
                 type="button"
-                aria-label="Закрыть поиск"
+                aria-label={t("map.closeSearch")}
                 onClick={() => {
                   setSearchOpen(false);
                   setQuery("");
@@ -286,18 +315,44 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
             </>
           ) : (
             <>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold">Лимассол · рядом сейчас</p>
-                <p className="text-xs text-muted-foreground">
-                  {visible.length} активных точек
-                  {demoMode ? " · демо-город" : ""}
+              <button
+                type="button"
+                className="min-w-0 flex-1 text-left"
+                aria-label={t("city.changeCity")}
+                onClick={() => setCityPickerOpen(true)}
+              >
+                <p className="flex items-center gap-1 truncate text-sm font-semibold">
+                  {status === "detecting" ? (
+                    <>
+                      <Loader2 className="size-3.5 animate-spin" aria-hidden />
+                      {t("city.detecting")}
+                    </>
+                  ) : (
+                    <>
+                      <span className="truncate">
+                        {t("city.nearbyNow", { city: city?.name || t("city.unknownCity") })}
+                      </span>
+                      <ChevronDown
+                        className="size-3.5 shrink-0 text-muted-foreground"
+                        aria-hidden
+                      />
+                    </>
+                  )}
                 </p>
-              </div>
+                <p className="text-xs text-muted-foreground">
+                  {t("map.activePoints", { count: visible.length })}
+                  {demoMode ? ` · ${t("map.demoCity")}` : ""}
+                </p>
+              </button>
               <span className="text-live flex items-center gap-1.5 text-[0.65rem] font-semibold tracking-wide uppercase">
                 <span className="bg-live size-1.5 animate-pulse rounded-full" aria-hidden />
                 live
               </span>
-              <button type="button" aria-label="Поиск" onClick={() => setSearchOpen(true)}>
+              <button
+                type="button"
+                aria-label={t("common.search")}
+                onClick={() => setSearchOpen(true)}
+              >
                 <Search className="size-4 text-muted-foreground" aria-hidden />
               </button>
             </>
@@ -330,7 +385,7 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
                 </button>
               ))
             ) : (
-              <p className="px-3 py-2 text-xs text-muted-foreground">Ничего не найдено рядом</p>
+              <p className="px-3 py-2 text-xs text-muted-foreground">{t("map.nothingFound")}</p>
             )}
           </div>
         ) : null}
@@ -338,7 +393,7 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
         {demoMode ? (
           <div className="glass pointer-events-auto flex items-center gap-2 rounded-2xl border-amber-400/40 px-3 py-1.5 text-[0.65rem] font-semibold tracking-wide text-amber-300 uppercase">
             <span className="size-1.5 animate-pulse rounded-full bg-amber-300" aria-hidden />
-            demo mode · демо-город симулятора
+            {t("map.demoMode")}
           </div>
         ) : null}
 
@@ -375,16 +430,23 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
                   : "text-muted-foreground",
               )}
             >
-              {item.label}
+              {t(item.labelKey)}
             </button>
           ))}
         </div>
       </div>
 
+      {/* Empty city: an opportunity, never a dead screen. */}
+      {!data.isLoading && visible.length === 0 ? (
+        <div className="pointer-events-auto absolute inset-x-4 top-1/2 -translate-y-1/2">
+          <EmptyCityState cityName={city?.name} />
+        </div>
+      ) : null}
+
       {/* Locate */}
       <button
         type="button"
-        aria-label="Моё местоположение"
+        aria-label={t("map.recenter")}
         onClick={() => apiRef.current?.locate()}
         className="glass absolute right-3 bottom-40 grid size-11 place-items-center rounded-2xl transition-transform duration-200 active:scale-95"
       >
@@ -393,9 +455,11 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
 
       <MarkerSheet
         marker={selected}
-        origin={origin}
+        origin={origin ?? center}
         onOpenChange={(open) => !open && setSelected(null)}
       />
+
+      <CityPicker open={cityPickerOpen} onOpenChange={setCityPickerOpen} />
     </div>
   );
 }

@@ -1,7 +1,5 @@
 /** Geography helpers shared by the map canvas, the overlay UI and the Live flow. */
-
-/** Limassol, Cyprus — the launch city of Live Social. */
-export const LIMASSOL: { lat: number; lng: number } = { lat: 34.6885, lng: 33.0365 };
+import { getLocale, translate } from "@/i18n";
 
 export type MarkerKind = "person" | "event" | "community" | "place";
 
@@ -47,26 +45,37 @@ export function distanceMeters(
 }
 
 export function formatDistance(meters: number): string {
-  if (meters < 950) return `${Math.max(10, Math.round(meters / 10) * 10)} м`;
-  return `${(meters / 1000).toFixed(1).replace(".", ",")} км`;
+  const locale = getLocale();
+  if (meters < 950) {
+    return translate(locale, "units.meters", {
+      value: Math.max(10, Math.round(meters / 10) * 10),
+    });
+  }
+  const km = (meters / 1000).toFixed(1);
+  return translate(locale, "units.kilometers", {
+    value: locale === "ru" ? km.replace(".", ",") : km,
+  });
 }
 
 export function formatRemaining(expiresAt?: string | null): string | null {
   if (!expiresAt) return null;
   const ms = new Date(expiresAt).getTime() - Date.now();
   if (Number.isNaN(ms)) return null;
-  if (ms <= 0) return "Завершено";
+  const locale = getLocale();
+  if (ms <= 0) return translate(locale, "units.finished");
   const minutes = Math.round(ms / 60_000);
-  if (minutes < 60) return `Ещё ${minutes} мин`;
+  if (minutes < 60) return translate(locale, "units.remainingMinutes", { minutes });
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
-  return rest ? `Ещё ${hours} ч ${rest} мин` : `Ещё ${hours} ч`;
+  return rest
+    ? translate(locale, "units.remainingHoursMinutes", { hours, minutes: rest })
+    : translate(locale, "units.remainingHours", { hours });
 }
 
 /** Stable pseudo-offset so backend rows without coordinates still land near the city. */
 export function scatterAround(
   seed: string,
-  base: { lat: number; lng: number } = LIMASSOL,
+  base: { lat: number; lng: number },
   radiusKm = 1.4,
 ): { lat: number; lng: number } {
   let hash = 7;
@@ -79,73 +88,56 @@ export function scatterAround(
   };
 }
 
-/** Lively demo layer so the map is never empty while the city fills up. */
-export const demoMarkers: MapMarker[] = [
-  {
-    id: "demo-anna",
-    kind: "person",
-    title: "Аня",
-    activity: "Кофе",
-    intention: "Ищу компанию",
-    accent: "live",
-    lat: 34.6799,
-    lng: 33.0442,
-    image: "https://i.pravatar.cc/160?img=47",
-    expiresAt: new Date(Date.now() + 75 * 60_000).toISOString(),
-  },
-  {
-    id: "demo-mark",
-    kind: "person",
-    title: "Марк",
-    activity: "Теннис",
-    intention: "Ищу партнёра",
-    accent: "live",
-    lat: 34.7005,
-    lng: 33.0561,
-    image: "https://i.pravatar.cc/160?img=12",
-    expiresAt: new Date(Date.now() + 110 * 60_000).toISOString(),
-  },
-  {
-    id: "demo-lena",
-    kind: "person",
-    title: "Лена",
-    activity: "Бег",
-    intention: "Планирую пробежку",
-    accent: "live",
-    lat: 34.6905,
-    lng: 33.0155,
-    image: "https://i.pravatar.cc/160?img=32",
-    expiresAt: new Date(Date.now() + 40 * 60_000).toISOString(),
-  },
-  {
-    id: "demo-jam",
-    kind: "event",
-    title: "Джем на крыше",
-    activity: "Музыка",
-    intention: "34 человека идут",
-    accent: "live",
-    lat: 34.6752,
-    lng: 33.0431,
-    expiresAt: new Date(Date.now() + 3 * 60 * 60_000).toISOString(),
-  },
-  {
-    id: "demo-signal",
-    kind: "place",
-    title: "Bar Signal",
-    activity: "Бар",
-    intention: "Оживлённо · 12 человек здесь",
-    accent: "social",
-    lat: 34.6743,
-    lng: 33.0384,
-  },
-  {
-    id: "demo-founders",
-    kind: "community",
-    title: "Limassol Founders",
-    activity: "Нетворкинг",
-    intention: "412 участников",
-    accent: "social",
-    lat: 34.7062,
-    lng: 33.0301,
-  },
-];
+/**
+ * Lively demo layer so a fresh map is never empty while a city fills up.
+ * Positions are generated around the active city — nothing is hardcoded.
+ */
+export function makeDemoMarkers(base: { lat: number; lng: number }): MapMarker[] {
+  const seeds: Omit<MapMarker, "lat" | "lng">[] = [
+    {
+      id: "demo-anna",
+      kind: "person",
+      title: "Anna",
+      activity: "Coffee",
+      intention: "Looking for company",
+      accent: "live",
+      image: "https://i.pravatar.cc/160?img=47",
+      expiresAt: new Date(Date.now() + 75 * 60_000).toISOString(),
+      isDemo: true,
+    },
+    {
+      id: "demo-mark",
+      kind: "person",
+      title: "Mark",
+      activity: "Tennis",
+      intention: "Looking for a partner",
+      accent: "live",
+      image: "https://i.pravatar.cc/160?img=12",
+      expiresAt: new Date(Date.now() + 110 * 60_000).toISOString(),
+      isDemo: true,
+    },
+    {
+      id: "demo-lena",
+      kind: "person",
+      title: "Lena",
+      activity: "Running",
+      intention: "Planning a run",
+      accent: "live",
+      image: "https://i.pravatar.cc/160?img=32",
+      expiresAt: new Date(Date.now() + 40 * 60_000).toISOString(),
+      isDemo: true,
+    },
+    {
+      id: "demo-jam",
+      kind: "event",
+      title: "Rooftop jam",
+      activity: "Music",
+      intention: "34 people going",
+      accent: "live",
+      expiresAt: new Date(Date.now() + 3 * 60 * 60_000).toISOString(),
+      isDemo: true,
+    },
+  ];
+
+  return seeds.map((seed) => ({ ...seed, ...scatterAround(seed.id, base, 2.2) }));
+}

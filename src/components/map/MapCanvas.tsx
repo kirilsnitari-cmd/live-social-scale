@@ -4,7 +4,8 @@ import type { GeoJSONSource, Map as MapboxMap, Marker as MapboxMarker } from "ma
 import "mapbox-gl/dist/mapbox-gl.css";
 import type { FeatureCollection, Point } from "geojson";
 
-import { LIMASSOL, type MapMarker } from "@/lib/geo";
+import { getLocale, translate } from "@/i18n";
+import type { MapMarker } from "@/lib/geo";
 
 /** Premium dark Mapbox basemap. */
 const STYLE_URL = "mapbox://styles/mapbox/dark-v11";
@@ -24,6 +25,9 @@ type Props = {
   focusId?: string | null;
   /** Currently opened marker — rendered highlighted. */
   selectedId?: string | null;
+  /** Initial camera position — the active city, or a neutral world view. */
+  initialCenter: { lat: number; lng: number };
+  initialZoom: number;
 };
 
 const icons: Record<MapMarker["kind"], string> = {
@@ -48,11 +52,15 @@ function buildElement(marker: MapMarker, isFocus: boolean) {
       ? `<img src="${marker.image}" alt="" loading="lazy" decoding="async" />`
       : `<span class="ls-marker__initials">${initials}</span>`;
     el.innerHTML = `<span class="ls-marker__pulse"></span><span class="ls-marker__avatar">${avatar}</span>${
-      marker.isMine ? `<span class="ls-marker__you">Вы</span>` : ""
+      marker.isMine
+        ? `<span class="ls-marker__you">${translate(getLocale(), "map.you")}</span>`
+        : ""
     }`;
   } else {
     el.innerHTML = `<span class="ls-marker__pulse"></span><span class="ls-marker__badge">${icons[marker.kind]}</span>${
-      marker.pending ? `<span class="ls-marker__you">На проверке</span>` : ""
+      marker.pending
+        ? `<span class="ls-marker__you">${translate(getLocale(), "map.inReview")}</span>`
+        : ""
     }`;
   }
   return el;
@@ -62,7 +70,7 @@ function buildCluster(count: number) {
   const el = document.createElement("button");
   el.type = "button";
   el.className = "ls-cluster";
-  el.setAttribute("aria-label", `${count} точек рядом`);
+  el.setAttribute("aria-label", translate(getLocale(), "map.clusterLabel", { count }));
   el.innerHTML = `<span class="ls-cluster__ring"></span><span class="ls-cluster__count">${count}</span>`;
   if (count > 25) el.classList.add("ls-cluster--lg");
   else if (count > 9) el.classList.add("ls-cluster--md");
@@ -82,7 +90,16 @@ function toCollection(markers: MapMarker[]): FeatureCollection<Point> {
 }
 
 /** Real interactive Mapbox GL canvas. Rendered only in the browser. */
-function MapCanvas({ markers, onSelect, onReady, onUserPosition, focusId, selectedId }: Props) {
+function MapCanvas({
+  markers,
+  onSelect,
+  onReady,
+  onUserPosition,
+  focusId,
+  selectedId,
+  initialCenter,
+  initialZoom,
+}: Props) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapboxMap | null>(null);
   const loadedRef = useRef(false);
@@ -114,8 +131,8 @@ function MapCanvas({ markers, onSelect, onReady, onUserPosition, focusId, select
     const map = new mapboxgl.Map({
       container: containerRef.current,
       style: STYLE_URL,
-      center: [LIMASSOL.lng, LIMASSOL.lat],
-      zoom: 13.2,
+      center: [initialCenter.lng, initialCenter.lat],
+      zoom: initialZoom,
       pitch: 50,
       bearing: -12,
       maxPitch: 70,
@@ -325,6 +342,28 @@ function MapCanvas({ markers, onSelect, onReady, onUserPosition, focusId, select
         curve: 1.6,
       });
   }, [focusId, markers]);
+
+  // The city changed (detected or picked manually) — move the camera there.
+  // The map instance is kept mounted, so this is a camera move, not a remount.
+  const cameraRef = useRef<string>("");
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const key = `${initialCenter.lat.toFixed(3)}:${initialCenter.lng.toFixed(3)}:${initialZoom}`;
+    if (!cameraRef.current) {
+      cameraRef.current = key;
+      return;
+    }
+    if (cameraRef.current === key) return;
+    cameraRef.current = key;
+    map.flyTo({
+      center: [initialCenter.lng, initialCenter.lat],
+      zoom: initialZoom,
+      duration: 1600,
+      essential: true,
+      curve: 1.5,
+    });
+  }, [initialCenter, initialZoom]);
 
   return (
     <div className="absolute inset-0">

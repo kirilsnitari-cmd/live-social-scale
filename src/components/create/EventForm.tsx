@@ -14,6 +14,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { useAuth } from "@/hooks/useAuth";
 import { geocodeAddress } from "@/lib/geocode";
 import { supabase } from "@/integrations/supabase/client";
+import { useCity } from "@/lib/city";
 
 /**
  * `datetime-local` gives "YYYY-MM-DDTHH:mm" without a zone. We parse the parts
@@ -45,6 +46,7 @@ function CoverPreview({ name }: { name: string }) {
 /** Guided creation of a real-world event that lands on the live map. */
 export function EventForm({ onDone }: { onDone: () => void }) {
   const { user } = useAuth();
+  const { city: activeCity, center } = useCity();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -94,7 +96,7 @@ export function EventForm({ onDone }: { onDone: () => void }) {
     Math.abs(coords.lng) <= 180;
 
   const resolveAddress = useMutation({
-    mutationFn: async () => geocodeAddress(place.trim()),
+    mutationFn: async () => geocodeAddress(place.trim(), center),
     onSuccess: (result) => {
       if (!result) {
         toast.error("Место не найдено — уточните адрес или используйте «Я здесь»");
@@ -148,7 +150,7 @@ export function EventForm({ onDone }: { onDone: () => void }) {
           starts_at: startsAtDate.toISOString(),
           capacity: capacity ? Number(capacity) : null,
           visibility,
-          city: "Лимассол",
+          city: activeCity?.name || null,
           lat: coords.lat,
           lng: coords.lng,
         })

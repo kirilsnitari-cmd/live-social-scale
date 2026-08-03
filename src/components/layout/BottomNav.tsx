@@ -4,6 +4,7 @@ import { Plus } from "lucide-react";
 import { CreateSheet } from "@/components/create/CreateSheet";
 import { useCreateLauncher } from "@/components/create/create-store";
 import { primaryNav } from "@/config/navigation";
+import { useI18n } from "@/i18n";
 import { useAuth } from "@/hooks/useAuth";
 import { usePendingCount } from "@/lib/social";
 import { cn } from "@/lib/utils";
@@ -12,6 +13,7 @@ export function BottomNav() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { user } = useAuth();
   const pending = usePendingCount(user?.id);
+  const { t } = useI18n();
   const {
     open: createOpen,
     setOpen: setCreateOpen,
@@ -44,14 +46,14 @@ export function BottomNav() {
             <Icon className="size-5" strokeWidth={active ? 2.4 : 1.8} aria-hidden />
             {badge > 0 ? (
               <span
-                aria-label={`Новых приглашений: ${badge}`}
+                aria-label={t("nav.pendingInvites", { count: badge })}
                 className="bg-gradient-live text-live-foreground absolute -right-2.5 -top-1.5 grid min-w-4 place-items-center rounded-full px-1 text-[0.55rem] font-bold leading-4"
               >
                 {badge > 9 ? "9+" : badge}
               </span>
             ) : null}
           </span>
-          <span className="tracking-tight">{item.label}</span>
+          <span className="tracking-tight">{t(item.labelKey)}</span>
         </Link>
       </li>
     );

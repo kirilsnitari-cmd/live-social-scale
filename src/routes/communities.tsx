@@ -6,6 +6,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
 import { EmptyState, GlassCard, Section } from "@/components/ui/section";
 import { openCreate } from "@/components/create/create-store";
+import { EmptyCityState } from "@/components/city/EmptyCityState";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CommunityActions } from "@/components/social/CommunityActions";
 import { supabase } from "@/integrations/supabase/client";
@@ -80,15 +81,7 @@ function CommunitiesPage() {
             : null}
 
           {!communities.isLoading && (communities.data?.length ?? 0) === 0 ? (
-            <EmptyState
-              title="Соберите первое сообщество"
-              description="Люди с общим интересом находят друг друга здесь. Создайте группу — это пять коротких шагов."
-              action={
-                <Button variant="live" size="lg" onClick={() => openCreate("community")}>
-                  <Users className="size-4" aria-hidden /> Создать сообщество
-                </Button>
-              }
-            />
+            <EmptyCityState compact />
           ) : null}
         </div>
       </Section>

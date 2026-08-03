@@ -21,6 +21,10 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, GlassCard, Section } from "@/components/ui/section";
 import { openCreate } from "@/components/create/create-store";
 import { useAuth } from "@/hooks/useAuth";
+import { useI18n } from "@/i18n";
+import { useCity } from "@/lib/city";
+import { CityPicker } from "@/components/city/CityPicker";
+import { LanguageSwitcher } from "@/components/settings/LanguageSwitcher";
 import { parseMeetingLabel } from "@/config/meetingActivities";
 import { formatMeetingTime } from "@/lib/interaction";
 import { useInbox } from "@/lib/social";
@@ -43,6 +47,9 @@ export const Route = createFileRoute("/_authenticated/profile")({
 
 function ProfilePage() {
   const { user, profile, roles, isBusiness, isAdmin, signOut } = useAuth();
+  const { t } = useI18n();
+  const { city } = useCity();
+  const [cityPickerOpen, setCityPickerOpen] = useState(false);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [avatar, setAvatar] = useState<string | null>(null);
@@ -199,6 +206,30 @@ function ProfilePage() {
         )}
       </Section>
 
+      <Section title={t("common.language")}>
+        <GlassCard className="flex items-center justify-between gap-3">
+          <p className="text-sm text-muted-foreground">
+            {t("common.english")} · {t("common.russian")}
+          </p>
+          <LanguageSwitcher />
+        </GlassCard>
+      </Section>
+
+      <Section title={t("city.changeCity")}>
+        <GlassCard className="flex items-center justify-between gap-3">
+          <p className="min-w-0 text-sm">
+            <span className="block truncate font-medium">
+              {city?.name || t("city.unknownCity")}
+            </span>
+            <span className="block text-xs text-muted-foreground">{t("city.chooseCityBody")}</span>
+          </p>
+          <Button variant="glass" size="sm" onClick={() => setCityPickerOpen(true)}>
+            {t("city.changeCity")}
+          </Button>
+        </GlassCard>
+      </Section>
+      <CityPicker open={cityPickerOpen} onOpenChange={setCityPickerOpen} />
+
       <Section title="Приватность">
         <GlassCard className="space-y-3">
           <label className="flex items-center justify-between gap-3 text-sm">
@@ -317,7 +348,7 @@ function MyPlaces({ userId, isBusiness }: { userId?: string; isBusiness: boolean
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold">{place.name}</p>
               <p className="mt-1 truncate text-xs text-muted-foreground">
-                {place.category ?? "Место"} · {place.address ?? place.city ?? "Лимассол"}
+                {place.category ?? "Место"} · {place.address ?? place.city ?? "—"}
               </p>
               {place.status === "rejected" && place.review_note ? (
                 <p className="text-destructive mt-1 line-clamp-2 text-xs">{place.review_note}</p>
@@ -340,7 +371,7 @@ function MyCommunities({ userId }: { userId?: string }) {
     return (
       <EmptyState
         title="Вы пока без сообществ"
-        description="Найдите своих по интересам или соберите собственную группу в Лимассоле."
+        description="Найдите своих по интересам или соберите собственную группу рядом."
         action={
           <div className="flex flex-wrap justify-center gap-2">
             <Button variant="glass" asChild>
