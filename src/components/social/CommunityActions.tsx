@@ -6,7 +6,7 @@
  * therefore hidden behind an overflow menu with a confirmation dialog.
  */
 import { useState } from "react";
-import { Check, Clock, Lock, MoreHorizontal, Users } from "lucide-react";
+import { Check, ChevronRight, Clock, Lock, MoreHorizontal, Users } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -27,6 +27,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
+import { CommunityMembersSheet } from "@/components/social/CommunityMembersSheet";
 import { useAuth } from "@/hooks/useAuth";
 import {
   useCommunity,
@@ -52,6 +53,7 @@ export function CommunityActions({
   const leave = useLeaveCommunity(communityId, user?.id);
   const respond = useRespondCommunityRequest(communityId, user?.id);
   const [confirmLeave, setConfirmLeave] = useState(false);
+  const [membersOpen, setMembersOpen] = useState(false);
 
   if (community.isLoading) return <Skeleton className="h-11 w-full rounded-2xl" />;
 
@@ -77,10 +79,18 @@ export function CommunityActions({
 
       {!compact ? (
         <div className="grid gap-1.5 text-xs text-muted-foreground">
-          <span className="flex items-center gap-2">
-            <Users className="size-3.5 text-social" aria-hidden /> {data.member_count} участников
-            {data.category ? ` · ${data.category}` : ""}
-          </span>
+          <button
+            type="button"
+            onClick={() => setMembersOpen(true)}
+            className="flex items-center gap-2 text-left"
+          >
+            <Users className="size-3.5 text-social" aria-hidden />
+            <span className="underline-offset-2 hover:underline">
+              {data.member_count} участников
+            </span>
+            {data.category ? <span>· {data.category}</span> : null}
+            <ChevronRight className="size-3.5" aria-hidden />
+          </button>
           {isPrivate ? (
             <span className="flex items-center gap-2">
               <Lock className="size-3.5 text-social" aria-hidden /> Вступление по заявке
@@ -97,6 +107,7 @@ export function CommunityActions({
           ) : null}
         </div>
       ) : null}
+
 
       {data.isOwner ? (
         <Button variant="glass" className="w-full" disabled>
@@ -195,6 +206,12 @@ export function CommunityActions({
           ))}
         </div>
       ) : null}
+
+      <CommunityMembersSheet
+        communityId={communityId}
+        open={membersOpen}
+        onOpenChange={setMembersOpen}
+      />
 
       <AlertDialog open={confirmLeave} onOpenChange={setConfirmLeave}>
         <AlertDialogContent className="glass">

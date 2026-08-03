@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { CalendarCheck, EyeOff, LogOut, Pencil, ShieldCheck, Store, UserRound } from "lucide-react";
+import { CalendarCheck, ChevronRight, EyeOff, LogOut, Pencil, ShieldCheck, Store, UserRound } from "lucide-react";
 import { toast } from "sonner";
 
 import { Switch } from "@/components/ui/switch";
@@ -390,12 +390,19 @@ function MyCommunities({ userId }: { userId?: string }) {
         if (!community) return null;
         return (
           <GlassCard key={community.id} className="flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold">{community.name}</p>
+            <Link
+              to="/community/$communityId"
+              params={{ communityId: community.id }}
+              className="min-w-0 flex-1"
+            >
+              <p className="flex items-center gap-1 text-sm font-semibold">
+                <span className="truncate">{community.name}</span>
+                <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+              </p>
               <p className="truncate text-xs text-muted-foreground">
                 {community.category ?? "Сообщество"} · {community.member_count} участников
               </p>
-            </div>
+            </Link>
             <span className="glass shrink-0 rounded-full px-2.5 py-1 text-[0.65rem] text-muted-foreground">
               {row.status === "pending" ? "Заявка" : row.role === "owner" ? "Владелец" : "Участник"}
             </span>
