@@ -4,6 +4,7 @@ import { Plus } from "lucide-react";
 import { CreateSheet } from "@/components/create/CreateSheet";
 import { useCreateLauncher } from "@/components/create/create-store";
 import { primaryNav } from "@/config/navigation";
+import { useI18n } from "@/i18n";
 import { useAuth } from "@/hooks/useAuth";
 import { usePendingCount } from "@/lib/social";
 import { cn } from "@/lib/utils";
@@ -51,7 +52,7 @@ export function BottomNav() {
               </span>
             ) : null}
           </span>
-          <span className="tracking-tight">{item.label}</span>
+          <span className="tracking-tight">{t(item.labelKey)}</span>
         </Link>
       </li>
     );
