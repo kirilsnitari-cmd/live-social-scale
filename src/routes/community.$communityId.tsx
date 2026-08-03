@@ -104,6 +104,13 @@ function CommunityRoute() {
           {community ? <ShareCommunityButton community={community} withLabel={false} /> : null}
         </header>
         <h1 className="text-xl font-semibold">{community?.name ?? t("communityPage.title")}</h1>
+        <Link
+          to="/communities"
+          className="mt-1 inline-block text-xs text-muted-foreground hover:text-foreground"
+        >
+          ← {t("nav.discover")}
+        </Link>
+
         <Section title={t("communityPage.about")}>
           <GlassCard>
             <CommunityActions communityId={communityId} />
