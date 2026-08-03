@@ -220,6 +220,10 @@ export function EventActions({
         </div>
       )}
 
+      <ShareEventButton event={data} className="w-full" />
+
+
+
       {data.capacity && !data.isFull ? (
         <p className="flex items-center gap-1.5 text-[0.65rem] text-muted-foreground">
           <Clock className="size-3" aria-hidden /> Осталось мест: {data.capacity - data.going}
