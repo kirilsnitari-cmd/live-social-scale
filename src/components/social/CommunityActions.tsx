@@ -77,10 +77,18 @@ export function CommunityActions({
 
       {!compact ? (
         <div className="grid gap-1.5 text-xs text-muted-foreground">
-          <span className="flex items-center gap-2">
-            <Users className="size-3.5 text-social" aria-hidden /> {data.member_count} участников
-            {data.category ? ` · ${data.category}` : ""}
-          </span>
+          <button
+            type="button"
+            onClick={() => setMembersOpen(true)}
+            className="flex items-center gap-2 text-left"
+          >
+            <Users className="size-3.5 text-social" aria-hidden />
+            <span className="underline-offset-2 hover:underline">
+              {data.member_count} участников
+            </span>
+            {data.category ? <span>· {data.category}</span> : null}
+            <ChevronRight className="size-3.5" aria-hidden />
+          </button>
           {isPrivate ? (
             <span className="flex items-center gap-2">
               <Lock className="size-3.5 text-social" aria-hidden /> Вступление по заявке
@@ -97,6 +105,7 @@ export function CommunityActions({
           ) : null}
         </div>
       ) : null}
+
 
       {data.isOwner ? (
         <Button variant="glass" className="w-full" disabled>
