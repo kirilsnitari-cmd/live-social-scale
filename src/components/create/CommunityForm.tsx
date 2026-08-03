@@ -19,6 +19,7 @@ import { uploadAvatar } from "@/lib/avatar";
 /** Guided creation of a community people can discover and join. */
 export function CommunityForm({ onDone }: { onDone: () => void }) {
   const { user } = useAuth();
+  const { city: activeCity } = useCity();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);

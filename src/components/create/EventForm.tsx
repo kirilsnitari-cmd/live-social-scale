@@ -46,6 +46,7 @@ function CoverPreview({ name }: { name: string }) {
 /** Guided creation of a real-world event that lands on the live map. */
 export function EventForm({ onDone }: { onDone: () => void }) {
   const { user } = useAuth();
+  const { city: activeCity, center } = useCity();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 

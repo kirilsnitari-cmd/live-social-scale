@@ -114,6 +114,7 @@ function BackLink({ onBack }: { onBack: () => void }) {
 
 function VenueForm({ onDone, onBack }: { onDone: () => void; onBack: () => void }) {
   const { user } = useAuth();
+  const { city: activeCity, center } = useCity();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [name, setName] = useState("");
