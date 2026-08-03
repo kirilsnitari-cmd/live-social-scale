@@ -11,6 +11,8 @@ import { PlaceDetails } from "@/components/business/PlaceDetails";
 import { DemoBadge } from "@/components/dev/DemoBadge";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useAuth } from "@/hooks/useAuth";
+import { useI18n, type Locale, type TranslateFn } from "@/i18n";
+import { shareEvent } from "@/lib/share";
 import { useBlockUser, useReportUser } from "@/lib/social";
 import { formatDistance, formatRemaining, type MapMarker } from "@/lib/geo";
 import { distanceMeters } from "@/lib/geo";
@@ -77,6 +79,7 @@ export function MarkerSheet({
   onOpenChange: (open: boolean) => void;
 }) {
   const { user } = useAuth();
+  const { t, locale } = useI18n();
   const peerId = marker?.kind === "person" ? (marker.userId ?? null) : null;
   const block = useBlockUser(user?.id);
   const report = useReportUser(user?.id);
@@ -202,7 +205,7 @@ export function MarkerSheet({
                 <SheetAction
                   icon={Share2}
                   label="Поделиться"
-                  onClick={() => void shareMarker(marker)}
+                  onClick={() => void shareMarker(marker, t, locale)}
                 />
                 <SheetAction
                   icon={ShieldBan}
@@ -238,7 +241,7 @@ export function MarkerSheet({
                 <SheetAction
                   icon={Share2}
                   label="Поделиться"
-                  onClick={() => void shareMarker(marker)}
+                  onClick={() => void shareMarker(marker, t, locale)}
                 />
                 <SheetAction icon={Compass} label="Маршрут" onClick={() => openRoute(marker)} />
               </div>
