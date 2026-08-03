@@ -16,13 +16,13 @@ import { Route as CommunitiesRouteImport } from './routes/communities'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as EventEventIdRouteImport } from './routes/event.$eventId'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedMeetingsRouteImport } from './routes/_authenticated/meetings'
 import { Route as AuthenticatedLiveRouteImport } from './routes/_authenticated/live'
 import { Route as AuthenticatedPersonPersonIdRouteImport } from './routes/_authenticated/person.$personId'
 import { Route as AuthenticatedMeetingConnectionIdRouteImport } from './routes/_authenticated/meeting.$connectionId'
-import { Route as AuthenticatedEventEventIdRouteImport } from './routes/_authenticated/event.$eventId'
 import { Route as AuthenticatedCoordinateConnectionIdRouteImport } from './routes/_authenticated/coordinate.$connectionId'
 import { Route as ApiPublicEventCardEventIdRouteImport } from './routes/api/public/event-card.$eventId'
 
@@ -60,6 +60,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EventEventIdRoute = EventEventIdRouteImport.update({
+  id: '/event/$eventId',
+  path: '/event/$eventId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -92,12 +97,6 @@ const AuthenticatedMeetingConnectionIdRoute =
     path: '/meeting/$connectionId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedEventEventIdRoute =
-  AuthenticatedEventEventIdRouteImport.update({
-    id: '/event/$eventId',
-    path: '/event/$eventId',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
 const AuthenticatedCoordinateConnectionIdRoute =
   AuthenticatedCoordinateConnectionIdRouteImport.update({
     id: '/coordinate/$connectionId',
@@ -122,8 +121,8 @@ export interface FileRoutesByFullPath {
   '/meetings': typeof AuthenticatedMeetingsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/event/$eventId': typeof EventEventIdRoute
   '/coordinate/$connectionId': typeof AuthenticatedCoordinateConnectionIdRoute
-  '/event/$eventId': typeof AuthenticatedEventEventIdRoute
   '/meeting/$connectionId': typeof AuthenticatedMeetingConnectionIdRoute
   '/person/$personId': typeof AuthenticatedPersonPersonIdRoute
   '/api/public/event-card/$eventId': typeof ApiPublicEventCardEventIdRoute
@@ -139,8 +138,8 @@ export interface FileRoutesByTo {
   '/meetings': typeof AuthenticatedMeetingsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/event/$eventId': typeof EventEventIdRoute
   '/coordinate/$connectionId': typeof AuthenticatedCoordinateConnectionIdRoute
-  '/event/$eventId': typeof AuthenticatedEventEventIdRoute
   '/meeting/$connectionId': typeof AuthenticatedMeetingConnectionIdRoute
   '/person/$personId': typeof AuthenticatedPersonPersonIdRoute
   '/api/public/event-card/$eventId': typeof ApiPublicEventCardEventIdRoute
@@ -158,8 +157,8 @@ export interface FileRoutesById {
   '/_authenticated/meetings': typeof AuthenticatedMeetingsRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
+  '/event/$eventId': typeof EventEventIdRoute
   '/_authenticated/coordinate/$connectionId': typeof AuthenticatedCoordinateConnectionIdRoute
-  '/_authenticated/event/$eventId': typeof AuthenticatedEventEventIdRoute
   '/_authenticated/meeting/$connectionId': typeof AuthenticatedMeetingConnectionIdRoute
   '/_authenticated/person/$personId': typeof AuthenticatedPersonPersonIdRoute
   '/api/public/event-card/$eventId': typeof ApiPublicEventCardEventIdRoute
@@ -177,8 +176,8 @@ export interface FileRouteTypes {
     | '/meetings'
     | '/onboarding'
     | '/profile'
-    | '/coordinate/$connectionId'
     | '/event/$eventId'
+    | '/coordinate/$connectionId'
     | '/meeting/$connectionId'
     | '/person/$personId'
     | '/api/public/event-card/$eventId'
@@ -194,8 +193,8 @@ export interface FileRouteTypes {
     | '/meetings'
     | '/onboarding'
     | '/profile'
-    | '/coordinate/$connectionId'
     | '/event/$eventId'
+    | '/coordinate/$connectionId'
     | '/meeting/$connectionId'
     | '/person/$personId'
     | '/api/public/event-card/$eventId'
@@ -212,8 +211,8 @@ export interface FileRouteTypes {
     | '/_authenticated/meetings'
     | '/_authenticated/onboarding'
     | '/_authenticated/profile'
+    | '/event/$eventId'
     | '/_authenticated/coordinate/$connectionId'
-    | '/_authenticated/event/$eventId'
     | '/_authenticated/meeting/$connectionId'
     | '/_authenticated/person/$personId'
     | '/api/public/event-card/$eventId'
@@ -227,6 +226,7 @@ export interface RootRouteChildren {
   PlacesRoute: typeof PlacesRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   WelcomeRoute: typeof WelcomeRoute
+  EventEventIdRoute: typeof EventEventIdRoute
   ApiPublicEventCardEventIdRoute: typeof ApiPublicEventCardEventIdRoute
 }
 
@@ -281,6 +281,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/event/$eventId': {
+      id: '/event/$eventId'
+      path: '/event/$eventId'
+      fullPath: '/event/$eventId'
+      preLoaderRoute: typeof EventEventIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/profile': {
       id: '/_authenticated/profile'
       path: '/profile'
@@ -323,13 +330,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMeetingConnectionIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/event/$eventId': {
-      id: '/_authenticated/event/$eventId'
-      path: '/event/$eventId'
-      fullPath: '/event/$eventId'
-      preLoaderRoute: typeof AuthenticatedEventEventIdRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/coordinate/$connectionId': {
       id: '/_authenticated/coordinate/$connectionId'
       path: '/coordinate/$connectionId'
@@ -353,7 +353,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedCoordinateConnectionIdRoute: typeof AuthenticatedCoordinateConnectionIdRoute
-  AuthenticatedEventEventIdRoute: typeof AuthenticatedEventEventIdRoute
   AuthenticatedMeetingConnectionIdRoute: typeof AuthenticatedMeetingConnectionIdRoute
   AuthenticatedPersonPersonIdRoute: typeof AuthenticatedPersonPersonIdRoute
 }
@@ -365,7 +364,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedCoordinateConnectionIdRoute:
     AuthenticatedCoordinateConnectionIdRoute,
-  AuthenticatedEventEventIdRoute: AuthenticatedEventEventIdRoute,
   AuthenticatedMeetingConnectionIdRoute: AuthenticatedMeetingConnectionIdRoute,
   AuthenticatedPersonPersonIdRoute: AuthenticatedPersonPersonIdRoute,
 }
@@ -381,6 +379,7 @@ const rootRouteChildren: RootRouteChildren = {
   PlacesRoute: PlacesRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   WelcomeRoute: WelcomeRoute,
+  EventEventIdRoute: EventEventIdRoute,
   ApiPublicEventCardEventIdRoute: ApiPublicEventCardEventIdRoute,
 }
 export const routeTree = rootRouteImport
