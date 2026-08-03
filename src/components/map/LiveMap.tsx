@@ -280,13 +280,13 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
                 autoFocus
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Люди, события, места, сообщества"
-                aria-label="Поиск по карте"
+                placeholder={t("map.searchPlaceholder")}
+                aria-label={t("map.searchPlaceholder")}
                 className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
               />
               <button
                 type="button"
-                aria-label="Закрыть поиск"
+                aria-label={t("map.closeSearch")}
                 onClick={() => {
                   setSearchOpen(false);
                   setQuery("");
@@ -297,18 +297,41 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
             </>
           ) : (
             <>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold">Лимассол · рядом сейчас</p>
-                <p className="text-xs text-muted-foreground">
-                  {visible.length} активных точек
-                  {demoMode ? " · демо-город" : ""}
+              <button
+                type="button"
+                className="min-w-0 flex-1 text-left"
+                aria-label={t("city.changeCity")}
+                onClick={() => setCityPickerOpen(true)}
+              >
+                <p className="flex items-center gap-1 truncate text-sm font-semibold">
+                  {status === "detecting" ? (
+                    <>
+                      <Loader2 className="size-3.5 animate-spin" aria-hidden />
+                      {t("city.detecting")}
+                    </>
+                  ) : (
+                    <>
+                      <span className="truncate">
+                        {t("city.nearbyNow", { city: city?.name || t("city.unknownCity") })}
+                      </span>
+                      <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+                    </>
+                  )}
                 </p>
-              </div>
+                <p className="text-xs text-muted-foreground">
+                  {t("map.activePoints", { count: visible.length })}
+                  {demoMode ? ` · ${t("map.demoCity")}` : ""}
+                </p>
+              </button>
               <span className="text-live flex items-center gap-1.5 text-[0.65rem] font-semibold tracking-wide uppercase">
                 <span className="bg-live size-1.5 animate-pulse rounded-full" aria-hidden />
                 live
               </span>
-              <button type="button" aria-label="Поиск" onClick={() => setSearchOpen(true)}>
+              <button
+                type="button"
+                aria-label={t("common.search")}
+                onClick={() => setSearchOpen(true)}
+              >
                 <Search className="size-4 text-muted-foreground" aria-hidden />
               </button>
             </>
@@ -341,7 +364,7 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
                 </button>
               ))
             ) : (
-              <p className="px-3 py-2 text-xs text-muted-foreground">Ничего не найдено рядом</p>
+              <p className="px-3 py-2 text-xs text-muted-foreground">{t("map.nothingFound")}</p>
             )}
           </div>
         ) : null}
@@ -349,9 +372,10 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
         {demoMode ? (
           <div className="glass pointer-events-auto flex items-center gap-2 rounded-2xl border-amber-400/40 px-3 py-1.5 text-[0.65rem] font-semibold tracking-wide text-amber-300 uppercase">
             <span className="size-1.5 animate-pulse rounded-full bg-amber-300" aria-hidden />
-            demo mode · демо-город симулятора
+            {t("map.demoMode")}
           </div>
         ) : null}
+
 
         <div className="pointer-events-auto flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none]">
           <button
