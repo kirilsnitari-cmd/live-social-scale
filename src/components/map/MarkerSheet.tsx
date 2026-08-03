@@ -12,7 +12,7 @@ import { DemoBadge } from "@/components/dev/DemoBadge";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useAuth } from "@/hooks/useAuth";
 import { useI18n, type Locale, type TranslateFn } from "@/i18n";
-import { shareEvent } from "@/lib/share";
+import { shareCommunity, shareEvent } from "@/lib/share";
 import { useBlockUser, useReportUser } from "@/lib/social";
 import { formatDistance, formatRemaining, type MapMarker } from "@/lib/geo";
 import { distanceMeters } from "@/lib/geo";
@@ -51,6 +51,13 @@ async function shareMarker(marker: MapMarker, t: TranslateFn, locale: Locale) {
       t,
       locale,
     );
+    return;
+  }
+
+  if (marker.kind === "community") {
+    // Communities have their own copy and their own public URL — an event error
+    // message must never surface here.
+    await shareCommunity({ id: marker.id, name: marker.title }, t);
     return;
   }
 

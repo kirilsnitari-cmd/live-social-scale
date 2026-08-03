@@ -6,7 +6,7 @@
  * therefore hidden behind an overflow menu with a confirmation dialog.
  */
 import { useState } from "react";
-import { Check, Clock, Lock, MoreHorizontal, Users } from "lucide-react";
+import { Check, ChevronRight, Clock, Lock, MoreHorizontal, Users } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -27,6 +27,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
+import { CommunityMembersSheet } from "@/components/social/CommunityMembersSheet";
 import { useAuth } from "@/hooks/useAuth";
 import {
   useCommunity,
@@ -52,6 +53,7 @@ export function CommunityActions({
   const leave = useLeaveCommunity(communityId, user?.id);
   const respond = useRespondCommunityRequest(communityId, user?.id);
   const [confirmLeave, setConfirmLeave] = useState(false);
+  const [membersOpen, setMembersOpen] = useState(false);
 
   if (community.isLoading) return <Skeleton className="h-11 w-full rounded-2xl" />;
 
@@ -204,6 +206,12 @@ export function CommunityActions({
           ))}
         </div>
       ) : null}
+
+      <CommunityMembersSheet
+        communityId={communityId}
+        open={membersOpen}
+        onOpenChange={setMembersOpen}
+      />
 
       <AlertDialog open={confirmLeave} onOpenChange={setConfirmLeave}>
         <AlertDialogContent className="glass">
