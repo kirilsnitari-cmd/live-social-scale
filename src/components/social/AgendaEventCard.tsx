@@ -20,7 +20,9 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { ShareEventButton } from "@/components/social/ShareEventButton";
 import { Button } from "@/components/ui/button";
+
 import { GlassCard } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useAuth } from "@/hooks/useAuth";
