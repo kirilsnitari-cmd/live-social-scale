@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useDeferredValue, useMemo, useRef, useState } from "react";
 import { ClientOnly } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Locate, Search, X } from "lucide-react";
+import { ChevronDown, Locate, Loader2, Search, X } from "lucide-react";
 
 import { BrandMark } from "@/components/brand/BrandMark";
 import { MarkerSheet } from "@/components/map/MarkerSheet";
@@ -10,25 +10,29 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { resolveAvatars } from "@/lib/avatar";
 import { SIMULATOR_AVAILABLE, useDemoSession } from "@/lib/demo";
-import { demoMarkers, LIMASSOL, scatterAround, type MapMarker } from "@/lib/geo";
+import { CityPicker } from "@/components/city/CityPicker";
+import { EmptyCityState } from "@/components/city/EmptyCityState";
+import { useI18n } from "@/i18n";
+import { useCity } from "@/lib/city";
+import { makeDemoMarkers, scatterAround, type MapMarker } from "@/lib/geo";
 import { cn } from "@/lib/utils";
 
 const MapCanvas = lazy(() => import("@/components/map/MapCanvas"));
 
 type LayerId = "all" | "people" | "places" | "communities" | "events";
 
-const layers: { id: LayerId; label: string; accent: "live" | "social" }[] = [
-  { id: "all", label: "Всё", accent: "social" },
-  { id: "people", label: "Люди", accent: "live" },
-  { id: "places", label: "Места", accent: "social" },
-  { id: "communities", label: "Сообщества", accent: "social" },
-  { id: "events", label: "События", accent: "live" },
+const layers: { id: LayerId; labelKey: string; accent: "live" | "social" }[] = [
+  { id: "all", labelKey: "map.layerAll", accent: "social" },
+  { id: "people", labelKey: "map.layerPeople", accent: "live" },
+  { id: "places", labelKey: "map.layerPlaces", accent: "social" },
+  { id: "communities", labelKey: "map.layerCommunities", accent: "social" },
+  { id: "events", labelKey: "map.layerEvents", accent: "live" },
 ];
 
 /**
- * The heart of the product: a real MapLibre canvas centred on Limassol with the
- * Live Social glass UI floating on top. Backend rows are merged with a demo
- * layer so the city always feels alive.
+ * The heart of the product: a real Mapbox canvas centred on the user's active
+ * city (detected or manually chosen — never hardcoded) with the Live Social
+ * glass UI floating on top.
  */
 export function LiveMap({ focusId }: { focusId?: string | null }) {
   const [layer, setLayer] = useState<LayerId>("all");
@@ -36,7 +40,10 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<MapMarker | null>(null);
-  const [origin, setOrigin] = useState(LIMASSOL);
+  const [cityPickerOpen, setCityPickerOpen] = useState(false);
+  const { t } = useI18n();
+  const { city, status, center, zoom, detect } = useCity();
+  const [origin, setOrigin] = useState<{ lat: number; lng: number } | null>(null);
   const apiRef = useRef<MapApi | null>(null);
   const { user } = useAuth();
   const demoSession = useDemoSession(user?.id);
@@ -133,7 +140,7 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
       const coords =
         row.approx_lat != null && row.approx_lng != null
           ? { lat: row.approx_lat, lng: row.approx_lng }
-          : scatterAround(row.id);
+          : scatterAround(row.id, center);
       return {
         id: row.id,
         kind: "person" as const,
@@ -161,7 +168,7 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
       accent: "social" as const,
       ...(row.lat != null && row.lng != null
         ? { lat: row.lat, lng: row.lng }
-        : scatterAround(row.id)),
+        : scatterAround(row.id, center)),
     }));
 
     const spots: MapMarker[] = (data.data?.places ?? []).map((row) => ({
@@ -175,7 +182,7 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
       isMine: row.id === focusId,
       ...(row.lat != null && row.lng != null
         ? { lat: row.lat, lng: row.lng }
-        : scatterAround(row.id)),
+        : scatterAround(row.id, center)),
     }));
 
     // Real user events must sit on their real coordinates — no random fallback.
@@ -193,8 +200,10 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
         lng: row.lng as number,
       }));
 
-    return [...demoMarkers, ...live, ...comms, ...spots, ...happenings];
-  }, [data.data, focusId]);
+    // The demo layer only exists in demo mode; a real empty city must look empty.
+    const demo = demoMode ? makeDemoMarkers(center) : [];
+    return [...demo, ...live, ...comms, ...spots, ...happenings];
+  }, [data.data, focusId, center, demoMode]);
 
   // Typing must not block the main thread: filtering (and therefore the marker
   // layer update) runs on a deferred copy of the query.
@@ -255,6 +264,8 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
             onSelect={setSelected}
             onReady={handleReady}
             onUserPosition={setOrigin}
+            initialCenter={center}
+            initialZoom={zoom}
           />
         </Suspense>
       </ClientOnly>
