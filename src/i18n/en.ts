@@ -140,6 +140,13 @@ export const en = {
     searchPlaceholder: "Search people, places, communities",
     pendingReview: "In review · only visible to you",
     demoMode: "DEMO MODE",
+    activePoints: "{count} active points",
+    demoCity: "demo city",
+    you: "You",
+    inReview: "In review",
+    clusterLabel: "{count} points nearby",
+    closeSearch: "Close search",
+    nothingFound: "Nothing found",
   },
 } as const;
 

@@ -143,5 +143,12 @@ export const ru: Translations<Dictionary> = {
     searchPlaceholder: "Люди, места, сообщества",
     pendingReview: "На модерации · видно только вам",
     demoMode: "DEMO MODE",
+    activePoints: "{count} активных точек",
+    demoCity: "демо-город",
+    you: "Вы",
+    inReview: "На проверке",
+    clusterLabel: "{count} точек рядом",
+    closeSearch: "Закрыть поиск",
+    nothingFound: "Ничего не найдено",
   },
 };
