@@ -5,7 +5,11 @@ import { ru, type Translations } from "./ru";
 
 export type Locale = "en" | "ru";
 
-/** English is the default; Russian is opt-in through detection or user choice. */
+/**
+ * Russian is the default interface language — most product copy is authored in
+ * Russian, so falling back to English would mix languages on one screen.
+ * English is opt-in through the language switcher.
+ */
 export const LOCALES: Locale[] = ["en", "ru"];
 const STORAGE_KEY = "ls.locale";
 
@@ -14,23 +18,17 @@ const dictionaries: Record<Locale, Translations<Dictionary>> = { en, ru };
 export const intlLocale: Record<Locale, string> = { en: "en-GB", ru: "ru-RU" };
 
 function detectLocale(): Locale {
-  if (typeof window === "undefined") return "en";
+  if (typeof window === "undefined") return "ru";
   const stored = window.localStorage.getItem(STORAGE_KEY);
   if (stored === "en" || stored === "ru") return stored;
-  const candidates = [
-    ...(navigator.languages ?? []),
-    navigator.language,
-    (navigator as { userLanguage?: string }).userLanguage ?? "",
-  ];
-  // Only Russian is detected explicitly — everything else falls back to English.
-  return candidates.some((tag) => tag?.toLowerCase().startsWith("ru")) ? "ru" : "en";
+  return "ru";
 }
 
 /**
  * One process-wide locale store — no per-component listeners, no context
  * re-render cascades. Matches the session store pattern in `useAuth`.
  */
-let current: Locale = "en";
+let current: Locale = "ru";
 let hydrated = false;
 const subscribers = new Set<() => void>();
 
@@ -58,7 +56,7 @@ export function setLocale(locale: Locale) {
 }
 
 export function getLocale(): Locale {
-  return hydrated ? current : "en";
+  return hydrated ? current : "ru";
 }
 
 type Vars = Record<string, string | number>;

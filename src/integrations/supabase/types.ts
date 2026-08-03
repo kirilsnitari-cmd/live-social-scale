@@ -767,6 +767,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      community_public_card: { Args: { _community_id: string }; Returns: Json }
       complete_past_meetings: { Args: never; Returns: undefined }
       demo_action: { Args: { _action: string; _demo: string }; Returns: string }
       demo_happy_path: { Args: { _demo: string }; Returns: string }

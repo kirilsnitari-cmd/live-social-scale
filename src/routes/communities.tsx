@@ -1,15 +1,17 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Plus, Users } from "lucide-react";
+import { ChevronRight, Plus } from "lucide-react";
 
 import { AppShell } from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
-import { EmptyState, GlassCard, Section } from "@/components/ui/section";
+import { GlassCard, Section } from "@/components/ui/section";
 import { openCreate } from "@/components/create/create-store";
 import { EmptyCityState } from "@/components/city/EmptyCityState";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CommunityActions } from "@/components/social/CommunityActions";
+import { ShareCommunityButton } from "@/components/social/ShareCommunityButton";
 import { supabase } from "@/integrations/supabase/client";
+import { useCity } from "@/lib/city";
 
 export const Route = createFileRoute("/communities")({
   head: () => ({
@@ -31,15 +33,21 @@ export const Route = createFileRoute("/communities")({
 });
 
 function CommunitiesPage() {
+  // One global active city drives this list, exactly like the map.
+  const { city } = useCity();
+  const cityName = city?.name?.trim() || null;
+
   const communities = useQuery({
-    queryKey: ["communities", "public"],
+    queryKey: ["communities", "public", cityName],
     queryFn: async () => {
-      const { data, error } = await supabase
+      let query = supabase
         .from("communities")
         .select("id, name, description, category, city, member_count, visibility")
         .eq("visibility", "public")
         .order("member_count", { ascending: false })
         .limit(30);
+      if (cityName) query = query.ilike("city", cityName);
+      const { data, error } = await query;
       if (error) throw error;
       return data;
     },
@@ -48,9 +56,14 @@ function CommunitiesPage() {
   return (
     <AppShell
       title="Сообщества"
-      subtitle="Локальные группы по интересам"
+      subtitle={cityName ? `Локальные группы · ${cityName}` : "Локальные группы по интересам"}
       action={
-        <Button variant="glass" size="icon" aria-label="Создать сообщество">
+        <Button
+          variant="glass"
+          size="icon"
+          aria-label="Создать сообщество"
+          onClick={() => openCreate("community")}
+        >
           <Plus className="size-4 text-live" />
         </Button>
       }
@@ -60,15 +73,25 @@ function CommunitiesPage() {
           {(communities.data ?? []).map((community) => (
             <GlassCard key={community.id} className="space-y-3">
               <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold">{community.name}</p>
+                <Link
+                  to="/community/$communityId"
+                  params={{ communityId: community.id }}
+                  className="min-w-0 flex-1 text-left"
+                >
+                  <p className="flex items-center gap-1 text-sm font-semibold">
+                    <span className="truncate">{community.name}</span>
+                    <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+                  </p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     {community.description ?? community.category ?? "Сообщество Live Social"}
                   </p>
+                </Link>
+                <div className="flex shrink-0 items-center gap-2">
+                  <span className="bg-social/15 text-social rounded-full px-2.5 py-1 text-[0.65rem]">
+                    {community.member_count} чел.
+                  </span>
+                  <ShareCommunityButton community={community} withLabel={false} size="icon" />
                 </div>
-                <span className="bg-social/15 text-social shrink-0 rounded-full px-2.5 py-1 text-[0.65rem]">
-                  {community.member_count} чел.
-                </span>
               </div>
               <CommunityActions communityId={community.id} compact />
             </GlassCard>
@@ -81,7 +104,7 @@ function CommunitiesPage() {
             : null}
 
           {!communities.isLoading && (communities.data?.length ?? 0) === 0 ? (
-            <EmptyCityState compact />
+            <EmptyCityState cityName={cityName ?? undefined} compact />
           ) : null}
         </div>
       </Section>
