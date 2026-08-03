@@ -34,6 +34,7 @@ export const ru: Translations<Dictionary> = {
     remainingHoursMinutes: "Ещё {hours} ч {minutes} мин",
   },
   nav: {
+    pendingInvites: "Новых приглашений: {count}",
     map: "Карта",
     discover: "Обзор",
     meetings: "Встречи",

@@ -36,6 +36,7 @@ export const en = {
     meetings: "Meetings",
     profile: "Profile",
     goLive: "Go live",
+    pendingInvites: "New invitations: {count}",
   },
   errors: {
     notFoundTitle: "Page not found",
