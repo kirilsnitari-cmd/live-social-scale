@@ -1,4 +1,13 @@
-import { lazy, Suspense, useCallback, useDeferredValue, useMemo, useRef, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { ClientOnly } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronDown, Locate, Loader2, Search, X } from "lucide-react";
@@ -240,6 +249,15 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
     () => (deferredQuery.trim() ? visible.slice(0, 6) : []),
     [deferredQuery, visible],
   );
+
+  // First launch: ask for geolocation once, then centre on the detected city.
+  // A manual pick is persisted, so this never runs again for returning users.
+  const askedRef = useRef(false);
+  useEffect(() => {
+    if (askedRef.current || city || status !== "unknown") return;
+    askedRef.current = true;
+    void detect();
+  }, [city, status, detect]);
 
   const handleReady = useCallback((api: MapApi) => {
     apiRef.current = api;
