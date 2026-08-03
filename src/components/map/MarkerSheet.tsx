@@ -32,8 +32,26 @@ function openRoute(marker: MapMarker) {
   );
 }
 
-/** Native share when available, clipboard fallback otherwise. */
-async function shareMarker(marker: MapMarker) {
+/**
+ * Native share when available, clipboard fallback otherwise.
+ * Event markers go through the shared event-sharing utility so the map
+ * produces exactly the same public link and text as every other surface.
+ */
+async function shareMarker(marker: MapMarker, t: TranslateFn, locale: Locale) {
+  if (marker.kind === "event") {
+    await shareEvent(
+      {
+        id: marker.id,
+        name: marker.title,
+        starts_at: marker.expiresAt ?? new Date().toISOString(),
+        place: marker.intention ?? null,
+      },
+      t,
+      locale,
+    );
+    return;
+  }
+
   const url = `${window.location.origin}/?live=${marker.id}`;
   try {
     if (navigator.share) {
@@ -41,11 +59,12 @@ async function shareMarker(marker: MapMarker) {
       return;
     }
     await navigator.clipboard.writeText(url);
-    toast.success("Ссылка скопирована");
+    toast.success(t("share.copied"));
   } catch {
-    toast.error("Не удалось поделиться");
+    toast.error(t("share.failed"));
   }
 }
+
 
 /** Quick-action bottom sheet — opens on any marker tap. */
 export function MarkerSheet({
