@@ -9,6 +9,7 @@ import { SuccessPanel } from "@/components/create/SuccessPanel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
+  LIVE_MAX_MINUTES,
   NOTE_MAX,
   findLiveActivity,
   liveActivities,
@@ -17,7 +18,9 @@ import {
 } from "@/config/liveActivities";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
+import { deactivateMyStatuses } from "@/lib/live-status";
 import { cn } from "@/lib/utils";
+
 
 /**
  * Step 1 of the "+" flow: publish a live intention on the map.
@@ -64,13 +67,19 @@ export function GoLiveForm({
     mutationFn: async () => {
       const base = meetup ? `Встреча: ${activity!.label}` : activity!.label;
       const intention = note.trim() ? `${base} — ${note.trim()}` : base;
+      // Only one active check-in at a time.
+      await deactivateMyStatuses(user!.id);
       const { data, error } = await supabase
         .from("live_statuses")
         .insert({
           user_id: user!.id,
           intention,
           category: activity!.label,
-          expires_at: new Date(Date.now() + duration.minutes * 60_000).toISOString(),
+          started_at: new Date().toISOString(),
+          is_active: true,
+          expires_at: new Date(
+            Date.now() + Math.min(duration.minutes, LIVE_MAX_MINUTES) * 60_000,
+          ).toISOString(),
           lat: coords?.lat ?? null,
           lng: coords?.lng ?? null,
           radius_m: radius.meters,
@@ -82,10 +91,12 @@ export function GoLiveForm({
     },
     onSuccess: async (id) => {
       await queryClient.invalidateQueries({ queryKey: ["map", "markers"] });
+      await queryClient.invalidateQueries({ queryKey: ["live", "mine"] });
       setPublishedId(id);
     },
     onError: (error: Error) => toast.error(error.message),
   });
+
 
   if (publishedId) {
     return (

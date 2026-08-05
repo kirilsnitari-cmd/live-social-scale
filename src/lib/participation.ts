@@ -21,6 +21,7 @@ export type EventDetails = {
   place: string;
   city: string | null;
   starts_at: string;
+  ends_at?: string | null;
   capacity: number | null;
   visibility: string;
   status: string;
@@ -53,7 +54,7 @@ export function useEvent(eventId: string | null | undefined, userId: string | nu
       const { data: event, error } = await supabase
         .from("events")
         .select(
-          "id, name, description, place, city, starts_at, capacity, visibility, status, host_id, lat, lng",
+          "id, name, description, place, city, starts_at, ends_at, capacity, visibility, status, host_id, lat, lng",
         )
 
         .eq("id", eventId!)

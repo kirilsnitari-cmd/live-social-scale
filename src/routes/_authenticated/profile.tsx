@@ -25,6 +25,9 @@ import { useI18n } from "@/i18n";
 import { useCity } from "@/lib/city";
 import { CityPicker } from "@/components/city/CityPicker";
 import { LanguageSwitcher } from "@/components/settings/LanguageSwitcher";
+import { InstallSection } from "@/components/settings/InstallApp";
+import { LiveStatusCard } from "@/components/settings/LiveStatusCard";
+
 import { parseMeetingLabel } from "@/config/meetingActivities";
 import { formatMeetingTime } from "@/lib/interaction";
 import { useInbox } from "@/lib/social";
@@ -162,7 +165,16 @@ function ProfilePage() {
         </GlassCard>
       </Section>
 
+      <Section title="Мой Live-статус">
+        <LiveStatusCard userId={user?.id} />
+      </Section>
+
+      <Section title="Установить Live Social">
+        <InstallSection />
+      </Section>
+
       <Section title="История встреч">
+
         {meetings.length ? (
           <div className="space-y-2">
             <GlassCard className="flex items-center gap-3">

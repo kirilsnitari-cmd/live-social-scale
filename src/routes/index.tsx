@@ -3,11 +3,13 @@ import { createFileRoute } from "@tanstack/react-router";
 import { SimulatorPanel } from "@/components/dev/SimulatorPanel";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { LiveMap } from "@/components/map/LiveMap";
+import { InstallBanner } from "@/components/settings/InstallApp";
+
 
 export const Route = createFileRoute("/")({
-  validateSearch: (search: Record<string, unknown>) => ({
-    live: typeof search.live === "string" ? search.live : undefined,
-  }),
+  validateSearch: (search: Record<string, unknown>): { live?: string } =>
+    typeof search.live === "string" ? { live: search.live } : {},
+
   head: () => ({
     meta: [
       { title: "Live Social — карта живых намерений" },
@@ -32,7 +34,9 @@ function MapHome() {
     <div className="relative mx-auto w-full max-w-lg">
       <LiveMap focusId={live ?? null} />
       <BottomNav />
+      <InstallBanner />
       <SimulatorPanel />
+
     </div>
   );
 }

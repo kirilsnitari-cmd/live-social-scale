@@ -392,6 +392,7 @@ export type Database = {
           city: string | null
           created_at: string
           description: string | null
+          ends_at: string | null
           host_id: string
           id: string
           lat: number | null
@@ -408,6 +409,7 @@ export type Database = {
           city?: string | null
           created_at?: string
           description?: string | null
+          ends_at?: string | null
           host_id: string
           id?: string
           lat?: number | null
@@ -424,6 +426,7 @@ export type Database = {
           city?: string | null
           created_at?: string
           description?: string | null
+          ends_at?: string | null
           host_id?: string
           id?: string
           lat?: number | null
@@ -447,11 +450,13 @@ export type Database = {
           expires_at: string
           id: string
           intention: string
+          is_active: boolean
           is_demo: boolean
           lat: number | null
           lng: number | null
           place_id: string | null
           radius_m: number
+          started_at: string
           updated_at: string
           user_id: string
         }
@@ -464,11 +469,13 @@ export type Database = {
           expires_at?: string
           id?: string
           intention: string
+          is_active?: boolean
           is_demo?: boolean
           lat?: number | null
           lng?: number | null
           place_id?: string | null
           radius_m?: number
+          started_at?: string
           updated_at?: string
           user_id: string
         }
@@ -481,11 +488,13 @@ export type Database = {
           expires_at?: string
           id?: string
           intention?: string
+          is_active?: boolean
           is_demo?: boolean
           lat?: number | null
           lng?: number | null
           place_id?: string | null
           radius_m?: number
+          started_at?: string
           updated_at?: string
           user_id?: string
         }

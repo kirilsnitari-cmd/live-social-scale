@@ -35,11 +35,17 @@ export const liveActivities: LiveActivity[] = [
   { id: "other", label: "Другое", icon: Sparkles, accent: "live" },
 ];
 
+/** Hard cap for any live check-in, including "until I stop". */
+export const LIVE_MAX_MINUTES = 12 * 60;
+
 export const liveDurations = [
+  { id: "15", label: "15 мин", minutes: 15 },
   { id: "30", label: "30 мин", minutes: 30 },
   { id: "60", label: "1 час", minutes: 60 },
   { id: "120", label: "2 часа", minutes: 120 },
+  { id: "until", label: "Пока не остановлю", minutes: LIVE_MAX_MINUTES },
 ];
+
 
 export const liveRadii = [
   { id: "500", label: "500 м", meters: 500, hint: "Только совсем рядом" },
