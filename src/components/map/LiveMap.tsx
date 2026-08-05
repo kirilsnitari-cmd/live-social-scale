@@ -23,7 +23,9 @@ import { CityPicker } from "@/components/city/CityPicker";
 import { EmptyCityState } from "@/components/city/EmptyCityState";
 import { useI18n } from "@/i18n";
 import { useCity } from "@/lib/city";
-import { makeDemoMarkers, scatterAround, type MapMarker } from "@/lib/geo";
+import { eventEndsAtMs, eventPhase } from "@/lib/agenda";
+import { isWithinCityView, makeDemoMarkers, type MapMarker } from "@/lib/geo";
+
 import { cn } from "@/lib/utils";
 
 const MapCanvas = lazy(() => import("@/components/map/MapCanvas"));
@@ -59,18 +61,21 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
   const demoMode = SIMULATOR_AVAILABLE && Boolean(demoSession.data?.enabled);
 
   const data = useQuery({
-    queryKey: ["map", "markers", user?.id ?? null],
+    // The city is part of the key: switching cities never reuses another city's markers.
+    queryKey: ["map", "markers", user?.id ?? null, city?.name ?? null, center.lat, center.lng],
     refetchInterval: 60_000,
     // Live surface: refresh on return only when the cached city is stale.
     staleTime: 30_000,
     refetchOnMount: true,
 
     queryFn: async () => {
+      const nowIso = new Date().toISOString();
       const [statuses, communities, places, events, ownPlaces] = await Promise.all([
         supabase
           .from("live_statuses")
           .select("id, user_id, intention, category, expires_at, approx_lat, approx_lng, is_demo")
-          .gt("expires_at", new Date().toISOString())
+          .eq("is_active", true)
+          .gt("expires_at", nowIso)
           .order("created_at", { ascending: false })
           .limit(40),
         supabase
@@ -83,12 +88,13 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
           .select("id, name, category, city, lat, lng, status")
           .eq("status", "approved")
           .limit(12),
+        // Active events only: published, not finished yet (ends_at in the future).
         supabase
           .from("events")
-          .select("id, name, place, city, starts_at, capacity, lat, lng")
-          .gt("starts_at", new Date().toISOString())
+          .select("id, name, place, city, starts_at, ends_at, capacity, lat, lng")
+          .gt("ends_at", nowIso)
           .order("starts_at", { ascending: true })
-          .limit(12),
+          .limit(24),
         // Own places (including pending ones) are visible only to their owner.
         user?.id
           ? supabase
@@ -142,45 +148,48 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
     const profileById = new Map((data.data?.profiles ?? []).map((p) => [p.id, p] as const));
     const avatars = data.data?.avatars ?? new Map<string, string>();
 
-    const live: MapMarker[] = (data.data?.statuses ?? []).map((row) => {
-      const profile = profileById.get(row.user_id);
-      const [activity, intention] = String(row.intention ?? "").split(" · ");
-      // Only the fuzzed position ever reaches the client — exact GPS stays in the database.
-      const coords =
-        row.approx_lat != null && row.approx_lng != null
-          ? { lat: row.approx_lat, lng: row.approx_lng }
-          : scatterAround(row.id, center);
-      return {
-        id: row.id,
-        kind: "person" as const,
-        title: profile?.display_name ?? "Кто-то рядом",
-        activity: row.category ?? activity ?? "Live-намерение",
-        intention: intention ?? row.intention ?? "",
-        accent: "live" as const,
-        image: (profile?.avatar_url ? avatars.get(profile.avatar_url) : null) ?? null,
-        expiresAt: row.expires_at,
-        isMine: row.id === focusId,
-        interests: profile?.interests ?? [],
-        bio: profile?.bio ?? null,
-        userId: row.user_id,
-        isDemo: Boolean(row.is_demo),
-        ...coords,
-      };
-    });
+    // Every real entity keeps its own coordinates. Rows without coordinates are
+    // dropped — the selected city centre is never used as a fallback position.
+    const hasCoords = <T extends { lat: number | null; lng: number | null }>(row: T) =>
+      row.lat != null && row.lng != null && Math.abs(row.lat) <= 90 && Math.abs(row.lng) <= 180;
 
-    const comms: MapMarker[] = (data.data?.communities ?? []).map((row) => ({
+    const live: MapMarker[] = (data.data?.statuses ?? [])
+      .filter((row) => row.approx_lat != null && row.approx_lng != null)
+      .map((row) => {
+        const profile = profileById.get(row.user_id);
+        const [activity, intention] = String(row.intention ?? "").split(" · ");
+        return {
+          id: row.id,
+          kind: "person" as const,
+          title: profile?.display_name ?? "Кто-то рядом",
+          activity: row.category ?? activity ?? "Live-намерение",
+          intention: intention ?? row.intention ?? "",
+          accent: "live" as const,
+          image: (profile?.avatar_url ? avatars.get(profile.avatar_url) : null) ?? null,
+          expiresAt: row.expires_at,
+          isMine: row.id === focusId,
+          interests: profile?.interests ?? [],
+          bio: profile?.bio ?? null,
+          userId: row.user_id,
+          isDemo: Boolean(row.is_demo),
+          // Only the fuzzed position ever reaches the client.
+          lat: row.approx_lat as number,
+          lng: row.approx_lng as number,
+        };
+      });
+
+    const comms: MapMarker[] = (data.data?.communities ?? []).filter(hasCoords).map((row) => ({
       id: row.id,
       kind: "community" as const,
       title: row.name,
       activity: row.category ?? "Сообщество",
       intention: `${row.member_count ?? 0} участников · ${row.city ?? "рядом"}`,
       accent: "social" as const,
-      ...(row.lat != null && row.lng != null
-        ? { lat: row.lat, lng: row.lng }
-        : scatterAround(row.id, center)),
+      lat: row.lat as number,
+      lng: row.lng as number,
     }));
 
-    const spots: MapMarker[] = (data.data?.places ?? []).map((row) => ({
+    const spots: MapMarker[] = (data.data?.places ?? []).filter(hasCoords).map((row) => ({
       id: row.id,
       kind: "place" as const,
       title: row.name,
@@ -189,30 +198,34 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
       accent: "social" as const,
       pending: row.pending,
       isMine: row.id === focusId,
-      ...(row.lat != null && row.lng != null
-        ? { lat: row.lat, lng: row.lng }
-        : scatterAround(row.id, center)),
+      lat: row.lat as number,
+      lng: row.lng as number,
     }));
 
-    // Real user events must sit on their real coordinates — no random fallback.
-    const happenings: MapMarker[] = (data.data?.events ?? [])
-      .filter((row) => row.lat != null && row.lng != null)
-      .map((row) => ({
+    const happenings: MapMarker[] = (data.data?.events ?? []).filter(hasCoords).map((row) => {
+      const phase = eventPhase(row);
+      return {
         id: row.id,
         kind: "event" as const,
         title: row.name,
-        activity: "Событие",
+        activity: phase === "live" ? "Событие · Идёт сейчас" : "Событие",
         intention: [row.place, row.city].filter(Boolean).join(" · ") || "Рядом",
         accent: "live" as const,
-        expiresAt: row.starts_at,
+        // The event stays "live" on the map until it ends.
+        expiresAt: new Date(eventEndsAtMs(row)).toISOString(),
         lat: row.lat as number,
         lng: row.lng as number,
-      }));
+      };
+    });
 
     // The demo layer only exists in demo mode; a real empty city must look empty.
     const demo = demoMode ? makeDemoMarkers(center) : [];
-    return [...demo, ...live, ...comms, ...spots, ...happenings];
-  }, [data.data, focusId, center, demoMode]);
+    const real = [...live, ...comms, ...spots, ...happenings];
+    // Geographic scoping: only entities that really sit in the current city view.
+    const scoped = city ? real.filter((m) => isWithinCityView(m, center)) : [];
+    return [...demo, ...scoped];
+  }, [data.data, focusId, center, city, demoMode]);
+
 
   // Typing must not block the main thread: filtering (and therefore the marker
   // layer update) runs on a deferred copy of the query.

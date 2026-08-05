@@ -21,6 +21,7 @@ export type AgendaEvent = {
   place: string;
   city: string | null;
   starts_at: string;
+  ends_at: string | null;
   capacity: number | null;
   visibility: string;
   status: string;
@@ -37,29 +38,51 @@ export type AgendaEvent = {
   remaining: number | null;
 };
 
-export type EventState = "today" | "upcoming" | "finished" | "cancelled" | "full";
+export type EventState = "today" | "upcoming" | "live" | "finished" | "cancelled" | "full";
 
-/** Events are treated as finished three hours after their start time. */
-export const EVENT_WINDOW_MS = 3 * 60 * 60 * 1000;
+/** Legacy rows without `ends_at` are treated as two hours long. */
+export const EVENT_FALLBACK_DURATION_MS = 2 * 60 * 60 * 1000;
+
+/** Single source of truth for when an event is over. */
+export function eventEndsAtMs(event: { starts_at: string; ends_at?: string | null }): number {
+  const end = event.ends_at ? new Date(event.ends_at).getTime() : NaN;
+  if (Number.isFinite(end)) return end;
+  const start = new Date(event.starts_at).getTime();
+  return Number.isFinite(start) ? start + EVENT_FALLBACK_DURATION_MS : NaN;
+}
+
+/** Upcoming → Live Now → Finished, derived only from starts_at/ends_at. */
+export function eventPhase(event: {
+  starts_at: string;
+  ends_at?: string | null;
+}): "upcoming" | "live" | "finished" {
+  const now = Date.now();
+  const start = new Date(event.starts_at).getTime();
+  const end = eventEndsAtMs(event);
+  if (Number.isFinite(end) && end <= now) return "finished";
+  if (Number.isFinite(start) && start <= now) return "live";
+  return "upcoming";
+}
 
 export function eventState(event: {
   starts_at: string;
+  ends_at?: string | null;
   status: string;
   isFull?: boolean;
 }): EventState {
   if (event.status === "cancelled") return "cancelled";
-  const at = new Date(event.starts_at).getTime();
-  const now = Date.now();
-  if (Number.isFinite(at) && at + EVENT_WINDOW_MS < now) return "finished";
+  const phase = eventPhase(event);
+  if (phase === "finished") return "finished";
+  if (phase === "live") return "live";
   if (event.isFull) return "full";
-  if (Number.isFinite(at) && new Date(event.starts_at).toDateString() === new Date().toDateString())
-    return "today";
+  if (new Date(event.starts_at).toDateString() === new Date().toDateString()) return "today";
   return "upcoming";
 }
 
 export const eventStateLabel: Record<EventState, string> = {
   today: "Сегодня",
   upcoming: "Предстоит",
+  live: "Идёт сейчас",
   finished: "Завершено",
   cancelled: "Отменено",
   full: "Мест нет",
@@ -71,10 +94,12 @@ export const eventStateTone: Record<
 > = {
   today: "live",
   upcoming: "social",
+  live: "live",
   finished: "neutral",
   cancelled: "danger",
   full: "warning",
 };
+
 
 export function formatEventWhen(iso: string) {
   const date = new Date(iso);
@@ -117,7 +142,7 @@ export function useAgenda(userId: string | null | undefined) {
       const { data: events, error: eventsError } = await supabase
         .from("events")
         .select(
-          "id, name, description, place, city, starts_at, capacity, visibility, status, host_id, lat, lng",
+          "id, name, description, place, city, starts_at, ends_at, capacity, visibility, status, host_id, lat, lng",
         )
         .in("id", ids);
       if (eventsError) throw eventsError;

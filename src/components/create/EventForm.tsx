@@ -28,6 +28,12 @@ function parseLocalDateTime(value: string): Date | null {
   const date = new Date(Number(y), Number(m) - 1, Number(d), Number(hh), Number(mm), 0, 0);
   return Number.isNaN(date.getTime()) ? null : date;
 }
+/** Date → the "YYYY-MM-DDTHH:mm" shape a `datetime-local` input expects. */
+function toLocalInput(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
 
 const dateTimeFormat = new Intl.DateTimeFormat("ru-RU", {
   dateStyle: "long",
@@ -54,6 +60,8 @@ export function EventForm({ onDone }: { onDone: () => void }) {
   const [description, setDescription] = useState("");
   const [place, setPlace] = useState("");
   const [startsAt, setStartsAt] = useState("");
+  const [endsAt, setEndsAt] = useState("");
+
   const [capacity, setCapacity] = useState("");
   const [visibility, setVisibility] = useState<"public" | "invite">("public");
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
@@ -87,6 +95,16 @@ export function EventForm({ onDone }: { onDone: () => void }) {
         ? "Это время уже прошло — выберите будущее"
         : null
     : null;
+
+  const endsAtDate = useMemo(() => parseLocalDateTime(endsAt), [endsAt]);
+  const endError = endsAt
+    ? !endsAtDate
+      ? "Некорректная дата и время окончания"
+      : startsAtDate && endsAtDate.getTime() <= startsAtDate.getTime()
+        ? "Окончание должно быть позже начала"
+        : null
+    : "Укажите, когда событие заканчивается";
+
 
   const coordsValid =
     coords != null &&
@@ -133,12 +151,15 @@ export function EventForm({ onDone }: { onDone: () => void }) {
     place.trim().length > 1 &&
     (visibility === "public" || visibility === "invite") &&
     Boolean(startsAtDate) &&
+    Boolean(endsAtDate) &&
     !timeError &&
+    !endError &&
     coordsValid;
 
   const create = useMutation({
     mutationFn: async () => {
-      if (!valid || !startsAtDate || !coords) throw new Error("Заполните все поля события");
+      if (!valid || !startsAtDate || !endsAtDate || !coords)
+        throw new Error("Заполните все поля события");
       const { data, error } = await supabase
         .from("events")
         .insert({
@@ -148,6 +169,8 @@ export function EventForm({ onDone }: { onDone: () => void }) {
           place: place.trim(),
           // Local wall-clock time → the matching UTC instant.
           starts_at: startsAtDate.toISOString(),
+          // The event lives on the map until this instant, then moves to history.
+          ends_at: endsAtDate.toISOString(),
           capacity: capacity ? Number(capacity) : null,
           visibility,
           city: activeCity?.name || null,
@@ -156,6 +179,7 @@ export function EventForm({ onDone }: { onDone: () => void }) {
         })
         .select("id")
         .single();
+
       if (error) throw error;
       return data;
     },
@@ -215,26 +239,45 @@ export function EventForm({ onDone }: { onDone: () => void }) {
     },
     {
       id: "when",
-      label: "Дата и время",
-      hint: "Время указывается в вашем часовом поясе",
-      valid: Boolean(startsAtDate) && !timeError,
-      error: timeError ?? "Выберите дату и время в будущем",
+      label: "Начало и окончание",
+      hint: "После окончания событие уходит с карты, но остаётся в истории",
+      valid: Boolean(startsAtDate) && Boolean(endsAtDate) && !timeError && !endError,
+      error: timeError ?? endError ?? "Выберите дату и время в будущем",
       content: (
         <FormCard>
-          <Field label="Когда">
+          <Field label="Начало">
             <Input
               type="datetime-local"
               value={startsAt}
-              onChange={(e) => setStartsAt(e.target.value)}
+              onChange={(e) => {
+                const next = e.target.value;
+                setStartsAt(next);
+                // Default duration of two hours — the host can change it.
+                const parsed = parseLocalDateTime(next);
+                if (parsed && !endsAt) setEndsAt(toLocalInput(new Date(parsed.getTime() + 7_200_000)));
+              }}
             />
             {timeError ? <p className="text-live mt-2 text-[0.7rem]">{timeError}</p> : null}
           </Field>
-          {startsAtDate && !timeError ? (
-            <p className="text-social text-xs">{dateTimeFormat.format(startsAtDate)}</p>
+          <Field label="Окончание" hint="Пока событие идёт, оно отмечено на карте как «Идёт сейчас»">
+            <Input
+              type="datetime-local"
+              value={endsAt}
+              onChange={(e) => setEndsAt(e.target.value)}
+            />
+            {endsAt && endError ? (
+              <p className="text-live mt-2 text-[0.7rem]">{endError}</p>
+            ) : null}
+          </Field>
+          {startsAtDate && endsAtDate && !timeError && !endError ? (
+            <p className="text-social text-xs">
+              {dateTimeFormat.format(startsAtDate)} — {dateTimeFormat.format(endsAtDate)}
+            </p>
           ) : null}
         </FormCard>
       ),
     },
+
     {
       id: "where",
       label: "Место встречи",

@@ -75,6 +75,8 @@ function LiveFlow() {
         .from("live_statuses")
         .insert({
           user_id: user!.id,
+          started_at: new Date().toISOString(),
+          is_active: true,
           intention: note.trim() ? `${intention} — ${note.trim()}` : intention,
           category: activity?.label ?? null,
           expires_at: expires,
@@ -91,6 +93,7 @@ function LiveFlow() {
         description: `${activity?.label} · ${scenario?.label} · ${duration.label}`,
       });
       await queryClient.invalidateQueries({ queryKey: ["map", "markers"] });
+      await queryClient.invalidateQueries({ queryKey: ["live", "mine"] });
       navigate({ to: "/", search: { live: id } });
     },
     onError: (error: Error) => toast.error(error.message),

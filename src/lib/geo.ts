@@ -72,7 +72,25 @@ export function formatRemaining(expiresAt?: string | null): string | null {
     : translate(locale, "units.remainingHours", { hours });
 }
 
-/** Stable pseudo-offset so backend rows without coordinates still land near the city. */
+/**
+ * How far from the active city centre an entity may sit and still belong to
+ * this city view. Geographic filtering replaces unreliable city-name matching.
+ */
+export const CITY_VIEW_RADIUS_M = 60_000;
+
+export function isWithinCityView(
+  point: { lat: number; lng: number },
+  center: { lat: number; lng: number },
+  radiusM = CITY_VIEW_RADIUS_M,
+): boolean {
+  return distanceMeters(point, center) <= radiusM;
+}
+
+/**
+ * Stable pseudo-offset — DEMO/simulator markers only.
+ * Real entities are never placed with a fallback position: an entity without
+ * coordinates is simply not shown on the map.
+ */
 export function scatterAround(
   seed: string,
   base: { lat: number; lng: number },
@@ -87,6 +105,7 @@ export function scatterAround(
     lng: base.lng + (dist / (111 * Math.cos((base.lat * Math.PI) / 180))) * Math.cos(angle),
   };
 }
+
 
 /**
  * Lively demo layer so a fresh map is never empty while a city fills up.
