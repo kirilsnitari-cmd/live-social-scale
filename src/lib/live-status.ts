@@ -85,11 +85,16 @@ export function useStopLive(userId: string | undefined) {
   });
 }
 
-/** Only one live check-in at a time — older ones are closed before a new one. */
+/**
+ * Only one live check-in at a time — older ones are closed before a new one.
+ * Errors are never swallowed: a failure here used to leave stale duplicates
+ * on the map with no visible signal.
+ */
 export async function deactivateMyStatuses(userId: string) {
-  await supabase
+  const { error } = await supabase
     .from("live_statuses")
     .update({ is_active: false, expires_at: new Date().toISOString() })
     .eq("user_id", userId)
     .eq("is_active", true);
+  if (error) throw error;
 }
