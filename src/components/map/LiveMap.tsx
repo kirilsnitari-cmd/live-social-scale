@@ -202,21 +202,31 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
       lng: row.lng as number,
     }));
 
-    const happenings: MapMarker[] = (data.data?.events ?? []).filter(hasCoords).map((row) => {
-      const phase = eventPhase(row);
-      return {
-        id: row.id,
-        kind: "event" as const,
-        title: row.name,
-        activity: phase === "live" ? "Событие · Идёт сейчас" : "Событие",
-        intention: [row.place, row.city].filter(Boolean).join(" · ") || "Рядом",
-        accent: "live" as const,
-        // The event stays "live" on the map until it ends.
-        expiresAt: new Date(eventEndsAtMs(row)).toISOString(),
-        lat: row.lat as number,
-        lng: row.lng as number,
-      };
-    });
+    const happenings: MapMarker[] = (data.data?.events ?? [])
+      .filter(hasCoords)
+      // Past events leave the active map automatically (rows are kept in history).
+      .filter((row) => eventPhase(row) !== "finished")
+      .map((row) => {
+        const phase = eventPhase(row);
+        return {
+          id: row.id,
+          kind: "event" as const,
+          title: row.name,
+          activity:
+            phase === "live"
+              ? "Событие · Идёт сейчас"
+              : phase === "soon"
+                ? "Событие · Скоро начнётся"
+                : "Событие",
+          intention: [row.place, row.city].filter(Boolean).join(" · ") || "Рядом",
+          accent: "live" as const,
+          // The event stays "live" on the map until it ends.
+          expiresAt: new Date(eventEndsAtMs(row)).toISOString(),
+          emphasis: phase === "live" ? ("live" as const) : phase === "soon" ? ("soon" as const) : undefined,
+          lat: row.lat as number,
+          lng: row.lng as number,
+        };
+      });
 
     // The demo layer only exists in demo mode; a real empty city must look empty.
     const demo = demoMode ? makeDemoMarkers(center) : [];
