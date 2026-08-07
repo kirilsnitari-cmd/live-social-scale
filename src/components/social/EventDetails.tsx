@@ -18,9 +18,10 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { useAuth } from "@/hooks/useAuth";
 import {
   eventState,
+  useNowTick,
   eventStateLabel,
   eventStateTone,
-  formatEventWhen,
+  formatEventRange,
   useDeviceLocation,
   useRealtimeAgenda,
 } from "@/lib/agenda";
@@ -34,6 +35,8 @@ export function EventDetails({ eventId }: { eventId: string }) {
   const event = useEvent(eventId, user?.id);
   const attendance = useSetAttendance(eventId, user?.id);
   const myLocation = useDeviceLocation();
+  // Keeps Upcoming → Starting soon → Live now → Past accurate without a refresh.
+  useNowTick();
 
   const data = event.data;
   const state = data ? eventState(data) : null;
@@ -62,7 +65,7 @@ export function EventDetails({ eventId }: { eventId: string }) {
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-sm font-semibold">{data?.name ?? "Событие"}</h1>
           <p className="truncate text-xs text-muted-foreground">
-            {data ? formatEventWhen(data.starts_at) : "Загружаем…"}
+            {data ? formatEventRange(data.starts_at, data.ends_at) : "Загружаем…"}
           </p>
         </div>
         {state ? (
@@ -100,7 +103,7 @@ export function EventDetails({ eventId }: { eventId: string }) {
               <div className="grid gap-1.5 text-xs text-muted-foreground">
                 <span className="flex items-center gap-2">
                   <CalendarDays className="text-social size-3.5" aria-hidden />
-                  {formatEventWhen(data.starts_at)}
+                  {formatEventRange(data.starts_at, data.ends_at)}
                 </span>
                 <span className="flex items-center gap-2">
                   <MapPin className="text-social size-3.5" aria-hidden />

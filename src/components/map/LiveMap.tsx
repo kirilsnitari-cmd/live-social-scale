@@ -23,7 +23,7 @@ import { CityPicker } from "@/components/city/CityPicker";
 import { EmptyCityState } from "@/components/city/EmptyCityState";
 import { useI18n } from "@/i18n";
 import { useCity } from "@/lib/city";
-import { eventEndsAtMs, eventPhase } from "@/lib/agenda";
+import { eventEndsAtMs, eventPhase, useNowTick } from "@/lib/agenda";
 import { isWithinCityView, makeDemoMarkers, type MapMarker } from "@/lib/geo";
 
 import { cn } from "@/lib/utils";
@@ -59,6 +59,8 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
   const { user } = useAuth();
   const demoSession = useDemoSession(user?.id);
   const demoMode = SIMULATOR_AVAILABLE && Boolean(demoSession.data?.enabled);
+  // Time-based event phases (upcoming → soon → live → past) update on their own.
+  const nowTick = useNowTick();
 
   const data = useQuery({
     // The city is part of the key: switching cities never reuses another city's markers.
@@ -202,21 +204,32 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
       lng: row.lng as number,
     }));
 
-    const happenings: MapMarker[] = (data.data?.events ?? []).filter(hasCoords).map((row) => {
-      const phase = eventPhase(row);
-      return {
-        id: row.id,
-        kind: "event" as const,
-        title: row.name,
-        activity: phase === "live" ? "Событие · Идёт сейчас" : "Событие",
-        intention: [row.place, row.city].filter(Boolean).join(" · ") || "Рядом",
-        accent: "live" as const,
-        // The event stays "live" on the map until it ends.
-        expiresAt: new Date(eventEndsAtMs(row)).toISOString(),
-        lat: row.lat as number,
-        lng: row.lng as number,
-      };
-    });
+    const happenings: MapMarker[] = (data.data?.events ?? [])
+      .filter(hasCoords)
+      // Past events leave the active map automatically (rows are kept in history).
+      .filter((row) => eventPhase(row) !== "finished")
+      .map((row) => {
+        const phase = eventPhase(row);
+        return {
+          id: row.id,
+          kind: "event" as const,
+          title: row.name,
+          activity:
+            phase === "live"
+              ? "Событие · Идёт сейчас"
+              : phase === "soon"
+                ? "Событие · Скоро начнётся"
+                : "Событие",
+          intention: [row.place, row.city].filter(Boolean).join(" · ") || "Рядом",
+          accent: "live" as const,
+          // The event stays "live" on the map until it ends.
+          expiresAt: new Date(eventEndsAtMs(row)).toISOString(),
+          emphasis:
+            phase === "live" ? ("live" as const) : phase === "soon" ? ("soon" as const) : undefined,
+          lat: row.lat as number,
+          lng: row.lng as number,
+        };
+      });
 
     // The demo layer only exists in demo mode; a real empty city must look empty.
     const demo = demoMode ? makeDemoMarkers(center) : [];
@@ -224,8 +237,9 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
     // Geographic scoping: only entities that really sit in the current city view.
     const scoped = city ? real.filter((m) => isWithinCityView(m, center)) : [];
     return [...demo, ...scoped];
-  }, [data.data, focusId, center, city, demoMode]);
-
+    // `nowTick` is a dependency on purpose: it re-derives event phases on time.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data.data, focusId, center, city, demoMode, nowTick]);
 
   // Typing must not block the main thread: filtering (and therefore the marker
   // layer update) runs on a deferred copy of the query.

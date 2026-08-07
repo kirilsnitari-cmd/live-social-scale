@@ -43,7 +43,7 @@ function buildElement(marker: MapMarker, isFocus: boolean) {
   el.setAttribute("aria-label", marker.title);
   el.className = `ls-marker ls-marker--${marker.kind} ${isFocus ? "ls-marker--new" : ""} ${
     marker.pending ? "ls-marker--pending" : ""
-  }`;
+  } ${marker.emphasis ? `ls-marker--${marker.emphasis}` : ""}`;
   el.style.setProperty("--accent", marker.accent === "live" ? "var(--live)" : "var(--social)");
 
   if (marker.kind === "person") {
@@ -212,9 +212,11 @@ function MapCanvas({
         const existing = store.get(key);
         if (existing) {
           existing.setLngLat([marker.lng, marker.lat]);
-          existing
-            .getElement()
-            .classList.toggle("ls-marker--selected", selectedRef.current === marker.id);
+          const el = existing.getElement();
+          el.classList.toggle("ls-marker--selected", selectedRef.current === marker.id);
+          // Time-based emphasis can flip while the marker stays mounted.
+          el.classList.toggle("ls-marker--soon", marker.emphasis === "soon");
+          el.classList.toggle("ls-marker--live", marker.emphasis === "live");
           continue;
         }
         const el = buildElement(marker, marker.id === focusRef.current);
@@ -311,7 +313,7 @@ function MapCanvas({
     const source = map.getSource(SOURCE_ID) as GeoJSONSource | undefined;
     if (!source) return;
     const signature = markers
-      .map((m) => `${m.id}:${m.lat.toFixed(5)}:${m.lng.toFixed(5)}`)
+      .map((m) => `${m.id}:${m.lat.toFixed(5)}:${m.lng.toFixed(5)}:${m.emphasis ?? ""}`)
       .join("|");
     if (signature === signatureRef.current) return;
     signatureRef.current = signature;

@@ -23,7 +23,13 @@ import { openCreate } from "@/components/create/create-store";
 import { useAuth } from "@/hooks/useAuth";
 import { parseMeetingLabel } from "@/config/meetingActivities";
 import { formatMeetingTime } from "@/lib/interaction";
-import { eventState, useAgenda, useDeviceLocation, useRealtimeAgenda } from "@/lib/agenda";
+import {
+  eventState,
+  useAgenda,
+  useDeviceLocation,
+  useNowTick,
+  useRealtimeAgenda,
+} from "@/lib/agenda";
 import {
   requestKindLabel,
   useBlockUser,
@@ -87,7 +93,8 @@ function MeetingsPage() {
 
   // "Happening now" = confirmed meeting inside its live window, so the
   // coordination panel is the only thing the user needs on screen.
-  const now = Date.now();
+  // Statuses flip without a refresh when crossing starts_at / ends_at.
+  const now = useNowTick();
   const isNow = (c: Connection) => {
     if (c.meeting_status !== "accepted" || !c.meeting_at) return false;
     const at = new Date(c.meeting_at).getTime();
@@ -102,12 +109,21 @@ function MeetingsPage() {
   );
   const past = connections.filter((c) => c.meeting_status === "completed");
 
-  // Joined events split by their own lifecycle: finished ones become history.
+  // Joined + hosted events, split purely by time: everything before `ends_at`
+  // stays in Upcoming (upcoming / starting soon / live now), the rest is history.
   const events = agenda.data ?? [];
-  const upcomingEvents = events.filter((event) => {
-    const state = eventState(event);
-    return state === "today" || state === "upcoming" || state === "full";
-  });
+  const upcomingEvents = events
+    .filter((event) => {
+      const state = eventState(event);
+      return (
+        state === "today" ||
+        state === "upcoming" ||
+        state === "soon" ||
+        state === "live" ||
+        state === "full"
+      );
+    })
+    .sort((a, b) => new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime());
   const pastEvents = events.filter((event) => {
     const state = eventState(event);
     return state === "finished" || state === "cancelled";

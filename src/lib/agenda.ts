@@ -38,10 +38,13 @@ export type AgendaEvent = {
   remaining: number | null;
 };
 
-export type EventState = "today" | "upcoming" | "live" | "finished" | "cancelled" | "full";
+export type EventState = "today" | "upcoming" | "soon" | "live" | "finished" | "cancelled" | "full";
 
 /** Legacy rows without `ends_at` are treated as two hours long. */
 export const EVENT_FALLBACK_DURATION_MS = 2 * 60 * 60 * 1000;
+
+/** "Starting soon" window before `starts_at`. */
+export const EVENT_SOON_MS = 60 * 60 * 1000;
 
 /** Single source of truth for when an event is over. */
 export function eventEndsAtMs(event: { starts_at: string; ends_at?: string | null }): number {
@@ -51,16 +54,16 @@ export function eventEndsAtMs(event: { starts_at: string; ends_at?: string | nul
   return Number.isFinite(start) ? start + EVENT_FALLBACK_DURATION_MS : NaN;
 }
 
-/** Upcoming → Live Now → Finished, derived only from starts_at/ends_at. */
-export function eventPhase(event: {
-  starts_at: string;
-  ends_at?: string | null;
-}): "upcoming" | "live" | "finished" {
+export type EventPhase = "upcoming" | "soon" | "live" | "finished";
+
+/** Upcoming → Starting soon → Live Now → Finished, derived only from time. */
+export function eventPhase(event: { starts_at: string; ends_at?: string | null }): EventPhase {
   const now = Date.now();
   const start = new Date(event.starts_at).getTime();
   const end = eventEndsAtMs(event);
   if (Number.isFinite(end) && end <= now) return "finished";
   if (Number.isFinite(start) && start <= now) return "live";
+  if (Number.isFinite(start) && start - EVENT_SOON_MS <= now) return "soon";
   return "upcoming";
 }
 
@@ -74,6 +77,7 @@ export function eventState(event: {
   const phase = eventPhase(event);
   if (phase === "finished") return "finished";
   if (phase === "live") return "live";
+  if (phase === "soon") return "soon";
   if (event.isFull) return "full";
   if (new Date(event.starts_at).toDateString() === new Date().toDateString()) return "today";
   return "upcoming";
@@ -82,6 +86,7 @@ export function eventState(event: {
 export const eventStateLabel: Record<EventState, string> = {
   today: "Сегодня",
   upcoming: "Предстоит",
+  soon: "Скоро начнётся",
   live: "Идёт сейчас",
   finished: "Завершено",
   cancelled: "Отменено",
@@ -94,12 +99,25 @@ export const eventStateTone: Record<
 > = {
   today: "live",
   upcoming: "social",
+  soon: "warning",
   live: "live",
   finished: "neutral",
   cancelled: "danger",
   full: "warning",
 };
 
+/**
+ * Time-based statuses must flip without a page refresh: this ticks every 30s so
+ * any component reading `eventPhase`/`eventState` re-renders on its own.
+ */
+export function useNowTick(intervalMs = 30_000) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), intervalMs);
+    return () => window.clearInterval(id);
+  }, [intervalMs]);
+  return now;
+}
 
 export function formatEventWhen(iso: string) {
   const date = new Date(iso);
@@ -110,6 +128,21 @@ export function formatEventWhen(iso: string) {
     hour: "2-digit",
     minute: "2-digit",
   }).format(date);
+}
+
+/** "чт, 7 авг, 19:00 – 21:00" — one line with both ends of the event. */
+export function formatEventRange(startsAt: string, endsAt?: string | null) {
+  const start = formatEventWhen(startsAt);
+  if (!endsAt) return start;
+  const end = new Date(endsAt);
+  if (Number.isNaN(end.getTime())) return start;
+  const sameDay = new Date(startsAt).toDateString() === end.toDateString();
+  const endLabel = new Intl.DateTimeFormat("ru-RU", {
+    ...(sameDay ? {} : { weekday: "short", day: "numeric", month: "short" }),
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(end);
+  return `${start} – ${endLabel}`;
 }
 
 export const agendaKey = (userId: string | null | undefined) => [
