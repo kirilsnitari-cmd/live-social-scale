@@ -23,7 +23,13 @@ import { openCreate } from "@/components/create/create-store";
 import { useAuth } from "@/hooks/useAuth";
 import { parseMeetingLabel } from "@/config/meetingActivities";
 import { formatMeetingTime } from "@/lib/interaction";
-import { eventState, useAgenda, useDeviceLocation, useRealtimeAgenda } from "@/lib/agenda";
+import {
+  eventState,
+  useAgenda,
+  useDeviceLocation,
+  useNowTick,
+  useRealtimeAgenda,
+} from "@/lib/agenda";
 import {
   requestKindLabel,
   useBlockUser,
@@ -87,7 +93,8 @@ function MeetingsPage() {
 
   // "Happening now" = confirmed meeting inside its live window, so the
   // coordination panel is the only thing the user needs on screen.
-  const now = Date.now();
+  // Statuses flip without a refresh when crossing starts_at / ends_at.
+  const now = useNowTick();
   const isNow = (c: Connection) => {
     if (c.meeting_status !== "accepted" || !c.meeting_at) return false;
     const at = new Date(c.meeting_at).getTime();
