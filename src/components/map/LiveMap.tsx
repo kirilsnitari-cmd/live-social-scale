@@ -23,7 +23,7 @@ import { CityPicker } from "@/components/city/CityPicker";
 import { EmptyCityState } from "@/components/city/EmptyCityState";
 import { useI18n } from "@/i18n";
 import { useCity } from "@/lib/city";
-import { eventEndsAtMs, eventPhase } from "@/lib/agenda";
+import { eventEndsAtMs, eventPhase, useNowTick } from "@/lib/agenda";
 import { isWithinCityView, makeDemoMarkers, type MapMarker } from "@/lib/geo";
 
 import { cn } from "@/lib/utils";
@@ -59,6 +59,8 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
   const { user } = useAuth();
   const demoSession = useDemoSession(user?.id);
   const demoMode = SIMULATOR_AVAILABLE && Boolean(demoSession.data?.enabled);
+  // Time-based event phases (upcoming → soon → live → past) update on their own.
+  const nowTick = useNowTick();
 
   const data = useQuery({
     // The city is part of the key: switching cities never reuses another city's markers.
