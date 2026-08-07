@@ -138,6 +138,21 @@ export function formatEventWhen(iso: string) {
   }).format(date);
 }
 
+/** "чт, 7 авг, 19:00 – 21:00" — one line with both ends of the event. */
+export function formatEventRange(startsAt: string, endsAt?: string | null) {
+  const start = formatEventWhen(startsAt);
+  if (!endsAt) return start;
+  const end = new Date(endsAt);
+  if (Number.isNaN(end.getTime())) return start;
+  const sameDay = new Date(startsAt).toDateString() === end.toDateString();
+  const endLabel = new Intl.DateTimeFormat("ru-RU", {
+    ...(sameDay ? {} : { weekday: "short", day: "numeric", month: "short" }),
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(end);
+  return `${start} – ${endLabel}`;
+}
+
 export const agendaKey = (userId: string | null | undefined) => [
   "events",
   "agenda",

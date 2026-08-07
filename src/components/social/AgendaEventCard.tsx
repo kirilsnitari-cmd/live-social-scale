@@ -30,7 +30,6 @@ import {
   eventState,
   eventStateLabel,
   eventStateTone,
-  formatEventWhen,
   formatEventRange,
   useNowTick,
   type AgendaEvent,

@@ -22,7 +22,6 @@ import {
   eventStateLabel,
   eventStateTone,
   formatEventRange,
-  formatEventWhen,
   useDeviceLocation,
   useRealtimeAgenda,
 } from "@/lib/agenda";
