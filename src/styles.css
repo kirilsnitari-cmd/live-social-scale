@@ -438,3 +438,27 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * Event lifecycle emphasis on the map: subtle for "starting soon", strongest
+ * for "live now". Past events are filtered out before they reach the canvas.
+ * ------------------------------------------------------------------------- */
+.ls-marker--soon .ls-marker__badge {
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--live) 45%, transparent);
+}
+.ls-marker--soon .ls-marker__pulse {
+  animation-duration: 2.2s;
+  opacity: 0.4;
+}
+.ls-marker--live {
+  transform: scale(1.12);
+}
+.ls-marker--live .ls-marker__badge {
+  box-shadow:
+    0 0 0 3px color-mix(in oklab, var(--live) 75%, transparent),
+    0 8px 24px color-mix(in oklab, var(--live) 40%, transparent);
+}
+.ls-marker--live .ls-marker__pulse {
+  animation-duration: 1.4s;
+  opacity: 0.7;
+}
