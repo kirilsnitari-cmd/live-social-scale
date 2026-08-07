@@ -313,7 +313,7 @@ function MapCanvas({
     const source = map.getSource(SOURCE_ID) as GeoJSONSource | undefined;
     if (!source) return;
     const signature = markers
-      .map((m) => `${m.id}:${m.lat.toFixed(5)}:${m.lng.toFixed(5)}`)
+      .map((m) => `${m.id}:${m.lat.toFixed(5)}:${m.lng.toFixed(5)}:${m.emphasis ?? ""}`)
       .join("|");
     if (signature === signatureRef.current) return;
     signatureRef.current = signature;
