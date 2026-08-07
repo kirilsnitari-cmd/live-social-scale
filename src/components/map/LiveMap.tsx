@@ -224,7 +224,8 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
           accent: "live" as const,
           // The event stays "live" on the map until it ends.
           expiresAt: new Date(eventEndsAtMs(row)).toISOString(),
-          emphasis: phase === "live" ? ("live" as const) : phase === "soon" ? ("soon" as const) : undefined,
+          emphasis:
+            phase === "live" ? ("live" as const) : phase === "soon" ? ("soon" as const) : undefined,
           lat: row.lat as number,
           lng: row.lng as number,
         };
@@ -239,7 +240,6 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
     // `nowTick` is a dependency on purpose: it re-derives event phases on time.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data.data, focusId, center, city, demoMode, nowTick]);
-
 
   // Typing must not block the main thread: filtering (and therefore the marker
   // layer update) runs on a deferred copy of the query.

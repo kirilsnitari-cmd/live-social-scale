@@ -129,7 +129,6 @@ function MeetingsPage() {
     return state === "finished" || state === "cancelled";
   });
 
-
   const act = (id: string, status: "accepted" | "declined" | "cancelled") =>
     respond.mutate(
       { id, status },
