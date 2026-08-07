@@ -212,9 +212,11 @@ function MapCanvas({
         const existing = store.get(key);
         if (existing) {
           existing.setLngLat([marker.lng, marker.lat]);
-          existing
-            .getElement()
-            .classList.toggle("ls-marker--selected", selectedRef.current === marker.id);
+          const el = existing.getElement();
+          el.classList.toggle("ls-marker--selected", selectedRef.current === marker.id);
+          // Time-based emphasis can flip while the marker stays mounted.
+          el.classList.toggle("ls-marker--soon", marker.emphasis === "soon");
+          el.classList.toggle("ls-marker--live", marker.emphasis === "live");
           continue;
         }
         const el = buildElement(marker, marker.id === focusRef.current);
