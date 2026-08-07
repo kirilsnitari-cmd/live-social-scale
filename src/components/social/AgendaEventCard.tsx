@@ -31,6 +31,8 @@ import {
   eventStateLabel,
   eventStateTone,
   formatEventWhen,
+  formatEventRange,
+  useNowTick,
   type AgendaEvent,
 } from "@/lib/agenda";
 import { distanceMeters, formatDistance } from "@/lib/geo";
@@ -71,6 +73,8 @@ export function AgendaEventCard({
   const attendance = useSetAttendance(event.id, user?.id);
   const [confirmLeave, setConfirmLeave] = useState(false);
 
+  // Status flips on its own when the event starts or ends.
+  useNowTick();
   const state = eventState(event);
   const distance =
     myLocation && event.lat != null && event.lng != null
@@ -89,7 +93,7 @@ export function AgendaEventCard({
           <div className="mt-1 grid gap-1 text-xs text-muted-foreground">
             <span className="flex items-center gap-2">
               <CalendarDays className="text-social size-3.5" aria-hidden />
-              {formatEventWhen(event.starts_at)}
+              {formatEventRange(event.starts_at, event.ends_at)}
             </span>
             <span className="flex items-center gap-2">
               <MapPin className="text-social size-3.5" aria-hidden />
