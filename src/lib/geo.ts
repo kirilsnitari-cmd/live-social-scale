@@ -27,6 +27,8 @@ export type MapMarker = {
   isDemo?: boolean;
   /** Owner-only place awaiting moderation — rendered muted with a "На модерации" badge. */
   pending?: boolean;
+  /** Time-based emphasis for events: subtle when starting soon, strongest when live. */
+  emphasis?: "soon" | "live";
 };
 
 const EARTH_RADIUS_M = 6_371_000;
