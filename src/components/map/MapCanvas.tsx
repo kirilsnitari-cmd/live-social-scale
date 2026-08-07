@@ -43,7 +43,7 @@ function buildElement(marker: MapMarker, isFocus: boolean) {
   el.setAttribute("aria-label", marker.title);
   el.className = `ls-marker ls-marker--${marker.kind} ${isFocus ? "ls-marker--new" : ""} ${
     marker.pending ? "ls-marker--pending" : ""
-  }`;
+  } ${marker.emphasis ? `ls-marker--${marker.emphasis}` : ""}`;
   el.style.setProperty("--accent", marker.accent === "live" ? "var(--live)" : "var(--social)");
 
   if (marker.kind === "person") {
