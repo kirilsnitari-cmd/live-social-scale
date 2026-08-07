@@ -234,7 +234,9 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
     // Geographic scoping: only entities that really sit in the current city view.
     const scoped = city ? real.filter((m) => isWithinCityView(m, center)) : [];
     return [...demo, ...scoped];
-  }, [data.data, focusId, center, city, demoMode]);
+    // `nowTick` is a dependency on purpose: it re-derives event phases on time.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data.data, focusId, center, city, demoMode, nowTick]);
 
 
   // Typing must not block the main thread: filtering (and therefore the marker
