@@ -38,7 +38,14 @@ export type AgendaEvent = {
   remaining: number | null;
 };
 
-export type EventState = "today" | "upcoming" | "live" | "finished" | "cancelled" | "full";
+export type EventState =
+  | "today"
+  | "upcoming"
+  | "soon"
+  | "live"
+  | "finished"
+  | "cancelled"
+  | "full";
 
 /** Legacy rows without `ends_at` are treated as two hours long. */
 export const EVENT_FALLBACK_DURATION_MS = 2 * 60 * 60 * 1000;
