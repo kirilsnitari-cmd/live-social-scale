@@ -102,16 +102,26 @@ function MeetingsPage() {
   );
   const past = connections.filter((c) => c.meeting_status === "completed");
 
-  // Joined events split by their own lifecycle: finished ones become history.
+  // Joined + hosted events, split purely by time: everything before `ends_at`
+  // stays in Upcoming (upcoming / starting soon / live now), the rest is history.
   const events = agenda.data ?? [];
-  const upcomingEvents = events.filter((event) => {
-    const state = eventState(event);
-    return state === "today" || state === "upcoming" || state === "full";
-  });
+  const upcomingEvents = events
+    .filter((event) => {
+      const state = eventState(event);
+      return (
+        state === "today" ||
+        state === "upcoming" ||
+        state === "soon" ||
+        state === "live" ||
+        state === "full"
+      );
+    })
+    .sort((a, b) => new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime());
   const pastEvents = events.filter((event) => {
     const state = eventState(event);
     return state === "finished" || state === "cancelled";
   });
+
 
   const act = (id: string, status: "accepted" | "declined" | "cancelled") =>
     respond.mutate(
