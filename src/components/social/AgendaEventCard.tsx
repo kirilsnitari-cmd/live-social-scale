@@ -87,7 +87,17 @@ export function AgendaEventCard({
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <p className="truncate text-sm font-semibold">{event.name}</p>
-            <StatusBadge tone={eventStateTone[state]}>{eventStateLabel[state]}</StatusBadge>
+            <StatusBadge
+              tone={eventStateTone[state]}
+              className={state === "live" ? "glow-live border-live/60 bg-live/20" : undefined}
+              icon={
+                state === "live" ? (
+                  <span className="bg-live size-1.5 animate-pulse rounded-full" aria-hidden />
+                ) : undefined
+              }
+            >
+              {eventStateLabel[state]}
+            </StatusBadge>
           </div>
           <div className="mt-1 grid gap-1 text-xs text-muted-foreground">
             <span className="flex items-center gap-2">
