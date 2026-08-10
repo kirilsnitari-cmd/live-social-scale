@@ -5,7 +5,7 @@ import { CalendarPlus, LocateFixed, MapPin } from "lucide-react";
 import { toast } from "sonner";
 
 import { Chip, Field, FormCard } from "@/components/create/primitives";
-import { SuccessPanel } from "@/components/create/SuccessPanel";
+import { EventSuccessPanel } from "@/components/create/EventSuccessPanel";
 import { Wizard, type WizardStep } from "@/components/create/Wizard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -68,6 +68,7 @@ export function EventForm({ onDone }: { onDone: () => void }) {
   const [coordsLabel, setCoordsLabel] = useState<string | null>(null);
   const [locating, setLocating] = useState(false);
   const [publishedId, setPublishedId] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
 
   // Approved venues the user already owns are the fastest way to pick a point.
   const venues = useQuery({
