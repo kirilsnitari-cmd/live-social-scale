@@ -160,23 +160,36 @@ export function EventForm({ onDone }: { onDone: () => void }) {
     mutationFn: async () => {
       if (!valid || !startsAtDate || !endsAtDate || !coords)
         throw new Error("Заполните все поля события");
+      const payload = {
+        name: name.trim(),
+        description: description.trim() || null,
+        place: place.trim(),
+        // Local wall-clock time → the matching UTC instant.
+        starts_at: startsAtDate.toISOString(),
+        // The event lives on the map until this instant, then moves to history.
+        ends_at: endsAtDate.toISOString(),
+        capacity: capacity ? Number(capacity) : null,
+        visibility,
+        city: activeCity?.name || null,
+        lat: coords.lat,
+        lng: coords.lng,
+      };
+
+      // Re-opening the wizard from the success screen edits the same event.
+      if (publishedId) {
+        const { data, error } = await supabase
+          .from("events")
+          .update(payload)
+          .eq("id", publishedId)
+          .select("id")
+          .single();
+        if (error) throw error;
+        return data;
+      }
+
       const { data, error } = await supabase
         .from("events")
-        .insert({
-          host_id: user!.id,
-          name: name.trim(),
-          description: description.trim() || null,
-          place: place.trim(),
-          // Local wall-clock time → the matching UTC instant.
-          starts_at: startsAtDate.toISOString(),
-          // The event lives on the map until this instant, then moves to history.
-          ends_at: endsAtDate.toISOString(),
-          capacity: capacity ? Number(capacity) : null,
-          visibility,
-          city: activeCity?.name || null,
-          lat: coords.lat,
-          lng: coords.lng,
-        })
+        .insert({ host_id: user!.id, ...payload })
         .select("id")
         .single();
 
@@ -187,25 +200,44 @@ export function EventForm({ onDone }: { onDone: () => void }) {
       await queryClient.invalidateQueries({ queryKey: ["map", "markers"] });
       await queryClient.invalidateQueries({ queryKey: ["events"] });
       setPublishedId(event.id as string);
+      setEditing(false);
     },
     onError: (error: Error) => toast.error(error.message),
   });
 
-  if (publishedId) {
+  if (publishedId && !editing) {
     return (
-      <SuccessPanel
-        title="Ваше событие в эфире"
-        description={`«${name.trim()}» уже видно людям рядом — ${dateTimeFormat.format(startsAtDate!)}`}
-        shareTitle={name.trim()}
-        shareText={`${name.trim()} · ${place.trim()} · ${dateTimeFormat.format(startsAtDate!)}`}
-        onViewMap={() => {
-          onDone();
-          navigate({ to: "/", search: { live: publishedId } });
+      <EventSuccessPanel
+        event={{
+          id: publishedId,
+          name: name.trim(),
+          starts_at: startsAtDate!.toISOString(),
+          place: place.trim(),
+          city: activeCity?.name ?? null,
+          visibility,
         }}
-        onDone={onDone}
+        onView={() => {
+          onDone();
+          navigate({ to: "/event/$eventId", params: { eventId: publishedId } });
+        }}
+        onEdit={() => setEditing(true)}
+        onCreateAnother={() => {
+          setPublishedId(null);
+          setEditing(false);
+          setName("");
+          setDescription("");
+          setPlace("");
+          setStartsAt("");
+          setEndsAt("");
+          setCapacity("");
+          setVisibility("public");
+          setCoords(null);
+          setCoordsLabel(null);
+        }}
       />
     );
   }
+
 
   const steps: WizardStep[] = [
     {
