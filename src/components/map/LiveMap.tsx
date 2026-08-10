@@ -48,6 +48,8 @@ const layers: { id: LayerId; labelKey: string; accent: "live" | "social" }[] = [
 export function LiveMap({ focusId }: { focusId?: string | null }) {
   const [layer, setLayer] = useState<LayerId>("all");
   const [liveOnly, setLiveOnly] = useState(false);
+  // Sub-filter of the Events layer: all / live now / starting soon / upcoming.
+  const [eventStatus, setEventStatus] = useState<"all" | "live" | "soon" | "upcoming">("all");
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<MapMarker | null>(null);
@@ -257,6 +259,11 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
 
     return markers.filter((m) => {
       if (layer !== "all" && m.kind !== kindByLayer[layer]) return false;
+      // Event status filter (past events are already excluded upstream).
+      if (layer === "events" && eventStatus !== "all") {
+        const phase = m.emphasis ?? "upcoming";
+        if (phase !== eventStatus) return false;
+      }
       // LIVE mode keeps only entities that are active right now.
       if (liveOnly) {
         if (m.kind === "person" || m.kind === "event") {
@@ -270,7 +277,7 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
         .filter(Boolean)
         .some((value) => String(value).toLowerCase().includes(needle));
     });
-  }, [layer, liveOnly, markers, deferredQuery]);
+  }, [layer, liveOnly, eventStatus, markers, deferredQuery]);
 
   const results = useMemo(
     () => (deferredQuery.trim() ? visible.slice(0, 6) : []),
@@ -461,6 +468,36 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
             </button>
           ))}
         </div>
+
+        {layer === "events" ? (
+          <div className="pointer-events-auto flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none]">
+            {(
+              [
+                { id: "all", label: "Все события" },
+                { id: "live", label: "Идёт сейчас" },
+                { id: "soon", label: "Скоро начнётся" },
+                { id: "upcoming", label: "Предстоит" },
+              ] as const
+            ).map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={eventStatus === item.id}
+                onClick={() => setEventStatus(item.id)}
+                className={cn(
+                  "glass shrink-0 rounded-full px-3 py-1 text-[0.7rem] font-medium transition-all duration-200",
+                  eventStatus === item.id
+                    ? item.id === "live"
+                      ? "text-live border-live/40"
+                      : "text-social border-social/40"
+                    : "text-muted-foreground",
+                )}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        ) : null}
       </div>
 
       {/* Empty city: an opportunity, never a dead screen. */}
