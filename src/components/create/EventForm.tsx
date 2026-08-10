@@ -463,7 +463,7 @@ export function EventForm({ onDone }: { onDone: () => void }) {
   return (
     <Wizard
       steps={steps}
-      submitLabel="Опубликовать событие"
+      submitLabel={publishedId ? "Сохранить изменения" : "Опубликовать событие"}
       submitIcon={<CalendarPlus className="size-4" aria-hidden />}
       submitting={create.isPending}
       onSubmit={() => create.mutate()}
