@@ -97,8 +97,8 @@ export const eventStateTone: Record<
   EventState,
   "live" | "social" | "neutral" | "danger" | "warning"
 > = {
-  today: "live",
-  upcoming: "social",
+  today: "social",
+  upcoming: "neutral",
   soon: "warning",
   live: "live",
   finished: "neutral",
