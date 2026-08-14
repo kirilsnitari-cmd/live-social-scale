@@ -25,6 +25,7 @@ import { Route as AuthenticatedLiveRouteImport } from './routes/_authenticated/l
 import { Route as AuthenticatedPersonPersonIdRouteImport } from './routes/_authenticated/person.$personId'
 import { Route as AuthenticatedMeetingConnectionIdRouteImport } from './routes/_authenticated/meeting.$connectionId'
 import { Route as AuthenticatedCoordinateConnectionIdRouteImport } from './routes/_authenticated/coordinate.$connectionId'
+import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as ApiPublicEventCardEventIdRouteImport } from './routes/api/public/event-card.$eventId'
 
 const WelcomeRoute = WelcomeRouteImport.update({
@@ -109,6 +110,11 @@ const AuthenticatedCoordinateConnectionIdRoute =
     path: '/coordinate/$connectionId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
+  id: '/.lovable/oauth/consent',
+  path: '/.lovable/oauth/consent',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicEventCardEventIdRoute =
   ApiPublicEventCardEventIdRouteImport.update({
     id: '/api/public/event-card/$eventId',
@@ -129,6 +135,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof AuthenticatedProfileRoute
   '/community/$communityId': typeof CommunityCommunityIdRoute
   '/event/$eventId': typeof EventEventIdRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/coordinate/$connectionId': typeof AuthenticatedCoordinateConnectionIdRoute
   '/meeting/$connectionId': typeof AuthenticatedMeetingConnectionIdRoute
   '/person/$personId': typeof AuthenticatedPersonPersonIdRoute
@@ -147,6 +154,7 @@ export interface FileRoutesByTo {
   '/profile': typeof AuthenticatedProfileRoute
   '/community/$communityId': typeof CommunityCommunityIdRoute
   '/event/$eventId': typeof EventEventIdRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/coordinate/$connectionId': typeof AuthenticatedCoordinateConnectionIdRoute
   '/meeting/$connectionId': typeof AuthenticatedMeetingConnectionIdRoute
   '/person/$personId': typeof AuthenticatedPersonPersonIdRoute
@@ -167,6 +175,7 @@ export interface FileRoutesById {
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/community/$communityId': typeof CommunityCommunityIdRoute
   '/event/$eventId': typeof EventEventIdRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/_authenticated/coordinate/$connectionId': typeof AuthenticatedCoordinateConnectionIdRoute
   '/_authenticated/meeting/$connectionId': typeof AuthenticatedMeetingConnectionIdRoute
   '/_authenticated/person/$personId': typeof AuthenticatedPersonPersonIdRoute
@@ -187,6 +196,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/community/$communityId'
     | '/event/$eventId'
+    | '/.lovable/oauth/consent'
     | '/coordinate/$connectionId'
     | '/meeting/$connectionId'
     | '/person/$personId'
@@ -205,6 +215,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/community/$communityId'
     | '/event/$eventId'
+    | '/.lovable/oauth/consent'
     | '/coordinate/$connectionId'
     | '/meeting/$connectionId'
     | '/person/$personId'
@@ -224,6 +235,7 @@ export interface FileRouteTypes {
     | '/_authenticated/profile'
     | '/community/$communityId'
     | '/event/$eventId'
+    | '/.lovable/oauth/consent'
     | '/_authenticated/coordinate/$connectionId'
     | '/_authenticated/meeting/$connectionId'
     | '/_authenticated/person/$personId'
@@ -240,6 +252,7 @@ export interface RootRouteChildren {
   WelcomeRoute: typeof WelcomeRoute
   CommunityCommunityIdRoute: typeof CommunityCommunityIdRoute
   EventEventIdRoute: typeof EventEventIdRoute
+  DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiPublicEventCardEventIdRoute: typeof ApiPublicEventCardEventIdRoute
 }
 
@@ -357,6 +370,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCoordinateConnectionIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/.lovable/oauth/consent': {
+      id: '/.lovable/oauth/consent'
+      path: '/.lovable/oauth/consent'
+      fullPath: '/.lovable/oauth/consent'
+      preLoaderRoute: typeof DotlovableOauthConsentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/event-card/$eventId': {
       id: '/api/public/event-card/$eventId'
       path: '/api/public/event-card/$eventId'
@@ -401,6 +421,7 @@ const rootRouteChildren: RootRouteChildren = {
   WelcomeRoute: WelcomeRoute,
   CommunityCommunityIdRoute: CommunityCommunityIdRoute,
   EventEventIdRoute: EventEventIdRoute,
+  DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiPublicEventCardEventIdRoute: ApiPublicEventCardEventIdRoute,
 }
 export const routeTree = rootRouteImport
