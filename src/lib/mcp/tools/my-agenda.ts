@@ -33,7 +33,8 @@ export default defineTool({
     const byId = new Map<string, Record<string, unknown>>();
     for (const row of hosted.data ?? []) byId.set(row.id, { ...row, role: "host" });
     for (const row of joined.data ?? []) {
-      const event = row.events as { id: string } | null;
+      const rel = row.events as unknown;
+      const event = (Array.isArray(rel) ? rel[0] : rel) as { id: string } | null | undefined;
       if (event && !byId.has(event.id))
         byId.set(event.id, { ...event, role: "participant", participation: row.status });
     }
