@@ -67,6 +67,9 @@ function AuthPage() {
   const [cooldown, setCooldown] = useState(0);
 
   const safeRedirect = redirect && redirect.startsWith("/") ? redirect : "/";
+  // Preserve the intended destination across provider round-trips (email links,
+  // Google OAuth) — otherwise flows like the MCP consent screen land on "/".
+  const returnUrl = typeof window !== "undefined" ? `${window.location.origin}${safeRedirect}` : "";
 
   useEffect(() => {
     if (!loading && session) navigate({ to: safeRedirect });
@@ -119,7 +122,7 @@ function AuthPage() {
       email: email.trim(),
       password,
       options: {
-        emailRedirectTo: window.location.origin,
+        emailRedirectTo: returnUrl,
         data: { display_name: displayName.trim(), account_type: accountType },
       },
     });
@@ -144,7 +147,7 @@ function AuthPage() {
     const { error: failure } = await supabase.auth.resend({
       type: "signup",
       email: email.trim(),
-      options: { emailRedirectTo: window.location.origin },
+      options: { emailRedirectTo: returnUrl },
     });
     setBusy(false);
     if (failure) return setError(authErrorMessage(failure));
@@ -173,7 +176,7 @@ function AuthPage() {
     // An explicit tap must never silently reuse the last Google account.
     if (switchAccount) await signOutFully();
     const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin,
+      redirect_uri: returnUrl,
       extraParams: { prompt: "select_account" },
     });
     setBusy(false);
