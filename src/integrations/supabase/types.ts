@@ -390,6 +390,7 @@ export type Database = {
         Row: {
           capacity: number | null
           city: string | null
+          community_id: string | null
           created_at: string
           description: string | null
           ends_at: string | null
@@ -407,6 +408,7 @@ export type Database = {
         Insert: {
           capacity?: number | null
           city?: string | null
+          community_id?: string | null
           created_at?: string
           description?: string | null
           ends_at?: string | null
@@ -424,6 +426,7 @@ export type Database = {
         Update: {
           capacity?: number | null
           city?: string | null
+          community_id?: string | null
           created_at?: string
           description?: string | null
           ends_at?: string | null
@@ -438,7 +441,15 @@ export type Database = {
           updated_at?: string
           visibility?: Database["public"]["Enums"]["event_visibility"]
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "events_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       live_statuses: {
         Row: {
@@ -777,6 +788,8 @@ export type Database = {
     }
     Functions: {
       community_public_card: { Args: { _community_id: string }; Returns: Json }
+      community_public_page: { Args: { _key: string }; Returns: Json }
+      community_slugify: { Args: { _text: string }; Returns: string }
       complete_past_meetings: { Args: never; Returns: undefined }
       demo_action: { Args: { _action: string; _demo: string }; Returns: string }
       demo_happy_path: { Args: { _demo: string }; Returns: string }
