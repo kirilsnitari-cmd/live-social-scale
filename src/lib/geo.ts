@@ -29,6 +29,10 @@ export type MapMarker = {
   pending?: boolean;
   /** Time-based emphasis for events: subtle when starting soon, strongest when live. */
   emphasis?: "soon" | "live";
+  /** Community layer this person/event belongs to (null = shared with everyone). */
+  communityId?: string | null;
+  /** Pretty URL slug for community markers (/c/<slug>). */
+  slug?: string | null;
 };
 
 const EARTH_RADIUS_M = 6_371_000;

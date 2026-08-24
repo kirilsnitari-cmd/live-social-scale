@@ -6,10 +6,15 @@ import { useEffect, useState } from "react";
  */
 export type CreateMode = "menu" | "live" | "meetup" | "event" | "community" | "business";
 
+/** Optional context a flow opens with — e.g. creating an event inside a community. */
+export type CreatePreset = { communityId?: string | null };
+
 const listeners = new Set<(mode: CreateMode) => void>();
+let pendingPreset: CreatePreset | null = null;
 
 /** Open the create sheet, optionally jumping straight into one flow. */
-export function openCreate(mode: CreateMode = "menu") {
+export function openCreate(mode: CreateMode = "menu", preset?: CreatePreset) {
+  pendingPreset = preset ?? null;
   listeners.forEach((listener) => listener(mode));
 }
 
@@ -17,12 +22,15 @@ export function openCreate(mode: CreateMode = "menu") {
 export function useCreateLauncher() {
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<CreateMode>("menu");
+  const [presetCommunityId, setPresetCommunityId] = useState<string | null>(null);
   // A counter forces the sheet to re-seed its mode even if it is already open.
   const [requestId, setRequestId] = useState(0);
 
   useEffect(() => {
     const listener = (next: CreateMode) => {
       setMode(next);
+      setPresetCommunityId(pendingPreset?.communityId ?? null);
+      pendingPreset = null;
       setRequestId((id) => id + 1);
       setOpen(true);
     };
@@ -34,9 +42,10 @@ export function useCreateLauncher() {
 
   const openMenu = () => {
     setMode("menu");
+    setPresetCommunityId(null);
     setRequestId((id) => id + 1);
     setOpen(true);
   };
 
-  return { open, setOpen, mode, requestId, openMenu };
+  return { open, setOpen, mode, requestId, openMenu, presetCommunityId };
 }
