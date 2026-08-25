@@ -18,10 +18,11 @@ import type { PublicCommunityCard } from "@/lib/community-share.functions";
 
 export function PublicCommunityView({
   community,
-  communityId,
+  returnTo,
 }: {
   community: PublicCommunityCard | null;
-  communityId: string;
+  /** Where the Join CTA returns after auth — the canonical URL of this page. */
+  returnTo: string;
 }) {
   const { t } = useI18n();
 
@@ -44,6 +45,16 @@ export function PublicCommunityView({
         </GlassCard>
       ) : (
         <>
+          {community.cover_src ? (
+            <img
+              src={community.cover_src}
+              alt={community.name}
+              loading="lazy"
+              decoding="async"
+              className="mb-4 h-44 w-full rounded-3xl object-cover"
+            />
+          ) : null}
+
           <h1 className="text-xl font-semibold">{community.name}</h1>
 
           <div className="mt-3 grid gap-1.5 text-sm text-muted-foreground">
@@ -61,6 +72,12 @@ export function PublicCommunityView({
               <span className="flex items-center gap-2">
                 <MapPin className="text-social size-4" aria-hidden />
                 {community.city}
+              </span>
+            ) : null}
+            {community.live_now > 0 ? (
+              <span className="text-live flex items-center gap-2">
+                <span className="bg-live size-2 animate-pulse rounded-full" aria-hidden />
+                {t("communityPage.liveNow", { count: community.live_now })}
               </span>
             ) : null}
           </div>
@@ -85,7 +102,7 @@ export function PublicCommunityView({
             <GlassCard className="space-y-3">
               <p className="text-sm text-muted-foreground">{t("communityPage.joinBody")}</p>
               <Button variant="live" className="w-full" asChild>
-                <Link to="/auth" search={{ redirect: `/community/${communityId}` }}>
+                <Link to="/auth" search={{ redirect: returnTo }}>
                   {t("communityPage.joinCta")}
                 </Link>
               </Button>
