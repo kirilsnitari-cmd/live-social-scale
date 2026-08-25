@@ -142,15 +142,23 @@ export async function shareEvent(
 
 export type ShareableCommunity = {
   id: string;
+  /** Pretty public slug — preferred for the canonical /c/<slug> URL. */
+  slug?: string | null;
   name: string;
   category?: string | null;
   city?: string | null;
   visibility?: string | null;
 };
 
-/** Public, stable URL of a community. Works for signed-out visitors. */
-export function communityShareUrl(communityId: string) {
-  return `${PUBLIC_SITE_URL}/community/${communityId}`;
+/**
+ * Public, stable URL of a community. Works for signed-out visitors.
+ * Prefers the pretty `/c/<slug>` form; the legacy `/community/<id>` URL stays
+ * as a fallback for the rare row without a slug (it redirects to the slug).
+ */
+export function communityShareUrl(community: Pick<ShareableCommunity, "id" | "slug">) {
+  return community.slug
+    ? `${PUBLIC_SITE_URL}/c/${encodeURIComponent(community.slug)}`
+    : `${PUBLIC_SITE_URL}/community/${community.id}`;
 }
 
 /** The exact text pushed into the native share sheet or the clipboard. */
@@ -160,7 +168,7 @@ export function buildCommunityShareText(community: ShareableCommunity, t: Transl
     [community.category, community.city].filter(Boolean).join(" · "),
   ].filter(Boolean);
 
-  return `${lines.join("\n")}\n\n${t("shareCommunity.openOn")}\n${communityShareUrl(community.id)}`;
+  return `${lines.join("\n")}\n\n${t("shareCommunity.openOn")}\n${communityShareUrl(community)}`;
 }
 
 /** Shares a community. Never emits event-related messaging. */
@@ -173,7 +181,7 @@ export async function shareCommunity(
     return "error";
   }
 
-  const url = communityShareUrl(community.id);
+  const url = communityShareUrl(community);
   const text = buildCommunityShareText(community, t);
   const isPrivate = community.visibility === "private";
 

@@ -1,0 +1,182 @@
+/**
+ * The interactive community page for signed-in users — the single member-facing
+ * implementation behind `/c/<slug>` (and the slugless legacy fallback).
+ *
+ * Map-first, like the rest of the product: live members lead to the main map
+ * filtered by this community, upcoming events link to their public pages, and
+ * creating an event here pre-attaches it to the community.
+ */
+import { Link } from "@tanstack/react-router";
+import { CalendarPlus, ChevronRight, MapPin, Radio, Tag, Users } from "lucide-react";
+
+import { BrandLockup } from "@/components/brand/BrandMark";
+import { CreateSheet } from "@/components/create/CreateSheet";
+import { useCreateLauncher } from "@/components/create/create-store";
+import { CommunityActions } from "@/components/social/CommunityActions";
+import { ShareCommunityButton } from "@/components/social/ShareCommunityButton";
+import { Button } from "@/components/ui/button";
+import { GlassCard, Section } from "@/components/ui/section";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { useI18n } from "@/i18n";
+import { useCommunityLive } from "@/lib/community-live";
+import type { PublicCommunityCard } from "@/lib/community-share.functions";
+import { openCreate } from "@/components/create/create-store";
+import { formatShareWhen } from "@/lib/share";
+
+export function CommunityPage({ community }: { community: PublicCommunityCard }) {
+  const { t, locale } = useI18n();
+  const live = useCommunityLive(community.id);
+  const liveMembers = live.data ?? [];
+  // This route has no bottom navigation, so the page hosts its own create
+  // sheet to make the global "+" store work here too.
+  const createLauncher = useCreateLauncher();
+
+  return (
+    <div className="mx-auto w-full max-w-lg px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-28">
+      <header className="mb-4 flex items-center justify-between gap-3">
+        <Link to="/" aria-label="Live Social">
+          <BrandLockup />
+        </Link>
+        <ShareCommunityButton community={community} withLabel={false} />
+      </header>
+
+      {community.cover_src ? (
+        <img
+          src={community.cover_src}
+          alt={community.name}
+          loading="lazy"
+          decoding="async"
+          className="mb-4 h-44 w-full rounded-3xl object-cover"
+        />
+      ) : null}
+
+      <h1 className="text-xl font-semibold">{community.name}</h1>
+
+      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+        <span className="flex items-center gap-1.5">
+          <Users className="text-social size-3.5" aria-hidden />
+          {t("communityPage.members", { count: community.member_count })}
+        </span>
+        {community.category ? (
+          <span className="flex items-center gap-1.5">
+            <Tag className="text-social size-3.5" aria-hidden />
+            {community.category}
+          </span>
+        ) : null}
+        {community.city ? (
+          <span className="flex items-center gap-1.5">
+            <MapPin className="text-social size-3.5" aria-hidden />
+            {community.city}
+          </span>
+        ) : null}
+      </div>
+
+      {community.owner_name ? (
+        <div className="mt-3">
+          <StatusBadge>{t("communityPage.owner", { name: community.owner_name })}</StatusBadge>
+        </div>
+      ) : null}
+
+      <Section title={t("communityPage.about")}>
+        <GlassCard className="space-y-3">
+          {community.description ? (
+            <p className="text-sm text-muted-foreground">{community.description}</p>
+          ) : null}
+          <CommunityActions communityId={community.id} />
+        </GlassCard>
+      </Section>
+
+      <Section title={t("communityPage.liveTitle")}>
+        <GlassCard className="space-y-3">
+          {liveMembers.length ? (
+            <div className="flex items-center">
+              {liveMembers.slice(0, 8).map((member) => (
+                <span
+                  key={member.id}
+                  className="bg-social/15 text-social border-background -ml-1.5 grid size-9 shrink-0 place-items-center overflow-hidden rounded-full border text-[0.6rem] font-semibold first:ml-0"
+                  title={member.title}
+                >
+                  {member.image ? (
+                    <img
+                      src={member.image}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      className="size-full object-cover"
+                    />
+                  ) : (
+                    member.title.slice(0, 1).toUpperCase()
+                  )}
+                </span>
+              ))}
+              <span className="text-live ml-3 flex items-center gap-1.5 text-[0.65rem] font-semibold">
+                <span className="bg-live size-1.5 animate-pulse rounded-full" aria-hidden />
+                {t("communityPage.liveNow", { count: liveMembers.length })}
+              </span>
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">{t("communityPage.noLive")}</p>
+          )}
+          <Button variant="social" className="w-full" asChild>
+            <Link to="/" search={{ community: community.id, cname: community.name }}>
+              <Radio className="size-4" aria-hidden />
+              {t("communityPage.viewOnMap")}
+            </Link>
+          </Button>
+        </GlassCard>
+      </Section>
+
+      <Section title={t("communityPage.eventsTitle")}>
+        <div className="grid gap-3">
+          {community.upcoming.map((event) => (
+            <Link
+              key={event.id}
+              to="/event/$eventId"
+              params={{ eventId: event.id }}
+              className="block"
+            >
+              <GlassCard className="hover:border-social/40 space-y-1.5 transition-colors duration-300">
+                <p className="flex items-center gap-1 text-sm font-semibold">
+                  <span className="truncate">{event.name}</span>
+                  <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {formatShareWhen(event.starts_at, locale)}
+                </p>
+                {[event.place, event.city].filter(Boolean).length ? (
+                  <p className="text-xs text-muted-foreground">
+                    {[event.place, event.city].filter(Boolean).join(" · ")}
+                  </p>
+                ) : null}
+                <StatusBadge tone="social">
+                  {t("communityPage.going", { count: event.going })}
+                </StatusBadge>
+              </GlassCard>
+            </Link>
+          ))}
+          {!community.upcoming.length ? (
+            <GlassCard>
+              <p className="text-sm text-muted-foreground">{t("communityPage.noEvents")}</p>
+            </GlassCard>
+          ) : null}
+          <Button
+            variant="glass"
+            className="w-full"
+            onClick={() => openCreate("event", { communityId: community.id })}
+          >
+            <CalendarPlus className="size-4" aria-hidden />
+            {t("communityPage.createEvent")}
+          </Button>
+        </div>
+      </Section>
+
+      <CreateSheet
+        open={createLauncher.open}
+        onOpenChange={createLauncher.setOpen}
+        initialMode={createLauncher.mode}
+        requestId={createLauncher.requestId}
+        presetCommunityId={createLauncher.presetCommunityId}
+      />
+    </div>
+  );
+}
