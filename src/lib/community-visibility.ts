@@ -9,8 +9,10 @@
  * - joinPolicy:      open | request | invite
  * - contentVisibility: what outsiders see (teaser vs members-only vs private)
  *
- * A private community is still discoverable: outsiders see identity and a
- * teaser ("84 members · request access") but never private member activity.
+ * Server reality today: a private community row is readable only by its owner
+ * and its approved members (RLS), and the public share RPCs return public
+ * communities only. So a private community is NOT discoverable by outsiders —
+ * the teaser experience is deferred to Pass 2 (a definer teaser RPC).
  */
 export type StoredVisibility = "public" | "private";
 
@@ -24,7 +26,7 @@ export function communityVisibility(
   visibility: string | null | undefined,
 ): CommunityVisibilityModel {
   if (visibility === "private") {
-    return { discoverable: true, joinPolicy: "request", contentVisibility: "teaser" };
+    return { discoverable: false, joinPolicy: "request", contentVisibility: "members" };
   }
   return { discoverable: true, joinPolicy: "open", contentVisibility: "public" };
 }
