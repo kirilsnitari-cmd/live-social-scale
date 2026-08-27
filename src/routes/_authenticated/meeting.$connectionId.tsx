@@ -121,6 +121,23 @@ function MeetingPage() {
             </Button>
           ) : null}
 
+          {/* Only confirmed meetings can go to a calendar — a proposal is not a plan.
+              The exported entry carries the agreed place, never live coordinates. */}
+          {connection?.meeting_status === "accepted" && connection.meeting_at ? (
+            <AddToCalendar
+              uid={connection.id}
+              className="w-full"
+              payload={{
+                title: `${meeting.activity?.emoji ?? "📍"} ${meeting.title}${
+                  connection.peer?.display_name ? ` · ${connection.peer.display_name}` : ""
+                }`,
+                start: connection.meeting_at,
+                location: meeting.place ?? null,
+                url: meetingCalendarUrl(connection.id),
+              }}
+            />
+          ) : null}
+
           {coordinationOpen && connection ? (
             <Link
               to="/coordinate/$connectionId"
