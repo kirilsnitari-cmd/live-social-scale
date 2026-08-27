@@ -19,6 +19,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as EventEventIdRouteImport } from './routes/event.$eventId'
 import { Route as CommunityCommunityIdRouteImport } from './routes/community.$communityId'
+import { Route as CSlugRouteImport } from './routes/c.$slug'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedMeetingsRouteImport } from './routes/_authenticated/meetings'
@@ -79,6 +80,11 @@ const EventEventIdRoute = EventEventIdRouteImport.update({
 const CommunityCommunityIdRoute = CommunityCommunityIdRouteImport.update({
   id: '/community/$communityId',
   path: '/community/$communityId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CSlugRoute = CSlugRouteImport.update({
+  id: '/c/$slug',
+  path: '/c/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
@@ -163,6 +169,7 @@ export interface FileRoutesByFullPath {
   '/meetings': typeof AuthenticatedMeetingsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/c/$slug': typeof CSlugRoute
   '/community/$communityId': typeof CommunityCommunityIdRoute
   '/event/$eventId': typeof EventEventIdRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
@@ -186,6 +193,7 @@ export interface FileRoutesByTo {
   '/meetings': typeof AuthenticatedMeetingsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/c/$slug': typeof CSlugRoute
   '/community/$communityId': typeof CommunityCommunityIdRoute
   '/event/$eventId': typeof EventEventIdRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
@@ -211,6 +219,7 @@ export interface FileRoutesById {
   '/_authenticated/meetings': typeof AuthenticatedMeetingsRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
+  '/c/$slug': typeof CSlugRoute
   '/community/$communityId': typeof CommunityCommunityIdRoute
   '/event/$eventId': typeof EventEventIdRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
@@ -236,6 +245,7 @@ export interface FileRouteTypes {
     | '/meetings'
     | '/onboarding'
     | '/profile'
+    | '/c/$slug'
     | '/community/$communityId'
     | '/event/$eventId'
     | '/.lovable/oauth/consent'
@@ -259,6 +269,7 @@ export interface FileRouteTypes {
     | '/meetings'
     | '/onboarding'
     | '/profile'
+    | '/c/$slug'
     | '/community/$communityId'
     | '/event/$eventId'
     | '/.lovable/oauth/consent'
@@ -283,6 +294,7 @@ export interface FileRouteTypes {
     | '/_authenticated/meetings'
     | '/_authenticated/onboarding'
     | '/_authenticated/profile'
+    | '/c/$slug'
     | '/community/$communityId'
     | '/event/$eventId'
     | '/.lovable/oauth/consent'
@@ -304,6 +316,7 @@ export interface RootRouteChildren {
   WelcomeRoute: typeof WelcomeRoute
   Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  CSlugRoute: typeof CSlugRoute
   CommunityCommunityIdRoute: typeof CommunityCommunityIdRoute
   EventEventIdRoute: typeof EventEventIdRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
@@ -381,6 +394,13 @@ declare module '@tanstack/react-router' {
       path: '/community/$communityId'
       fullPath: '/community/$communityId'
       preLoaderRoute: typeof CommunityCommunityIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/c/$slug': {
+      id: '/c/$slug'
+      path: '/c/$slug'
+      fullPath: '/c/$slug'
+      preLoaderRoute: typeof CSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/profile': {
@@ -506,6 +526,7 @@ const rootRouteChildren: RootRouteChildren = {
   Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
+  CSlugRoute: CSlugRoute,
   CommunityCommunityIdRoute: CommunityCommunityIdRoute,
   EventEventIdRoute: EventEventIdRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,

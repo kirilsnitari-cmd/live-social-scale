@@ -1,0 +1,99 @@
+/**
+ * Canonical public community page — `/c/<slug>`.
+ *
+ * The loader runs on the server, so link previews get real Open Graph metadata
+ * for open communities. Signed-in users get the interactive `CommunityPage`;
+ * visitors get `PublicCommunityView` with a Join CTA that returns here.
+ */
+import { createFileRoute } from "@tanstack/react-router";
+
+import { CommunityPage } from "@/components/social/CommunityPage";
+import { PublicCommunityView } from "@/components/social/PublicCommunityView";
+import { useAuth } from "@/hooks/useAuth";
+import { getPublicCommunity } from "@/lib/community-share.functions";
+import { PUBLIC_SITE_URL } from "@/lib/share";
+
+export const Route = createFileRoute("/c/$slug")({
+  loader: async ({ params }) => {
+    const community = await getPublicCommunity({ data: { key: params.slug } });
+    return { community };
+  },
+  head: ({ params, loaderData }) => {
+    const url = `${PUBLIC_SITE_URL}/c/${encodeURIComponent(params.slug)}`;
+    const community = loaderData?.community ?? null;
+
+    if (!community) {
+      return {
+        meta: [
+          { title: "Сообщество — Live Social" },
+          {
+            name: "description",
+            content:
+              "Это сообщество закрытое или больше недоступно. Откройте Live Social и найдите локальные сообщества рядом.",
+          },
+          { name: "robots", content: "noindex" },
+          { property: "og:title", content: "Live Social" },
+          { property: "og:type", content: "website" },
+          { name: "twitter:card", content: "summary_large_image" },
+        ],
+        links: [{ rel: "canonical", href: url }],
+      };
+    }
+
+    const title = `${community.name} — Live Social`;
+    const description = [community.category, community.city, `${community.member_count} участников`]
+      .filter(Boolean)
+      .join(" · ")
+      .concat(". Вступайте в сообщество в Live Social.")
+      .slice(0, 158);
+    const image =
+      community.cover_src && /^https:\/\//.test(community.cover_src) ? community.cover_src : null;
+
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "website" },
+        { property: "og:url", content: url },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: title },
+        { name: "twitter:description", content: description },
+        ...(image
+          ? [
+              { property: "og:image", content: image },
+              { name: "twitter:image", content: image },
+            ]
+          : []),
+      ],
+      links: [{ rel: "canonical", href: url }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            name: community.name,
+            description: community.description ?? description,
+            url,
+            areaServed: community.city ?? undefined,
+          }),
+        },
+      ],
+    };
+  },
+  component: CommunitySlugRoute,
+});
+
+function CommunitySlugRoute() {
+  const { slug } = Route.useParams();
+  const { community } = Route.useLoaderData();
+  const { session, loading } = useAuth();
+
+  if (community && session) return <CommunityPage community={community} />;
+  if (loading && community) return null;
+  return (
+    <PublicCommunityView community={community} returnTo={`/c/${encodeURIComponent(slug)}`} />
+  );
+}
