@@ -103,7 +103,13 @@ function MeetingsPage() {
 
   const happeningNow = connections.filter(isNow);
   const upcoming = connections.filter((c) => c.meeting_status === "accepted" && !isNow(c));
-  const awaitingAnswer = connections.filter((c) => c.meeting_status === "proposed");
+  // A proposal is only actionable for the invited side — the proposer waits.
+  const needsMyAnswer = connections.filter(
+    (c) => c.meeting_status === "proposed" && c.meeting_proposed_by !== user?.id,
+  );
+  const awaitingPeer = connections.filter(
+    (c) => c.meeting_status === "proposed" && c.meeting_proposed_by === user?.id,
+  );
   const readyToPropose = connections.filter(
     (c) => c.meeting_status === "none" || c.meeting_status === "declined",
   );
