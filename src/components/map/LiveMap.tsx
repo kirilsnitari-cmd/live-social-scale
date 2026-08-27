@@ -10,7 +10,7 @@ import {
 } from "react";
 import { ClientOnly, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronDown, Locate, Loader2, Search, X } from "lucide-react";
+import { ChevronDown, Locate, Loader2, Radio, Search, X } from "lucide-react";
 
 import { BrandMark } from "@/components/brand/BrandMark";
 import { MarkerSheet } from "@/components/map/MarkerSheet";
