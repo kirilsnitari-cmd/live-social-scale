@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Check, MapPin, Radio } from "lucide-react";
@@ -19,6 +19,7 @@ import {
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { deactivateMyStatuses } from "@/lib/live-status";
+import { requestPosition } from "@/lib/location-consent";
 import { cn } from "@/lib/utils";
 
 
@@ -48,24 +49,27 @@ export function GoLiveForm({
   const [durationId, setDurationId] = useState("60");
   const [radiusId, setRadiusId] = useState("1500");
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
-  const [geoState, setGeoState] = useState<"loading" | "ready" | "denied">("loading");
+  const [geoState, setGeoState] = useState<"idle" | "loading" | "ready" | "denied">("idle");
   const [publishedId, setPublishedId] = useState<string | null>(null);
 
   const activity = findLiveActivity(activityId);
   const duration = liveDurations.find((d) => d.id === durationId)!;
   const radius = liveRadii.find((r) => r.id === radiusId)!;
 
-  useEffect(() => {
-    if (!("geolocation" in navigator)) return setGeoState("denied");
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-        setGeoState("ready");
-      },
-      () => setGeoState("denied"),
-      { enableHighAccuracy: true, timeout: 8000 },
+  // Location is never requested on mount: the user taps "Я здесь" when ready.
+  const useMyLocation = async () => {
+    setGeoState("loading");
+    const position = await requestPosition(
+      "Чтобы показать вас на карте рядом с людьми, нужен доступ к местоположению.",
     );
-  }, []);
+    if (!position) {
+      setGeoState("denied");
+      return;
+    }
+    setCoords({ lat: position.coords.latitude, lng: position.coords.longitude });
+    setGeoState("ready");
+  };
+
 
   const goLive = useMutation({
     mutationFn: async () => {
@@ -206,14 +210,29 @@ export function GoLiveForm({
           </div>
         </Field>
 
-        <p className="flex items-start gap-2 text-[0.68rem] text-muted-foreground">
-          <MapPin className="text-social mt-0.5 size-3.5 shrink-0" aria-hidden />
-          {geoState === "ready"
-            ? "Показываем только приблизительную зону — точные координаты скрыты."
-            : geoState === "loading"
-              ? "Определяем местоположение…"
-              : "GPS недоступен — статус появится в центре города."}
-        </p>
+        <Field label="Местоположение">
+          <Button
+            type="button"
+            variant="glass"
+            className="w-full"
+            disabled={geoState === "loading"}
+            onClick={() => void useMyLocation()}
+          >
+            <MapPin className="text-social size-4" aria-hidden />
+            {geoState === "ready" ? "Местоположение получено" : "Я здесь"}
+          </Button>
+          <p className="mt-2 flex items-start gap-2 text-[0.68rem] text-muted-foreground">
+            <MapPin className="text-social mt-0.5 size-3.5 shrink-0" aria-hidden />
+            {geoState === "ready"
+              ? "Показываем только приблизительную зону — точные координаты скрыты."
+              : geoState === "loading"
+                ? "Определяем местоположение…"
+                : geoState === "denied"
+                  ? "Без доступа к геолокации статус появится без точки на карте."
+                  : "Нажмите «Я здесь», чтобы появиться на карте рядом с людьми."}
+          </p>
+        </Field>
+
       </FormCard>
 
       <Button

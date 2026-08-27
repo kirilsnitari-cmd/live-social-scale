@@ -38,14 +38,18 @@ export const Route = createFileRoute("/")({
 });
 
 function MapHome() {
-  const { live } = Route.useSearch();
+  // `community` switches the single map component into Community mode.
+  const { live, community, cname } = Route.useSearch();
   return (
     <div className="relative mx-auto w-full max-w-lg">
-      <LiveMap focusId={live ?? null} />
+      <LiveMap
+        focusId={live ?? null}
+        communityId={community ?? null}
+        communityName={cname ?? null}
+      />
       <BottomNav />
       <InstallBanner />
       <SimulatorPanel />
-
     </div>
   );
 }

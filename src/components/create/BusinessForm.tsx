@@ -13,6 +13,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { geocodeAddress } from "@/lib/geocode";
 import { supabase } from "@/integrations/supabase/client";
 import { useCity } from "@/lib/city";
+import { requestPosition } from "@/lib/location-consent";
 
 type BusinessMode = "menu" | "venue" | "offer" | "promo";
 
@@ -125,25 +126,20 @@ function VenueForm({ onDone, onBack }: { onDone: () => void; onBack: () => void 
   const [coordsLabel, setCoordsLabel] = useState<string | null>(null);
   const [locating, setLocating] = useState(false);
 
-  const useCurrentLocation = () => {
-    if (!navigator.geolocation) {
-      toast.error("Геолокация недоступна в этом браузере");
+  const useCurrentLocation = async () => {
+    setLocating(true);
+    const position = await requestPosition(
+      "Чтобы поставить точку на карте, нужно ваше текущее местоположение.",
+    );
+    setLocating(false);
+    if (!position) {
+      toast.error("Не удалось получить местоположение");
       return;
     }
-    setLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-        setCoordsLabel("Текущее местоположение");
-        setLocating(false);
-      },
-      () => {
-        toast.error("Не удалось получить местоположение");
-        setLocating(false);
-      },
-      { enableHighAccuracy: true, timeout: 10_000 },
-    );
+    setCoords({ lat: position.coords.latitude, lng: position.coords.longitude });
+    setCoordsLabel("Текущее местоположение");
   };
+
 
   const resolveAddress = useMutation({
     mutationFn: async () => geocodeAddress(address.trim(), center),
@@ -248,7 +244,7 @@ function VenueForm({ onDone, onBack }: { onDone: () => void; onBack: () => void 
               variant="glass"
               size="sm"
               disabled={locating}
-              onClick={useCurrentLocation}
+              onClick={() => void useCurrentLocation()}
             >
               <LocateFixed className="size-4" aria-hidden /> Я здесь
             </Button>

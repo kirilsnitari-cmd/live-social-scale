@@ -1,4 +1,5 @@
-import { Compass, Flag, Share2, ShieldBan } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { Compass, Flag, Share2, ShieldBan, Users } from "lucide-react";
 import { toast } from "sonner";
 
 import { interestLabel } from "@/config/interests";
@@ -156,7 +157,24 @@ export function MarkerSheet({
               ) : null}
             </div>
 
+            {/* Community attribution: every activity keeps its origin visible. */}
+            {marker.kind !== "community" && marker.communityName ? (
+              <Link
+                to="/c/$slug"
+                params={{ slug: marker.communitySlug ?? marker.communityId ?? "" }}
+                disabled={!marker.communitySlug}
+                className="glass flex items-center gap-2 rounded-2xl px-3 py-2 text-xs"
+              >
+                <Users className="text-social size-3.5 shrink-0" aria-hidden />
+                <span className="min-w-0 flex-1 truncate text-muted-foreground">
+                  Сообщество{" "}
+                  <span className="text-foreground font-medium">{marker.communityName}</span>
+                </span>
+              </Link>
+            ) : null}
+
             {marker.bio ? <p className="text-sm text-muted-foreground">{marker.bio}</p> : null}
+
 
             {marker.interests?.length ? (
               <div className="flex flex-wrap gap-1.5">

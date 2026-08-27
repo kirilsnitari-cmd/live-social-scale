@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ArrowLeft, Check, ChevronRight, Clock, MapPin, Radio, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
@@ -11,6 +11,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { activities, durations, findActivity, visibilities } from "@/config/activities";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
+import { requestPosition } from "@/lib/location-consent";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/live")({
@@ -44,7 +45,7 @@ function LiveFlow() {
   const [scenarioId, setScenarioId] = useState<string | null>(null);
   const [durationId, setDurationId] = useState<string>("120");
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
-  const [geoState, setGeoState] = useState<"idle" | "loading" | "ready" | "denied">("loading");
+  const [geoState, setGeoState] = useState<"idle" | "loading" | "ready" | "denied">("idle");
   const [manualPlace, setManualPlace] = useState("");
   const [note, setNote] = useState("");
   const [visibility, setVisibility] = useState("public");
@@ -55,17 +56,20 @@ function LiveFlow() {
   const scenario = activity?.scenarios.find((s) => s.id === scenarioId) ?? null;
   const duration = durations.find((d) => d.id === durationId)!;
 
-  useEffect(() => {
-    if (!("geolocation" in navigator)) return setGeoState("denied");
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-        setGeoState("ready");
-      },
-      () => setGeoState("denied"),
-      { enableHighAccuracy: true, timeout: 8000 },
+  // Location is requested only when the user taps the button below.
+  const useMyLocation = async () => {
+    setGeoState("loading");
+    const position = await requestPosition(
+      "Чтобы показать вас на карте рядом с людьми, нужен доступ к местоположению.",
     );
-  }, []);
+    if (!position) {
+      setGeoState("denied");
+      return;
+    }
+    setCoords({ lat: position.coords.latitude, lng: position.coords.longitude });
+    setGeoState("ready");
+  };
+
 
   const goLive = useMutation({
     mutationFn: async () => {
@@ -220,12 +224,24 @@ function LiveFlow() {
               <div className="flex items-center gap-2 text-sm font-semibold">
                 <MapPin className="size-4 text-social" aria-hidden /> Где вы
               </div>
+              <Button
+                type="button"
+                variant="glass"
+                className="w-full"
+                disabled={geoState === "loading"}
+                onClick={() => void useMyLocation()}
+              >
+                <MapPin className="size-4 text-social" aria-hidden />
+                {geoState === "ready" ? "Местоположение получено" : "Я здесь"}
+              </Button>
               <p className="text-xs text-muted-foreground">
                 {geoState === "ready"
                   ? "Используем ваше местоположение. Другие увидят только приблизительную зону — точные координаты не передаются"
                   : geoState === "loading"
                     ? "Определяем местоположение…"
-                    : "Не удалось получить GPS — укажите место вручную"}
+                    : geoState === "denied"
+                      ? "Без доступа к геолокации укажите место вручную"
+                      : "Нажмите «Я здесь» или укажите место вручную"}
               </p>
               <Input
                 value={manualPlace}

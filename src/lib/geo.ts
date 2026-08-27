@@ -31,6 +31,11 @@ export type MapMarker = {
   emphasis?: "soon" | "live";
   /** Community layer this person/event belongs to (null = shared with everyone). */
   communityId?: string | null;
+  /** Attribution for community-scoped markers — never a full database row. */
+  communityName?: string | null;
+  communitySlug?: string | null;
+  /** Host/creator identity of an event marker. */
+  hostId?: string | null;
   /** Pretty URL slug for community markers (/c/<slug>). */
   slug?: string | null;
 };

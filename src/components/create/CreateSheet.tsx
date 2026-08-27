@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Briefcase, CalendarPlus, ChevronRight, Coffee, Radio, Users } from "lucide-react";
+import { CalendarPlus, ChevronRight, Radio, Users } from "lucide-react";
 
 import type { CreateMode } from "@/components/create/create-store";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -51,14 +51,6 @@ const options: {
     accent: "live",
   },
   {
-    id: "meetup",
-    title: "Мини-встреча",
-    hint: "Быстрое приглашение на кофе или прогулку рядом",
-    meta: "30 секунд",
-    icon: Coffee,
-    accent: "live",
-  },
-  {
     id: "event",
     title: "Событие",
     hint: "Место, время и сколько человек ждём",
@@ -74,15 +66,8 @@ const options: {
     icon: Users,
     accent: "social",
   },
-  {
-    id: "business",
-    title: "Бизнес",
-    hint: "Место, предложение или акция",
-    meta: "Для владельцев",
-    icon: Briefcase,
-    accent: "social",
-  },
 ];
+
 
 const titles: Record<CreateMode, string> = {
   menu: "Что создаём?",
