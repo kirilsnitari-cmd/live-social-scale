@@ -134,6 +134,12 @@ export const ru: Translations<Dictionary> = {
     inviteText: "Присоединяйтесь ко мне в Live Social в городе {city}:",
   },
   map: {
+    cityScope: "Весь город",
+    communityScope: "Сообщество",
+    communityActivity: "Активность сообщества",
+    communityQuietTitle: "Сейчас здесь тихо",
+    communityQuietBody: "Когда участники выйдут Live или появятся события, они будут видны здесь.",
+
     layerAll: "Всё",
     layerNow: "Сейчас",
     layerPeople: "Люди",
