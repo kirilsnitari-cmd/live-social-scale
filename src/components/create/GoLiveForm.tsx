@@ -293,7 +293,8 @@ export function GoLiveForm({
         variant="live"
         size="lg"
         className="w-full"
-        disabled={!activity || goLive.isPending}
+        // The location choice is deliberate: allow it, or knowingly skip the map.
+        disabled={!activity || goLive.isPending || geoState === "idle" || geoState === "loading"}
         onClick={() => goLive.mutate()}
       >
         {goLive.isPending ? (
@@ -301,7 +302,11 @@ export function GoLiveForm({
         ) : (
           <Check className="size-4" aria-hidden />
         )}
-        {meetup ? "Опубликовать приглашение" : "Опубликовать на карте"}
+        {meetup
+          ? "Опубликовать приглашение"
+          : coords
+            ? "Опубликовать на карте"
+            : "Выйти в эфир без карты"}
       </Button>
     </div>
   );
