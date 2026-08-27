@@ -4,19 +4,27 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
+/**
+ * Button hierarchy (light-first):
+ *   primary   → `live` / `default`: pink→violet→blue gradient, one per screen
+ *   secondary → `outline` / `glass`: white surface, hairline border
+ *   tertiary  → `ghost` / `link`: text-only actions
+ *   destructive → `destructive`, always visually quieter than primary
+ */
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl text-sm font-semibold cursor-pointer transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.97] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl text-sm font-semibold cursor-pointer transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.97] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:brightness-110 glow-live",
-        live: "bg-gradient-live text-live-foreground hover:brightness-110 glow-live",
-        social: "bg-social text-social-foreground hover:brightness-110 glow-social",
-        glass: "glass text-foreground hover:brightness-125",
-        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        outline: "border border-input bg-transparent hover:bg-accent hover:text-accent-foreground",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
+        default: "bg-gradient-live text-live-foreground glow-live hover:brightness-105",
+        live: "bg-gradient-live text-live-foreground glow-live hover:brightness-105",
+        social: "bg-social text-social-foreground glow-social hover:brightness-105",
+        glass: "bg-surface text-foreground border border-border shadow-sm hover:bg-muted",
+        destructive:
+          "bg-destructive/10 text-destructive border border-destructive/25 hover:bg-destructive/15",
+        outline: "border border-input bg-surface hover:bg-muted",
+        secondary: "bg-secondary text-secondary-foreground border border-border hover:bg-muted",
+        ghost: "text-muted-foreground hover:bg-muted hover:text-foreground",
         link: "text-live underline-offset-4 hover:underline",
       },
       size: {
