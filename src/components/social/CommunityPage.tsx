@@ -305,6 +305,9 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
           <p className="text-sm text-muted-foreground">
             {community.description ?? "Сообщество Live Social — люди, места и события рядом."}
           </p>
+          {/* Membership settings and the destructive "leave" live at the bottom:
+              secondary to the group's actual life above. */}
+          {role ? <CommunityNotificationsSheet communityId={community.id} /> : null}
           <CommunityActions communityId={community.id} />
         </GlassCard>
       </Section>
