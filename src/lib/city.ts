@@ -8,6 +8,7 @@
 import { useCallback, useSyncExternalStore } from "react";
 
 import { reverseGeocodeCity, type CitySuggestion } from "@/lib/geocode";
+import { requestPosition } from "@/lib/location-consent";
 
 export type ActiveCity = {
   name: string;
@@ -78,7 +79,11 @@ export function cityFromSuggestion(
   };
 }
 
-/** Ask the device for a position, then resolve it to a city name. */
+/**
+ * Ask the device for a position, then resolve it to a city name.
+ * Only ever called from an explicit user action ("use my location"), and the
+ * request itself goes through the consent gate.
+ */
 export async function detectCity(): Promise<ActiveCity | null> {
   if (typeof navigator === "undefined" || !navigator.geolocation) {
     emit({ ...snapshot, status: "unavailable" });
@@ -86,13 +91,10 @@ export async function detectCity(): Promise<ActiveCity | null> {
   }
   emit({ ...snapshot, status: "detecting" });
 
-  const position = await new Promise<GeolocationPosition | null>((resolve) => {
-    navigator.geolocation.getCurrentPosition(
-      (result) => resolve(result),
-      () => resolve(null),
-      { enableHighAccuracy: false, timeout: 10_000, maximumAge: 600_000 },
-    );
-  });
+  const position = await requestPosition(
+    "Live Social определит ваш город, чтобы показать активность рядом.",
+    { geo: { enableHighAccuracy: false, timeout: 10_000, maximumAge: 600_000 } },
+  );
 
   if (!position) {
     emit({ ...snapshot, status: snapshot.city ? "ready" : "denied" });

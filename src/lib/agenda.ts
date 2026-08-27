@@ -11,6 +11,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
 import { resolveAvatars } from "@/lib/avatar";
+import { requestPosition } from "@/lib/location-consent";
 
 export type AgendaPerson = { id: string; display_name: string | null; avatar: string | null };
 
@@ -261,21 +262,32 @@ export function useRealtimeAgenda(userId: string | null | undefined) {
   }, [queryClient, userId]);
 }
 
-/** One-shot device position — used only to show distance to a venue. */
+/**
+ * One-shot device position — used only to show distance to a venue.
+ * Silent by design: it never opens a permission prompt, so nothing asks for
+ * location just because a page rendered. It resolves only for users who already
+ * allowed location through an explicit action.
+ */
 export function useDeviceLocation() {
   const [position, setPosition] = useState<{ lat: number; lng: number } | null>(null);
 
   useEffect(() => {
-    if (typeof navigator === "undefined" || !navigator.geolocation) return;
-    navigator.geolocation.getCurrentPosition(
-      (result) => setPosition({ lat: result.coords.latitude, lng: result.coords.longitude }),
-      () => setPosition(null),
-      { enableHighAccuracy: false, timeout: 8000, maximumAge: 300_000 },
-    );
+    let active = true;
+    void requestPosition("", {
+      silent: true,
+      geo: { enableHighAccuracy: false, timeout: 8000, maximumAge: 300_000 },
+    }).then((result) => {
+      if (!active || !result) return;
+      setPosition({ lat: result.coords.latitude, lng: result.coords.longitude });
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   return position;
 }
+
 
 /** Public profile of another member — organiser or participant. */
 export function usePersonProfile(personId: string | null | undefined) {

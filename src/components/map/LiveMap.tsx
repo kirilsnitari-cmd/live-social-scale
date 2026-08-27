@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { ClientOnly } from "@tanstack/react-router";
+import { ClientOnly, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronDown, Locate, Loader2, Search, X } from "lucide-react";
 
@@ -25,6 +25,9 @@ import { useI18n } from "@/i18n";
 import { useCity } from "@/lib/city";
 import { eventEndsAtMs, eventPhase, useNowTick } from "@/lib/agenda";
 import { isWithinCityView, makeDemoMarkers, type MapMarker } from "@/lib/geo";
+import { requestPosition } from "@/lib/location-consent";
+import { policy } from "@/lib/policy";
+import { useRealtimeMap } from "@/lib/realtime";
 
 import { cn } from "@/lib/utils";
 
@@ -40,12 +43,37 @@ const layers: { id: LayerId; labelKey: string; accent: "live" | "social" }[] = [
   { id: "events", labelKey: "map.layerEvents", accent: "live" },
 ];
 
+/** Community mode reuses the same map — only the relevant layers are offered. */
+const communityLayers: LayerId[] = ["all", "people", "events"];
+
+type CommunityRef = { id: string; name: string | null; slug: string | null } | null;
+
+/** Supabase can return an embedded row as an object or a single-item array. */
+function embedded(value: unknown): CommunityRef {
+  const row = Array.isArray(value) ? value[0] : value;
+  if (!row || typeof row !== "object") return null;
+  const r = row as { id?: string; name?: string | null; slug?: string | null };
+  return r.id ? { id: r.id, name: r.name ?? null, slug: r.slug ?? null } : null;
+}
+
 /**
  * The heart of the product: a real Mapbox canvas centred on the user's active
  * city (detected or manually chosen — never hardcoded) with the Live Social
  * glass UI floating on top.
+ *
+ * There is exactly one map implementation. Passing `communityId` switches it
+ * into Community mode: the same component, filtered to one community.
  */
-export function LiveMap({ focusId }: { focusId?: string | null }) {
+export function LiveMap({
+  focusId,
+  communityId = null,
+  communityName = null,
+}: {
+  focusId?: string | null;
+  /** Community mode: only activity belonging to this community is shown. */
+  communityId?: string | null;
+  communityName?: string | null;
+}) {
   const [layer, setLayer] = useState<LayerId>("all");
   const [liveOnly, setLiveOnly] = useState(false);
   // Sub-filter of the Events layer: all / live now / starting soon / upcoming.
@@ -55,18 +83,28 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
   const [selected, setSelected] = useState<MapMarker | null>(null);
   const [cityPickerOpen, setCityPickerOpen] = useState(false);
   const { t } = useI18n();
-  const { city, status, center, zoom, detect } = useCity();
+  const { city, status, center, zoom } = useCity();
   const [origin, setOrigin] = useState<{ lat: number; lng: number } | null>(null);
   const apiRef = useRef<MapApi | null>(null);
   const { user } = useAuth();
   const demoSession = useDemoSession(user?.id);
-  const demoMode = SIMULATOR_AVAILABLE && Boolean(demoSession.data?.enabled);
+  const demoMode = SIMULATOR_AVAILABLE && Boolean(demoSession.data?.enabled) && !communityId;
   // Time-based event phases (upcoming → soon → live → past) update on their own.
   const nowTick = useNowTick();
+  // Live/event state changes arrive without a manual refresh.
+  useRealtimeMap();
 
   const data = useQuery({
     // The city is part of the key: switching cities never reuses another city's markers.
-    queryKey: ["map", "markers", user?.id ?? null, city?.name ?? null, center.lat, center.lng],
+    queryKey: [
+      "map",
+      "markers",
+      user?.id ?? null,
+      city?.name ?? null,
+      center.lat,
+      center.lng,
+      communityId,
+    ],
     refetchInterval: 60_000,
     // Live surface: refresh on return only when the cached city is stale.
     staleTime: 30_000,
@@ -74,39 +112,54 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
 
     queryFn: async () => {
       const nowIso = new Date().toISOString();
-      const [statuses, communities, places, events, ownPlaces] = await Promise.all([
-        supabase
-          .from("live_statuses")
-          .select("id, user_id, intention, category, expires_at, approx_lat, approx_lng, is_demo")
-          .eq("is_active", true)
-          .gt("expires_at", nowIso)
-          .order("created_at", { ascending: false })
-          .limit(40),
-        supabase
-          .from("communities")
-          .select("id, name, category, city, member_count, lat, lng")
-          .eq("visibility", "public")
-          .limit(12),
-        supabase
-          .from("places")
-          .select("id, name, category, city, lat, lng, status")
-          .eq("status", "approved")
-          .limit(12),
+      let liveQuery = supabase
+        .from("live_statuses")
+        .select(
+          "id, user_id, intention, category, expires_at, approx_lat, approx_lng, is_demo, community_id, community:communities(id, name, slug)",
+        )
+        .eq("is_active", true)
+        .gt("expires_at", nowIso)
+        .order("created_at", { ascending: false })
+        .limit(policy.map.liveLimit);
+
+      let eventQuery = supabase
+        .from("events")
         // Active events only: published, not finished yet (ends_at in the future).
-        supabase
-          .from("events")
-          .select("id, name, place, city, starts_at, ends_at, capacity, lat, lng")
-          .gt("ends_at", nowIso)
-          .order("starts_at", { ascending: true })
-          .limit(24),
-        // Own places (including pending ones) are visible only to their owner.
-        user?.id
-          ? supabase
+        .select(
+          "id, name, place, city, starts_at, ends_at, capacity, lat, lng, host_id, community_id, community:communities(id, name, slug)",
+        )
+        .gt("ends_at", nowIso)
+        .order("starts_at", { ascending: true })
+        .limit(policy.map.eventLimit);
+
+      let communityQuery = supabase
+        .from("communities")
+        .select("id, name, slug, category, city, member_count, lat, lng")
+        .eq("visibility", "public")
+        .limit(policy.map.communityLimit);
+
+      if (communityId) {
+        liveQuery = liveQuery.eq("community_id", communityId);
+        eventQuery = eventQuery.eq("community_id", communityId);
+        communityQuery = supabase
+          .from("communities")
+          .select("id, name, slug, category, city, member_count, lat, lng")
+          .eq("id", communityId);
+      }
+
+      const [statuses, communities, places, events] = await Promise.all([
+        liveQuery,
+        communityQuery,
+        // Consumer map: approved venues only. Pending/rejected places are
+        // managed by their owner elsewhere and never appear here.
+        communityId
+          ? Promise.resolve({ data: [] as never[] })
+          : supabase
               .from("places")
-              .select("id, name, category, city, lat, lng, status, owner_id")
-              .eq("owner_id", user.id)
-              .limit(20)
-          : Promise.resolve({ data: [] as never[] }),
+              .select("id, name, category, city, lat, lng, status")
+              .eq("status", "approved")
+              .limit(policy.map.placeLimit),
+        eventQuery,
       ]);
 
       const authorIds = [...new Set((statuses.data ?? []).map((r) => r.user_id))];
@@ -119,28 +172,10 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
 
       const avatars = await resolveAvatars((profiles.data ?? []).map((p) => p.avatar_url));
 
-      type PlaceRow = {
-        id: string;
-        name: string;
-        category: string | null;
-        city: string | null;
-        lat: number | null;
-        lng: number | null;
-        status: string;
-        owner_id?: string | null;
-        pending: boolean;
-      };
-      const byId = new Map<string, PlaceRow>();
-      for (const row of places.data ?? []) byId.set(row.id, { ...row, pending: false });
-      for (const row of ownPlaces.data ?? [])
-        byId.set(row.id, { ...row, pending: row.status !== "approved" });
-
-      const mergedPlaces = [...byId.values()];
-
       return {
         statuses: statuses.data ?? [],
         communities: communities.data ?? [],
-        places: mergedPlaces,
+        places: places.data ?? [],
         events: events.data ?? [],
         profiles: profiles.data ?? [],
         avatars,
@@ -162,6 +197,7 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
       .map((row) => {
         const profile = profileById.get(row.user_id);
         const [activity, intention] = String(row.intention ?? "").split(" · ");
+        const community = embedded(row.community);
         return {
           id: row.id,
           kind: "person" as const,
@@ -176,6 +212,10 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
           bio: profile?.bio ?? null,
           userId: row.user_id,
           isDemo: Boolean(row.is_demo),
+          // A member Live Intent is scoped to a community, never hosted by it.
+          communityId: row.community_id ?? null,
+          communityName: community?.name ?? null,
+          communitySlug: community?.slug ?? null,
           // Only the fuzzed position ever reaches the client.
           lat: row.approx_lat as number,
           lng: row.approx_lng as number,
@@ -189,6 +229,7 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
       activity: row.category ?? "Сообщество",
       intention: `${row.member_count ?? 0} участников · ${row.city ?? "рядом"}`,
       accent: "social" as const,
+      slug: row.slug ?? null,
       lat: row.lat as number,
       lng: row.lng as number,
     }));
@@ -198,9 +239,8 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
       kind: "place" as const,
       title: row.name,
       activity: row.category ?? "Место",
-      intention: row.pending ? "На модерации · видно только вам" : (row.city ?? "Рядом"),
+      intention: row.city ?? "Рядом",
       accent: "social" as const,
-      pending: row.pending,
       isMine: row.id === focusId,
       lat: row.lat as number,
       lng: row.lng as number,
@@ -212,6 +252,7 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
       .filter((row) => eventPhase(row) !== "finished")
       .map((row) => {
         const phase = eventPhase(row);
+        const community = embedded(row.community);
         return {
           id: row.id,
           kind: "event" as const,
@@ -228,6 +269,11 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
           expiresAt: new Date(eventEndsAtMs(row)).toISOString(),
           emphasis:
             phase === "live" ? ("live" as const) : phase === "soon" ? ("soon" as const) : undefined,
+          hostId: row.host_id ?? null,
+          // Official community event: attribution travels with the marker.
+          communityId: row.community_id ?? null,
+          communityName: community?.name ?? null,
+          communitySlug: community?.slug ?? null,
           lat: row.lat as number,
           lng: row.lng as number,
         };
@@ -237,11 +283,13 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
     const demo = demoMode ? makeDemoMarkers(center) : [];
     const real = [...live, ...comms, ...spots, ...happenings];
     // Geographic scoping: only entities that really sit in the current city view.
-    const scoped = city ? real.filter((m) => isWithinCityView(m, center)) : [];
+    // Community mode is scoped by community_id, so it is not limited by the city.
+    const scoped = communityId ? real : city ? real.filter((m) => isWithinCityView(m, center)) : [];
     return [...demo, ...scoped];
     // `nowTick` is a dependency on purpose: it re-derives event phases on time.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data.data, focusId, center, city, demoMode, nowTick]);
+  }, [data.data, focusId, center, city, communityId, demoMode, nowTick]);
+
 
   // Typing must not block the main thread: filtering (and therefore the marker
   // layer update) runs on a deferred copy of the query.
@@ -284,18 +332,22 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
     [deferredQuery, visible],
   );
 
-  // First launch: ask for geolocation once, then centre on the detected city.
-  // A manual pick is persisted, so this never runs again for returning users.
-  const askedRef = useRef(false);
-  useEffect(() => {
-    if (askedRef.current || city || status !== "unknown") return;
-    askedRef.current = true;
-    void detect();
-  }, [city, status, detect]);
-
+  // No automatic geolocation: the app is fully browsable without permission.
+  // The city comes from a manual pick or from an explicit "use my location".
   const handleReady = useCallback((api: MapApi) => {
     apiRef.current = api;
   }, []);
+
+  const recenter = useCallback(async () => {
+    const position = await requestPosition(
+      "Live Social показывает активность рядом с вами на карте.",
+    );
+    if (!position) return;
+    const { latitude, longitude } = position.coords;
+    setOrigin({ lat: latitude, lng: longitude });
+    apiRef.current?.flyTo(latitude, longitude, 14.5);
+  }, []);
+
 
   const focusMarker = useCallback((marker: MapMarker) => {
     apiRef.current?.flyTo(marker.lat, marker.lng, 15.5);
@@ -424,6 +476,25 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
           </div>
         ) : null}
 
+        {communityId ? (
+          <div className="glass pointer-events-auto flex items-center gap-3 rounded-2xl px-3 py-2">
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-semibold">
+                {communityName || "Сообщество"}
+              </span>
+              <span className="block text-[0.65rem] text-muted-foreground">
+                Активность сообщества
+              </span>
+            </span>
+            <Link
+              to="/"
+              className="text-social shrink-0 text-[0.7rem] font-semibold whitespace-nowrap"
+            >
+              Весь город
+            </Link>
+          </div>
+        ) : null}
+
         {demoMode ? (
           <div className="glass pointer-events-auto flex items-center gap-2 rounded-2xl border-amber-400/40 px-3 py-1.5 text-[0.65rem] font-semibold tracking-wide text-amber-300 uppercase">
             <span className="size-1.5 animate-pulse rounded-full bg-amber-300" aria-hidden />
@@ -450,23 +521,25 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
             />
             live
           </button>
-          {layers.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setLayer(item.id)}
-              className={cn(
-                "glass shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-200",
-                layer === item.id
-                  ? item.accent === "live"
-                    ? "text-live border-live/40"
-                    : "text-social border-social/40"
-                  : "text-muted-foreground",
-              )}
-            >
-              {t(item.labelKey)}
-            </button>
-          ))}
+          {layers
+            .filter((item) => !communityId || communityLayers.includes(item.id))
+            .map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setLayer(item.id)}
+                className={cn(
+                  "glass shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-200",
+                  layer === item.id
+                    ? item.accent === "live"
+                      ? "text-live border-live/40"
+                      : "text-social border-social/40"
+                    : "text-muted-foreground",
+                )}
+              >
+                {t(item.labelKey)}
+              </button>
+            ))}
         </div>
 
         {layer === "events" ? (
@@ -511,7 +584,7 @@ export function LiveMap({ focusId }: { focusId?: string | null }) {
       <button
         type="button"
         aria-label={t("map.recenter")}
-        onClick={() => apiRef.current?.locate()}
+        onClick={() => void recenter()}
         className="glass absolute right-3 bottom-40 grid size-11 place-items-center rounded-2xl transition-transform duration-200 active:scale-95"
       >
         <Locate className="size-4 text-social" aria-hidden />

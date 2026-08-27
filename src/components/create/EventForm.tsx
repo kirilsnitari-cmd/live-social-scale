@@ -15,6 +15,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { geocodeAddress } from "@/lib/geocode";
 import { supabase } from "@/integrations/supabase/client";
 import { useCity } from "@/lib/city";
+import { requestPosition } from "@/lib/location-consent";
 
 /**
  * `datetime-local` gives "YYYY-MM-DDTHH:mm" without a zone. We parse the parts
@@ -135,25 +136,20 @@ export function EventForm({
     onError: (error: Error) => toast.error(error.message),
   });
 
-  const useCurrentLocation = () => {
-    if (!navigator.geolocation) {
-      toast.error("Геолокация недоступна в этом браузере");
+  const useCurrentLocation = async () => {
+    setLocating(true);
+    const position = await requestPosition(
+      "Чтобы поставить событие на карту, нужно ваше текущее местоположение.",
+    );
+    setLocating(false);
+    if (!position) {
+      toast.error("Не удалось получить местоположение");
       return;
     }
-    setLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-        setCoordsLabel("Текущее местоположение");
-        setLocating(false);
-      },
-      () => {
-        toast.error("Не удалось получить местоположение");
-        setLocating(false);
-      },
-      { enableHighAccuracy: true, timeout: 10_000 },
-    );
+    setCoords({ lat: position.coords.latitude, lng: position.coords.longitude });
+    setCoordsLabel("Текущее местоположение");
   };
+
 
   const valid =
     name.trim().length > 1 &&
@@ -365,7 +361,7 @@ export function EventForm({
                 variant="glass"
                 size="sm"
                 disabled={locating}
-                onClick={useCurrentLocation}
+                onClick={() => void useCurrentLocation()}
               >
                 <LocateFixed className="size-4" aria-hidden /> Я здесь
               </Button>
