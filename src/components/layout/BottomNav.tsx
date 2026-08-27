@@ -20,7 +20,9 @@ export function BottomNav() {
     mode: createMode,
     requestId,
     openMenu,
+    presetCommunityId,
   } = useCreateLauncher();
+
   const left = primaryNav.slice(0, 2);
   const right = primaryNav.slice(2);
 
@@ -96,7 +98,9 @@ export function BottomNav() {
         onOpenChange={setCreateOpen}
         initialMode={createMode}
         requestId={requestId}
+        presetCommunityId={presetCommunityId}
       />
+
     </>
   );
 }

@@ -50,7 +50,15 @@ function CoverPreview({ name }: { name: string }) {
 }
 
 /** Guided creation of a real-world event that lands on the live map. */
-export function EventForm({ onDone }: { onDone: () => void }) {
+export function EventForm({
+  onDone,
+  presetCommunityId = null,
+}: {
+  onDone: () => void;
+  /** When opened from a community page, the event belongs to that community. */
+  presetCommunityId?: string | null;
+}) {
+
   const { user } = useAuth();
   const { city: activeCity, center } = useCity();
   const navigate = useNavigate();
@@ -174,7 +182,9 @@ export function EventForm({ onDone }: { onDone: () => void }) {
         city: activeCity?.name || null,
         lat: coords.lat,
         lng: coords.lng,
+        community_id: presetCommunityId,
       };
+
 
       // Re-opening the wizard from the success screen edits the same event.
       if (publishedId) {

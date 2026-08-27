@@ -7,8 +7,17 @@ import { InstallBanner } from "@/components/settings/InstallApp";
 
 
 export const Route = createFileRoute("/")({
-  validateSearch: (search: Record<string, unknown>): { live?: string } =>
-    typeof search.live === "string" ? { live: search.live } : {},
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { live?: string; community?: string; cname?: string } => {
+    const str = (value: unknown) => (typeof value === "string" && value ? value : undefined);
+    const out: { live?: string; community?: string; cname?: string } = {};
+    if (str(search.live)) out.live = search.live as string;
+    if (str(search.community)) out.community = search.community as string;
+    if (str(search.cname)) out.cname = search.cname as string;
+    return out;
+  },
+
 
   head: () => ({
     meta: [

@@ -108,11 +108,14 @@ export function CreateSheet({
   onOpenChange,
   initialMode = "menu",
   requestId = 0,
+  presetCommunityId = null,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   initialMode?: CreateMode;
   requestId?: number;
+  /** Community context a flow was opened with (e.g. "+" from a community page). */
+  presetCommunityId?: string | null;
 }) {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -122,6 +125,7 @@ export function CreateSheet({
   useEffect(() => {
     if (open) setMode(initialMode);
   }, [open, initialMode, requestId]);
+
 
   useEffect(() => {
     if (open && !user) {
@@ -202,9 +206,16 @@ export function CreateSheet({
               ← Все действия
             </button>
             <Suspense fallback={<FormFallback />}>
-              {mode === "live" ? <GoLiveForm onDone={close} /> : null}
-              {mode === "meetup" ? <GoLiveForm onDone={close} variant="meetup" /> : null}
-              {mode === "event" ? <EventForm onDone={close} /> : null}
+              {mode === "live" ? (
+                <GoLiveForm onDone={close} presetCommunityId={presetCommunityId} />
+              ) : null}
+              {mode === "meetup" ? (
+                <GoLiveForm onDone={close} variant="meetup" presetCommunityId={presetCommunityId} />
+              ) : null}
+              {mode === "event" ? (
+                <EventForm onDone={close} presetCommunityId={presetCommunityId} />
+              ) : null}
+
               {mode === "community" ? <CommunityForm onDone={close} /> : null}
               {mode === "business" ? <BusinessForm onDone={close} /> : null}
             </Suspense>

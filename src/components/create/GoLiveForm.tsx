@@ -30,10 +30,14 @@ import { cn } from "@/lib/utils";
 export function GoLiveForm({
   onDone,
   variant = "live",
+  presetCommunityId = null,
 }: {
   onDone: () => void;
   variant?: "live" | "meetup";
+  /** When opened from a community page, the status is attached to it. */
+  presetCommunityId?: string | null;
 }) {
+
   const meetup = variant === "meetup";
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -83,7 +87,9 @@ export function GoLiveForm({
           lat: coords?.lat ?? null,
           lng: coords?.lng ?? null,
           radius_m: radius.meters,
+          community_id: presetCommunityId,
         })
+
         .select("id")
         .single();
       if (error) throw error;
