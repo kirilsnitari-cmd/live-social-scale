@@ -211,26 +211,65 @@ export function GoLiveForm({
         </Field>
 
         <Field label="Местоположение">
-          <Button
-            type="button"
-            variant="glass"
-            className="w-full"
-            disabled={geoState === "loading"}
-            onClick={() => void useMyLocation()}
-          >
-            <MapPin className="text-social size-4" aria-hidden />
-            {geoState === "ready" ? "Местоположение получено" : "Я здесь"}
-          </Button>
-          <p className="mt-2 flex items-start gap-2 text-[0.68rem] text-muted-foreground">
-            <MapPin className="text-social mt-0.5 size-3.5 shrink-0" aria-hidden />
-            {geoState === "ready"
-              ? "Показываем только приблизительную зону — точные координаты скрыты."
-              : geoState === "loading"
-                ? "Определяем местоположение…"
-                : geoState === "denied"
-                  ? "Без доступа к геолокации статус появится без точки на карте."
-                  : "Нажмите «Я здесь», чтобы появиться на карте рядом с людьми."}
+          <p className="mb-2 text-[0.72rem] text-muted-foreground">
+            Чтобы люди рядом увидели вас на карте, Live Social нужен доступ к местоположению.
           </p>
+
+          {geoState === "ready" ? (
+            <p className="text-social flex items-start gap-2 text-[0.7rem]">
+              <MapPin className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+              Местоположение получено — на карте видна только приблизительная зона, точные
+              координаты скрыты.
+            </p>
+          ) : geoState === "blocked" ? (
+            <div className="space-y-2">
+              <p className="flex items-start gap-2 text-[0.7rem] text-muted-foreground">
+                <MapPin className="text-live mt-0.5 size-3.5 shrink-0" aria-hidden />
+                Местоположение заблокировано в браузере. Разрешите его в настройках Safari/Chrome и
+                попробуйте снова.
+              </p>
+              <div className="grid gap-2">
+                <Button type="button" variant="glass" onClick={() => void retryLocation()}>
+                  <MapPin className="text-social size-4" aria-hidden />
+                  Попробовать снова
+                </Button>
+                <Button type="button" variant="ghost" onClick={() => setGeoState("skipped")}>
+                  Продолжить без карты
+                </Button>
+              </div>
+            </div>
+          ) : geoState === "skipped" ? (
+            <div className="space-y-2">
+              <p className="text-live flex items-start gap-2 text-[0.7rem] font-medium">
+                <MapPin className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+                Вы будете Live, но не появитесь на карте.
+              </p>
+              <Button
+                type="button"
+                variant="glass"
+                className="w-full"
+                onClick={() => void useMyLocation()}
+              >
+                <MapPin className="text-social size-4" aria-hidden />
+                Разрешить местоположение
+              </Button>
+            </div>
+          ) : (
+            <div className="grid gap-2">
+              <Button
+                type="button"
+                variant="glass"
+                disabled={geoState === "loading"}
+                onClick={() => void useMyLocation()}
+              >
+                <MapPin className="text-social size-4" aria-hidden />
+                {geoState === "loading" ? "Определяем местоположение…" : "Разрешить местоположение"}
+              </Button>
+              <Button type="button" variant="ghost" onClick={() => setGeoState("skipped")}>
+                Продолжить без карты
+              </Button>
+            </div>
+          )}
         </Field>
 
       </FormCard>
