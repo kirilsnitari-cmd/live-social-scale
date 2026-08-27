@@ -15,6 +15,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { geocodeAddress } from "@/lib/geocode";
 import { supabase } from "@/integrations/supabase/client";
 import { useCity } from "@/lib/city";
+import { useManagedCommunities } from "@/lib/community-live";
 import { requestPosition } from "@/lib/location-consent";
 
 /**
@@ -76,8 +77,15 @@ export function EventForm({
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [coordsLabel, setCoordsLabel] = useState<string | null>(null);
   const [locating, setLocating] = useState(false);
+  // Community attribution. Only communities the user may publish into are
+  // offered — the database trigger enforces the same rule server-side.
+  const [communityId, setCommunityId] = useState<string | null>(presetCommunityId);
   const [publishedId, setPublishedId] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
+
+  const managed = useManagedCommunities(user?.id);
+  const managedList = managed.data ?? [];
+  const selectedCommunity = managedList.find((c) => c.id === communityId) ?? null;
 
   // Approved venues the user already owns are the fastest way to pick a point.
   const venues = useQuery({
@@ -178,7 +186,7 @@ export function EventForm({
         city: activeCity?.name || null,
         lat: coords.lat,
         lng: coords.lng,
-        community_id: presetCommunityId,
+        community_id: communityId,
       };
 
 
@@ -240,6 +248,7 @@ export function EventForm({
           setVisibility("public");
           setCoords(null);
           setCoordsLabel(null);
+          setCommunityId(presetCommunityId);
         }}
       />
     );
@@ -389,6 +398,45 @@ export function EventForm({
       ),
     },
     {
+      id: "context",
+      label: "От кого событие",
+      hint: "Событие сообщества видно в его расписании и подписано его именем",
+      valid: true,
+      content: (
+        <FormCard>
+          <Field
+            label="Организатор"
+            hint={
+              selectedCommunity
+                ? `Событие появится в расписании «${selectedCommunity.name}»`
+                : "Личное событие: вы организатор, событие видно в городе"
+            }
+          >
+            <div className="flex flex-wrap gap-2">
+              <Chip active={!communityId} accent="social" onClick={() => setCommunityId(null)}>
+                Я сам
+              </Chip>
+              {managedList.map((community) => (
+                <Chip
+                  key={community.id}
+                  accent="social"
+                  active={communityId === community.id}
+                  onClick={() => setCommunityId(community.id)}
+                >
+                  {community.name}
+                </Chip>
+              ))}
+            </div>
+            {!managedList.length ? (
+              <p className="mt-2 text-[0.7rem] text-muted-foreground">
+                Пока нет сообществ, где вы можете публиковать события.
+              </p>
+            ) : null}
+          </Field>
+        </FormCard>
+      ),
+    },
+    {
       id: "access",
       label: "Доступ и места",
       hint: "Открытое событие видно всем на карте и в поиске",
@@ -460,6 +508,9 @@ export function EventForm({
                 : "Нет координат"}
             </StatusBadge>
             {capacity ? <StatusBadge>до {capacity} чел.</StatusBadge> : null}
+            {selectedCommunity ? (
+              <StatusBadge tone="social">{selectedCommunity.name}</StatusBadge>
+            ) : null}
           </div>
         </FormCard>
       ),
