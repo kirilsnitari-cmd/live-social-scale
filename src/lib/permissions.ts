@@ -35,20 +35,27 @@ export function communityRoleFor(input: {
   return toCommunityRole(membershipRole);
 }
 
-const managers: CommunityRole[] = ["owner", "host", "moderator"];
+/**
+ * Only `owner` is enforced end-to-end today (RLS policies + RPC checks +
+ * `private.can_manage_community`). Host/moderator exist in the vocabulary but
+ * the database does not yet grant them anything, so the helpers below stay
+ * owner-only: never expose a capability the backend would refuse. Pass 2 adds
+ * the real roles to RLS/RPC and only these predicates change.
+ */
+const managers: CommunityRole[] = ["owner"];
 
 export const can = {
   /** Edit community identity, cover, visibility. */
   editCommunity: (role: CommunityRole | null) => role === "owner",
   /** Transfer ownership / delete the community. */
   transferOwnership: (role: CommunityRole | null) => role === "owner",
-  /** Publish an official community event. */
-  createCommunityEvent: (role: CommunityRole | null) => role === "owner" || role === "host",
-  /** Accept or reject join requests. */
+  /** Publish an official community event (DB trigger: owner only). */
+  createCommunityEvent: (role: CommunityRole | null) => role === "owner",
+  /** Accept or reject join requests (RPC: owner only). */
   reviewJoinRequests: (role: CommunityRole | null) => Boolean(role && managers.includes(role)),
-  /** Remove members, moderate content. */
+  /** Remove members, moderate content (RPC: owner only). */
   moderateMembers: (role: CommunityRole | null) => Boolean(role && managers.includes(role)),
-  /** Publish a member Live Intent scoped to this community. */
+  /** Publish a member Live Intent scoped to this community (approved members). */
   goLiveInCommunity: (role: CommunityRole | null) => Boolean(role),
 } as const;
 
