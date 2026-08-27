@@ -1,7 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, CalendarCheck, Clock, MapPin, MessageCircle, Navigation } from "lucide-react";
 
+import { AddToCalendar } from "@/components/social/AddToCalendar";
 import { InteractionActions } from "@/components/social/InteractionActions";
+import { meetingCalendarUrl } from "@/lib/calendar";
 import { DemoBadge } from "@/components/dev/DemoBadge";
 import { Button } from "@/components/ui/button";
 import { GlassCard, Section } from "@/components/ui/section";
