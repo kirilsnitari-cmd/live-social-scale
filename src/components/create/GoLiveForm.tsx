@@ -60,18 +60,25 @@ export function GoLiveForm({
   const duration = liveDurations.find((d) => d.id === durationId)!;
   const radius = liveRadii.find((r) => r.id === radiusId)!;
 
-  // Location is never requested on mount: the user taps "Я здесь" when ready.
+  // Location is never requested on mount: the native permission dialog is only
+  // reached when the user explicitly taps "Разрешить местоположение".
   const useMyLocation = async () => {
     setGeoState("loading");
     const position = await requestPosition(
-      "Чтобы показать вас на карте рядом с людьми, нужен доступ к местоположению.",
+      "Чтобы люди рядом увидели вас на карте, Live Social нужен доступ к местоположению.",
     );
     if (!position) {
-      setGeoState("denied");
+      setGeoState("blocked");
       return;
     }
     setCoords({ lat: position.coords.latitude, lng: position.coords.longitude });
     setGeoState("ready");
+  };
+
+  /** A remembered denial is cleared so the browser can be asked one more time. */
+  const retryLocation = async () => {
+    clearLocationDenial();
+    await useMyLocation();
   };
 
 
