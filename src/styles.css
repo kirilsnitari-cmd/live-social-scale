@@ -155,22 +155,36 @@
     overscroll-behavior-y: none;
   }
 
-  h1,
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+
   h2,
   h3,
   h4 {
     font-family: var(--font-display);
+    font-weight: 600;
     letter-spacing: -0.02em;
   }
 }
 
+/* "glass" is now a light card: near-solid white, hairline border, soft shadow.
+   Glassmorphism is reserved for surfaces that truly float over the map. */
 @utility glass {
-  background-image: var(--gradient-surface);
-  background-color: color-mix(in oklab, var(--surface) 55%, transparent);
-  backdrop-filter: blur(var(--blur-glass)) saturate(160%);
-  -webkit-backdrop-filter: blur(var(--blur-glass)) saturate(160%);
+  background-color: color-mix(in oklab, var(--surface) 94%, transparent);
+  backdrop-filter: blur(var(--blur-glass)) saturate(120%);
+  -webkit-backdrop-filter: blur(var(--blur-glass)) saturate(120%);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-soft);
+}
+
+/* Selected pill / segmented-control item on a light base. */
+@utility chip-selected {
+  background-image: var(--gradient-live);
+  color: var(--live-foreground);
+  border-color: transparent;
 }
 
 @utility text-gradient-live {
