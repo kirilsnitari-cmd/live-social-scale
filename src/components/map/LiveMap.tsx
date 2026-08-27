@@ -559,7 +559,7 @@ export function LiveMap({
               <p className="mt-1 text-xs text-muted-foreground">{t("map.communityQuietBody")}</p>
             </div>
           ) : (
-            <EmptyCityState cityName={cityLabel} />
+            <EmptyCityState cityName={cityLabel ?? undefined} />
           )}
         </div>
       ) : null}
