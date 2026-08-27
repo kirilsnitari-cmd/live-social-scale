@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Briefcase, CalendarPlus, ChevronRight, Coffee, Radio, Users } from "lucide-react";
+import { CalendarPlus, ChevronRight, Radio, Users } from "lucide-react";
 
 import type { CreateMode } from "@/components/create/create-store";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
