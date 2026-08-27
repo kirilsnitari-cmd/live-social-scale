@@ -25,6 +25,8 @@ import { BrandLockup } from "@/components/brand/BrandMark";
 import { CreateSheet } from "@/components/create/CreateSheet";
 import { useCreateLauncher } from "@/components/create/create-store";
 import { CommunityActions } from "@/components/social/CommunityActions";
+import { CommunityAnnouncements } from "@/components/social/CommunityAnnouncements";
+import { CommunityNotificationsSheet } from "@/components/social/CommunityNotificationsSheet";
 import { CommunityMembersSheet } from "@/components/social/CommunityMembersSheet";
 import { CommunityQRSheet } from "@/components/social/CommunityQRSheet";
 import { ShareCommunityButton } from "@/components/social/ShareCommunityButton";
@@ -128,6 +130,11 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
       <div className="mt-3">
         <CommunityActions communityId={community.id} compact />
       </div>
+
+      {/* ---------- Announcements ---------- */}
+      {/* Host broadcasts sit right under the hero: they are the group's "read
+          this first", and the same row is delivered to the Notification Center. */}
+      <CommunityAnnouncements communityId={community.id} canPublish={canPublish} />
 
       {/* ---------- Next up ---------- */}
       {nextUp ? (
@@ -298,6 +305,9 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
           <p className="text-sm text-muted-foreground">
             {community.description ?? "Сообщество Live Social — люди, места и события рядом."}
           </p>
+          {/* Membership settings and the destructive "leave" live at the bottom:
+              secondary to the group's actual life above. */}
+          {role ? <CommunityNotificationsSheet communityId={community.id} /> : null}
           <CommunityActions communityId={community.id} />
         </GlassCard>
       </Section>

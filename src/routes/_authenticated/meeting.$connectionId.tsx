@@ -1,7 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, CalendarCheck, Clock, MapPin, MessageCircle, Navigation } from "lucide-react";
 
+import { AddToCalendar } from "@/components/social/AddToCalendar";
 import { InteractionActions } from "@/components/social/InteractionActions";
+import { meetingCalendarUrl } from "@/lib/calendar";
 import { DemoBadge } from "@/components/dev/DemoBadge";
 import { Button } from "@/components/ui/button";
 import { GlassCard, Section } from "@/components/ui/section";
@@ -119,6 +121,23 @@ function MeetingPage() {
             >
               <Navigation className="size-4" aria-hidden /> Построить маршрут
             </Button>
+          ) : null}
+
+          {/* Only confirmed meetings can go to a calendar — a proposal is not a plan.
+              The exported entry carries the agreed place, never live coordinates. */}
+          {connection?.meeting_status === "accepted" && connection.meeting_at ? (
+            <AddToCalendar
+              uid={connection.id}
+              className="w-full"
+              payload={{
+                title: `${meeting.activity?.emoji ?? "📍"} ${meeting.title}${
+                  connection.peer?.display_name ? ` · ${connection.peer.display_name}` : ""
+                }`,
+                start: connection.meeting_at,
+                location: meeting.place ?? null,
+                url: meetingCalendarUrl(connection.id),
+              }}
+            />
           ) : null}
 
           {coordinationOpen && connection ? (

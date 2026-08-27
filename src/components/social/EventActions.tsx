@@ -21,7 +21,10 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { AddToCalendar } from "@/components/social/AddToCalendar";
+import { EnableRemindersCard } from "@/components/social/EnableRemindersCard";
 import { ShareEventButton } from "@/components/social/ShareEventButton";
+import { eventCalendarUrl } from "@/lib/calendar";
 import { Button } from "@/components/ui/button";
 
 import {
@@ -223,6 +226,28 @@ export function EventActions({
       )}
 
       <ShareEventButton event={data} className="w-full" />
+
+      {/* RSVP turns an event into a personal plan: only then does it make sense
+          to offer calendar export, a route, and (once) system reminders. */}
+      {going || data.isHost ? (
+        <>
+          <AddToCalendar
+            uid={data.id}
+            className="w-full"
+            payload={{
+              title: data.name,
+              start: data.starts_at,
+              end: data.ends_at,
+              location: [data.place, data.city].filter(Boolean).join(", ") || null,
+              description: data.description,
+              url: eventCalendarUrl(data.id),
+            }}
+          />
+          <EnableRemindersCard />
+        </>
+      ) : null}
+
+
 
 
 

@@ -86,6 +86,57 @@ export type Database = {
         }
         Relationships: []
       }
+      community_announcements: {
+        Row: {
+          audience: string
+          author_id: string
+          body: string | null
+          community_id: string
+          created_at: string
+          event_id: string | null
+          id: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          audience?: string
+          author_id: string
+          body?: string | null
+          community_id: string
+          created_at?: string
+          event_id?: string | null
+          id?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          audience?: string
+          author_id?: string
+          body?: string | null
+          community_id?: string
+          created_at?: string
+          event_id?: string | null
+          id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_announcements_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_announcements_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       community_members: {
         Row: {
           community_id: string
@@ -114,6 +165,53 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "community_members_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      community_notification_prefs: {
+        Row: {
+          announcements: boolean
+          community_id: string
+          created_at: string
+          event_reminders: boolean
+          id: string
+          important: boolean
+          member_live: boolean
+          new_events: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          announcements?: boolean
+          community_id: string
+          created_at?: string
+          event_reminders?: boolean
+          id?: string
+          important?: boolean
+          member_live?: boolean
+          new_events?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          announcements?: boolean
+          community_id?: string
+          created_at?: string
+          event_reminders?: boolean
+          id?: string
+          important?: boolean
+          member_live?: boolean
+          new_events?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_notification_prefs_community_id_fkey"
             columns: ["community_id"]
             isOneToOne: false
             referencedRelation: "communities"
@@ -564,6 +662,79 @@ export type Database = {
           },
         ]
       }
+      notifications: {
+        Row: {
+          actor_id: string | null
+          body: string | null
+          community_id: string | null
+          connection_id: string | null
+          created_at: string
+          dedupe_key: string | null
+          event_id: string | null
+          id: string
+          kind: Database["public"]["Enums"]["notification_kind"]
+          priority: Database["public"]["Enums"]["notification_priority"]
+          read_at: string | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          actor_id?: string | null
+          body?: string | null
+          community_id?: string | null
+          connection_id?: string | null
+          created_at?: string
+          dedupe_key?: string | null
+          event_id?: string | null
+          id?: string
+          kind: Database["public"]["Enums"]["notification_kind"]
+          priority?: Database["public"]["Enums"]["notification_priority"]
+          read_at?: string | null
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          actor_id?: string | null
+          body?: string | null
+          community_id?: string | null
+          connection_id?: string | null
+          created_at?: string
+          dedupe_key?: string | null
+          event_id?: string | null
+          id?: string
+          kind?: Database["public"]["Enums"]["notification_kind"]
+          priority?: Database["public"]["Enums"]["notification_priority"]
+          read_at?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "connections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       offers: {
         Row: {
           created_at: string
@@ -799,6 +970,7 @@ export type Database = {
       demo_set_enabled: { Args: { _enabled: boolean }; Returns: boolean }
       demo_state: { Args: { _demo: string; _owner: string }; Returns: string }
       demo_tick: { Args: never; Returns: Json }
+      dispatch_event_reminders: { Args: never; Returns: number }
       event_public_card: { Args: { _event_id: string }; Returns: Json }
       expire_connection_requests: { Args: never; Returns: undefined }
       join_community: { Args: { _community: string }; Returns: string }
@@ -979,6 +1151,19 @@ export type Database = {
         | "accepted"
         | "declined"
         | "completed"
+      notification_kind:
+        | "meeting_proposed"
+        | "meeting_accepted"
+        | "meeting_declined"
+        | "event_time_changed"
+        | "event_location_changed"
+        | "event_cancelled"
+        | "event_reminder"
+        | "community_request_approved"
+        | "community_announcement"
+        | "community_event_created"
+        | "community_member_live"
+      notification_priority: "critical" | "reminder" | "discovery"
       offer_kind: "offer" | "promo"
       place_status: "pending" | "approved" | "rejected"
       request_kind: "hi" | "join"
@@ -1121,6 +1306,20 @@ export const Constants = {
       event_status: ["active", "cancelled"],
       event_visibility: ["public", "invite"],
       meeting_status: ["none", "proposed", "accepted", "declined", "completed"],
+      notification_kind: [
+        "meeting_proposed",
+        "meeting_accepted",
+        "meeting_declined",
+        "event_time_changed",
+        "event_location_changed",
+        "event_cancelled",
+        "event_reminder",
+        "community_request_approved",
+        "community_announcement",
+        "community_event_created",
+        "community_member_live",
+      ],
+      notification_priority: ["critical", "reminder", "discovery"],
       offer_kind: ["offer", "promo"],
       place_status: ["pending", "approved", "rejected"],
       request_kind: ["hi", "join"],

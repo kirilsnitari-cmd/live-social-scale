@@ -1,0 +1,128 @@
+/**
+ * City discovery data for Overview.
+ *
+ * Overview answers "what is worth doing?", so everything here is scoped to the
+ * one active city world (aliases and suburbs normalized in `city-scope`) and
+ * ordered by time-to-action: happening now, today, this week. Live people are
+ * counted only — the map remains the only surface that shows where they are.
+ */
+import { useQuery } from "@tanstack/react-query";
+
+import { supabase } from "@/integrations/supabase/client";
+import { EVENT_FALLBACK_DURATION_MS, eventPhase, type EventPhase } from "@/lib/agenda";
+import { cityOrFilter, type CityScope } from "@/lib/city-scope";
+
+export type DiscoveryEvent = {
+  id: string;
+  name: string;
+  place: string;
+  city: string | null;
+  starts_at: string;
+  ends_at: string | null;
+  community_id: string | null;
+  going: number;
+  phase: EventPhase;
+};
+
+export const discoveryKey = (scope: CityScope | null) => [
+  "discovery",
+  "city",
+  scope?.canonical ?? null,
+];
+
+/**
+ * Public, active events in the city that have not finished yet, with a real
+ * attendance count. One query feeds every "in the city" section so the numbers
+ * can never disagree between blocks.
+ */
+export function useCityEvents(scope: CityScope | null) {
+  return useQuery({
+    queryKey: discoveryKey(scope),
+    staleTime: 30_000,
+    queryFn: async (): Promise<DiscoveryEvent[]> => {
+      const horizonStart = new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString();
+      let query = supabase
+        .from("events")
+        .select("id, name, place, city, starts_at, ends_at, community_id")
+        .eq("visibility", "public")
+        .eq("status", "active")
+        .gte("starts_at", horizonStart)
+        .order("starts_at", { ascending: true })
+        .limit(60);
+      const filter = cityOrFilter(scope);
+      if (filter) query = query.or(filter);
+      const { data, error } = await query;
+      if (error) throw error;
+
+      const rows = data ?? [];
+      if (!rows.length) return [];
+
+      // Attendance in one round trip, then folded into each event.
+      const { data: participants } = await supabase
+        .from("event_participants")
+        .select("event_id, status")
+        .in(
+          "event_id",
+          rows.map((row) => row.id),
+        )
+        .eq("status", "going");
+
+      const going = new Map<string, number>();
+      for (const row of participants ?? [])
+        going.set(row.event_id, (going.get(row.event_id) ?? 0) + 1);
+
+      const now = Date.now();
+      return rows
+        .map((row) => ({
+          ...row,
+          going: going.get(row.id) ?? 0,
+          phase: eventPhase(row),
+        }))
+        .filter((event) => {
+          const ends = event.ends_at
+            ? new Date(event.ends_at).getTime()
+            : new Date(event.starts_at).getTime() + EVENT_FALLBACK_DURATION_MS;
+          return ends > now;
+        });
+    },
+  });
+}
+
+/** How many people are live in this city world right now (count only). */
+export function useCityLiveCount(scope: CityScope | null) {
+  return useQuery({
+    queryKey: ["discovery", "live-count", scope?.canonical ?? null],
+    staleTime: 30_000,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("live_statuses")
+        .select("id, approx_lat, approx_lng")
+        .eq("is_active", true)
+        .gt("expires_at", new Date().toISOString())
+        .limit(200);
+      if (error) throw error;
+      // Only statuses with a usable approximate point can be "out there" on the map.
+      return (data ?? []).filter((row) => row.approx_lat != null && row.approx_lng != null).length;
+    },
+  });
+}
+
+/** Time buckets used by Overview: today (local day) and the rest of the week. */
+export function bucketEvents(events: DiscoveryEvent[], now = Date.now()) {
+  const endOfToday = new Date(now);
+  endOfToday.setHours(23, 59, 59, 999);
+  const endOfWeek = new Date(now + 7 * 24 * 60 * 60 * 1000);
+
+  const nowList: DiscoveryEvent[] = [];
+  const today: DiscoveryEvent[] = [];
+  const week: DiscoveryEvent[] = [];
+
+  for (const event of events) {
+    const starts = new Date(event.starts_at).getTime();
+    if (event.phase === "live" || event.phase === "soon") nowList.push(event);
+    else if (starts <= endOfToday.getTime()) today.push(event);
+    else if (starts <= endOfWeek.getTime()) week.push(event);
+  }
+
+  return { now: nowList, today, week };
+}
