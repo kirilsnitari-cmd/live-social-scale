@@ -89,7 +89,7 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
         />
       ) : null}
 
-      <h1 className="text-xl font-semibold">{community.name}</h1>
+      <h1 className="text-2xl leading-tight font-bold">{community.name}</h1>
 
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
         <span className="flex items-center gap-1.5">
@@ -111,7 +111,7 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        {community.owner_name ? (
+        {community.owner_name && role !== "owner" ? (
           <StatusBadge>{t("communityPage.owner", { name: community.owner_name })}</StatusBadge>
         ) : null}
         {role ? (
@@ -197,7 +197,10 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
           ) : (
             <p className="text-sm text-muted-foreground">{t("communityPage.noLive")}</p>
           )}
-          <Button variant="social" className="w-full" asChild>
+          {/* One primary action per section: open this community's map context.
+              Going live is the single community broadcast pathway and stays
+              secondary — the map itself no longer repeats it. */}
+          <Button variant="live" className="w-full" asChild>
             <Link to="/" search={{ community: community.id, cname: community.name }}>
               <Radio className="size-4" aria-hidden />
               {t("communityPage.viewOnMap")}
@@ -205,7 +208,7 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
           </Button>
           {canGoLive ? (
             <Button
-              variant="live"
+              variant="glass"
               className="w-full"
               onClick={() => openCreate("live", { communityId: community.id })}
             >

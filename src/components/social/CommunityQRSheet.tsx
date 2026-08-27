@@ -64,7 +64,7 @@ export function CommunityQRSheet({ community }: { community: ShareableCommunity 
               className="size-56 rounded-2xl bg-white p-2"
             />
           ) : (
-            <div className="size-56 animate-pulse rounded-2xl bg-white/10" aria-hidden />
+            <div className="size-56 animate-pulse rounded-2xl bg-muted" aria-hidden />
           )}
           <p className="text-center text-xs break-all text-muted-foreground">{url}</p>
         </div>

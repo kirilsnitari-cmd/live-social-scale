@@ -285,10 +285,8 @@ function OverviewPage() {
             type="button"
             onClick={() => setTab(item.id)}
             className={cn(
-              "rounded-xl py-2 text-xs font-semibold transition-colors",
-              tab === item.id
-                ? "bg-social/20 text-social"
-                : "text-muted-foreground hover:text-foreground",
+              "rounded-xl py-2.5 text-sm font-semibold transition-colors",
+              tab === item.id ? "chip-selected" : "text-muted-foreground hover:text-foreground",
             )}
           >
             {item.label}

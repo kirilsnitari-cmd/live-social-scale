@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { CalendarPlus, LocateFixed, MapPin } from "lucide-react";
+import { CalendarPlus, Check, LocateFixed, MapPin, User, Users } from "lucide-react";
 import { toast } from "sonner";
 
 import { Chip, Field, FormCard } from "@/components/create/primitives";
@@ -15,6 +15,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { geocodeAddress } from "@/lib/geocode";
 import { supabase } from "@/integrations/supabase/client";
 import { useCity } from "@/lib/city";
+import { cn } from "@/lib/utils";
 import { useManagedCommunities } from "@/lib/community-live";
 import { requestPosition } from "@/lib/location-consent";
 
@@ -404,28 +405,64 @@ export function EventForm({
       valid: true,
       content: (
         <FormCard>
-          <Field
-            label="Организатор"
-            hint={
-              selectedCommunity
-                ? `Событие появится в расписании «${selectedCommunity.name}»`
-                : "Личное событие: вы организатор, событие видно в городе"
-            }
-          >
-            <div className="flex flex-wrap gap-2">
-              <Chip active={!communityId} accent="social" onClick={() => setCommunityId(null)}>
-                Я сам
-              </Chip>
-              {managedList.map((community) => (
-                <Chip
-                  key={community.id}
-                  accent="social"
-                  active={communityId === community.id}
-                  onClick={() => setCommunityId(community.id)}
-                >
-                  {community.name}
-                </Chip>
-              ))}
+          {/* Attribution is a decision, not a filter chip: full-width option rows
+              make "personal vs community" impossible to miss. */}
+          <Field label="Кто публикует событие">
+            <div className="space-y-2">
+              <button
+                type="button"
+                aria-pressed={!communityId}
+                onClick={() => setCommunityId(null)}
+                className={cn(
+                  "flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition-colors duration-200",
+                  !communityId
+                    ? "border-live bg-live/6"
+                    : "border-border bg-surface hover:bg-muted",
+                )}
+              >
+                <span className="bg-muted grid size-10 shrink-0 place-items-center rounded-xl">
+                  <User className="size-5 text-muted-foreground" aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold">Личное событие</span>
+                  <span className="block text-xs text-muted-foreground">
+                    Вы организатор, событие видно в городе
+                  </span>
+                </span>
+                {!communityId ? (
+                  <Check className="text-live size-4 shrink-0" aria-hidden />
+                ) : null}
+              </button>
+
+              {managedList.map((community) => {
+                const active = communityId === community.id;
+                return (
+                  <button
+                    key={community.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setCommunityId(community.id)}
+                    className={cn(
+                      "flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition-colors duration-200",
+                      active ? "border-live bg-live/6" : "border-border bg-surface hover:bg-muted",
+                    )}
+                  >
+                    <span className="bg-muted grid size-10 shrink-0 place-items-center overflow-hidden rounded-xl">
+                      <Users className="size-5 text-muted-foreground" aria-hidden />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[0.65rem] font-semibold tracking-wide text-muted-foreground uppercase">
+                        Событие сообщества
+                      </span>
+                      <span className="block truncate text-sm font-semibold">{community.name}</span>
+                      <span className="block text-xs text-muted-foreground">
+                        Появится в расписании и будет подписано сообществом
+                      </span>
+                    </span>
+                    {active ? <Check className="text-live size-4 shrink-0" aria-hidden /> : null}
+                  </button>
+                );
+              })}
             </div>
             {!managedList.length ? (
               <p className="mt-2 text-[0.7rem] text-muted-foreground">

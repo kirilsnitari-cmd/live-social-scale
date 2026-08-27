@@ -10,7 +10,7 @@ import {
 } from "react";
 import { ClientOnly, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronDown, Locate, Loader2, Search, X } from "lucide-react";
+import { ChevronDown, Locate, Loader2, Radio, Search, X } from "lucide-react";
 
 import { BrandMark } from "@/components/brand/BrandMark";
 import { MarkerSheet } from "@/components/map/MarkerSheet";
@@ -20,7 +20,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { resolveAvatars } from "@/lib/avatar";
 import { SIMULATOR_AVAILABLE, useDemoSession } from "@/lib/demo";
 import { CityPicker } from "@/components/city/CityPicker";
-import { openCreate } from "@/components/create/create-store";
 import { EmptyCityState } from "@/components/city/EmptyCityState";
 import { useI18n } from "@/i18n";
 import { useCity } from "@/lib/city";
@@ -421,6 +420,7 @@ export function LiveMap({
                   )}
                 </p>
                 <p className="text-xs text-muted-foreground">
+                  {communityId ? "Сообщество" : "Весь город"} ·{" "}
                   {t("map.activePoints", { count: visible.length })}
                   {demoMode ? ` · ${t("map.demoCity")}` : ""}
                 </p>
@@ -448,7 +448,7 @@ export function LiveMap({
                   key={`${item.kind}-${item.id}`}
                   type="button"
                   onClick={() => focusMarker(item)}
-                  className="flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left transition-colors duration-200 hover:bg-white/5"
+                  className="flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left transition-colors duration-200 hover:bg-muted"
                 >
                   <span
                     className={cn(
@@ -471,33 +471,23 @@ export function LiveMap({
           </div>
         ) : null}
 
+        {/* Community context bar. Creation stays in the central "+" (which is
+            already preset to this community), so no create actions are repeated
+            here — only the context itself and one clear escape. */}
         {communityId ? (
-          <div className="glass pointer-events-auto flex items-center gap-3 rounded-2xl px-3 py-2">
+          <div className="pointer-events-auto flex items-center gap-2 rounded-2xl bg-gradient-live px-3 py-2 text-live-foreground shadow-sm">
+            <Radio className="size-4 shrink-0" aria-hidden />
             <span className="min-w-0 flex-1">
+              <span className="block text-[0.6rem] font-semibold tracking-wide uppercase opacity-80">
+                Активность сообщества
+              </span>
               <span className="block truncate text-sm font-semibold">
                 {communityName || "Сообщество"}
               </span>
-              <span className="block text-[0.65rem] text-muted-foreground">
-                Активность сообщества
-              </span>
             </span>
-            <button
-              type="button"
-              onClick={() => openCreate("live", { communityId })}
-              className="text-live shrink-0 text-[0.7rem] font-semibold whitespace-nowrap"
-            >
-              В эфир
-            </button>
-            <button
-              type="button"
-              onClick={() => openCreate("event", { communityId })}
-              className="text-social shrink-0 text-[0.7rem] font-semibold whitespace-nowrap"
-            >
-              Событие
-            </button>
             <Link
               to="/"
-              className="shrink-0 text-[0.7rem] font-semibold whitespace-nowrap text-muted-foreground"
+              className="shrink-0 rounded-full bg-surface/20 px-2.5 py-1 text-[0.7rem] font-semibold whitespace-nowrap"
             >
               Весь город
             </Link>
@@ -520,12 +510,8 @@ export function LiveMap({
                 type="button"
                 onClick={() => setLayer(item.id)}
                 className={cn(
-                  "glass shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-200",
-                  layer === item.id
-                    ? item.accent === "live"
-                      ? "text-live border-live/40"
-                      : "text-social border-social/40"
-                    : "text-muted-foreground",
+                  "glass shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-200",
+                  layer === item.id ? "chip-selected" : "text-muted-foreground",
                 )}
               >
                 {t(item.labelKey)}
@@ -549,12 +535,8 @@ export function LiveMap({
                 aria-pressed={eventStatus === item.id}
                 onClick={() => setEventStatus(item.id)}
                 className={cn(
-                  "glass shrink-0 rounded-full px-3 py-1 text-[0.7rem] font-medium transition-all duration-200",
-                  eventStatus === item.id
-                    ? item.id === "live"
-                      ? "text-live border-live/40"
-                      : "text-social border-social/40"
-                    : "text-muted-foreground",
+                  "glass shrink-0 rounded-full px-3 py-1 text-[0.7rem] font-semibold transition-all duration-200",
+                  eventStatus === item.id ? "chip-selected" : "text-muted-foreground",
                 )}
               >
                 {item.label}

@@ -7,8 +7,8 @@ import type { FeatureCollection, Point } from "geojson";
 import { getLocale, translate } from "@/i18n";
 import type { MapMarker } from "@/lib/geo";
 
-/** Premium dark Mapbox basemap. */
-const STYLE_URL = "mapbox://styles/mapbox/dark-v11";
+/** Light-first Mapbox basemap. */
+const STYLE_URL = "mapbox://styles/mapbox/light-v11";
 const SOURCE_ID = "ls-points";
 
 export type MapApi = {
