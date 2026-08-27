@@ -182,7 +182,9 @@ export function EventForm({
         city: activeCity?.name || null,
         lat: coords.lat,
         lng: coords.lng,
+        community_id: presetCommunityId,
       };
+
 
       // Re-opening the wizard from the success screen edits the same event.
       if (publishedId) {
