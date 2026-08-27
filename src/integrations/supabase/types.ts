@@ -958,6 +958,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      set_community_role: {
+        Args: { _community: string; _role: string; _user: string }
+        Returns: string
+      }
       transfer_community_ownership: {
         Args: { _community: string; _user: string }
         Returns: undefined

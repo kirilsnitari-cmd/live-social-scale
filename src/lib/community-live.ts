@@ -133,3 +133,121 @@ export function useMyCommunities(userId: string | null | undefined) {
     },
   });
 }
+
+export type OverviewCommunity = {
+  id: string;
+  name: string;
+  slug: string | null;
+  category: string | null;
+  city: string | null;
+  cover_url: string | null;
+  visibility: string;
+  member_count: number;
+  /** Relationship of the signed-in user with this community. */
+  relation: "owner" | "host" | "member" | "pending";
+  /** Nearest upcoming (or running) official event, for the "Next:" line. */
+  next: { id: string; name: string; starts_at: string; place: string | null } | null;
+};
+
+/**
+ * The user's own communities, split into what they manage and what they joined.
+ *
+ * A community the user owns is read straight from `communities.owner_id`, so it
+ * can never disappear from this list because of a visibility policy — RLS
+ * always lets an owner read their own row.
+ */
+export function useMyCommunitiesOverview(userId: string | null | undefined) {
+  return useQuery({
+    queryKey: ["communities", "overview", userId ?? null],
+    enabled: Boolean(userId),
+    staleTime: 30_000,
+    queryFn: async (): Promise<{ managing: OverviewCommunity[]; joined: OverviewCommunity[] }> => {
+      const columns = "id, name, slug, category, city, cover_url, visibility, member_count";
+      const [owned, memberships] = await Promise.all([
+        supabase.from("communities").select(columns).eq("owner_id", userId!),
+        supabase
+          .from("community_members")
+          .select("community_id, role, status")
+          .eq("user_id", userId!),
+      ]);
+
+      const rows = new Map<string, OverviewCommunity>();
+      const relationById = new Map<string, OverviewCommunity["relation"]>();
+      for (const m of memberships.data ?? []) {
+        if (m.status === "pending") relationById.set(m.community_id, "pending");
+        else if (m.role === "owner") relationById.set(m.community_id, "owner");
+        else if (m.role === "host" || m.role === "admin") relationById.set(m.community_id, "host");
+        else relationById.set(m.community_id, "member");
+      }
+
+      const memberIds = (memberships.data ?? []).map((m) => m.community_id);
+      const joinedRows = memberIds.length
+        ? ((await supabase.from("communities").select(columns).in("id", memberIds)).data ?? [])
+        : [];
+
+      for (const row of [...(owned.data ?? []), ...joinedRows]) {
+        const isOwned = (owned.data ?? []).some((o) => o.id === row.id);
+        rows.set(row.id, {
+          ...(row as Omit<OverviewCommunity, "relation" | "next">),
+          relation: isOwned ? "owner" : (relationById.get(row.id) ?? "member"),
+          next: null,
+        });
+      }
+
+      const ids = [...rows.keys()];
+      if (ids.length) {
+        const { data: events } = await supabase
+          .from("events")
+          .select("id, name, starts_at, place, community_id")
+          .in("community_id", ids)
+          .gt("ends_at", new Date().toISOString())
+          .order("starts_at", { ascending: true });
+        for (const event of events ?? []) {
+          const community = event.community_id ? rows.get(event.community_id) : null;
+          if (community && !community.next) {
+            community.next = {
+              id: event.id,
+              name: event.name,
+              starts_at: event.starts_at,
+              place: event.place ?? null,
+            };
+          }
+        }
+      }
+
+      const all = [...rows.values()].sort((a, b) => a.name.localeCompare(b.name));
+      return {
+        managing: all.filter((c) => c.relation === "owner" || c.relation === "host"),
+        joined: all.filter((c) => c.relation === "member" || c.relation === "pending"),
+      };
+    },
+  });
+}
+
+/** Communities the signed-in user may publish an official event into. */
+export function useManagedCommunities(userId: string | null | undefined) {
+  return useQuery({
+    queryKey: ["communities", "managed", userId ?? null],
+    enabled: Boolean(userId),
+    staleTime: 60_000,
+    queryFn: async (): Promise<{ id: string; name: string; slug: string | null }[]> => {
+      const [owned, hosted] = await Promise.all([
+        supabase.from("communities").select("id, name, slug").eq("owner_id", userId!),
+        supabase
+          .from("community_members")
+          .select("community_id, role, status")
+          .eq("user_id", userId!)
+          .eq("status", "member")
+          .in("role", ["host", "admin"]),
+      ]);
+      const hostedIds = (hosted.data ?? []).map((r) => r.community_id);
+      const hostedRows = hostedIds.length
+        ? ((await supabase.from("communities").select("id, name, slug").in("id", hostedIds)).data ??
+          [])
+        : [];
+      const byId = new Map<string, { id: string; name: string; slug: string | null }>();
+      for (const row of [...(owned.data ?? []), ...hostedRows]) byId.set(row.id, row);
+      return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));
+    },
+  });
+}

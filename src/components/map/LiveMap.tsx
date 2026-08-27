@@ -20,6 +20,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { resolveAvatars } from "@/lib/avatar";
 import { SIMULATOR_AVAILABLE, useDemoSession } from "@/lib/demo";
 import { CityPicker } from "@/components/city/CityPicker";
+import { openCreate } from "@/components/create/create-store";
 import { EmptyCityState } from "@/components/city/EmptyCityState";
 import { useI18n } from "@/i18n";
 import { useCity } from "@/lib/city";
@@ -33,18 +34,25 @@ import { cn } from "@/lib/utils";
 
 const MapCanvas = lazy(() => import("@/components/map/MapCanvas"));
 
-type LayerId = "all" | "people" | "places" | "communities" | "events";
+/**
+ * Map filters. The map only ever shows things with a meaningful physical
+ * presence, so there is no "Communities" filter: a community usually has no
+ * permanent address and would produce an artificial, empty layer. Community
+ * discovery lives in Overview; communities still appear here as attribution on
+ * their events and on their members' live intents.
+ */
+type LayerId = "all" | "now" | "people" | "events" | "places";
 
 const layers: { id: LayerId; labelKey: string; accent: "live" | "social" }[] = [
   { id: "all", labelKey: "map.layerAll", accent: "social" },
+  { id: "now", labelKey: "map.layerNow", accent: "live" },
   { id: "people", labelKey: "map.layerPeople", accent: "live" },
-  { id: "places", labelKey: "map.layerPlaces", accent: "social" },
-  { id: "communities", labelKey: "map.layerCommunities", accent: "social" },
   { id: "events", labelKey: "map.layerEvents", accent: "live" },
+  { id: "places", labelKey: "map.layerPlaces", accent: "social" },
 ];
 
 /** Community mode reuses the same map — only the relevant layers are offered. */
-const communityLayers: LayerId[] = ["all", "people", "events"];
+const communityLayers: LayerId[] = ["all", "now", "people", "events"];
 
 type CommunityRef = { id: string; name: string | null; slug: string | null } | null;
 
@@ -75,7 +83,6 @@ export function LiveMap({
   communityName?: string | null;
 }) {
   const [layer, setLayer] = useState<LayerId>("all");
-  const [liveOnly, setLiveOnly] = useState(false);
   // Sub-filter of the Events layer: all / live now / starting soon / upcoming.
   const [eventStatus, setEventStatus] = useState<"all" | "live" | "soon" | "upcoming">("all");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -132,24 +139,16 @@ export function LiveMap({
         .order("starts_at", { ascending: true })
         .limit(policy.map.eventLimit);
 
-      let communityQuery = supabase
-        .from("communities")
-        .select("id, name, slug, category, city, member_count, lat, lng")
-        .eq("visibility", "public")
-        .limit(policy.map.communityLimit);
-
       if (communityId) {
         liveQuery = liveQuery.eq("community_id", communityId);
         eventQuery = eventQuery.eq("community_id", communityId);
-        communityQuery = supabase
-          .from("communities")
-          .select("id, name, slug, category, city, member_count, lat, lng")
-          .eq("id", communityId);
       }
 
-      const [statuses, communities, places, events] = await Promise.all([
+      // Communities are not map entities: most have no permanent address, so a
+      // community layer would be a map of head offices, not of activity. They
+      // reach the map only as attribution on their events and live intents.
+      const [statuses, places, events] = await Promise.all([
         liveQuery,
-        communityQuery,
         // Consumer map: approved venues only. Pending/rejected places are
         // managed by their owner elsewhere and never appear here.
         communityId
@@ -174,7 +173,6 @@ export function LiveMap({
 
       return {
         statuses: statuses.data ?? [],
-        communities: communities.data ?? [],
         places: places.data ?? [],
         events: events.data ?? [],
         profiles: profiles.data ?? [],
@@ -221,18 +219,6 @@ export function LiveMap({
           lng: row.approx_lng as number,
         };
       });
-
-    const comms: MapMarker[] = (data.data?.communities ?? []).filter(hasCoords).map((row) => ({
-      id: row.id,
-      kind: "community" as const,
-      title: row.name,
-      activity: row.category ?? "Сообщество",
-      intention: `${row.member_count ?? 0} участников · ${row.city ?? "рядом"}`,
-      accent: "social" as const,
-      slug: row.slug ?? null,
-      lat: row.lat as number,
-      lng: row.lng as number,
-    }));
 
     const spots: MapMarker[] = (data.data?.places ?? []).filter(hasCoords).map((row) => ({
       id: row.id,
@@ -281,7 +267,7 @@ export function LiveMap({
 
     // The demo layer only exists in demo mode; a real empty city must look empty.
     const demo = demoMode ? makeDemoMarkers(center) : [];
-    const real = [...live, ...comms, ...spots, ...happenings];
+    const real = [...live, ...spots, ...happenings];
     // Geographic scoping: only entities that really sit in the current city view.
     // Community mode is scoped by community_id, so it is not limited by the city.
     // Without a known city the map is still fully browsable: everything the
@@ -303,36 +289,38 @@ export function LiveMap({
   const deferredQuery = useDeferredValue(query);
 
   const visible = useMemo(() => {
-    const kindByLayer: Record<Exclude<LayerId, "all">, MapMarker["kind"]> = {
+    const kindByLayer: Record<"people" | "places" | "events", MapMarker["kind"]> = {
       people: "person",
       places: "place",
-      communities: "community",
       events: "event",
     };
     const needle = deferredQuery.trim().toLowerCase();
     const now = Date.now();
 
     return markers.filter((m) => {
-      if (layer !== "all" && m.kind !== kindByLayer[layer]) return false;
+      if (layer !== "all" && layer !== "now" && m.kind !== kindByLayer[layer]) return false;
+      // "Now" is the live cut of the map: people in the air and events running
+      // or about to start. Static venues are never "now".
+      if (layer === "now") {
+        if (m.kind === "person") {
+          if (!m.expiresAt || new Date(m.expiresAt).getTime() < now) return false;
+        } else if (m.kind === "event") {
+          if (m.emphasis !== "live" && m.emphasis !== "soon") return false;
+        } else {
+          return false;
+        }
+      }
       // Event status filter (past events are already excluded upstream).
       if (layer === "events" && eventStatus !== "all") {
         const phase = m.emphasis ?? "upcoming";
         if (phase !== eventStatus) return false;
-      }
-      // LIVE mode keeps only entities that are active right now.
-      if (liveOnly) {
-        if (m.kind === "person" || m.kind === "event") {
-          if (!m.expiresAt || new Date(m.expiresAt).getTime() < now) return false;
-        } else {
-          return false;
-        }
       }
       if (!needle) return true;
       return [m.title, m.activity, m.intention, ...(m.interests ?? [])]
         .filter(Boolean)
         .some((value) => String(value).toLowerCase().includes(needle));
     });
-  }, [layer, liveOnly, eventStatus, markers, deferredQuery]);
+  }, [layer, eventStatus, markers, deferredQuery]);
 
   const results = useMemo(
     () => (deferredQuery.trim() ? visible.slice(0, 6) : []),
@@ -493,9 +481,23 @@ export function LiveMap({
                 Активность сообщества
               </span>
             </span>
+            <button
+              type="button"
+              onClick={() => openCreate("live", { communityId })}
+              className="text-live shrink-0 text-[0.7rem] font-semibold whitespace-nowrap"
+            >
+              В эфир
+            </button>
+            <button
+              type="button"
+              onClick={() => openCreate("event", { communityId })}
+              className="text-social shrink-0 text-[0.7rem] font-semibold whitespace-nowrap"
+            >
+              Событие
+            </button>
             <Link
               to="/"
-              className="text-social shrink-0 text-[0.7rem] font-semibold whitespace-nowrap"
+              className="shrink-0 text-[0.7rem] font-semibold whitespace-nowrap text-muted-foreground"
             >
               Весь город
             </Link>
@@ -510,24 +512,6 @@ export function LiveMap({
         ) : null}
 
         <div className="pointer-events-auto flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none]">
-          <button
-            type="button"
-            aria-pressed={liveOnly}
-            onClick={() => setLiveOnly((v) => !v)}
-            className={cn(
-              "glass flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold tracking-wide uppercase transition-all duration-200",
-              liveOnly ? "text-live border-live/50" : "text-muted-foreground",
-            )}
-          >
-            <span
-              className={cn(
-                "size-1.5 rounded-full",
-                liveOnly ? "bg-live animate-pulse" : "bg-muted-foreground",
-              )}
-              aria-hidden
-            />
-            live
-          </button>
           {layers
             .filter((item) => !communityId || communityLayers.includes(item.id))
             .map((item) => (
