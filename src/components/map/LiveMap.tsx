@@ -285,7 +285,6 @@ export function LiveMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data.data, focusId, center, city, communityId, demoMode, nowTick]);
 
-
   // Typing must not block the main thread: filtering (and therefore the marker
   // layer update) runs on a deferred copy of the query.
   const deferredQuery = useDeferredValue(query);
@@ -344,7 +343,6 @@ export function LiveMap({
     setOrigin({ lat: latitude, lng: longitude });
     apiRef.current?.flyTo(latitude, longitude, 14.5);
   }, []);
-
 
   const focusMarker = useCallback((marker: MapMarker) => {
     apiRef.current?.flyTo(marker.lat, marker.lng, 15.5);
@@ -412,9 +410,7 @@ export function LiveMap({
                     </>
                   ) : (
                     <>
-                      <span className="truncate">
-                        {cityLabel || t("city.unknownCity")}
-                      </span>
+                      <span className="truncate">{cityLabel || t("city.unknownCity")}</span>
                       <ChevronDown
                         className="size-3.5 shrink-0 text-muted-foreground"
                         aria-hidden

@@ -15,15 +15,7 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import {
-  CalendarClock,
-  CalendarDays,
-  ChevronRight,
-  Crown,
-  Plus,
-  Radio,
-  Users,
-} from "lucide-react";
+import { CalendarClock, CalendarDays, ChevronRight, Crown, Plus, Radio, Users } from "lucide-react";
 
 import { AppShell } from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
@@ -40,7 +32,12 @@ import { eventState, useAgenda, useNowTick } from "@/lib/agenda";
 import { useCity } from "@/lib/city";
 import { cityOrFilter, cityScope, cityScopeLabel } from "@/lib/city-scope";
 import { type OverviewCommunity, useMyCommunitiesOverview } from "@/lib/community-live";
-import { bucketEvents, useCityEvents, useCityLiveCount, type DiscoveryEvent } from "@/lib/discovery";
+import {
+  bucketEvents,
+  useCityEvents,
+  useCityLiveCount,
+  type DiscoveryEvent,
+} from "@/lib/discovery";
 import { useMyLiveStatus } from "@/lib/live-status";
 import { formatShareWhen } from "@/lib/share";
 import { cn } from "@/lib/utils";
@@ -82,11 +79,7 @@ function CommunityLink({
       {children}
     </Link>
   ) : (
-    <Link
-      to="/community/$communityId"
-      params={{ communityId: community.id }}
-      className={className}
-    >
+    <Link to="/community/$communityId" params={{ communityId: community.id }} className={className}>
       {children}
     </Link>
   );
@@ -179,17 +172,13 @@ function DiscoveryEventCard({ event, accent }: { event: DiscoveryEvent; accent?:
             </StatusBadge>
           ) : null}
         </div>
-        <p className="text-xs text-muted-foreground">
-          {formatShareWhen(event.starts_at, locale)}
-        </p>
+        <p className="text-xs text-muted-foreground">{formatShareWhen(event.starts_at, locale)}</p>
         {[event.place, event.city].filter(Boolean).length ? (
           <p className="text-xs text-muted-foreground">
             {[event.place, event.city].filter(Boolean).join(" · ")}
           </p>
         ) : null}
-        {event.going ? (
-          <StatusBadge tone="social">{event.going} идут</StatusBadge>
-        ) : null}
+        {event.going ? <StatusBadge tone="social">{event.going} идут</StatusBadge> : null}
       </GlassCard>
     </Link>
   );
