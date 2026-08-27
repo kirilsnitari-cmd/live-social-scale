@@ -131,11 +131,6 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
         <CommunityActions communityId={community.id} compact />
       </div>
 
-      {/* ---------- Announcements ---------- */}
-      {/* Host broadcasts sit right under the hero: they are the group's "read
-          this first", and the same row is delivered to the Notification Center. */}
-      <CommunityAnnouncements communityId={community.id} canPublish={canPublish} />
-
       {/* ---------- Next up ---------- */}
       {nextUp ? (
         <Section title="Дальше">
@@ -200,9 +195,9 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
           {/* One primary action per section: open this community's map context.
               Going live is the single community broadcast pathway and stays
               secondary — the map itself no longer repeats it. */}
-          <Button variant="live" className="w-full" asChild>
+          <Button variant="glass" className="w-full" asChild>
             <Link to="/" search={{ community: community.id, cname: community.name }}>
-              <Radio className="size-4" aria-hidden />
+              <MapPin className="size-4" aria-hidden />
               {t("communityPage.viewOnMap")}
             </Link>
           </Button>
@@ -212,7 +207,8 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
               className="w-full"
               onClick={() => openCreate("live", { communityId: community.id })}
             >
-              <Radio className="size-4" aria-hidden />В эфир от сообщества
+              <Radio className="size-4" aria-hidden />
+              Выйти Live в «{community.name}»
             </Button>
           ) : null}
         </GlassCard>
@@ -302,6 +298,11 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
         </GlassCard>
       </Section>
 
+      {/* ---------- Announcements ---------- */}
+      {/* Host broadcasts sit after the group's real-world life; the same row is
+          delivered to the Notification Center. */}
+      <CommunityAnnouncements communityId={community.id} canPublish={canPublish} />
+
       {/* ---------- About ---------- */}
       <Section title={t("communityPage.about")}>
         <GlassCard className="space-y-3">
@@ -311,7 +312,6 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
           {/* Membership settings and the destructive "leave" live at the bottom:
               secondary to the group's actual life above. */}
           {role ? <CommunityNotificationsSheet communityId={community.id} /> : null}
-          <CommunityActions communityId={community.id} />
         </GlassCard>
       </Section>
 

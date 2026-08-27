@@ -230,6 +230,12 @@
 }
 
 /* ---- Mapbox canvas + Live Social markers ---- */
+.mapboxgl-canvas {
+  /* Light basemap reads washed out on phones; a touch of contrast keeps
+     streets legible while markers stay the visual priority. */
+  filter: contrast(1.07) saturate(1.05);
+}
+
 .mapboxgl-ctrl-bottom-right {
   margin-bottom: 8.5rem;
   margin-right: 0.25rem;

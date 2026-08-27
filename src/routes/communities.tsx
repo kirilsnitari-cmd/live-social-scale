@@ -140,11 +140,10 @@ function MyCommunityCard({ community }: { community: OverviewCommunity }) {
         <Button
           variant="glass"
           size="sm"
-          className="w-full"
           onClick={() => openCreate("event", { communityId: community.id })}
         >
           <Plus className="size-4" aria-hidden />
-          Запланировать событие
+          Событие
         </Button>
       ) : (
         <p className="text-xs text-muted-foreground">Пока без событий в расписании</p>
