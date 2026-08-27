@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 export type StatusTone = "neutral" | "live" | "social" | "warning" | "success" | "danger";
 
 const toneClass: Record<StatusTone, string> = {
-  neutral: "border-border/60 bg-white/5 text-muted-foreground",
+  neutral: "border-border/60 bg-muted text-muted-foreground",
   live: "border-live/40 bg-live/10 text-live",
   social: "border-social/40 bg-social/10 text-social",
   warning: "border-amber-400/40 bg-amber-400/10 text-amber-300",

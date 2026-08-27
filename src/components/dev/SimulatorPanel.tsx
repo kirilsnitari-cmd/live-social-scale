@@ -262,7 +262,7 @@ export function SimulatorPanel() {
                     decoding="async"
                     src={persona.avatar_url}
                     alt=""
-                    className="size-6 rounded-full bg-white/10"
+                    className="size-6 rounded-full bg-muted"
                   />
                   {persona.display_name}
                 </button>
@@ -277,7 +277,7 @@ export function SimulatorPanel() {
                     decoding="async"
                     src={selected.avatar_url}
                     alt=""
-                    className="size-12 rounded-2xl bg-white/10"
+                    className="size-12 rounded-2xl bg-muted"
                   />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold">{selected.display_name}</p>
