@@ -183,6 +183,19 @@ export function AgendaEventCard({
           <Navigation className="size-4" aria-hidden /> Маршрут
         </Button>
         <ShareEventButton event={event} withLabel={false} />
+        {/* The event is already a personal plan here, so export needs no CTA copy. */}
+        <AddToCalendar
+          uid={event.id}
+          size="icon"
+          label=""
+          payload={{
+            title: event.name,
+            start: event.starts_at,
+            end: event.ends_at,
+            location: [event.place, event.city].filter(Boolean).join(", ") || null,
+            url: eventCalendarUrl(event.id),
+          }}
+        />
 
         {event.isHost ? null : (
           <Button
