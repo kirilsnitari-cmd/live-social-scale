@@ -19,7 +19,7 @@ import {
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { deactivateMyStatuses } from "@/lib/live-status";
-import { requestPosition } from "@/lib/location-consent";
+import { clearLocationDenial, requestPosition } from "@/lib/location-consent";
 import { cn } from "@/lib/utils";
 
 
@@ -49,25 +49,36 @@ export function GoLiveForm({
   const [durationId, setDurationId] = useState("60");
   const [radiusId, setRadiusId] = useState("1500");
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
-  const [geoState, setGeoState] = useState<"idle" | "loading" | "ready" | "denied">("idle");
+  // "blocked" = the browser/user denied the permission, "skipped" = the user
+  // deliberately chose to go Live without appearing on the map.
+  const [geoState, setGeoState] = useState<"idle" | "loading" | "ready" | "blocked" | "skipped">(
+    "idle",
+  );
   const [publishedId, setPublishedId] = useState<string | null>(null);
 
   const activity = findLiveActivity(activityId);
   const duration = liveDurations.find((d) => d.id === durationId)!;
   const radius = liveRadii.find((r) => r.id === radiusId)!;
 
-  // Location is never requested on mount: the user taps "Я здесь" when ready.
+  // Location is never requested on mount: the native permission dialog is only
+  // reached when the user explicitly taps "Разрешить местоположение".
   const useMyLocation = async () => {
     setGeoState("loading");
     const position = await requestPosition(
-      "Чтобы показать вас на карте рядом с людьми, нужен доступ к местоположению.",
+      "Чтобы люди рядом увидели вас на карте, Live Social нужен доступ к местоположению.",
     );
     if (!position) {
-      setGeoState("denied");
+      setGeoState("blocked");
       return;
     }
     setCoords({ lat: position.coords.latitude, lng: position.coords.longitude });
     setGeoState("ready");
+  };
+
+  /** A remembered denial is cleared so the browser can be asked one more time. */
+  const retryLocation = async () => {
+    clearLocationDenial();
+    await useMyLocation();
   };
 
 
@@ -112,7 +123,11 @@ export function GoLiveForm({
     return (
       <SuccessPanel
         title={meetup ? "Приглашение в эфире" : "Вы в эфире"}
-        description={`${activity?.label} · ${duration.label} · ${radius.label} — люди рядом уже видят вас на карте`}
+        description={
+          coords
+            ? `${activity?.label} · ${duration.label} · ${radius.label} — люди рядом уже видят вас на карте`
+            : `${activity?.label} · ${duration.label} — вы Live, но без точки на карте: включите местоположение, чтобы вас нашли рядом`
+        }
         shareTitle="Live Social"
         shareText={
           meetup
@@ -211,26 +226,65 @@ export function GoLiveForm({
         </Field>
 
         <Field label="Местоположение">
-          <Button
-            type="button"
-            variant="glass"
-            className="w-full"
-            disabled={geoState === "loading"}
-            onClick={() => void useMyLocation()}
-          >
-            <MapPin className="text-social size-4" aria-hidden />
-            {geoState === "ready" ? "Местоположение получено" : "Я здесь"}
-          </Button>
-          <p className="mt-2 flex items-start gap-2 text-[0.68rem] text-muted-foreground">
-            <MapPin className="text-social mt-0.5 size-3.5 shrink-0" aria-hidden />
-            {geoState === "ready"
-              ? "Показываем только приблизительную зону — точные координаты скрыты."
-              : geoState === "loading"
-                ? "Определяем местоположение…"
-                : geoState === "denied"
-                  ? "Без доступа к геолокации статус появится без точки на карте."
-                  : "Нажмите «Я здесь», чтобы появиться на карте рядом с людьми."}
+          <p className="mb-2 text-[0.72rem] text-muted-foreground">
+            Чтобы люди рядом увидели вас на карте, Live Social нужен доступ к местоположению.
           </p>
+
+          {geoState === "ready" ? (
+            <p className="text-social flex items-start gap-2 text-[0.7rem]">
+              <MapPin className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+              Местоположение получено — на карте видна только приблизительная зона, точные
+              координаты скрыты.
+            </p>
+          ) : geoState === "blocked" ? (
+            <div className="space-y-2">
+              <p className="flex items-start gap-2 text-[0.7rem] text-muted-foreground">
+                <MapPin className="text-live mt-0.5 size-3.5 shrink-0" aria-hidden />
+                Местоположение заблокировано в браузере. Разрешите его в настройках Safari/Chrome и
+                попробуйте снова.
+              </p>
+              <div className="grid gap-2">
+                <Button type="button" variant="glass" onClick={() => void retryLocation()}>
+                  <MapPin className="text-social size-4" aria-hidden />
+                  Попробовать снова
+                </Button>
+                <Button type="button" variant="ghost" onClick={() => setGeoState("skipped")}>
+                  Продолжить без карты
+                </Button>
+              </div>
+            </div>
+          ) : geoState === "skipped" ? (
+            <div className="space-y-2">
+              <p className="text-live flex items-start gap-2 text-[0.7rem] font-medium">
+                <MapPin className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+                Вы будете Live, но не появитесь на карте.
+              </p>
+              <Button
+                type="button"
+                variant="glass"
+                className="w-full"
+                onClick={() => void useMyLocation()}
+              >
+                <MapPin className="text-social size-4" aria-hidden />
+                Разрешить местоположение
+              </Button>
+            </div>
+          ) : (
+            <div className="grid gap-2">
+              <Button
+                type="button"
+                variant="glass"
+                disabled={geoState === "loading"}
+                onClick={() => void useMyLocation()}
+              >
+                <MapPin className="text-social size-4" aria-hidden />
+                {geoState === "loading" ? "Определяем местоположение…" : "Разрешить местоположение"}
+              </Button>
+              <Button type="button" variant="ghost" onClick={() => setGeoState("skipped")}>
+                Продолжить без карты
+              </Button>
+            </div>
+          )}
         </Field>
 
       </FormCard>
@@ -239,7 +293,8 @@ export function GoLiveForm({
         variant="live"
         size="lg"
         className="w-full"
-        disabled={!activity || goLive.isPending}
+        // The location choice is deliberate: allow it, or knowingly skip the map.
+        disabled={!activity || goLive.isPending || geoState === "idle" || geoState === "loading"}
         onClick={() => goLive.mutate()}
       >
         {goLive.isPending ? (
@@ -247,7 +302,11 @@ export function GoLiveForm({
         ) : (
           <Check className="size-4" aria-hidden />
         )}
-        {meetup ? "Опубликовать приглашение" : "Опубликовать на карте"}
+        {meetup
+          ? "Опубликовать приглашение"
+          : coords
+            ? "Опубликовать на карте"
+            : "Выйти в эфир без карты"}
       </Button>
     </div>
   );

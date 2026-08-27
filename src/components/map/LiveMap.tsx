@@ -284,7 +284,14 @@ export function LiveMap({
     const real = [...live, ...comms, ...spots, ...happenings];
     // Geographic scoping: only entities that really sit in the current city view.
     // Community mode is scoped by community_id, so it is not limited by the city.
-    const scoped = communityId ? real : city ? real.filter((m) => isWithinCityView(m, center)) : [];
+    // Without a known city the map is still fully browsable: everything the
+    // viewer is allowed to see is rendered on the world view. Geolocation is
+    // never a precondition for seeing other people's activity.
+    const scoped = communityId
+      ? real
+      : city
+        ? real.filter((m) => isWithinCityView(m, center))
+        : real;
     return [...demo, ...scoped];
     // `nowTick` is a dependency on purpose: it re-derives event phases on time.
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -69,6 +69,22 @@ export function hasLocationConsent(): boolean {
   return getLocationConsent() === "granted";
 }
 
+/**
+ * Clears a remembered denial so an explicit "try again" can reach the browser
+ * once more (used by the blocked-permission recovery state in Go Live).
+ */
+export function clearLocationDenial() {
+  hydrate();
+  if (consent !== "denied") return;
+  consent = "unknown";
+  try {
+    window.localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // In-memory reset is enough.
+  }
+  emit();
+}
+
 const GEO_OPTIONS: PositionOptions = {
   enableHighAccuracy: true,
   timeout: 10_000,
