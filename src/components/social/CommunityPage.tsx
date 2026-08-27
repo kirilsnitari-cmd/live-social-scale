@@ -2,34 +2,67 @@
  * The interactive community page for signed-in users — the single member-facing
  * implementation behind `/c/<slug>` (and the slugless legacy fallback).
  *
- * Map-first, like the rest of the product: live members lead to the main map
- * filtered by this community, upcoming events link to their public pages, and
- * creating an event here pre-attaches it to the community.
+ * Hierarchy is deliberate and answers the questions in the order a person asks
+ * them: what is this (Hero) → what is the next real-world thing I can join
+ * (Next up) → who is out right now (Now) → what else is planned (Schedule) →
+ * who is here (Members) → the rest (About). Map-first stays intact: live
+ * members and events always lead back to the main map or to a public event page.
  */
+import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { CalendarPlus, ChevronRight, MapPin, Radio, Tag, Users } from "lucide-react";
+import {
+  CalendarClock,
+  CalendarPlus,
+  ChevronRight,
+  Crown,
+  MapPin,
+  Radio,
+  Tag,
+  Users,
+} from "lucide-react";
 
 import { BrandLockup } from "@/components/brand/BrandMark";
 import { CreateSheet } from "@/components/create/CreateSheet";
 import { useCreateLauncher } from "@/components/create/create-store";
 import { CommunityActions } from "@/components/social/CommunityActions";
+import { CommunityMembersSheet } from "@/components/social/CommunityMembersSheet";
+import { CommunityQRSheet } from "@/components/social/CommunityQRSheet";
 import { ShareCommunityButton } from "@/components/social/ShareCommunityButton";
 import { Button } from "@/components/ui/button";
 import { GlassCard, Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { useAuth } from "@/hooks/useAuth";
 import { useI18n } from "@/i18n";
 import { useCommunityLive } from "@/lib/community-live";
 import type { PublicCommunityCard } from "@/lib/community-share.functions";
 import { openCreate } from "@/components/create/create-store";
+import { useCommunity, useCommunityMembers } from "@/lib/participation";
+import { can, communityRoleFor, communityRoleLabel } from "@/lib/permissions";
 import { formatShareWhen } from "@/lib/share";
 
 export function CommunityPage({ community }: { community: PublicCommunityCard }) {
   const { t, locale } = useI18n();
+  const { user } = useAuth();
   const live = useCommunityLive(community.id);
   const liveMembers = live.data ?? [];
+  const details = useCommunity(community.id, user?.id);
+  const members = useCommunityMembers(community.id);
+  const [membersOpen, setMembersOpen] = useState(false);
   // This route has no bottom navigation, so the page hosts its own create
   // sheet to make the global "+" store work here too.
   const createLauncher = useCreateLauncher();
+
+  // Scoped role: my standing inside *this* community, never a global role.
+  const role = communityRoleFor({
+    userId: user?.id,
+    ownerId: community.owner_id,
+    membershipRole: details.data?.mine === "member" ? "member" : null,
+    membershipStatus: details.data?.mine ?? null,
+  });
+  const canPublish = can.createCommunityEvent(role);
+  const canGoLive = can.goLiveInCommunity(role);
+
+  const [nextUp, ...laterEvents] = community.upcoming;
 
   return (
     <div className="mx-auto w-full max-w-lg px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-28">
@@ -37,9 +70,13 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
         <Link to="/" aria-label="Live Social">
           <BrandLockup />
         </Link>
-        <ShareCommunityButton community={community} withLabel={false} />
+        <div className="flex items-center gap-2">
+          <CommunityQRSheet community={community} />
+          <ShareCommunityButton community={community} withLabel={false} />
+        </div>
       </header>
 
+      {/* ---------- Hero ---------- */}
       {community.cover_src ? (
         <img
           src={community.cover_src}
@@ -71,21 +108,57 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
         ) : null}
       </div>
 
-      {community.owner_name ? (
-        <div className="mt-3">
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        {community.owner_name ? (
           <StatusBadge>{t("communityPage.owner", { name: community.owner_name })}</StatusBadge>
-        </div>
+        ) : null}
+        {role ? (
+          <StatusBadge tone={canPublish ? "warning" : "social"}>
+            {canPublish ? <Crown className="size-3" aria-hidden /> : null}
+            {communityRoleLabel[role]}
+          </StatusBadge>
+        ) : null}
+        {liveMembers.length ? (
+          <StatusBadge tone="live">
+            {t("communityPage.liveNow", { count: liveMembers.length })}
+          </StatusBadge>
+        ) : null}
+      </div>
+
+      <div className="mt-3">
+        <CommunityActions communityId={community.id} compact />
+      </div>
+
+      {/* ---------- Next up ---------- */}
+      {nextUp ? (
+        <Section title="Дальше">
+          <Link to="/event/$eventId" params={{ eventId: nextUp.id }} className="block">
+            <GlassCard className="border-social/30 hover:border-social/50 space-y-2 transition-colors duration-300">
+              <p className="text-social flex items-center gap-1.5 text-[0.65rem] font-semibold tracking-wide uppercase">
+                <CalendarClock className="size-3.5" aria-hidden />
+                Ближайшее событие
+              </p>
+              <p className="flex items-center gap-1 text-base font-semibold">
+                <span className="truncate">{nextUp.name}</span>
+                <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {formatShareWhen(nextUp.starts_at, locale)}
+              </p>
+              {[nextUp.place, nextUp.city].filter(Boolean).length ? (
+                <p className="text-xs text-muted-foreground">
+                  {[nextUp.place, nextUp.city].filter(Boolean).join(" · ")}
+                </p>
+              ) : null}
+              <StatusBadge tone="social">
+                {t("communityPage.going", { count: nextUp.going })}
+              </StatusBadge>
+            </GlassCard>
+          </Link>
+        </Section>
       ) : null}
 
-      <Section title={t("communityPage.about")}>
-        <GlassCard className="space-y-3">
-          {community.description ? (
-            <p className="text-sm text-muted-foreground">{community.description}</p>
-          ) : null}
-          <CommunityActions communityId={community.id} />
-        </GlassCard>
-      </Section>
-
+      {/* ---------- Now ---------- */}
       <Section title={t("communityPage.liveTitle")}>
         <GlassCard className="space-y-3">
           {liveMembers.length ? (
@@ -123,12 +196,22 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
               {t("communityPage.viewOnMap")}
             </Link>
           </Button>
+          {canGoLive ? (
+            <Button
+              variant="live"
+              className="w-full"
+              onClick={() => openCreate("live", { communityId: community.id })}
+            >
+              <Radio className="size-4" aria-hidden />В эфир от сообщества
+            </Button>
+          ) : null}
         </GlassCard>
       </Section>
 
+      {/* ---------- Schedule ---------- */}
       <Section title={t("communityPage.eventsTitle")}>
         <div className="grid gap-3">
-          {community.upcoming.map((event) => (
+          {laterEvents.map((event) => (
             <Link
               key={event.id}
               to="/event/$eventId"
@@ -159,16 +242,71 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
               <p className="text-sm text-muted-foreground">{t("communityPage.noEvents")}</p>
             </GlassCard>
           ) : null}
-          <Button
-            variant="glass"
-            className="w-full"
-            onClick={() => openCreate("event", { communityId: community.id })}
-          >
-            <CalendarPlus className="size-4" aria-hidden />
-            {t("communityPage.createEvent")}
-          </Button>
+          {canPublish ? (
+            <Button
+              variant="glass"
+              className="w-full"
+              onClick={() => openCreate("event", { communityId: community.id })}
+            >
+              <CalendarPlus className="size-4" aria-hidden />
+              {t("communityPage.createEvent")}
+            </Button>
+          ) : null}
         </div>
       </Section>
+
+      {/* ---------- Members ---------- */}
+      <Section title="Участники">
+        <GlassCard className="space-y-3">
+          {members.data?.length ? (
+            <div className="flex items-center">
+              {members.data.slice(0, 10).map((member) => (
+                <span
+                  key={member.user_id}
+                  className="bg-social/15 text-social border-background -ml-1.5 grid size-9 shrink-0 place-items-center overflow-hidden rounded-full border text-[0.6rem] font-semibold first:ml-0"
+                  title={member.display_name ?? undefined}
+                >
+                  {member.avatar ? (
+                    <img
+                      src={member.avatar}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      className="size-full object-cover"
+                    />
+                  ) : (
+                    (member.display_name ?? "?").slice(0, 1).toUpperCase()
+                  )}
+                </span>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              Список участников видят участники сообщества.
+            </p>
+          )}
+          <Button variant="glass" className="w-full" onClick={() => setMembersOpen(true)}>
+            <Users className="size-4" aria-hidden />
+            Открыть список
+          </Button>
+        </GlassCard>
+      </Section>
+
+      {/* ---------- About ---------- */}
+      <Section title={t("communityPage.about")}>
+        <GlassCard className="space-y-3">
+          <p className="text-sm text-muted-foreground">
+            {community.description ?? "Сообщество Live Social — люди, места и события рядом."}
+          </p>
+          <CommunityActions communityId={community.id} />
+        </GlassCard>
+      </Section>
+
+      <CommunityMembersSheet
+        communityId={community.id}
+        open={membersOpen}
+        onOpenChange={setMembersOpen}
+      />
 
       <CreateSheet
         open={createLauncher.open}

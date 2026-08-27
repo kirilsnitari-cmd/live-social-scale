@@ -132,6 +132,7 @@ export const en = {
   },
   map: {
     layerAll: "All",
+    layerNow: "Now",
     layerPeople: "People",
     layerPlaces: "Places",
     layerCommunities: "Communities",

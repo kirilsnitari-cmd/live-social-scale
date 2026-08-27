@@ -135,6 +135,7 @@ export const ru: Translations<Dictionary> = {
   },
   map: {
     layerAll: "Всё",
+    layerNow: "Сейчас",
     layerPeople: "Люди",
     layerPlaces: "Места",
     layerCommunities: "Сообщества",
