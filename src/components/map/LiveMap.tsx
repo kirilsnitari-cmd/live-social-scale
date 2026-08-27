@@ -20,7 +20,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { resolveAvatars } from "@/lib/avatar";
 import { SIMULATOR_AVAILABLE, useDemoSession } from "@/lib/demo";
 import { CityPicker } from "@/components/city/CityPicker";
-import { openCreate } from "@/components/create/create-store";
 import { EmptyCityState } from "@/components/city/EmptyCityState";
 import { useI18n } from "@/i18n";
 import { useCity } from "@/lib/city";
