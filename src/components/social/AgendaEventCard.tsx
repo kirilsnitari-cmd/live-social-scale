@@ -20,7 +20,9 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { AddToCalendar } from "@/components/social/AddToCalendar";
 import { ShareEventButton } from "@/components/social/ShareEventButton";
+import { eventCalendarUrl } from "@/lib/calendar";
 import { Button } from "@/components/ui/button";
 
 import { GlassCard } from "@/components/ui/section";
