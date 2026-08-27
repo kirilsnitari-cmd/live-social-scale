@@ -123,7 +123,11 @@ export function GoLiveForm({
     return (
       <SuccessPanel
         title={meetup ? "Приглашение в эфире" : "Вы в эфире"}
-        description={`${activity?.label} · ${duration.label} · ${radius.label} — люди рядом уже видят вас на карте`}
+        description={
+          coords
+            ? `${activity?.label} · ${duration.label} · ${radius.label} — люди рядом уже видят вас на карте`
+            : `${activity?.label} · ${duration.label} — вы Live, но без точки на карте: включите местоположение, чтобы вас нашли рядом`
+        }
         shareTitle="Live Social"
         shareText={
           meetup
