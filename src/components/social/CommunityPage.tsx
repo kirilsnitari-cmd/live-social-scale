@@ -25,6 +25,8 @@ import { BrandLockup } from "@/components/brand/BrandMark";
 import { CreateSheet } from "@/components/create/CreateSheet";
 import { useCreateLauncher } from "@/components/create/create-store";
 import { CommunityActions } from "@/components/social/CommunityActions";
+import { CommunityAnnouncements } from "@/components/social/CommunityAnnouncements";
+import { CommunityNotificationsSheet } from "@/components/social/CommunityNotificationsSheet";
 import { CommunityMembersSheet } from "@/components/social/CommunityMembersSheet";
 import { CommunityQRSheet } from "@/components/social/CommunityQRSheet";
 import { ShareCommunityButton } from "@/components/social/ShareCommunityButton";
