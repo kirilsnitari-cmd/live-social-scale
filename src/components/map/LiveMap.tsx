@@ -471,33 +471,23 @@ export function LiveMap({
           </div>
         ) : null}
 
+        {/* Community context bar. Creation stays in the central "+" (which is
+            already preset to this community), so no create actions are repeated
+            here — only the context itself and one clear escape. */}
         {communityId ? (
-          <div className="glass pointer-events-auto flex items-center gap-3 rounded-2xl px-3 py-2">
+          <div className="pointer-events-auto flex items-center gap-2 rounded-2xl bg-gradient-live px-3 py-2 text-live-foreground shadow-sm">
+            <Radio className="size-4 shrink-0" aria-hidden />
             <span className="min-w-0 flex-1">
+              <span className="block text-[0.6rem] font-semibold tracking-wide uppercase opacity-80">
+                Активность сообщества
+              </span>
               <span className="block truncate text-sm font-semibold">
                 {communityName || "Сообщество"}
               </span>
-              <span className="block text-[0.65rem] text-muted-foreground">
-                Активность сообщества
-              </span>
             </span>
-            <button
-              type="button"
-              onClick={() => openCreate("live", { communityId })}
-              className="text-live shrink-0 text-[0.7rem] font-semibold whitespace-nowrap"
-            >
-              В эфир
-            </button>
-            <button
-              type="button"
-              onClick={() => openCreate("event", { communityId })}
-              className="text-social shrink-0 text-[0.7rem] font-semibold whitespace-nowrap"
-            >
-              Событие
-            </button>
             <Link
               to="/"
-              className="shrink-0 text-[0.7rem] font-semibold whitespace-nowrap text-muted-foreground"
+              className="shrink-0 rounded-full bg-surface/20 px-2.5 py-1 text-[0.7rem] font-semibold whitespace-nowrap"
             >
               Весь город
             </Link>
