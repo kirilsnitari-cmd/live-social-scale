@@ -49,7 +49,11 @@ export function GoLiveForm({
   const [durationId, setDurationId] = useState("60");
   const [radiusId, setRadiusId] = useState("1500");
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
-  const [geoState, setGeoState] = useState<"idle" | "loading" | "ready" | "denied">("idle");
+  // "blocked" = the browser/user denied the permission, "skipped" = the user
+  // deliberately chose to go Live without appearing on the map.
+  const [geoState, setGeoState] = useState<"idle" | "loading" | "ready" | "blocked" | "skipped">(
+    "idle",
+  );
   const [publishedId, setPublishedId] = useState<string | null>(null);
 
   const activity = findLiveActivity(activityId);
