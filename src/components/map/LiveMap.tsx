@@ -420,6 +420,7 @@ export function LiveMap({
                   )}
                 </p>
                 <p className="text-xs text-muted-foreground">
+                  {communityId ? "Сообщество" : "Весь город"} ·{" "}
                   {t("map.activePoints", { count: visible.length })}
                   {demoMode ? ` · ${t("map.demoCity")}` : ""}
                 </p>
@@ -509,12 +510,8 @@ export function LiveMap({
                 type="button"
                 onClick={() => setLayer(item.id)}
                 className={cn(
-                  "glass shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-200",
-                  layer === item.id
-                    ? item.accent === "live"
-                      ? "text-live border-live/40"
-                      : "text-social border-social/40"
-                    : "text-muted-foreground",
+                  "glass shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-200",
+                  layer === item.id ? "chip-selected" : "text-muted-foreground",
                 )}
               >
                 {t(item.labelKey)}
@@ -538,12 +535,8 @@ export function LiveMap({
                 aria-pressed={eventStatus === item.id}
                 onClick={() => setEventStatus(item.id)}
                 className={cn(
-                  "glass shrink-0 rounded-full px-3 py-1 text-[0.7rem] font-medium transition-all duration-200",
-                  eventStatus === item.id
-                    ? item.id === "live"
-                      ? "text-live border-live/40"
-                      : "text-social border-social/40"
-                    : "text-muted-foreground",
+                  "glass shrink-0 rounded-full px-3 py-1 text-[0.7rem] font-semibold transition-all duration-200",
+                  eventStatus === item.id ? "chip-selected" : "text-muted-foreground",
                 )}
               >
                 {item.label}
