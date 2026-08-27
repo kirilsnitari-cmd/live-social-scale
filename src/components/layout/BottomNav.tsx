@@ -98,7 +98,9 @@ export function BottomNav() {
         onOpenChange={setCreateOpen}
         initialMode={createMode}
         requestId={requestId}
+        presetCommunityId={presetCommunityId}
       />
+
     </>
   );
 }
