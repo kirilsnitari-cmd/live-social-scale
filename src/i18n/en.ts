@@ -131,6 +131,12 @@ export const en = {
     inviteText: "Join me on Live Social in {city}:",
   },
   map: {
+    cityScope: "Whole city",
+    communityScope: "Community",
+    communityActivity: "Community activity",
+    communityQuietTitle: "It's quiet here right now",
+    communityQuietBody: "When members go live or events appear, they will show up here.",
+
     layerAll: "All",
     layerNow: "Now",
     layerPeople: "People",
@@ -170,7 +176,7 @@ export const en = {
     privateNote: "This community is request-only — new members need approval.",
   },
   communityPage: {
-    liveTitle: "Live in the city",
+    liveTitle: "Who is live now",
     liveNow: "{count} live right now",
     noLive: "Nobody is live yet. Be the first.",
     viewOnMap: "View on map",

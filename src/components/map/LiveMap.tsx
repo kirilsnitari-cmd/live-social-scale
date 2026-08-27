@@ -23,6 +23,7 @@ import { CityPicker } from "@/components/city/CityPicker";
 import { EmptyCityState } from "@/components/city/EmptyCityState";
 import { useI18n } from "@/i18n";
 import { useCity } from "@/lib/city";
+import { cityScope } from "@/lib/city-scope";
 import { eventEndsAtMs, eventPhase, useNowTick } from "@/lib/agenda";
 import { isWithinCityView, makeDemoMarkers, type MapMarker } from "@/lib/geo";
 import { requestPosition } from "@/lib/location-consent";
@@ -90,6 +91,8 @@ export function LiveMap({
   const [cityPickerOpen, setCityPickerOpen] = useState(false);
   const { t } = useI18n();
   const { city, status, center, zoom } = useCity();
+  // One human-readable canonical city name — never "Limassol · Lemesos".
+  const cityLabel = cityScope(city?.name)?.canonical ?? city?.name ?? null;
   const [origin, setOrigin] = useState<{ lat: number; lng: number } | null>(null);
   const apiRef = useRef<MapApi | null>(null);
   const { user } = useAuth();
@@ -410,7 +413,7 @@ export function LiveMap({
                   ) : (
                     <>
                       <span className="truncate">
-                        {t("city.nearbyNow", { city: city?.name || t("city.unknownCity") })}
+                        {cityLabel || t("city.unknownCity")}
                       </span>
                       <ChevronDown
                         className="size-3.5 shrink-0 text-muted-foreground"
@@ -420,7 +423,7 @@ export function LiveMap({
                   )}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {communityId ? "Сообщество" : "Весь город"} ·{" "}
+                  {communityId ? t("map.communityScope") : t("map.cityScope")} ·{" "}
                   {t("map.activePoints", { count: visible.length })}
                   {demoMode ? ` · ${t("map.demoCity")}` : ""}
                 </p>
@@ -479,7 +482,7 @@ export function LiveMap({
             <Radio className="size-4 shrink-0" aria-hidden />
             <span className="min-w-0 flex-1">
               <span className="block text-[0.6rem] font-semibold tracking-wide uppercase opacity-80">
-                Активность сообщества
+                {t("map.communityActivity")}
               </span>
               <span className="block truncate text-sm font-semibold">
                 {communityName || "Сообщество"}
@@ -489,7 +492,7 @@ export function LiveMap({
               to="/"
               className="shrink-0 rounded-full bg-surface/20 px-2.5 py-1 text-[0.7rem] font-semibold whitespace-nowrap"
             >
-              Весь город
+              {t("map.cityScope")}
             </Link>
           </div>
         ) : null}
@@ -549,7 +552,15 @@ export function LiveMap({
       {/* Empty city: an opportunity, never a dead screen. */}
       {!data.isLoading && visible.length === 0 ? (
         <div className="pointer-events-auto absolute inset-x-4 top-1/2 -translate-y-1/2">
-          <EmptyCityState cityName={city?.name} />
+          {communityId ? (
+            /* Community context: no city-wide onboarding here, just a calm state. */
+            <div className="glass rounded-3xl p-4 text-center">
+              <p className="text-sm font-semibold">{t("map.communityQuietTitle")}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{t("map.communityQuietBody")}</p>
+            </div>
+          ) : (
+            <EmptyCityState cityName={cityLabel} />
+          )}
         </div>
       ) : null}
 
