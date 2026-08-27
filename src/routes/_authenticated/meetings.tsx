@@ -261,9 +261,9 @@ function MeetingsPage() {
         ) : null}
       </Section>
 
-      {awaitingAnswer.length ? (
-        <Section title="Приглашения">
-          <div className="space-y-2">{awaitingAnswer.map((c) => renderConnection(c, true))}</div>
+      {awaitingPeer.length ? (
+        <Section title="Отправленные приглашения">
+          <div className="space-y-2">{awaitingPeer.map((c) => renderConnection(c, true))}</div>
         </Section>
       ) : null}
 
