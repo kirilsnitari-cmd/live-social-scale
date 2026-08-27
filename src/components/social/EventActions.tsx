@@ -21,7 +21,10 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { AddToCalendar } from "@/components/social/AddToCalendar";
+import { EnableRemindersCard } from "@/components/social/EnableRemindersCard";
 import { ShareEventButton } from "@/components/social/ShareEventButton";
+import { eventCalendarUrl } from "@/lib/calendar";
 import { Button } from "@/components/ui/button";
 
 import {
