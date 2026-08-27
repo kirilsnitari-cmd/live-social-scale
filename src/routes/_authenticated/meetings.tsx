@@ -201,11 +201,30 @@ function MeetingsPage() {
         </Section>
       ) : null}
 
+      {/* Incoming meeting proposals sit above everything: they need an answer.
+          They appear here through the inbox realtime subscription — no push
+          notification is required for the state to be visible. */}
+      {needsMyAnswer.length ? (
+        <Section title="Требуют действия" hint={`${needsMyAnswer.length}`}>
+          <div className="space-y-2">
+            {needsMyAnswer.map((c) => (
+              <div key={c.id} className="relative">
+                <span className="bg-live/15 text-live absolute top-3 right-3 z-10 rounded-full px-2 py-0.5 text-[0.6rem] font-semibold tracking-wide uppercase">
+                  приглашение
+                </span>
+                {renderConnection(c, true)}
+              </div>
+            ))}
+          </div>
+        </Section>
+      ) : null}
+
       {happeningNow.length ? (
         <Section title="Происходит сейчас">
           <div className="space-y-2">{happeningNow.map((c) => renderConnection(c, true))}</div>
         </Section>
       ) : null}
+
 
       <Section
         title="Предстоит"
