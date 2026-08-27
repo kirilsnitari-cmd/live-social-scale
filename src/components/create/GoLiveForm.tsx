@@ -87,7 +87,9 @@ export function GoLiveForm({
           lat: coords?.lat ?? null,
           lng: coords?.lng ?? null,
           radius_m: radius.meters,
+          community_id: presetCommunityId,
         })
+
         .select("id")
         .single();
       if (error) throw error;
