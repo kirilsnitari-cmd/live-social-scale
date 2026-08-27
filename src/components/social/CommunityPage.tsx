@@ -129,6 +129,11 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
         <CommunityActions communityId={community.id} compact />
       </div>
 
+      {/* ---------- Announcements ---------- */}
+      {/* Host broadcasts sit right under the hero: they are the group's "read
+          this first", and the same row is delivered to the Notification Center. */}
+      <CommunityAnnouncements communityId={community.id} canPublish={canPublish} />
+
       {/* ---------- Next up ---------- */}
       {nextUp ? (
         <Section title="Дальше">
