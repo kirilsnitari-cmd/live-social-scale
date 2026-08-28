@@ -14,6 +14,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
+import { useI18n } from "@/i18n";
 
 export type LocationConsent = "unknown" | "granted" | "denied";
 

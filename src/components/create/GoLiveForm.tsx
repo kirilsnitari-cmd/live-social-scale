@@ -21,6 +21,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { deactivateMyStatuses } from "@/lib/live-status";
 import { clearLocationDenial, requestPosition } from "@/lib/location-consent";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/i18n";
 
 /**
  * Step 1 of the "+" flow: publish a live intention on the map.
@@ -37,6 +38,7 @@ export function GoLiveForm({
   /** When opened from a community page, the status is attached to it. */
   presetCommunityId?: string | null;
 }) {
+  const { t } = useI18n();
   const meetup = variant === "meetup";
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -59,12 +61,10 @@ export function GoLiveForm({
   const radius = liveRadii.find((r) => r.id === radiusId)!;
 
   // Location is never requested on mount: the native permission dialog is only
-  // reached when the user explicitly taps "Разрешить местоположение".
+  // reached when the user explicitly taps t("goLiveForm.k1").
   const useMyLocation = async () => {
     setGeoState("loading");
-    const position = await requestPosition(
-      "Чтобы люди рядом увидели вас на карте, Live Social нужен доступ к местоположению.",
-    );
+    const position = await requestPosition(t("goLiveForm.k2"));
     if (!position) {
       setGeoState("blocked");
       return;
@@ -81,7 +81,7 @@ export function GoLiveForm({
 
   const goLive = useMutation({
     mutationFn: async () => {
-      const base = meetup ? `Встреча: ${activity!.label}` : activity!.label;
+      const base = meetup ? t("goLiveForm.k3", { activity: activity!.label }) : activity!.label;
       const intention = note.trim() ? `${base} — ${note.trim()}` : base;
       // Only one active check-in at a time.
       await deactivateMyStatuses(user!.id);
@@ -118,17 +118,21 @@ export function GoLiveForm({
   if (publishedId) {
     return (
       <SuccessPanel
-        title={meetup ? "Приглашение в эфире" : "Вы в эфире"}
+        title={meetup ? t("goLiveForm.k4") : t("goLiveForm.k5")}
         description={
           coords
-            ? `${activity?.label} · ${duration.label} · ${radius.label} — люди рядом уже видят вас на карте`
-            : `${activity?.label} · ${duration.label} — вы Live, но без точки на карте: включите местоположение, чтобы вас нашли рядом`
+            ? t("goLiveForm.k6", {
+                activity: activity?.label ?? "",
+                duration: duration.label,
+                radius: radius.label,
+              })
+            : t("goLiveForm.k7", { activity: activity?.label ?? "", duration: duration.label })
         }
         shareTitle="Live Social"
         shareText={
           meetup
-            ? `Ищу компанию: ${activity?.label} (${duration.label})`
-            : `Я свободен сейчас: ${activity?.label} (${duration.label})`
+            ? t("goLiveForm.k8", { activity: activity?.label ?? "", duration: duration.label })
+            : t("goLiveForm.k9", { activity: activity?.label ?? "", duration: duration.label })
         }
         onViewMap={() => {
           onDone();
@@ -142,7 +146,7 @@ export function GoLiveForm({
   return (
     <div className="space-y-4">
       <FormCard>
-        <Field label={meetup ? "На что приглашаете" : "Активность"}>
+        <Field label={meetup ? t("goLiveForm.k10") : t("goLiveForm.k11")}>
           <div className="grid grid-cols-3 gap-2">
             {liveActivities.map((item) => {
               const Icon = item.icon;
@@ -181,18 +185,19 @@ export function GoLiveForm({
       </FormCard>
 
       <FormCard>
-        <Field label="Заметка" hint={`${note.length}/${NOTE_MAX} символов`}>
+        <Field
+          label={t("goLiveForm.k12")}
+          hint={t("goLiveForm.k13", { count: note.length, max: NOTE_MAX })}
+        >
           <Input
             value={note}
             maxLength={NOTE_MAX}
             onChange={(e) => setNote(e.target.value)}
-            placeholder={
-              meetup ? "Например: кофе через 30 минут на Molos" : "Например: свободен до вечера"
-            }
+            placeholder={meetup ? t("goLiveForm.k14") : t("goLiveForm.k15")}
           />
         </Field>
 
-        <Field label="Длительность">
+        <Field label={t("goLiveForm.k16")}>
           <div className="flex flex-wrap gap-2">
             {liveDurations.map((item) => (
               <Chip
@@ -206,7 +211,7 @@ export function GoLiveForm({
           </div>
         </Field>
 
-        <Field label="Радиус видимости" hint={radius.hint}>
+        <Field label={t("goLiveForm.k17")} hint={radius.hint}>
           <div className="flex flex-wrap gap-2">
             {liveRadii.map((item) => (
               <Chip
@@ -221,31 +226,27 @@ export function GoLiveForm({
           </div>
         </Field>
 
-        <Field label="Местоположение">
-          <p className="mb-2 text-[0.72rem] text-muted-foreground">
-            Чтобы люди рядом увидели вас на карте, Live Social нужен доступ к местоположению.
-          </p>
+        <Field label={t("goLiveForm.k18")}>
+          <p className="mb-2 text-[0.72rem] text-muted-foreground">{t("goLiveForm.k2")}</p>
 
           {geoState === "ready" ? (
             <p className="text-social flex items-start gap-2 text-[0.7rem]">
               <MapPin className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-              Местоположение получено — на карте видна только приблизительная зона, точные
-              координаты скрыты.
+              {t("ui.k70")}
             </p>
           ) : geoState === "blocked" ? (
             <div className="space-y-2">
               <p className="flex items-start gap-2 text-[0.7rem] text-muted-foreground">
                 <MapPin className="text-live mt-0.5 size-3.5 shrink-0" aria-hidden />
-                Местоположение заблокировано в браузере. Разрешите его в настройках Safari/Chrome и
-                попробуйте снова.
+                {t("ui.k71")}
               </p>
               <div className="grid gap-2">
                 <Button type="button" variant="glass" onClick={() => void retryLocation()}>
                   <MapPin className="text-social size-4" aria-hidden />
-                  Попробовать снова
+                  {t("ui.k72")}
                 </Button>
                 <Button type="button" variant="ghost" onClick={() => setGeoState("skipped")}>
-                  Продолжить без карты
+                  {t("ui.k73")}
                 </Button>
               </div>
             </div>
@@ -253,7 +254,7 @@ export function GoLiveForm({
             <div className="space-y-2">
               <p className="text-live flex items-start gap-2 text-[0.7rem] font-medium">
                 <MapPin className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-                Вы будете Live, но не появитесь на карте.
+                {t("ui.k74")}
               </p>
               <Button
                 type="button"
@@ -262,7 +263,7 @@ export function GoLiveForm({
                 onClick={() => void useMyLocation()}
               >
                 <MapPin className="text-social size-4" aria-hidden />
-                Разрешить местоположение
+                {t("goLiveForm.k1")}
               </Button>
             </div>
           ) : (
@@ -274,10 +275,10 @@ export function GoLiveForm({
                 onClick={() => void useMyLocation()}
               >
                 <MapPin className="text-social size-4" aria-hidden />
-                {geoState === "loading" ? "Определяем местоположение…" : "Разрешить местоположение"}
+                {geoState === "loading" ? t("goLiveForm.k19") : t("goLiveForm.k1")}
               </Button>
               <Button type="button" variant="ghost" onClick={() => setGeoState("skipped")}>
-                Продолжить без карты
+                {t("ui.k73")}
               </Button>
             </div>
           )}
@@ -297,11 +298,7 @@ export function GoLiveForm({
         ) : (
           <Check className="size-4" aria-hidden />
         )}
-        {meetup
-          ? "Опубликовать приглашение"
-          : coords
-            ? "Опубликовать на карте"
-            : "Выйти в эфир без карты"}
+        {meetup ? t("goLiveForm.k20") : coords ? t("goLiveForm.k21") : t("goLiveForm.k22")}
       </Button>
     </div>
   );

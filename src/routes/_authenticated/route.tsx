@@ -1,6 +1,7 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 
 import { supabase } from "@/integrations/supabase/client";
+import { useI18n } from "@/i18n";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,

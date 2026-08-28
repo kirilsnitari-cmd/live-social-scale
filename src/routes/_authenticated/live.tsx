@@ -9,6 +9,7 @@ import { useEffect } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 
 import { openCreate } from "@/components/create/create-store";
+import { useI18n, translate, getLocale } from "@/i18n";
 
 export const Route = createFileRoute("/_authenticated/live")({
   head: () => ({
@@ -16,12 +17,12 @@ export const Route = createFileRoute("/_authenticated/live")({
       { title: "Go Live — Live Social" },
       {
         name: "description",
-        content: "Расскажите, чем заняты сейчас, и появитесь на живой карте города.",
+        content: translate(getLocale(), "live.k1"),
       },
       { property: "og:title", content: "Go Live — Live Social" },
       {
         property: "og:description",
-        content: "Поделитесь живым намерением и найдите людей рядом прямо сейчас.",
+        content: translate(getLocale(), "live.k2"),
       },
     ],
   }),
@@ -29,6 +30,7 @@ export const Route = createFileRoute("/_authenticated/live")({
 });
 
 function LiveRedirect() {
+  const { t } = useI18n();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -37,7 +39,7 @@ function LiveRedirect() {
 
   return (
     <div className="grid min-h-[50vh] place-items-center px-4 text-sm text-muted-foreground">
-      Открываем «В эфир»…
+      {t("ui.k45")}
     </div>
   );
 }

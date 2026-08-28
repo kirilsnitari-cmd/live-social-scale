@@ -83,8 +83,7 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
     mutationFn: async () => {
       const starts = localInputToISO(startsAt);
       const ends = localInputToISO(endsAt);
-      if (!name.trim() || !place.trim() || !starts)
-        throw new Error("Заполните название, место и время");
+      if (!name.trim() || !place.trim() || !starts) throw new Error(t("eventManageSheet.k1"));
       // The database constraint stays; this simply never sends an invalid pair.
       if (timeIssue) throw new Error(timeError!);
       const coverPath = cover ? await uploadAvatar(user!.id, cover) : undefined;
@@ -104,7 +103,7 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
     },
     onSuccess: async () => {
       await refresh();
-      toast.success("Событие обновлено");
+      toast.success(t("eventManageSheet.k2"));
       setOpen(false);
     },
     onError: (error: Error) =>
@@ -123,7 +122,7 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
     },
     onSuccess: async () => {
       await refresh();
-      toast.success("Событие отменено — участники увидят обновление");
+      toast.success(t("eventManageSheet.k3"));
       setOpen(false);
     },
     onError: (error: Error) => toast.error(error.message),
@@ -136,7 +135,7 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
     },
     onSuccess: async () => {
       await refresh();
-      toast.success("Событие удалено");
+      toast.success(t("eventManageSheet.k4"));
       setOpen(false);
       navigate({ to: "/meetings" });
     },
@@ -147,13 +146,14 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
         <Button variant="live" className="w-full">
-          <Settings2 className="size-4" aria-hidden /> Управлять событием
+          <Settings2 className="size-4" aria-hidden />
+          {t("ui.k76")}
         </Button>
       </SheetTrigger>
       <SheetContent side="bottom" className="max-h-[90vh] overflow-y-auto rounded-t-3xl">
         <SheetHeader className="text-left">
-          <SheetTitle>Управление событием</SheetTitle>
-          <SheetDescription>Измените детали, отмените или удалите событие.</SheetDescription>
+          <SheetTitle>{t("eventManageSheet.k9")}</SheetTitle>
+          <SheetDescription>{t("eventManageSheet.k10")}</SheetDescription>
         </SheetHeader>
 
         <div className="mt-4 space-y-3">
@@ -170,7 +170,7 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
               </span>
             )}
             <span className="min-w-0 flex-1 truncate text-sm">
-              {coverPreview ? "Заменить фото" : "Добавить фото"}
+              {coverPreview ? t("eventManageSheet.k5") : t("eventForm.k17")}
             </span>
           </button>
           {coverPreview ? (
@@ -183,7 +183,8 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
               }}
               className="inline-flex items-center gap-1.5 text-[0.7rem] text-muted-foreground"
             >
-              <Trash2 className="size-3.5" aria-hidden /> Убрать фото
+              <Trash2 className="size-3.5" aria-hidden />
+              {t("ui.k13")}
             </button>
           ) : null}
           <input
@@ -199,7 +200,7 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
           />
 
           <div className="space-y-1.5">
-            <Label htmlFor="event-name">Название</Label>
+            <Label htmlFor="event-name">{t("communityForm.k11")}</Label>
             <Input
               id="event-name"
               value={name}
@@ -208,7 +209,7 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="event-place">Место</Label>
+            <Label htmlFor="event-place">{t("eventForm.k32")}</Label>
             <Input
               id="event-place"
               value={place}
@@ -218,7 +219,7 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="min-w-0 space-y-1.5">
-              <Label htmlFor="event-start">Начало</Label>
+              <Label htmlFor="event-start">{t("eventForm.k26")}</Label>
               <Input
                 id="event-start"
                 type="datetime-local"
@@ -232,7 +233,7 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
               />
             </div>
             <div className="min-w-0 space-y-1.5">
-              <Label htmlFor="event-end">Окончание</Label>
+              <Label htmlFor="event-end">{t("eventForm.k27")}</Label>
               <Input
                 id="event-end"
                 type="datetime-local"
@@ -248,7 +249,7 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
             </p>
           ) : null}
           <div className="space-y-1.5">
-            <Label htmlFor="event-description">Описание</Label>
+            <Label htmlFor="event-description">{t("communityForm.k13")}</Label>
             <Textarea
               id="event-description"
               rows={3}
@@ -264,7 +265,7 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
             disabled={save.isPending || Boolean(timeIssue)}
             onClick={() => save.mutate()}
           >
-            {save.isPending ? "Сохраняем…" : "Сохранить изменения"}
+            {save.isPending ? t("eventActions.k13") : t("eventForm.k56")}
           </Button>
 
           <div className="grid gap-2 sm:grid-cols-2">
@@ -272,20 +273,18 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
               <AlertDialog>
                 <AlertDialogTrigger asChild>
                   <Button variant="glass" className="w-full">
-                    Отменить событие
+                    {t("ui.k84")}
                   </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent className="glass">
                   <AlertDialogHeader>
-                    <AlertDialogTitle>Отменить событие?</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      Участники получат уведомление, событие уйдёт с карты и останется в истории.
-                    </AlertDialogDescription>
+                    <AlertDialogTitle>{t("eventManageSheet.k16")}</AlertDialogTitle>
+                    <AlertDialogDescription>{t("ui.k85")}</AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel>Оставить</AlertDialogCancel>
+                    <AlertDialogCancel>{t("eventManageSheet.k17")}</AlertDialogCancel>
                     <AlertDialogAction onClick={() => cancel.mutate()}>
-                      Отменить событие
+                      {t("ui.k84")}
                     </AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
@@ -295,19 +294,19 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button variant="outline" className="text-destructive w-full">
-                  Удалить
+                  {t("eventManageSheet.k20")}
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent className="glass">
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Удалить событие?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    Это действие нельзя отменить — событие исчезнет вместе со списком участников.
-                  </AlertDialogDescription>
+                  <AlertDialogTitle>{t("eventManageSheet.k18")}</AlertDialogTitle>
+                  <AlertDialogDescription>{t("ui.k86")}</AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel>Отмена</AlertDialogCancel>
-                  <AlertDialogAction onClick={() => remove.mutate()}>Удалить</AlertDialogAction>
+                  <AlertDialogCancel>{t("eventManageSheet.k19")}</AlertDialogCancel>
+                  <AlertDialogAction onClick={() => remove.mutate()}>
+                    {t("eventManageSheet.k20")}
+                  </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>

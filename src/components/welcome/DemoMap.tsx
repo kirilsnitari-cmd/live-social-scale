@@ -3,19 +3,27 @@ import { CalendarHeart, Radio, Store, Users } from "lucide-react";
 
 import { BrandMark } from "@/components/brand/BrandMark";
 import { cn } from "@/lib/utils";
+import { useI18n, type TranslateFn } from "@/i18n";
 
 type Layer = "people" | "communities" | "events" | "places";
 
-export const demoLayers: {
+export const demoLayers = (
+  t: TranslateFn,
+): {
   id: Layer;
   label: string;
   icon: typeof Radio;
   accent: "live" | "social";
-}[] = [
-  { id: "people", label: "Люди", icon: Radio, accent: "live" },
-  { id: "communities", label: "Сообщества", icon: Users, accent: "social" },
-  { id: "events", label: "События", icon: CalendarHeart, accent: "live" },
-  { id: "places", label: "Места", icon: Store, accent: "social" },
+}[] => [
+  { id: "people", label: t("demoMap.k1"), icon: Radio, accent: "live" },
+  { id: "communities", label: t("demoMap.k2"), icon: Users, accent: "social" },
+  {
+    id: "events",
+    label: t("demoMap.k3"),
+    icon: CalendarHeart,
+    accent: "live",
+  },
+  { id: "places", label: t("demoMap.k4"), icon: Store, accent: "social" },
 ];
 
 type Pin = {
@@ -28,14 +36,14 @@ type Pin = {
   delay: number;
 };
 
-const pins: Pin[] = [
+const pins = (t: TranslateFn): Pin[] => [
   {
     id: "p1",
     layer: "people",
     top: 26,
     left: 24,
-    title: "Аня ищет кофе",
-    meta: "5 мин · 300 м",
+    title: t("demoMap.k5"),
+    meta: t("demoMap.k6"),
     delay: 0,
   },
   {
@@ -43,8 +51,8 @@ const pins: Pin[] = [
     layer: "people",
     top: 62,
     left: 18,
-    title: "Пробежка в 19:00",
-    meta: "Сейчас · 1.2 км",
+    title: t("demoMap.k7"),
+    meta: t("demoMap.k8"),
     delay: 0.6,
   },
   {
@@ -52,8 +60,8 @@ const pins: Pin[] = [
     layer: "communities",
     top: 34,
     left: 66,
-    title: "Ночной велоклуб",
-    meta: "248 участников",
+    title: t("demoMap.k9"),
+    meta: t("demoMap.k10"),
     delay: 1.1,
   },
   {
@@ -62,7 +70,7 @@ const pins: Pin[] = [
     top: 76,
     left: 58,
     title: "Digital Nomads",
-    meta: "1 240 участников",
+    meta: t("demoMap.k11"),
     delay: 1.6,
   },
   {
@@ -70,8 +78,8 @@ const pins: Pin[] = [
     layer: "events",
     top: 15,
     left: 55,
-    title: "Джем на крыше",
-    meta: "Через 2 часа",
+    title: t("demoMap.k12"),
+    meta: t("demoMap.k13"),
     delay: 0.9,
   },
   {
@@ -79,8 +87,8 @@ const pins: Pin[] = [
     layer: "events",
     top: 52,
     left: 42,
-    title: "Кинопоказ во дворе",
-    meta: "Сегодня 21:00",
+    title: t("demoMap.k14"),
+    meta: t("demoMap.k15"),
     delay: 1.4,
   },
   {
@@ -89,7 +97,7 @@ const pins: Pin[] = [
     top: 44,
     left: 82,
     title: "Bar Signal",
-    meta: "Оживлённо сейчас",
+    meta: t("demoMap.k16"),
     delay: 0.3,
   },
   {
@@ -98,21 +106,22 @@ const pins: Pin[] = [
     top: 84,
     left: 30,
     title: "Coffee Loop",
-    meta: "12 человек рядом",
+    meta: t("demoMap.k17"),
     delay: 1.9,
   },
 ];
 
 /**
  * Non-functional, purely presentational preview of the live map.
- * Sells the product before sign-up: sonar pins, layer filters, live callout.
+ * Sells the product before sign-up: sonar pins(t), layer filters, live callout.
  */
 export function DemoMap() {
+  const { t } = useI18n();
   const [active, setActive] = useState<Layer | "all">("all");
   const [spotlight, setSpotlight] = useState(0);
 
   const visible = useMemo(
-    () => (active === "all" ? pins : pins.filter((p) => p.layer === active)),
+    () => (active === "all" ? pins(t) : pins(t).filter((p) => p.layer === active)),
     [active],
   );
 
@@ -121,7 +130,7 @@ export function DemoMap() {
     return () => window.clearInterval(timer);
   }, []);
 
-  const featured = visible[spotlight % Math.max(visible.length, 1)] ?? pins[0];
+  const featured = visible[spotlight % Math.max(visible.length, 1)] ?? pins(t)[0];
 
   return (
     <div className="relative overflow-hidden rounded-[2rem] border border-border">
@@ -194,8 +203,12 @@ export function DemoMap() {
 
         {/* Layer filters */}
         <div className="absolute inset-x-3 top-3 flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none]">
-          <FilterChip label="Всё" active={active === "all"} onClick={() => setActive("all")} />
-          {demoLayers.map((layer) => (
+          <FilterChip
+            label={t("demoMap.k18")}
+            active={active === "all"}
+            onClick={() => setActive("all")}
+          />
+          {demoLayers(t).map((layer) => (
             <FilterChip
               key={layer.id}
               label={layer.label}

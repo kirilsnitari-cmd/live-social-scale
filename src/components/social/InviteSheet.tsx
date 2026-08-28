@@ -17,14 +17,15 @@ import {
 } from "@/components/ui/drawer";
 import { buildMeetingLabel, meetingActivities } from "@/config/meetingActivities";
 import { cn } from "@/lib/utils";
+import { useI18n, type TranslateFn } from "@/i18n";
 
 type TimeOption = { id: string; label: string; minutes: number | null };
 
-const timeOptions: TimeOption[] = [
-  { id: "now", label: "Сейчас", minutes: 0 },
-  { id: "30", label: "Через 30 мин", minutes: 30 },
-  { id: "60", label: "Через час", minutes: 60 },
-  { id: "custom", label: "Выбрать время", minutes: null },
+const timeOptions = (t: TranslateFn): TimeOption[] => [
+  { id: "now", label: t("inviteSheet.k1"), minutes: 0 },
+  { id: "30", label: t("inviteSheet.k2"), minutes: 30 },
+  { id: "60", label: t("inviteSheet.k3"), minutes: 60 },
+  { id: "custom", label: t("inviteSheet.k4"), minutes: null },
 ];
 
 function toIso(option: TimeOption, custom: string): string | null {
@@ -53,6 +54,7 @@ export function InviteSheet({
   busy?: boolean;
   onSubmit: (input: { label: string; at: string | null }) => void;
 }) {
+  const { t } = useI18n();
   const [activityId, setActivityId] = useState<string>("coffee");
   const [timeId, setTimeId] = useState<string>("now");
   const [custom, setCustom] = useState("");
@@ -62,7 +64,7 @@ export function InviteSheet({
     () => meetingActivities.find((a) => a.id === activityId) ?? meetingActivities[0],
     [activityId],
   );
-  const timeOption = timeOptions.find((t) => t.id === timeId) ?? timeOptions[0];
+  const timeOption = timeOptions(t).find((t) => t.id === timeId) ?? timeOptions(t)[0];
 
   const submit = () => {
     onSubmit({
@@ -75,7 +77,7 @@ export function InviteSheet({
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent className="mx-auto max-w-lg">
         <DrawerHeader className="text-left">
-          <DrawerTitle className="text-base">🎉 Вы оба хотите встретиться</DrawerTitle>
+          <DrawerTitle className="text-base">{t("inviteSheet.k8")}</DrawerTitle>
           <DrawerDescription className="text-xs">
             Выберите активность — {peerName} получит приглашение, а не переписку.
           </DrawerDescription>
@@ -110,7 +112,7 @@ export function InviteSheet({
           </div>
 
           <div className="flex flex-wrap gap-2">
-            {timeOptions.map((t) => (
+            {timeOptions(t).map((t) => (
               <button
                 key={t.id}
                 type="button"
@@ -131,7 +133,7 @@ export function InviteSheet({
               type="time"
               value={custom}
               onChange={(e) => setCustom(e.target.value)}
-              aria-label="Время встречи"
+              aria-label={t("inviteSheet.k5")}
               className="glass h-11 w-full rounded-2xl px-4 text-sm outline-none"
             />
           ) : null}
@@ -140,17 +142,15 @@ export function InviteSheet({
             value={place}
             onChange={(e) => setPlace(e.target.value)}
             maxLength={120}
-            placeholder={`Место — например, ${activity.placeHint}`}
-            aria-label="Место встречи"
+            placeholder={t("inviteSheet.k6", { hint: activity.placeHint })}
+            aria-label={t("eventForm.k29")}
             className="glass h-11 w-full rounded-2xl px-4 text-sm outline-none placeholder:text-muted-foreground"
           />
 
           <Button variant="live" className="w-full" disabled={busy} onClick={submit}>
-            Отправить приглашение
+            {t("ui.k51")}
           </Button>
-          <p className="text-center text-[0.65rem] text-muted-foreground">
-            Появится временная панель координации — только на время встречи, без переписки.
-          </p>
+          <p className="text-center text-[0.65rem] text-muted-foreground">{t("ui.k52")}</p>
         </div>
       </DrawerContent>
     </Drawer>

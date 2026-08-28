@@ -6,6 +6,7 @@ import type { CreateMode } from "@/components/create/create-store";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/useAuth";
+import { useI18n, type TranslateFn } from "@/i18n";
 
 // Heavy multi-step wizards stay out of the initial bundle: the menu must appear
 // the instant "+" is tapped, forms stream in when a flow is picked.
@@ -34,55 +35,57 @@ function FormFallback() {
 
 export type { CreateMode };
 
-const options: {
+const options = (
+  t: TranslateFn,
+): {
   id: Exclude<CreateMode, "menu">;
   title: string;
   hint: string;
   meta: string;
   icon: typeof Radio;
   accent: "live" | "social";
-}[] = [
+}[] => [
   {
     id: "live",
     title: "Go Live",
-    hint: "Я свободен сейчас — покажите меня на карте",
-    meta: "20 секунд",
+    hint: t("createSheet.k1"),
+    meta: t("createSheet.k2"),
     icon: Radio,
     accent: "live",
   },
   {
     id: "event",
-    title: "Событие",
-    hint: "Место, время и сколько человек ждём",
-    meta: "5 шагов",
+    title: t("createSheet.k3"),
+    hint: t("createSheet.k4"),
+    meta: t("createSheet.k5"),
     icon: CalendarPlus,
     accent: "live",
   },
   {
     id: "community",
-    title: "Сообщество",
-    hint: "Люди с общим интересом в городе",
-    meta: "5 шагов",
+    title: t("createSheet.k6"),
+    hint: t("createSheet.k7"),
+    meta: t("createSheet.k5"),
     icon: Users,
     accent: "social",
   },
 ];
 
-const titles: Record<CreateMode, string> = {
-  menu: "Что создаём?",
+const titles = (t: TranslateFn): Record<CreateMode, string> => ({
+  menu: t("createSheet.k8"),
   live: "Go Live",
-  event: "Новое событие",
-  community: "Новое сообщество",
-  business: "Бизнес",
-};
+  event: t("createSheet.k9"),
+  community: t("createSheet.k10"),
+  business: t("createSheet.k11"),
+});
 
-const subtitles: Record<CreateMode, string> = {
-  menu: "Всё начинается с действия в реальном мире",
-  live: "Появитесь на живой карте прямо сейчас",
-  event: "Событие увидят люди рядом",
-  community: "Соберите своих рядом",
-  business: "Ваше место на живой карте города",
-};
+const subtitles = (t: TranslateFn): Record<CreateMode, string> => ({
+  menu: t("createSheet.k12"),
+  live: t("createSheet.k13"),
+  event: t("createSheet.k14"),
+  community: t("createSheet.k15"),
+  business: t("createSheet.k16"),
+});
 
 /** Central creation surface behind the "+" button. */
 export function CreateSheet({
@@ -101,6 +104,7 @@ export function CreateSheet({
   presetCommunityId?: string | null;
   presetCommunityName?: string | null;
 }) {
+  const { t } = useI18n();
   const { user } = useAuth();
   const navigate = useNavigate();
   const [mode, setMode] = useState<CreateMode>(initialMode);
@@ -137,9 +141,9 @@ export function CreateSheet({
         />
         <SheetHeader className="mb-5 space-y-1.5 text-left">
           <SheetTitle className="text-gradient-live text-2xl font-semibold tracking-tight">
-            {titles[mode]}
+            {titles(t)[mode]}
           </SheetTitle>
-          <p className="text-xs leading-relaxed text-muted-foreground">{subtitles[mode]}</p>
+          <p className="text-xs leading-relaxed text-muted-foreground">{subtitles(t)[mode]}</p>
         </SheetHeader>
 
         {/* Community context, shown once for the whole sheet. */}
@@ -147,10 +151,10 @@ export function CreateSheet({
           <div className="mb-4 flex items-center gap-2 rounded-2xl border border-social/40 bg-social/10 px-3 py-2">
             <span className="min-w-0 flex-1">
               <span className="block text-[0.6rem] font-semibold tracking-wide text-social uppercase">
-                Создаём в сообществе
+                {t("ui.k20")}
               </span>
               <span className="block truncate text-sm font-semibold">
-                {presetCommunityName || "Сообщество"}
+                {presetCommunityName || t("createSheet.k6")}
               </span>
             </span>
             <button
@@ -158,14 +162,14 @@ export function CreateSheet({
               onClick={() => setCommunityId(null)}
               className="shrink-0 rounded-full bg-surface px-2.5 py-1 text-[0.7rem] font-semibold whitespace-nowrap text-muted-foreground"
             >
-              Для всего города
+              {t("ui.k21")}
             </button>
           </div>
         ) : null}
 
         {mode === "menu" ? (
           <div className="space-y-3 pb-2">
-            {options.map((item) => {
+            {options(t).map((item) => {
               const Icon = item.icon;
               return (
                 <button
@@ -213,7 +217,7 @@ export function CreateSheet({
               onClick={() => setMode("menu")}
               className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
-              ← Все действия
+              {t("ui.k22")}
             </button>
             <Suspense fallback={<FormFallback />}>
               {mode === "live" ? (

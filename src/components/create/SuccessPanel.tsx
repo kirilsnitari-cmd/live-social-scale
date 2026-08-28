@@ -2,6 +2,7 @@ import { Check, Map, Share2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/i18n";
 
 /**
  * Shared "it's live" moment after publishing. Small celebration, one clear
@@ -22,6 +23,7 @@ export function SuccessPanel({
   shareText?: string;
   onDone: () => void;
 }) {
+  const { t } = useI18n();
   const share = async () => {
     const url = typeof window !== "undefined" ? window.location.origin : "";
     const payload = { title: shareTitle ?? title, text: shareText ?? description, url };
@@ -31,7 +33,7 @@ export function SuccessPanel({
         return;
       }
       await navigator.clipboard.writeText(`${payload.text} ${url}`.trim());
-      toast.success("Ссылка скопирована");
+      toast.success(t("eventSuccessPanel.k1"));
     } catch {
       // The user dismissed the native share sheet — nothing to report.
     }
@@ -50,14 +52,16 @@ export function SuccessPanel({
       <div className="space-y-2 text-left">
         {onViewMap ? (
           <Button variant="live" size="lg" className="w-full" onClick={onViewMap}>
-            <Map className="size-4" aria-hidden /> Посмотреть на карте
+            <Map className="size-4" aria-hidden />
+            {t("ui.k25")}
           </Button>
         ) : null}
         <Button variant="glass" size="lg" className="w-full" onClick={share}>
-          <Share2 className="size-4" aria-hidden /> Поделиться
+          <Share2 className="size-4" aria-hidden />
+          {t("ui.k26")}
         </Button>
         <Button variant="ghost" size="lg" className="w-full" onClick={onDone}>
-          Готово
+          {t("ui.k27")}
         </Button>
       </div>
     </div>

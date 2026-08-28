@@ -36,6 +36,7 @@ import {
   useRespondCommunityRequest,
 } from "@/lib/participation";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/i18n";
 
 export function CommunityActions({
   communityId,
@@ -47,6 +48,7 @@ export function CommunityActions({
   compact?: boolean;
   className?: string;
 }) {
+  const { t } = useI18n();
   const { user } = useAuth();
   const community = useCommunity(communityId, user?.id);
   const join = useJoinCommunity(communityId, user?.id);
@@ -67,10 +69,10 @@ export function CommunityActions({
     data.isOwner || data.mine === "member"
       ? null
       : data.mine === "pending"
-        ? "Заявка на рассмотрении"
+        ? t("communityActions.k1")
         : isPrivate
-          ? "Закрытое сообщество"
-          : "Открытое сообщество";
+          ? t("communityForm.k25")
+          : t("communityForm.k24");
 
   return (
     <div className={cn("space-y-3", className)}>
@@ -92,13 +94,14 @@ export function CommunityActions({
           </button>
           {isPrivate ? (
             <span className="flex items-center gap-2">
-              <Lock className="size-3.5 text-social" aria-hidden /> Вступление по заявке
+              <Lock className="size-3.5 text-social" aria-hidden />
+              {t("ui.k58")}
             </span>
           ) : null}
           {data.owner ? (
             <span className="flex items-center gap-2">
               <Check className="size-3.5 text-social" aria-hidden /> Организатор:{" "}
-              {data.owner.display_name ?? "Владелец"}
+              {data.owner.display_name ?? t("communityActions.k4")}
             </span>
           ) : null}
           {data.description ? (
@@ -109,29 +112,32 @@ export function CommunityActions({
 
       {data.isOwner ? (
         <Button variant="glass" className="w-full" disabled>
-          <Check className="size-4 text-social" /> Вы владелец
+          <Check className="size-4 text-social" />
+          {t("ui.k59")}
         </Button>
       ) : data.mine === "member" ? (
         <div className="flex gap-2">
           <Button variant="glass" className="flex-1" disabled>
-            <Check className="size-4 text-social" /> Вы участник
+            <Check className="size-4 text-social" />
+            {t("ui.k60")}
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="glass" size="icon" aria-label="Ещё">
+              <Button variant="glass" size="icon" aria-label={t("communityActions.k5")}>
                 <MoreHorizontal className="size-4" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="glass">
               <DropdownMenuItem className="text-destructive" onSelect={() => setConfirmLeave(true)}>
-                Покинуть сообщество
+                {t("ui.k61")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
       ) : data.mine === "pending" ? (
         <Button variant="glass" className="w-full" disabled>
-          <Clock className="size-4" /> Заявка отправлена
+          <Clock className="size-4" />
+          {t("ui.k62")}
         </Button>
       ) : (
         <Button
@@ -142,20 +148,24 @@ export function CommunityActions({
             join.mutate(undefined, {
               onSuccess: (result) =>
                 toast.success(
-                  result === "pending" ? "Заявка отправлена владельцу" : "Вы вступили в сообщество",
+                  result === "pending" ? t("communityActions.k6") : t("communityActions.k7"),
                 ),
               onError: (error: Error) => toast.error(error.message),
             })
           }
         >
           <Users className="size-4" />
-          {join.isPending ? "Отправляем…" : isPrivate ? "Подать заявку" : "Вступить"}
+          {join.isPending
+            ? t("communityActions.k8")
+            : isPrivate
+              ? t("communityActions.k9")
+              : t("communityActions.k10")}
         </Button>
       )}
 
       {data.isOwner && data.requests.length ? (
         <div className="glass space-y-2 rounded-2xl p-3">
-          <p className="text-[0.68rem] font-semibold">Заявки на вступление</p>
+          <p className="text-[0.68rem] font-semibold">{t("communityActions.k15")}</p>
           {data.requests.map((request) => (
             <div key={request.user_id} className="flex items-center gap-2">
               <span className="bg-social/15 text-social grid size-7 shrink-0 place-items-center overflow-hidden rounded-full text-[0.6rem]">
@@ -172,7 +182,7 @@ export function CommunityActions({
                 )}
               </span>
               <p className="min-w-0 flex-1 truncate text-xs">
-                {request.display_name ?? "Участник"}
+                {request.display_name ?? t("communityActions.k11")}
               </p>
               <Button
                 size="sm"
@@ -181,11 +191,11 @@ export function CommunityActions({
                 onClick={() =>
                   respond.mutate(
                     { member: request.user_id, accept: true },
-                    { onSuccess: () => toast.success("Заявка принята") },
+                    { onSuccess: () => toast.success(t("communityActions.k12")) },
                   )
                 }
               >
-                Принять
+                {t("ui.k63")}
               </Button>
               <Button
                 size="sm"
@@ -194,11 +204,11 @@ export function CommunityActions({
                 onClick={() =>
                   respond.mutate(
                     { member: request.user_id, accept: false },
-                    { onSuccess: () => toast.success("Заявка отклонена") },
+                    { onSuccess: () => toast.success(t("communityActions.k13")) },
                   )
                 }
               >
-                Отклонить
+                {t("ui.k64")}
               </Button>
             </div>
           ))}
@@ -214,22 +224,20 @@ export function CommunityActions({
       <AlertDialog open={confirmLeave} onOpenChange={setConfirmLeave}>
         <AlertDialogContent className="glass">
           <AlertDialogHeader>
-            <AlertDialogTitle>Покинуть сообщество?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Вы перестанете видеть встречи сообщества. Вернуться можно в любой момент.
-            </AlertDialogDescription>
+            <AlertDialogTitle>{t("communityActions.k16")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("ui.k65")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Остаться</AlertDialogCancel>
+            <AlertDialogCancel>{t("agendaEventCard.k12")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={() =>
                 leave.mutate(undefined, {
-                  onSuccess: () => toast.success("Вы вышли из сообщества"),
+                  onSuccess: () => toast.success(t("communityActions.k14")),
                   onError: (error: Error) => toast.error(error.message),
                 })
               }
             >
-              Покинуть
+              {t("ui.k66")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

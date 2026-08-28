@@ -6,49 +6,49 @@ import { BrandMark } from "@/components/brand/BrandMark";
 import { DemoMap } from "@/components/welcome/DemoMap";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/useAuth";
+import { useI18n, type TranslateFn, translate, getLocale } from "@/i18n";
 
 export const Route = createFileRoute("/welcome")({
   head: () => ({
     meta: [
-      { title: "Live Social — живые намерения рядом с вами" },
+      { title: translate(getLocale(), "welcome.k1") },
       {
         name: "description",
-        content:
-          "Live Social показывает, что происходит вокруг прямо сейчас: люди, сообщества, события и места на живой карте. Начните за 30 секунд.",
+        content: translate(getLocale(), "welcome.k2"),
       },
-      { property: "og:title", content: "Live Social — живые намерения рядом с вами" },
+      { property: "og:title", content: translate(getLocale(), "welcome.k1") },
       {
         property: "og:description",
-        content:
-          "Карта живых намерений: люди, сообщества, события и места, которые активны прямо сейчас.",
+        content: translate(getLocale(), "welcome.k3"),
       },
     ],
   }),
   component: WelcomePage,
 });
 
-const highlights = [
+const highlights = (t: TranslateFn) => [
   {
     icon: Radio,
     accent: "live" as const,
-    title: "Live-статусы",
-    text: "Скажите, чего хотите сейчас — и найдите тех, кто хочет того же.",
+    title: t("welcome.k4"),
+    text: t("welcome.k5"),
   },
   {
     icon: Users,
     accent: "social" as const,
-    title: "Сообщества",
-    text: "Живые круги по интересам вместо ленты подписчиков.",
+    title: t("demoMap.k2"),
+    text: t("welcome.k7"),
   },
   {
     icon: Store,
     accent: "social" as const,
-    title: "Места и бизнес",
-    text: "Заведения показывают реальную активность и собирают аудиторию.",
+    title: t("welcome.k8"),
+    text: t("welcome.k9"),
   },
 ];
 
 function WelcomePage() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const { session, loading } = useSession();
 
@@ -66,33 +66,28 @@ function WelcomePage() {
           </span>
         </span>
         <Link to="/auth" className="text-xs font-medium text-muted-foreground">
-          Уже с нами? Войти
+          {t("ui.k1")}
         </Link>
       </header>
 
       <section className="mt-6">
         <span className="glass inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs text-muted-foreground">
           <Sparkles className="size-3.5 text-live" aria-hidden />
-          Живые намерения вместо подписчиков
+          {t("ui.k2")}
         </span>
         <h1 className="mt-4 text-[2rem] leading-[1.1] font-bold">
-          Что происходит <span className="text-gradient-live">рядом</span> прямо сейчас
+          {t("ui.k3")} <span className="text-gradient-live">{t("welcome.k10")}</span> {t("ui.k4")}
         </h1>
-        <p className="mt-3 text-sm text-muted-foreground">
-          Люди, сообщества, события и места на одной живой карте. Без бесконечной ленты — только то,
-          что можно сделать сегодня.
-        </p>
+        <p className="mt-3 text-sm text-muted-foreground">{t("ui.k5")}</p>
       </section>
 
       <div className="mt-5">
         <DemoMap />
-        <p className="mt-2 text-center text-[0.7rem] text-muted-foreground">
-          Коснитесь точек и фильтров, чтобы осмотреться
-        </p>
+        <p className="mt-2 text-center text-[0.7rem] text-muted-foreground">{t("ui.k6")}</p>
       </div>
 
       <section className="mt-6 grid gap-3">
-        {highlights.map((item) => (
+        {highlights(t).map((item) => (
           <div key={item.title} className="glass flex items-start gap-3 rounded-3xl p-4">
             <span
               className={`grid size-10 shrink-0 place-items-center rounded-2xl ${
@@ -112,16 +107,19 @@ function WelcomePage() {
       <div className="mt-7 flex flex-col gap-3">
         <Button variant="live" size="lg" className="w-full" asChild>
           <Link to="/auth">
-            Начать <ArrowRight className="size-4" />
+            {t("ui.k7")}
+            <ArrowRight className="size-4" />
           </Link>
         </Button>
         <Button variant="glass" size="lg" className="w-full" asChild>
           <Link to="/">
-            <MapPin className="size-4 text-social" /> Сначала осмотреться
+            <MapPin className="size-4 text-social" />
+            {t("ui.k8")}
           </Link>
         </Button>
         <p className="flex items-center justify-center gap-1.5 text-center text-[0.7rem] text-muted-foreground">
-          <ShieldCheck className="size-3.5" aria-hidden /> Статусы живут пару часов и исчезают
+          <ShieldCheck className="size-3.5" aria-hidden />
+          {t("ui.k9")}
         </p>
       </div>
     </div>

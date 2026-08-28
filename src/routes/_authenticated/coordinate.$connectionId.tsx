@@ -20,20 +20,20 @@ import { useAuth } from "@/hooks/useAuth";
 import { formatMeetingTime } from "@/lib/interaction";
 import { useChat, useInbox, useRespondMeeting } from "@/lib/social";
 import { cn } from "@/lib/utils";
+import { useI18n, translate, getLocale } from "@/i18n";
 
 export const Route = createFileRoute("/_authenticated/coordinate/$connectionId")({
   head: () => ({
     meta: [
-      { title: "Координация встречи — Live Social" },
+      { title: translate(getLocale(), "coordinateConnectionid.k1") },
       {
         name: "description",
-        content:
-          "Временная панель координации: быстрые сигналы «Я на месте», «Опоздаю» и отмена встречи.",
+        content: translate(getLocale(), "coordinateConnectionid.k2"),
       },
-      { property: "og:title", content: "Координация встречи — Live Social" },
+      { property: "og:title", content: translate(getLocale(), "coordinateConnectionid.k1") },
       {
         property: "og:description",
-        content: "Панель живёт только до конца встречи — переписки в Live Social нет.",
+        content: translate(getLocale(), "coordinateConnectionid.k3"),
       },
     ],
   }),
@@ -44,6 +44,7 @@ export const Route = createFileRoute("/_authenticated/coordinate/$connectionId")
 const WINDOW_MS = 12 * 60 * 60 * 1000;
 
 function CoordinationPage() {
+  const { t } = useI18n();
   const { connectionId } = Route.useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -77,14 +78,12 @@ function CoordinationPage() {
     return (
       <div className="mx-auto w-full max-w-lg px-4 pt-[max(1rem,env(safe-area-inset-top))]">
         <GlassCard className="space-y-3 text-center">
-          <p className="text-sm font-semibold">Панель координации закрыта</p>
-          <p className="text-sm text-muted-foreground">
-            Координация существует только во время активной встречи и исчезает после неё. Постоянной
-            переписки в Live Social нет.
-          </p>
+          <p className="text-sm font-semibold">{t("coordinateConnectionid.k8")}</p>
+          <p className="text-sm text-muted-foreground">{t("ui.k32")}</p>
           <Link to="/meetings">
             <Button variant="live" className="w-full">
-              <CalendarCheck className="size-4" aria-hidden /> К встречам
+              <CalendarCheck className="size-4" aria-hidden />
+              {t("ui.k33")}
             </Button>
           </Link>
         </GlassCard>
@@ -99,7 +98,7 @@ function CoordinationPage() {
           <Link
             to="/meeting/$connectionId"
             params={{ connectionId }}
-            aria-label="Назад к карточке встречи"
+            aria-label={t("coordinateConnectionid.k4")}
             className="grid size-9 shrink-0 place-items-center rounded-2xl text-muted-foreground"
           >
             <ArrowLeft className="size-4" aria-hidden />
@@ -115,7 +114,7 @@ function CoordinationPage() {
             </p>
             <p className="flex items-center gap-1 truncate text-xs text-muted-foreground">
               <Clock className="size-3" aria-hidden />
-              {when ?? "Время не задано"} · панель исчезнет после встречи
+              {when ?? t("coordinateConnectionid.k5")} · панель исчезнет после встречи
             </p>
           </div>
         </div>
@@ -140,10 +139,7 @@ function CoordinationPage() {
           })
         ) : (
           <GlassCard>
-            <p className="text-sm text-muted-foreground">
-              Это не переписка, а короткая координация встречи. Отправьте сигнал одним касанием —
-              всё исчезнет, когда встреча закончится.
-            </p>
+            <p className="text-sm text-muted-foreground">{t("ui.k34")}</p>
           </GlassCard>
         )}
         <div ref={bottomRef} />
@@ -184,7 +180,7 @@ function CoordinationPage() {
               onChange={(e) => setNote(e.target.value)}
               maxLength={140}
               autoFocus
-              placeholder="Короткая заметка по логистике"
+              placeholder={t("coordinateConnectionid.k6")}
               className="glass h-11 min-w-0 flex-1 rounded-2xl px-4 text-sm outline-none placeholder:text-muted-foreground"
             />
             <Button type="submit" variant="live" className="size-11 shrink-0 rounded-2xl p-0">
@@ -197,7 +193,7 @@ function CoordinationPage() {
             onClick={() => setNoteOpen(true)}
             className="w-full text-center text-[0.68rem] text-muted-foreground transition-colors duration-300 hover:text-foreground"
           >
-            Нужна уточняющая заметка (до 140 символов)
+            {t("ui.k35")}
           </button>
         )}
 
@@ -211,7 +207,7 @@ function CoordinationPage() {
               { connectionId: connection.id, status: "none" },
               {
                 onSuccess: () => {
-                  toast.success("Встреча отменена");
+                  toast.success(t("coordinateConnectionid.k7"));
                   void navigate({ to: "/meetings" });
                 },
                 onError: (e: Error) => toast.error(e.message),
@@ -219,7 +215,8 @@ function CoordinationPage() {
             );
           }}
         >
-          <X className="size-4" aria-hidden /> Отменить встречу
+          <X className="size-4" aria-hidden />
+          {t("ui.k36")}
         </Button>
       </footer>
     </div>

@@ -4,6 +4,7 @@ import { SimulatorPanel } from "@/components/dev/SimulatorPanel";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { LiveMap } from "@/components/map/LiveMap";
 import { InstallBanner } from "@/components/settings/InstallApp";
+import { useI18n, translate, getLocale } from "@/i18n";
 
 export const Route = createFileRoute("/")({
   validateSearch: (
@@ -19,16 +20,15 @@ export const Route = createFileRoute("/")({
 
   head: () => ({
     meta: [
-      { title: "Live Social — карта живых намерений" },
+      { title: translate(getLocale(), "index.k1") },
       {
         name: "description",
-        content:
-          "Живая карта Live Social: люди, сообщества, места и события, которые происходят рядом прямо сейчас.",
+        content: translate(getLocale(), "index.k2"),
       },
-      { property: "og:title", content: "Live Social — карта живых намерений" },
+      { property: "og:title", content: translate(getLocale(), "index.k1") },
       {
         property: "og:description",
-        content: "Открывайте людей, сообщества, места и события рядом на живой карте.",
+        content: translate(getLocale(), "index.k3"),
       },
     ],
   }),

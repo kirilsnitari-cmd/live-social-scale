@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { supabase } from "@/integrations/supabase/client";
 import { useCity } from "@/lib/city";
+import { useI18n } from "@/i18n";
 
 export const Route = createFileRoute("/places")({
   head: () => ({
@@ -30,6 +31,7 @@ export const Route = createFileRoute("/places")({
 });
 
 function PlacesPage() {
+  const { t } = useI18n();
   // One global active city drives this list, exactly like the map.
   const { city } = useCity();
   const cityName = city?.name?.trim() || null;

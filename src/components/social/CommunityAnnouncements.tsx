@@ -13,6 +13,7 @@ import { GlassCard, Section } from "@/components/ui/section";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/hooks/useAuth";
+import { useI18n } from "@/i18n";
 import {
   useAnnouncements,
   useDeleteAnnouncement,
@@ -37,6 +38,7 @@ export function CommunityAnnouncements({
   communityId: string;
   canPublish: boolean;
 }) {
+  const { t } = useI18n();
   const { user } = useAuth();
   const list = useAnnouncements(communityId);
   const publish = usePublishAnnouncement(communityId, user?.id);
@@ -50,13 +52,15 @@ export function CommunityAnnouncements({
   if (!items.length && !canPublish) return null;
 
   return (
-    <Section title="Анонсы">
+    <Section title={t("communityAnnouncements.k1")}>
       <div className="grid gap-3">
         {items.map((item) => (
           <GlassCard key={item.id} className="space-y-1.5">
             <p className="text-social flex items-center gap-1.5 text-[0.65rem] font-semibold tracking-wide uppercase">
               <Megaphone className="size-3.5" aria-hidden />
-              {item.audience === "event_attendees" ? "Участникам события" : "Всем участникам"}
+              {item.audience === "event_attendees"
+                ? t("communityAnnouncements.k2")
+                : t("communityAnnouncements.k3")}
             </p>
             <p className="text-sm font-semibold">{item.title}</p>
             {item.body ? <p className="text-xs text-muted-foreground">{item.body}</p> : null}
@@ -66,22 +70,21 @@ export function CommunityAnnouncements({
                 type="button"
                 onClick={() =>
                   remove.mutate(item.id, {
-                    onSuccess: () => toast.success("Анонс удалён"),
+                    onSuccess: () => toast.success(t("communityAnnouncements.k4")),
                     onError: (error: Error) => toast.error(error.message),
                   })
                 }
                 className="inline-flex items-center gap-1 text-[0.65rem] text-muted-foreground hover:text-destructive"
               >
-                <Trash2 className="size-3" aria-hidden /> Удалить
+                <Trash2 className="size-3" aria-hidden />
+                {t("ui.k87")}
               </button>
             ) : null}
           </GlassCard>
         ))}
 
         {!items.length && canPublish ? (
-          <p className="text-xs text-muted-foreground">
-            Анонсов пока нет. Расскажите участникам о важном.
-          </p>
+          <p className="text-xs text-muted-foreground">{t("ui.k88")}</p>
         ) : null}
 
         {canPublish ? (
@@ -90,13 +93,13 @@ export function CommunityAnnouncements({
               <Input
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
-                placeholder="Заголовок, например «Тренировка переехала»"
+                placeholder={t("communityAnnouncements.k5")}
                 maxLength={120}
               />
               <Textarea
                 value={body}
                 onChange={(event) => setBody(event.target.value)}
-                placeholder="Подробности (необязательно)"
+                placeholder={t("communityAnnouncements.k6")}
                 rows={3}
                 maxLength={600}
               />
@@ -110,7 +113,7 @@ export function CommunityAnnouncements({
                       { title, body },
                       {
                         onSuccess: () => {
-                          toast.success("Анонс отправлен участникам");
+                          toast.success(t("communityAnnouncements.k7"));
                           setTitle("");
                           setBody("");
                           setComposerOpen(false);
@@ -121,16 +124,17 @@ export function CommunityAnnouncements({
                   }
                 >
                   <Send className="size-4" aria-hidden />
-                  {publish.isPending ? "Отправляем…" : "Отправить"}
+                  {publish.isPending ? t("communityActions.k8") : t("communityAnnouncements.k9")}
                 </Button>
                 <Button variant="glass" onClick={() => setComposerOpen(false)}>
-                  Отмена
+                  {t("ui.k89")}
                 </Button>
               </div>
             </GlassCard>
           ) : (
             <Button variant="glass" className="w-full" onClick={() => setComposerOpen(true)}>
-              <Megaphone className="size-4" aria-hidden /> Новый анонс
+              <Megaphone className="size-4" aria-hidden />
+              {t("ui.k90")}
             </Button>
           )
         ) : null}

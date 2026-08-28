@@ -1,7 +1,7 @@
 /**
  * Community member list.
  *
- * Opened from the "X участников" row of a community card. It shows only
+ * Opened from the t("communityMembersSheet.k1") row of a community card. It shows only
  * approved members — the same rows the `member_count` trigger counts — with
  * the owner first, then admins, then everyone else. Visibility is enforced by
  * RLS, so a private community simply returns nothing for outsiders and the
@@ -19,12 +19,13 @@ import {
 } from "@/components/ui/drawer";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCommunityMembers, type CommunityMemberRole } from "@/lib/participation";
+import { useI18n, type TranslateFn } from "@/i18n";
 
-const roleLabel: Record<CommunityMemberRole, string> = {
-  owner: "Организатор",
-  admin: "Администратор",
-  member: "Участник",
-};
+const roleLabel = (t: TranslateFn): Record<CommunityMemberRole, string> => ({
+  owner: t("communityMembersSheet.k2"),
+  admin: t("communityMembersSheet.k3"),
+  member: t("communityActions.k11"),
+});
 
 export function CommunityMembersSheet({
   communityId,
@@ -35,6 +36,7 @@ export function CommunityMembersSheet({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t } = useI18n();
   const members = useCommunityMembers(communityId, open);
 
   return (
@@ -42,10 +44,13 @@ export function CommunityMembersSheet({
       <DrawerContent className="glass mx-auto max-w-lg rounded-t-[2rem] border-border px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         <DrawerHeader className="px-0 text-left">
           <DrawerTitle className="flex items-center gap-2 text-base">
-            <Users className="text-social size-4" aria-hidden /> Участники
+            <Users className="text-social size-4" aria-hidden />
+            {t("ui.k55")}
           </DrawerTitle>
           <DrawerDescription>
-            {members.data ? `${members.data.length} участников` : "Загружаем список…"}
+            {members.data
+              ? t("communityMembersSheet.k5", { count: members.data.length })
+              : t("communityMembersSheet.k6")}
           </DrawerDescription>
         </DrawerHeader>
 
@@ -56,16 +61,10 @@ export function CommunityMembersSheet({
               ))
             : null}
 
-          {members.isError ? (
-            <p className="text-sm text-destructive">
-              Не удалось загрузить участников. Попробуйте снова.
-            </p>
-          ) : null}
+          {members.isError ? <p className="text-sm text-destructive">{t("ui.k56")}</p> : null}
 
           {!members.isLoading && !members.isError && !members.data?.length ? (
-            <p className="text-sm text-muted-foreground">
-              Список участников пока недоступен — в закрытом сообществе его видят только участники.
-            </p>
+            <p className="text-sm text-muted-foreground">{t("ui.k57")}</p>
           ) : null}
 
           {(members.data ?? []).map((member) => (
@@ -91,10 +90,10 @@ export function CommunityMembersSheet({
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold">
-                  {member.display_name ?? "Участник"}
+                  {member.display_name ?? t("communityActions.k11")}
                 </span>
                 <span className="block text-[0.68rem] text-muted-foreground">
-                  {roleLabel[member.role]}
+                  {roleLabel(t)[member.role]}
                 </span>
               </span>
               <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />

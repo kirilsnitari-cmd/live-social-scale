@@ -11,34 +11,36 @@ import { parseMeetingLabel } from "@/config/meetingActivities";
 import { useAuth } from "@/hooks/useAuth";
 import { formatMeetingTime } from "@/lib/interaction";
 import { useInbox } from "@/lib/social";
+import { useI18n, type TranslateFn, translate, getLocale } from "@/i18n";
 
 export const Route = createFileRoute("/_authenticated/meeting/$connectionId")({
   head: () => ({
     meta: [
-      { title: "Карточка встречи — Live Social" },
+      { title: translate(getLocale(), "meetingConnectionid.k1") },
       {
         name: "description",
-        content: "Активность, время и место вашей встречи в реальной жизни.",
+        content: translate(getLocale(), "meetingConnectionid.k2"),
       },
-      { property: "og:title", content: "Карточка встречи — Live Social" },
+      { property: "og:title", content: translate(getLocale(), "meetingConnectionid.k1") },
       {
         property: "og:description",
-        content: "Live Social доводит знакомство до встречи офлайн, а не до переписки.",
+        content: translate(getLocale(), "meetingConnectionid.k3"),
       },
     ],
   }),
   component: MeetingPage,
 });
 
-const statusLabel: Record<string, string> = {
-  none: "Активность ещё не выбрана",
-  proposed: "Приглашение отправлено",
-  accepted: "Встреча подтверждена",
-  declined: "Приглашение отклонено",
-  completed: "Встреча состоялась",
-};
+const statusLabel = (t: TranslateFn): Record<string, string> => ({
+  none: t("meetingConnectionid.k4"),
+  proposed: t("interactionActions.k17"),
+  accepted: t("interactionActions.k10"),
+  declined: t("meetingConnectionid.k7"),
+  completed: t("meetingConnectionid.k8"),
+});
 
 function MeetingPage() {
+  const { t } = useI18n();
   const { connectionId } = Route.useParams();
   const { user } = useAuth();
   const inbox = useInbox(user?.id);
@@ -59,23 +61,23 @@ function MeetingPage() {
       <header className="glass mb-4 flex items-center gap-3 rounded-3xl px-3 py-3">
         <Link
           to="/meetings"
-          aria-label="Назад к встречам"
+          aria-label={t("eventDetails.k1")}
           className="grid size-9 shrink-0 place-items-center rounded-2xl text-muted-foreground"
         >
           <ArrowLeft className="size-4" aria-hidden />
         </Link>
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-sm font-semibold">
-            {connection?.peer?.display_name ?? "Встреча"}
+            {connection?.peer?.display_name ?? t("meetingConnectionid.k10")}
             {connection?.peer?.is_demo ? <DemoBadge className="ml-1.5" /> : null}
           </h1>
           <p className="truncate text-xs text-muted-foreground">
-            {statusLabel[connection?.meeting_status ?? "none"]}
+            {statusLabel(t)[connection?.meeting_status ?? "none"]}
           </p>
         </div>
       </header>
 
-      <Section title="Встреча">
+      <Section title={t("meetingConnectionid.k10")}>
         <GlassCard className="space-y-3">
           <div className="flex items-center gap-3">
             <span
@@ -87,7 +89,7 @@ function MeetingPage() {
             <div className="min-w-0">
               <p className="truncate text-base font-semibold">{meeting.title}</p>
               <p className="truncate text-xs text-muted-foreground">
-                {meeting.place ?? "Место ещё не выбрано"}
+                {meeting.place ?? t("meetingConnectionid.k11")}
               </p>
             </div>
           </div>
@@ -95,7 +97,7 @@ function MeetingPage() {
           <div className="grid grid-cols-2 gap-2 text-xs">
             <span className="glass inline-flex items-center gap-2 rounded-2xl px-3 py-2">
               <Clock className="text-social size-3.5" aria-hidden />
-              {when ?? "Время не задано"}
+              {when ?? t("coordinateConnectionid.k5")}
             </span>
             <span className="glass inline-flex items-center gap-2 rounded-2xl px-3 py-2">
               <CalendarCheck className="text-live size-3.5" aria-hidden />
@@ -119,7 +121,8 @@ function MeetingPage() {
                 );
               }}
             >
-              <Navigation className="size-4" aria-hidden /> Построить маршрут
+              <Navigation className="size-4" aria-hidden />
+              {t("ui.k48")}
             </Button>
           ) : null}
 
@@ -146,19 +149,19 @@ function MeetingPage() {
               params={{ connectionId: connection.id }}
               className="glass flex items-center justify-center gap-2 rounded-2xl px-3 py-2.5 text-xs text-muted-foreground"
             >
-              <MessageCircle className="size-3.5" aria-hidden /> Координация встречи — временная
-              панель
+              <MessageCircle className="size-3.5" aria-hidden />
+              {t("ui.k49")}
             </Link>
           ) : (
             <p className="flex items-center gap-2 text-[0.68rem] text-muted-foreground">
-              <MapPin className="size-3.5" aria-hidden /> Панель координации появляется только на
-              время активной встречи — переписки в Live Social нет.
+              <MapPin className="size-3.5" aria-hidden />
+              {t("ui.k50")}
             </p>
           )}
         </GlassCard>
       </Section>
 
-      <Section title="Действия">
+      <Section title={t("eventDetails.k14")}>
         <GlassCard>
           <InteractionActions peerId={peerId} peerName={connection?.peer?.display_name} />
         </GlassCard>

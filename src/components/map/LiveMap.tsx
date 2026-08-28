@@ -204,8 +204,8 @@ export function LiveMap({
         return {
           id: row.id,
           kind: "person" as const,
-          title: profile?.display_name ?? "Кто-то рядом",
-          activity: row.category ?? activity ?? "Live-намерение",
+          title: profile?.display_name ?? t("liveMap.k1"),
+          activity: row.category ?? activity ?? t("liveMap.k2"),
           intention: intention ?? row.intention ?? "",
           accent: "live" as const,
           image: (profile?.avatar_url ? avatars.get(profile.avatar_url) : null) ?? null,
@@ -229,8 +229,8 @@ export function LiveMap({
       id: row.id,
       kind: "place" as const,
       title: row.name,
-      activity: row.category ?? "Место",
-      intention: row.city ?? "Рядом",
+      activity: row.category ?? t("eventForm.k32"),
+      intention: row.city ?? t("liveMap.k4"),
       accent: "social" as const,
       isMine: row.id === focusId,
       lat: row.lat as number,
@@ -250,11 +250,11 @@ export function LiveMap({
           title: row.name,
           activity:
             phase === "live"
-              ? "Событие · Идёт сейчас"
+              ? t("liveMap.k5")
               : phase === "soon"
-                ? "Событие · Скоро начнётся"
-                : "Событие",
-          intention: [row.place, row.city].filter(Boolean).join(" · ") || "Рядом",
+                ? t("liveMap.k6")
+                : t("createSheet.k3"),
+          intention: [row.place, row.city].filter(Boolean).join(" · ") || t("liveMap.k4"),
           accent: "live" as const,
           // The event stays "live" on the map until it ends.
           expiresAt: new Date(eventEndsAtMs(row)).toISOString(),
@@ -338,16 +338,14 @@ export function LiveMap({
   }, []);
 
   const recenter = useCallback(async () => {
-    const position = await requestPosition(
-      "Live Social показывает активность рядом с вами на карте.",
-    );
+    const position = await requestPosition(t("liveMap.k8"));
     if (!position) return;
     const { latitude, longitude } = position.coords;
     setOrigin({ lat: latitude, lng: longitude });
     apiRef.current?.flyTo(latitude, longitude, 14.5);
     // Shows the Mapbox user dot / accuracy circle without a second button.
     apiRef.current?.locate();
-  }, []);
+  }, [t]);
 
   const focusMarker = useCallback((marker: MapMarker) => {
     apiRef.current?.flyTo(marker.lat, marker.lng, 15.5);
@@ -498,7 +496,7 @@ export function LiveMap({
                 {t("map.communityActivity")}
               </span>
               <span className="block truncate text-sm font-semibold">
-                {communityName || "Сообщество"}
+                {communityName || t("createSheet.k6")}
               </span>
             </span>
             <Link
@@ -539,10 +537,10 @@ export function LiveMap({
           <div className="pointer-events-auto flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none]">
             {(
               [
-                { id: "all", label: "Все события" },
-                { id: "live", label: "Идёт сейчас" },
-                { id: "soon", label: "Скоро начнётся" },
-                { id: "upcoming", label: "Предстоит" },
+                { id: "all", label: t("liveMap.k10") },
+                { id: "live", label: t("liveMap.k11") },
+                { id: "soon", label: t("liveMap.k12") },
+                { id: "upcoming", label: t("liveMap.k13") },
               ] as const
             ).map((item) => (
               <button

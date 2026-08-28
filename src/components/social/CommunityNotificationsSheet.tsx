@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/hooks/useAuth";
+import { useI18n, type TranslateFn } from "@/i18n";
 import {
   defaultCommunityPrefs,
   useCommunityPrefs,
@@ -27,23 +28,36 @@ import {
   type CommunityPrefs,
 } from "@/lib/notifications";
 
-const rows: { key: keyof CommunityPrefs; label: string; hint: string }[] = [
+const rows = (t: TranslateFn): { key: keyof CommunityPrefs; label: string; hint: string }[] => [
   {
     key: "important",
-    label: "Важное",
-    hint: "Отмена события, изменение времени или места",
+    label: t("communityNotificationsSheet.k1"),
+    hint: t("communityNotificationsSheet.k2"),
   },
-  { key: "event_reminders", label: "Напоминания", hint: "За день, за час и перед началом" },
-  { key: "new_events", label: "Новые события", hint: "Когда сообщество публикует событие" },
-  { key: "announcements", label: "Анонсы организаторов", hint: "Официальные сообщения хостов" },
+  {
+    key: "event_reminders",
+    label: t("communityNotificationsSheet.k3"),
+    hint: t("communityNotificationsSheet.k4"),
+  },
+  {
+    key: "new_events",
+    label: t("communityNotificationsSheet.k5"),
+    hint: t("communityNotificationsSheet.k6"),
+  },
+  {
+    key: "announcements",
+    label: t("communityNotificationsSheet.k7"),
+    hint: t("communityNotificationsSheet.k8"),
+  },
   {
     key: "member_live",
-    label: "Участники в эфире",
-    hint: "Кто-то из сообщества вышел в эфир рядом",
+    label: t("communityNotificationsSheet.k9"),
+    hint: t("communityNotificationsSheet.k10"),
   },
 ];
 
 export function CommunityNotificationsSheet({ communityId }: { communityId: string }) {
+  const { t } = useI18n();
   const { user } = useAuth();
   const prefs = useCommunityPrefs(communityId, user?.id);
   const setPrefs = useSetCommunityPrefs(communityId, user?.id);
@@ -55,18 +69,17 @@ export function CommunityNotificationsSheet({ communityId }: { communityId: stri
     <Sheet>
       <SheetTrigger asChild>
         <Button variant="glass" className="w-full">
-          <SlidersHorizontal className="size-4" aria-hidden /> Настройки уведомлений
+          <SlidersHorizontal className="size-4" aria-hidden />
+          {t("ui.k46")}
         </Button>
       </SheetTrigger>
       <SheetContent side="bottom" className="glass rounded-t-3xl">
         <SheetHeader>
-          <SheetTitle>Уведомления сообщества</SheetTitle>
-          <SheetDescription>
-            Выберите, о чём сообщать. Всё важное всегда останется в центре уведомлений.
-          </SheetDescription>
+          <SheetTitle>{t("communityNotificationsSheet.k11")}</SheetTitle>
+          <SheetDescription>{t("ui.k47")}</SheetDescription>
         </SheetHeader>
         <div className="mt-4 space-y-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          {rows.map((row) => (
+          {rows(t).map((row) => (
             <label key={row.key} className="flex items-start justify-between gap-3">
               <span className="min-w-0">
                 <span className="block text-sm font-medium">{row.label}</span>

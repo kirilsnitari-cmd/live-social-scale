@@ -26,7 +26,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, GlassCard, Section } from "@/components/ui/section";
 import { openCreate } from "@/components/create/create-store";
 import { useAuth } from "@/hooks/useAuth";
-import { useI18n } from "@/i18n";
+import { useI18n, translate, getLocale } from "@/i18n";
 import { LiveStatusCard } from "@/components/settings/LiveStatusCard";
 
 import { useMyCommunities, useMyEvents } from "@/lib/participation";
@@ -34,13 +34,13 @@ import { useMyCommunities, useMyEvents } from "@/lib/participation";
 export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({
     meta: [
-      { title: "Профиль — Live Social" },
+      { title: translate(getLocale(), "profile.k1") },
       {
         name: "description",
-        content: "Ваш профиль Live Social: тип аккаунта, роли и настройки приватности.",
+        content: translate(getLocale(), "profile.k2"),
       },
-      { property: "og:title", content: "Профиль — Live Social" },
-      { property: "og:description", content: "Управляйте аккаунтом и ролями в Live Social." },
+      { property: "og:title", content: translate(getLocale(), "profile.k1") },
+      { property: "og:description", content: translate(getLocale(), "profile.k3") },
     ],
   }),
   component: ProfilePage,
@@ -57,8 +57,11 @@ function ProfilePage() {
   }, [profile?.avatar_url]);
 
   return (
-    <AppShell title="Профиль" subtitle={profile?.display_name ?? user?.email ?? undefined}>
-      <Section title="Аккаунт">
+    <AppShell
+      title={t("personPersonid.k5")}
+      subtitle={profile?.display_name ?? user?.email ?? undefined}
+    >
+      <Section title={t("profile.k5")}>
         <GlassCard className="space-y-4">
           <div className="flex items-center gap-3">
             <span className="bg-gradient-live glow-live flex size-12 items-center justify-center overflow-hidden rounded-2xl">
@@ -76,7 +79,7 @@ function ProfilePage() {
             </span>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold">
-                {profile?.display_name ?? "Без имени"}
+                {profile?.display_name ?? t("profile.k6")}
               </p>
               <p className="truncate text-xs text-muted-foreground">{user?.email}</p>
             </div>
@@ -120,24 +123,25 @@ function ProfilePage() {
             className="w-full"
             onClick={() => navigate({ to: "/onboarding" })}
           >
-            <Pencil className="size-4" /> Редактировать профиль
+            <Pencil className="size-4" />
+            {t("ui.k28")}
           </Button>
         </GlassCard>
       </Section>
 
-      <Section title="Мой Live-статус">
+      <Section title={t("profile.k7")}>
         <LiveStatusCard userId={user?.id} />
       </Section>
 
-      <Section title="Мои сообщества">
+      <Section title={t("profile.k8")}>
         <MyCommunities userId={user?.id} />
       </Section>
 
-      <Section title="Мои события">
+      <Section title={t("profile.k9")}>
         <MyEvents userId={user?.id} />
       </Section>
 
-      <Section title="Мои места">
+      <Section title={t("profile.k10")}>
         <MyPlaces userId={user?.id} isBusiness={isBusiness} />
       </Section>
 
@@ -158,6 +162,7 @@ function ProfilePage() {
 
 /** Owner-side list of registered venues, including the ones awaiting moderation. */
 function MyPlaces({ userId, isBusiness }: { userId?: string; isBusiness: boolean }) {
+  const { t } = useI18n();
   const [managed, setManaged] = useState<OwnedPlace | null>(null);
 
   const places = useQuery({
@@ -189,11 +194,11 @@ function MyPlaces({ userId, isBusiness }: { userId?: string; isBusiness: boolean
   if (!places.data?.length) {
     return (
       <EmptyState
-        title="Площадок пока нет"
-        description="Добавьте место — после короткой проверки оно появится на живой карте города."
+        title={t("profile.k11")}
+        description={t("profile.k12")}
         action={
           <Button variant="social" onClick={() => openCreate("business")}>
-            Добавить место
+            {t("ui.k29")}
           </Button>
         }
       />
@@ -214,7 +219,7 @@ function MyPlaces({ userId, isBusiness }: { userId?: string; isBusiness: boolean
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold">{place.name}</p>
               <p className="mt-1 truncate text-xs text-muted-foreground">
-                {place.category ?? "Место"} · {place.address ?? place.city ?? "—"}
+                {place.category ?? t("eventForm.k32")} · {place.address ?? place.city ?? "—"}
               </p>
               {place.status === "rejected" && place.review_note ? (
                 <p className="text-destructive mt-1 line-clamp-2 text-xs">{place.review_note}</p>
@@ -231,20 +236,21 @@ function MyPlaces({ userId, isBusiness }: { userId?: string; isBusiness: boolean
 
 /** Communities the user joined or requested to join. */
 function MyCommunities({ userId }: { userId?: string }) {
+  const { t } = useI18n();
   const communities = useMyCommunities(userId);
 
   if (!communities.data?.length) {
     return (
       <EmptyState
-        title="Вы пока без сообществ"
-        description="Найдите своих по интересам или соберите собственную группу рядом."
+        title={t("profile.k14")}
+        description={t("profile.k15")}
         action={
           <div className="flex flex-wrap justify-center gap-2">
             <Button variant="glass" asChild>
-              <Link to="/communities">Смотреть сообщества</Link>
+              <Link to="/communities">{t("profile.k24")}</Link>
             </Button>
             <Button variant="social" onClick={() => openCreate("community")}>
-              Создать своё
+              {t("ui.k30")}
             </Button>
           </div>
         }
@@ -274,11 +280,15 @@ function MyCommunities({ userId }: { userId?: string }) {
                 <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
               </p>
               <p className="truncate text-xs text-muted-foreground">
-                {community.category ?? "Сообщество"} · {community.member_count} участников
+                {community.category ?? t("createSheet.k6")} · {community.member_count} участников
               </p>
             </Link>
             <span className="glass shrink-0 rounded-full px-2.5 py-1 text-[0.65rem] text-muted-foreground">
-              {row.status === "pending" ? "Заявка" : row.role === "owner" ? "Владелец" : "Участник"}
+              {row.status === "pending"
+                ? t("profile.k17")
+                : row.role === "owner"
+                  ? t("communityActions.k4")
+                  : t("communityActions.k11")}
             </span>
           </GlassCard>
         );
@@ -289,20 +299,21 @@ function MyCommunities({ userId }: { userId?: string }) {
 
 /** Events the user is going to or marked as interesting. */
 function MyEvents({ userId }: { userId?: string }) {
+  const { t } = useI18n();
   const events = useMyEvents(userId);
 
   if (!events.data?.length) {
     return (
       <EmptyState
-        title="Событий пока нет"
-        description="Присоединяйтесь к событию на карте или проведите своё — с местом, временем и числом гостей."
+        title={t("profile.k20")}
+        description={t("profile.k21")}
         action={
           <div className="flex flex-wrap justify-center gap-2">
             <Button variant="glass" asChild>
-              <Link to="/">Открыть карту</Link>
+              <Link to="/">{t("profile.k25")}</Link>
             </Button>
             <Button variant="live" onClick={() => openCreate("event")}>
-              Создать событие
+              {t("ui.k31")}
             </Button>
           </div>
         }
@@ -336,7 +347,7 @@ function MyEvents({ userId }: { userId?: string }) {
               </p>
             </div>
             <span className="glass shrink-0 rounded-full px-2.5 py-1 text-[0.65rem] text-muted-foreground">
-              {row.status === "going" ? "Иду" : "Интересно"}
+              {row.status === "going" ? t("profile.k22") : t("agendaEventCard.k7")}
             </span>
           </GlassCard>
         );

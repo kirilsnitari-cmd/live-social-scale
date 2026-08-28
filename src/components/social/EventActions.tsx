@@ -47,6 +47,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/useAuth";
 import { useEvent, useSetAttendance } from "@/lib/participation";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/i18n";
 
 function formatWhen(iso: string) {
   const date = new Date(iso);
@@ -70,6 +71,7 @@ export function EventActions({
   onNavigate?: () => void;
   className?: string;
 }) {
+  const { t } = useI18n();
   const { user } = useAuth();
   const event = useEvent(eventId, user?.id);
   const attendance = useSetAttendance(eventId, user?.id);
@@ -99,14 +101,14 @@ export function EventActions({
     });
 
   const status = data.isHost
-    ? "Вы организатор"
+    ? t("agendaEventCard.k5")
     : going
-      ? "Вы идёте"
+      ? t("agendaEventCard.k6")
       : interested
-        ? "Вам интересно"
+        ? t("eventActions.k3")
         : data.isFull
-          ? "Мест больше нет"
-          : "Вы ещё не записались";
+          ? t("eventActions.k4")
+          : t("eventActions.k5");
 
   return (
     <div className={cn("space-y-3", className)}>
@@ -117,7 +119,7 @@ export function EventActions({
           params={{ eventId }}
           className="hover:text-live text-[0.68rem] font-semibold text-muted-foreground"
         >
-          Подробнее
+          {t("ui.k75")}
         </Link>
       </div>
 
@@ -133,13 +135,13 @@ export function EventActions({
         <span className="flex items-center gap-2">
           <Users className="size-3.5 text-social" aria-hidden />
           {data.going} идут
-          {data.capacity ? ` из ${data.capacity}` : ""}
-          {data.interested ? ` · ${data.interested} интересуются` : ""}
+          {data.capacity ? t("eventActions.k6", { capacity: data.capacity! }) : ""}
+          {data.interested ? t("eventActions.k7", { count: data.interested }) : ""}
         </span>
         {data.host ? (
           <span className="flex items-center gap-2">
             <UserRound className="size-3.5 text-social" aria-hidden />
-            Организатор: {data.host.display_name ?? "Хост"}
+            Организатор: {data.host.display_name ?? t("agendaEventCard.k4")}
           </span>
         ) : null}
       </div>
@@ -175,26 +177,27 @@ export function EventActions({
       {data.isHost ? (
         <Button variant="live" className="w-full" asChild>
           <Link to="/event/$eventId" params={{ eventId }}>
-            Управлять событием
+            {t("ui.k76")}
           </Link>
         </Button>
       ) : going ? (
         <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
           <Button variant="glass" className="min-w-0" disabled>
-            <Check className="size-4 text-social" /> Вы идёте
+            <Check className="size-4 text-social" />
+            {t("agendaEventCard.k6")}
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="glass" size="icon" aria-label="Ещё">
+              <Button variant="glass" size="icon" aria-label={t("communityActions.k5")}>
                 <MoreHorizontal className="size-4" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="glass">
-              <DropdownMenuItem onSelect={() => set("interested", "Отмечено: интересно")}>
-                Перевести в «Интересно»
+              <DropdownMenuItem onSelect={() => set("interested", t("eventActions.k10"))}>
+                {t("ui.k77")}
               </DropdownMenuItem>
               <DropdownMenuItem className="text-destructive" onSelect={() => setConfirmLeave(true)}>
-                Отменить участие
+                {t("ui.k78")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -205,21 +208,27 @@ export function EventActions({
             variant="live"
             className="min-w-0"
             disabled={busy || data.isFull}
-            onClick={() => set("going", "Вы записались на событие")}
+            onClick={() => set("going", t("eventActions.k11"))}
           >
             <Check className="size-4" />
-            {data.isFull ? "Мест нет" : busy ? "Сохраняем…" : "Пойду"}
+            {data.isFull
+              ? t("eventActions.k12")
+              : busy
+                ? t("eventActions.k13")
+                : t("eventActions.k14")}
           </Button>
           <Button
             variant="glass"
             className="min-w-0"
             disabled={busy}
             onClick={() =>
-              interested ? set(null, "Отметка снята") : set("interested", "Отмечено: интересно")
+              interested
+                ? set(null, t("eventActions.k15"))
+                : set("interested", t("eventActions.k10"))
             }
           >
             <Star className={cn("size-4", interested && "text-live")} />
-            {interested ? "Интересно ✓" : "Интересно"}
+            {interested ? t("eventActions.k16") : t("agendaEventCard.k7")}
           </Button>
         </div>
       )}
@@ -227,7 +236,8 @@ export function EventActions({
       {/* One compact secondary row — route, calendar and share appear once each. */}
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         <Button variant="glass" size="sm" className="min-w-0" onClick={onNavigate}>
-          <Navigation className="size-4" /> Маршрут
+          <Navigation className="size-4" />
+          {t("ui.k79")}
         </Button>
         <AddToCalendar
           uid={data.id}
@@ -256,15 +266,13 @@ export function EventActions({
       <AlertDialog open={confirmLeave} onOpenChange={setConfirmLeave}>
         <AlertDialogContent className="glass">
           <AlertDialogHeader>
-            <AlertDialogTitle>Отменить участие?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Вы освободите своё место, и организатор увидит обновлённый список.
-            </AlertDialogDescription>
+            <AlertDialogTitle>{t("agendaEventCard.k11")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("ui.k80")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Остаться</AlertDialogCancel>
-            <AlertDialogAction onClick={() => set(null, "Участие отменено")}>
-              Отменить участие
+            <AlertDialogCancel>{t("agendaEventCard.k12")}</AlertDialogCancel>
+            <AlertDialogAction onClick={() => set(null, t("agendaEventCard.k8"))}>
+              {t("ui.k78")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

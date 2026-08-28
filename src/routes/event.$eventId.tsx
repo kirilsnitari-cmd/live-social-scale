@@ -13,6 +13,7 @@ import { PublicEventView } from "@/components/social/PublicEventView";
 import { useAuth } from "@/hooks/useAuth";
 import { getPublicEvent } from "@/lib/event-share.functions";
 import { EVENT_OG_IMAGE, PUBLIC_SITE_URL } from "@/lib/share";
+import { useI18n, translate, getLocale } from "@/i18n";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -29,11 +30,10 @@ export const Route = createFileRoute("/event/$eventId")({
     if (!event) {
       return {
         meta: [
-          { title: "Событие — Live Social" },
+          { title: translate(getLocale(), "eventEventid.k1") },
           {
             name: "description",
-            content:
-              "Это событие приватное или больше недоступно. Откройте карту Live Social и найдите живые планы рядом.",
+            content: translate(getLocale(), "eventEventid.k2"),
           },
           { name: "robots", content: "noindex" },
           { property: "og:title", content: "Live Social" },
@@ -55,7 +55,7 @@ export const Route = createFileRoute("/event/$eventId")({
     const description = [when, where, `${event.going} идут`]
       .filter(Boolean)
       .join(" · ")
-      .concat(". Присоединяйтесь в Live Social.")
+      .concat(translate(getLocale(), "eventEventid.k4"))
       .slice(0, 158);
 
     return {

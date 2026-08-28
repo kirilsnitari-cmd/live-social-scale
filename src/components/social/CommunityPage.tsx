@@ -151,12 +151,12 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
 
       {/* ---------- Next up ---------- */}
       {nextUp ? (
-        <Section title="Дальше">
+        <Section title={t("communityPage.k1")}>
           <Link to="/event/$eventId" params={{ eventId: nextUp.id }} className="block">
             <GlassCard className="border-social/30 hover:border-social/50 space-y-2 transition-colors duration-300">
               <p className="text-social flex items-center gap-1.5 text-[0.65rem] font-semibold tracking-wide uppercase">
                 <CalendarClock className="size-3.5" aria-hidden />
-                Ближайшее событие
+                {t("ui.k42")}
               </p>
               <p className="flex items-center gap-1 text-base font-semibold">
                 <span className="truncate">{nextUp.name}</span>
@@ -284,7 +284,7 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
       </Section>
 
       {/* ---------- Members ---------- */}
-      <Section title="Участники">
+      <Section title={t("communityPage.k2")}>
         <GlassCard className="space-y-3">
           {members.data?.length ? (
             <div className="flex items-center">
@@ -309,13 +309,11 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
               ))}
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">
-              Список участников видят участники сообщества.
-            </p>
+            <p className="text-sm text-muted-foreground">{t("ui.k43")}</p>
           )}
           <Button variant="glass" className="w-full" onClick={() => setMembersOpen(true)}>
             <Users className="size-4" aria-hidden />
-            Открыть список
+            {t("ui.k44")}
           </Button>
         </GlassCard>
       </Section>
@@ -329,7 +327,7 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
       <Section title={t("communityPage.about")}>
         <GlassCard className="space-y-3">
           <p className="text-sm text-muted-foreground">
-            {community.description ?? "Сообщество Live Social — люди, места и события рядом."}
+            {community.description ?? t("communityPage.k3")}
           </p>
           {/* Membership settings and the destructive "leave" live at the bottom:
               secondary to the group's actual life above. */}

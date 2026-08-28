@@ -15,20 +15,20 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { interestLabel } from "@/config/interests";
 import { useAuth } from "@/hooks/useAuth";
 import { formatEventWhen, usePersonProfile } from "@/lib/agenda";
+import { useI18n, translate, getLocale } from "@/i18n";
 
 export const Route = createFileRoute("/_authenticated/person/$personId")({
   head: () => ({
     meta: [
-      { title: "Профиль участника — Live Social" },
+      { title: translate(getLocale(), "personPersonid.k1") },
       {
         name: "description",
-        content:
-          "Кто этот человек: интересы, сообщества и события, которые он проводит в Live Social.",
+        content: translate(getLocale(), "personPersonid.k2"),
       },
-      { property: "og:title", content: "Профиль участника — Live Social" },
+      { property: "og:title", content: translate(getLocale(), "personPersonid.k1") },
       {
         property: "og:description",
-        content: "Профиль участника Live Social перед встречей в реальной жизни.",
+        content: translate(getLocale(), "personPersonid.k3"),
       },
       { property: "og:type", content: "profile" },
       { name: "twitter:card", content: "summary" },
@@ -38,6 +38,7 @@ export const Route = createFileRoute("/_authenticated/person/$personId")({
 });
 
 function PersonPage() {
+  const { t } = useI18n();
   const { personId } = Route.useParams();
   const { user } = useAuth();
   const person = usePersonProfile(personId);
@@ -49,7 +50,7 @@ function PersonPage() {
       <header className="glass mb-4 flex items-center gap-3 rounded-3xl px-3 py-3">
         <button
           type="button"
-          aria-label="Назад"
+          aria-label={t("wizard.k2")}
           onClick={() => window.history.back()}
           className="grid size-9 shrink-0 place-items-center rounded-2xl text-muted-foreground"
         >
@@ -57,11 +58,11 @@ function PersonPage() {
         </button>
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-sm font-semibold">
-            {data?.display_name ?? "Профиль"}
+            {data?.display_name ?? t("personPersonid.k5")}
             {data?.is_demo ? <DemoBadge className="ml-1.5" /> : null}
           </h1>
           <p className="truncate text-xs text-muted-foreground">
-            {data?.username ? `@${data.username}` : "Участник Live Social"}
+            {data?.username ? `@${data.username}` : t("personPersonid.k6")}
           </p>
         </div>
       </header>
@@ -75,13 +76,13 @@ function PersonPage() {
 
       {!person.isLoading && !data ? (
         <GlassCard>
-          <p className="text-sm text-muted-foreground">Профиль недоступен.</p>
+          <p className="text-sm text-muted-foreground">{t("personPersonid.k12")}</p>
         </GlassCard>
       ) : null}
 
       {data ? (
         <>
-          <Section title="О человеке">
+          <Section title={t("personPersonid.k7")}>
             <GlassCard className="space-y-3">
               <div className="flex items-center gap-3">
                 <span className="bg-live/15 text-live grid size-16 shrink-0 place-items-center overflow-hidden rounded-3xl text-sm font-semibold">
@@ -99,7 +100,7 @@ function PersonPage() {
                 </span>
                 <div className="min-w-0">
                   <p className="truncate text-base font-semibold">
-                    {data.display_name ?? "Участник"}
+                    {data.display_name ?? t("communityActions.k11")}
                   </p>
                   {data.city ? (
                     <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -120,7 +121,7 @@ function PersonPage() {
           </Section>
 
           {data.communities.length ? (
-            <Section title="Сообщества">
+            <Section title={t("demoMap.k2")}>
               <div className="space-y-2">
                 {data.communities.map((community) => (
                   <div
@@ -136,7 +137,7 @@ function PersonPage() {
           ) : null}
 
           {data.hosted.length ? (
-            <Section title="Проводит события">
+            <Section title={t("personPersonid.k10")}>
               <div className="space-y-2">
                 {data.hosted.map((event) => (
                   <Link
@@ -159,7 +160,7 @@ function PersonPage() {
           ) : null}
 
           {isMe ? null : (
-            <Section title="Действия">
+            <Section title={t("eventDetails.k14")}>
               <GlassCard>
                 <InteractionActions peerId={personId} peerName={data.display_name} />
               </GlassCard>

@@ -19,8 +19,10 @@ import {
 } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
 import { communityShareUrl, type ShareableCommunity } from "@/lib/share";
+import { useI18n } from "@/i18n";
 
 export function CommunityQRSheet({ community }: { community: ShareableCommunity }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [dataUrl, setDataUrl] = useState<string | null>(null);
   const url = communityShareUrl(community);
@@ -45,22 +47,20 @@ export function CommunityQRSheet({ community }: { community: ShareableCommunity 
   return (
     <Drawer open={open} onOpenChange={setOpen}>
       <DrawerTrigger asChild>
-        <Button variant="glass" size="icon" aria-label="QR-код сообщества">
+        <Button variant="glass" size="icon" aria-label={t("communityQRSheet.k1")}>
           <QrCode className="size-4" aria-hidden />
         </Button>
       </DrawerTrigger>
       <DrawerContent className="glass mx-auto max-w-lg rounded-t-[2rem] border-border px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         <DrawerHeader className="px-0 text-left">
           <DrawerTitle className="text-base">{community.name}</DrawerTitle>
-          <DrawerDescription>
-            Покажите код — он открывает страницу сообщества без установки приложения
-          </DrawerDescription>
+          <DrawerDescription>{t("ui.k96")}</DrawerDescription>
         </DrawerHeader>
         <div className="flex flex-col items-center gap-3 pb-2">
           {dataUrl ? (
             <img
               src={dataUrl}
-              alt={`QR-код сообщества ${community.name}`}
+              alt={t("communityQRSheet.k2", { name: community.name })}
               className="size-56 rounded-2xl bg-white p-2"
             />
           ) : (

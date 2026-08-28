@@ -14,21 +14,21 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { LocationConsentDialog } from "@/lib/location-consent";
 import { supabase } from "@/integrations/supabase/client";
+import { useI18n, translate, getLocale } from "@/i18n";
 
 function NotFoundComponent() {
+  const { t } = useI18n();
   return (
     <div className="flex min-h-[100dvh] items-center justify-center px-6">
       <div className="glass max-w-sm rounded-3xl p-8 text-center">
         <h1 className="text-gradient-live text-6xl font-bold">404</h1>
-        <h2 className="mt-4 text-lg font-semibold">Страница не найдена</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Похоже, этот экран ещё не создан или был перемещён.
-        </p>
+        <h2 className="mt-4 text-lg font-semibold">{t("root.k2")}</h2>
+        <p className="mt-2 text-sm text-muted-foreground">{t("ui.k37")}</p>
         <Link
           to="/"
           className="bg-gradient-live glow-live mt-6 inline-flex h-11 items-center justify-center rounded-2xl px-5 text-sm font-semibold text-live-foreground"
         >
-          На карту
+          {t("ui.k38")}
         </Link>
       </div>
     </div>
@@ -36,6 +36,7 @@ function NotFoundComponent() {
 }
 
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+  const { t } = useI18n();
   console.error(error);
   const router = useRouter();
   useEffect(() => {
@@ -45,10 +46,8 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   return (
     <div className="flex min-h-[100dvh] items-center justify-center px-6">
       <div className="glass max-w-sm rounded-3xl p-8 text-center">
-        <h1 className="text-lg font-semibold">Экран не загрузился</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Что-то пошло не так. Попробуйте обновить или вернуться на карту.
-        </p>
+        <h1 className="text-lg font-semibold">{t("root.k3")}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">{t("ui.k39")}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {
@@ -57,13 +56,13 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
             }}
             className="bg-gradient-live glow-live inline-flex h-11 items-center justify-center rounded-2xl px-5 text-sm font-semibold text-live-foreground"
           >
-            Повторить
+            {t("ui.k40")}
           </button>
           <a
             href="/"
             className="glass inline-flex h-11 items-center justify-center rounded-2xl px-5 text-sm font-semibold"
           >
-            На карту
+            {t("ui.k38")}
           </a>
         </div>
       </div>
@@ -82,8 +81,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Live Social" },
       {
         name: "description",
-        content:
-          "Live Social — платформа живых намерений: находите сообщества, места и активности рядом на интерактивной карте.",
+        content: translate(getLocale(), "root.k1"),
       },
       { name: "theme-color", content: "#FFFFFF" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
@@ -128,6 +126,7 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
+  const { t } = useI18n();
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
 

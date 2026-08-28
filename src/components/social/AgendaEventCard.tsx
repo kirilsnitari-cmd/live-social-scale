@@ -1,5 +1,5 @@
 /**
- * Agenda event card — a joined event as it appears in "Встречи".
+ * Agenda event card — a joined event as it appears in t("agendaEventCard.k1").
  *
  * Everything shown here comes from the real participation row: status,
  * counts and remaining capacity. One primary action opens the event, the
@@ -38,6 +38,7 @@ import {
 } from "@/lib/agenda";
 import { distanceMeters, formatDistance } from "@/lib/geo";
 import { useSetAttendance } from "@/lib/participation";
+import { useI18n } from "@/i18n";
 
 export function openRoute(event: Pick<AgendaEvent, "lat" | "lng" | "place" | "city">) {
   const query =
@@ -81,6 +82,7 @@ export function AgendaEventCard({
   event: AgendaEvent;
   myLocation?: { lat: number; lng: number } | null;
 }) {
+  const { t } = useI18n();
   const { user } = useAuth();
   const attendance = useSetAttendance(event.id, user?.id);
   const [confirmLeave, setConfirmLeave] = useState(false);
@@ -127,8 +129,10 @@ export function AgendaEventCard({
             <span className="flex items-center gap-2">
               <Users className="text-social size-3.5" aria-hidden />
               {event.going} идут
-              {event.capacity ? ` из ${event.capacity}` : ""}
-              {event.remaining != null ? ` · осталось мест: ${event.remaining}` : ""}
+              {event.capacity ? t("agendaEventCard.k2", { capacity: event.capacity! }) : ""}
+              {event.remaining != null
+                ? t("agendaEventCard.k3", { remaining: event.remaining! })
+                : ""}
             </span>
             {event.community ? (
               <span className="truncate">Сообщество · {event.community.name}</span>
@@ -156,10 +160,16 @@ export function AgendaEventCard({
               (event.host?.display_name ?? "?").slice(0, 1).toUpperCase()
             )}
           </span>
-          <span className="truncate">Организатор: {event.host?.display_name ?? "Хост"}</span>
+          <span className="truncate">
+            Организатор: {event.host?.display_name ?? t("agendaEventCard.k4")}
+          </span>
         </Link>
         <StatusBadge tone={event.isHost ? "social" : "success"}>
-          {event.isHost ? "Вы организатор" : event.mine === "going" ? "Вы идёте" : "Интересно"}
+          {event.isHost
+            ? t("agendaEventCard.k5")
+            : event.mine === "going"
+              ? t("agendaEventCard.k6")
+              : t("agendaEventCard.k7")}
         </StatusBadge>
       </div>
 
@@ -192,7 +202,7 @@ export function AgendaEventCard({
       <div className="space-y-2">
         <Button variant="live" className="w-full" asChild>
           <Link to="/event/$eventId" params={{ eventId: event.id }}>
-            Открыть событие
+            {t("ui.k53")}
           </Link>
         </Button>
         {/* Secondary actions keep one stable slot each, so the calendar pill can
@@ -200,7 +210,7 @@ export function AgendaEventCard({
         <div className="grid grid-cols-2 gap-2">
           <Button variant="glass" size="sm" className="min-w-0" onClick={() => openRoute(event)}>
             <Navigation className="size-4 shrink-0" aria-hidden />
-            <span className="truncate">Маршрут</span>
+            <span className="truncate">{t("markerSheet.k6")}</span>
           </Button>
           <AddToCalendar
             uid={event.id}
@@ -223,7 +233,7 @@ export function AgendaEventCard({
               onClick={() => setConfirmLeave(true)}
             >
               <LogOut className="size-4 shrink-0" aria-hidden />
-              <span className="truncate">Отменить участие</span>
+              <span className="truncate">{t("agendaEventCard.k10")}</span>
             </Button>
           )}
         </div>
@@ -232,22 +242,20 @@ export function AgendaEventCard({
       <AlertDialog open={confirmLeave} onOpenChange={setConfirmLeave}>
         <AlertDialogContent className="glass">
           <AlertDialogHeader>
-            <AlertDialogTitle>Отменить участие?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Событие исчезнет из ваших планов, а организатор увидит обновлённый список.
-            </AlertDialogDescription>
+            <AlertDialogTitle>{t("agendaEventCard.k11")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("ui.k54")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Остаться</AlertDialogCancel>
+            <AlertDialogCancel>{t("agendaEventCard.k12")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={() =>
                 attendance.mutate(null, {
-                  onSuccess: () => toast.success("Участие отменено"),
+                  onSuccess: () => toast.success(t("agendaEventCard.k8")),
                   onError: (error: Error) => toast.error(error.message),
                 })
               }
             >
-              Отменить участие
+              {t("agendaEventCard.k10")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

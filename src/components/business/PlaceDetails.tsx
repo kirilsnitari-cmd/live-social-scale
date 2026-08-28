@@ -3,6 +3,7 @@ import { Clock3, Globe, Phone } from "lucide-react";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { supabase } from "@/integrations/supabase/client";
+import { useI18n } from "@/i18n";
 
 /** Public business details for a venue marker: photos, hours and contacts. */
 export function PlaceDetails({ placeId }: { placeId: string }) {

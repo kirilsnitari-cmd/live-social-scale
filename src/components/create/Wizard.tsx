@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/i18n";
 
 export type WizardStep = {
   id: string;
@@ -34,6 +35,7 @@ export function Wizard({
   onSubmit: () => void;
   submitIcon?: ReactNode;
 }) {
+  const { t } = useI18n();
   const [index, setIndex] = useState(0);
   const [touched, setTouched] = useState(false);
   const step = steps[Math.min(index, steps.length - 1)];
@@ -80,9 +82,7 @@ export function Wizard({
       <div key={step.id} className="animate-fade-in space-y-4">
         {step.content}
         {touched && !step.valid ? (
-          <p className="text-live text-xs">
-            {step.error ?? "Заполните этот шаг, чтобы продолжить"}
-          </p>
+          <p className="text-live text-xs">{step.error ?? t("wizard.k1")}</p>
         ) : null}
       </div>
 
@@ -90,7 +90,7 @@ export function Wizard({
         {index > 0 ? (
           <Button variant="glass" size="lg" className="shrink-0" onClick={() => go(index - 1)}>
             <ArrowLeft className="size-4" aria-hidden />
-            <span className="sr-only">Назад</span>
+            <span className="sr-only">{t("wizard.k2")}</span>
           </Button>
         ) : null}
         <Button variant="live" size="lg" className="flex-1" disabled={submitting} onClick={advance}>
@@ -100,7 +100,8 @@ export function Wizard({
             </>
           ) : (
             <>
-              Далее <ArrowRight className="size-4" aria-hidden />
+              {t("ui.k97")}
+              <ArrowRight className="size-4" aria-hidden />
             </>
           )}
         </Button>

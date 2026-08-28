@@ -37,10 +37,10 @@ export function EventSuccessPanel({
         throw new Error("clipboard unavailable");
       }
       setCopied(true);
-      toast.success("Ссылка скопирована");
+      toast.success(t("eventSuccessPanel.k1"));
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast.error("Не удалось скопировать ссылку");
+      toast.error(t("eventSuccessPanel.k2"));
     }
   };
 
@@ -61,10 +61,8 @@ export function EventSuccessPanel({
           <Check className="size-8 text-live-foreground" strokeWidth={3} aria-hidden />
         </span>
         <div className="animate-fade-in mt-4 space-y-1.5">
-          <p className="text-lg font-semibold">Событие опубликовано</p>
-          <p className="mx-auto max-w-xs text-sm text-muted-foreground">
-            Ваше событие уже на карте.
-          </p>
+          <p className="text-lg font-semibold">{t("eventSuccessPanel.k5")}</p>
+          <p className="mx-auto max-w-xs text-sm text-muted-foreground">{t("ui.k101")}</p>
         </div>
       </div>
 
@@ -80,7 +78,7 @@ export function EventSuccessPanel({
           ) : (
             <Copy className="size-4" aria-hidden />
           )}
-          {copied ? "Скопировано" : "Скопировать ссылку"}
+          {copied ? t("eventSuccessPanel.k3") : t("eventSuccessPanel.k4")}
         </Button>
         <Button
           variant="social"
@@ -89,18 +87,21 @@ export function EventSuccessPanel({
           disabled={busy}
           onClick={() => void share()}
         >
-          <Share2 className="size-4" aria-hidden /> Поделиться
+          <Share2 className="size-4" aria-hidden />
+          {t("ui.k26")}
         </Button>
         <Button variant="glass" size="lg" className="w-full" onClick={onView}>
-          Открыть событие
+          {t("ui.k53")}
         </Button>
 
         <div className="grid grid-cols-2 gap-2 pt-1">
           <Button variant="ghost" size="sm" onClick={onEdit}>
-            <PenLine className="size-4" aria-hidden /> Изменить
+            <PenLine className="size-4" aria-hidden />
+            {t("ui.k102")}
           </Button>
           <Button variant="ghost" size="sm" onClick={onCreateAnother}>
-            <Plus className="size-4" aria-hidden /> Ещё событие
+            <Plus className="size-4" aria-hidden />
+            {t("ui.k103")}
           </Button>
         </div>
       </div>

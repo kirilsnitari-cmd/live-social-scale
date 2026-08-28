@@ -15,9 +15,11 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useCity } from "@/lib/city";
 import { uploadAvatar } from "@/lib/avatar";
+import { useI18n } from "@/i18n";
 
 /** Guided creation of a community people can discover and join. */
 export function CommunityForm({ onDone }: { onDone: () => void }) {
+  const { t } = useI18n();
   const { user } = useAuth();
   const { city: activeCity } = useCity();
   const navigate = useNavigate();
@@ -64,10 +66,10 @@ export function CommunityForm({ onDone }: { onDone: () => void }) {
   if (published) {
     return (
       <SuccessPanel
-        title="Сообщество создано"
-        description={`«${name.trim()}» открыто для людей рядом — приглашайте первых участников`}
+        title={t("communityForm.k1")}
+        description={t("communityForm.k2", { name: name.trim() })}
         shareTitle={name.trim()}
-        shareText={`Присоединяйтесь к сообществу «${name.trim()}» в Live Social`}
+        shareText={t("communityForm.k3", { name: name.trim() })}
         onViewMap={() => {
           onDone();
           if (published.slug) navigate({ to: "/c/$slug", params: { slug: published.slug } });
@@ -88,7 +90,7 @@ export function CommunityForm({ onDone }: { onDone: () => void }) {
         {coverPreview ? (
           <img
             src={coverPreview}
-            alt="Обложка сообщества"
+            alt={t("communityForm.k4")}
             className="size-12 shrink-0 rounded-xl object-cover"
           />
         ) : (
@@ -97,7 +99,7 @@ export function CommunityForm({ onDone }: { onDone: () => void }) {
           </span>
         )}
         <span className="min-w-0 flex-1 truncate text-sm">
-          {cover ? cover.name : "Загрузить обложку"}
+          {cover ? cover.name : t("communityForm.k5")}
         </span>
       </button>
       <input
@@ -117,20 +119,20 @@ export function CommunityForm({ onDone }: { onDone: () => void }) {
   const steps: WizardStep[] = [
     {
       id: "cover",
-      label: "Обложка",
-      hint: "Необязательно, но с картинкой вступают охотнее",
+      label: t("communityForm.k6"),
+      hint: t("communityForm.k7"),
       valid: true,
       content: <FormCard>{coverBlock}</FormCard>,
     },
     {
       id: "name",
-      label: "Название и тема",
-      hint: "По названию и категории вас найдут в поиске",
+      label: t("communityForm.k8"),
+      hint: t("communityForm.k9"),
       valid: name.trim().length > 1 && Boolean(category),
-      error: "Введите название и выберите категорию",
+      error: t("communityForm.k10"),
       content: (
         <FormCard>
-          <Field label="Название">
+          <Field label={t("communityForm.k11")}>
             <Input
               value={name}
               maxLength={60}
@@ -138,7 +140,7 @@ export function CommunityForm({ onDone }: { onDone: () => void }) {
               placeholder="Limassol Morning Runners"
             />
           </Field>
-          <Field label="Категория">
+          <Field label={t("communityForm.k12")}>
             <div className="flex flex-wrap gap-2">
               {communityCategories.map((item) => (
                 <Chip
@@ -157,18 +159,18 @@ export function CommunityForm({ onDone }: { onDone: () => void }) {
     },
     {
       id: "description",
-      label: "Описание",
-      hint: "Кто вы, что делаете и как присоединиться",
+      label: t("communityForm.k13"),
+      hint: t("communityForm.k14"),
       valid: true,
       content: (
         <FormCard>
-          <Field label="Описание" hint={`${description.length}/280`}>
+          <Field label={t("communityForm.k13")} hint={`${description.length}/280`}>
             <Textarea
               value={description}
               maxLength={280}
               rows={4}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Бегаем по набережной каждое утро в 7:00. Новичкам рады."
+              placeholder={t("communityForm.k15")}
             />
           </Field>
         </FormCard>
@@ -176,17 +178,13 @@ export function CommunityForm({ onDone }: { onDone: () => void }) {
     },
     {
       id: "visibility",
-      label: "Доступ",
+      label: t("communityForm.k16"),
       valid: true,
       content: (
         <FormCard>
           <Field
-            label="Кто видит сообщество"
-            hint={
-              visibility === "public"
-                ? "Открытое: видно в каталоге, вступают в один тап"
-                : "Закрытое: видят только участники и приглашённые"
-            }
+            label={t("communityForm.k17")}
+            hint={visibility === "public" ? t("communityForm.k18") : t("communityForm.k19")}
           >
             <div className="flex flex-wrap gap-2">
               <Chip
@@ -194,10 +192,10 @@ export function CommunityForm({ onDone }: { onDone: () => void }) {
                 active={visibility === "public"}
                 onClick={() => setVisibility("public")}
               >
-                Открытое
+                {t("ui.k23")}
               </Chip>
               <Chip active={visibility === "private"} onClick={() => setVisibility("private")}>
-                Закрытое
+                {t("ui.k24")}
               </Chip>
             </div>
           </Field>
@@ -206,9 +204,9 @@ export function CommunityForm({ onDone }: { onDone: () => void }) {
     },
     {
       id: "preview",
-      label: "Проверьте и публикуйте",
+      label: t("communityForm.k20"),
       valid: name.trim().length > 1 && Boolean(category),
-      error: "Вернитесь назад и заполните название и категорию",
+      error: t("communityForm.k21"),
       content: (
         <FormCard className="space-y-3">
           {coverPreview ? (
@@ -219,9 +217,9 @@ export function CommunityForm({ onDone }: { onDone: () => void }) {
             </div>
           )}
           <div className="space-y-1">
-            <p className="text-base font-semibold">{name.trim() || "Без названия"}</p>
+            <p className="text-base font-semibold">{name.trim() || t("communityForm.k22")}</p>
             <p className="text-xs text-muted-foreground">
-              {category ?? "Категория не выбрана"}
+              {category ?? t("communityForm.k23")}
               {activeCity?.name ? ` · ${activeCity.name}` : ""}
             </p>
             {description.trim() ? (
@@ -229,7 +227,7 @@ export function CommunityForm({ onDone }: { onDone: () => void }) {
             ) : null}
           </div>
           <StatusBadge tone={visibility === "public" ? "social" : "warning"}>
-            {visibility === "public" ? "Открытое сообщество" : "Закрытое сообщество"}
+            {visibility === "public" ? t("communityForm.k24") : t("communityForm.k25")}
           </StatusBadge>
         </FormCard>
       ),
@@ -239,7 +237,7 @@ export function CommunityForm({ onDone }: { onDone: () => void }) {
   return (
     <Wizard
       steps={steps}
-      submitLabel="Создать сообщество"
+      submitLabel={t("communityForm.k26")}
       submitIcon={<Users className="size-4" aria-hidden />}
       submitting={create.isPending}
       onSubmit={() => create.mutate()}

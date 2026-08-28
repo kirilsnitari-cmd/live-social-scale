@@ -2,6 +2,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { supabase } from "@/integrations/supabase/client";
+import { useI18n } from "@/i18n";
 
 type OAuthDetails = {
   client?: { name?: string | null } | null;
@@ -51,11 +52,12 @@ export const Route = createFileRoute("/.lovable/oauth/consent")({
 });
 
 function Consent() {
+  const { t } = useI18n();
   const details = Route.useLoaderData();
   const { authorization_id } = Route.useSearch();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const clientName = details?.client?.name ?? "приложение";
+  const clientName = details?.client?.name ?? t("lovableOauthConsent.k1");
 
   async function decide(approve: boolean) {
     setBusy(true);
@@ -72,7 +74,7 @@ function Consent() {
     const target = data?.redirect_url ?? data?.redirect_to;
     if (!target) {
       setBusy(false);
-      setError("Сервер авторизации не вернул адрес возврата.");
+      setError(t("lovableOauthConsent.k2"));
       return;
     }
     window.location.href = target;
