@@ -617,7 +617,9 @@ export function EventForm({
                 ? `${coords!.lat.toFixed(4)}, ${coords!.lng.toFixed(4)}`
                 : t("eventForm.k55")}
             </StatusBadge>
-            {capacity ? <StatusBadge>{t("eventForm.capacityBadge", { count: capacity })}</StatusBadge> : null}
+            {capacity ? (
+              <StatusBadge>{t("eventForm.capacityBadge", { count: capacity })}</StatusBadge>
+            ) : null}
             {selectedCommunity ? (
               <StatusBadge tone="social">{selectedCommunity.name}</StatusBadge>
             ) : null}

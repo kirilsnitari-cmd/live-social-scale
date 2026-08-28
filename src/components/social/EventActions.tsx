@@ -259,7 +259,8 @@ export function EventActions({
 
       {data.capacity && !data.isFull ? (
         <p className="flex items-center gap-1.5 text-[0.65rem] text-muted-foreground">
-          <Clock className="size-3" aria-hidden /> {t("labels.seatsLeft", { count: data.capacity - data.going })}
+          <Clock className="size-3" aria-hidden />{" "}
+          {t("labels.seatsLeft", { count: data.capacity - data.going })}
         </p>
       ) : null}
 
