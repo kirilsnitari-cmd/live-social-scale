@@ -93,7 +93,11 @@ function SettingsPage() {
           <p className="truncate text-sm font-medium">
             {profile?.display_name ?? user?.email ?? "—"}
           </p>
-          <Button variant="glass" className="w-full" onClick={() => navigate({ to: "/onboarding" })}>
+          <Button
+            variant="glass"
+            className="w-full"
+            onClick={() => navigate({ to: "/onboarding" })}
+          >
             <Pencil className="size-4" /> {t("settings.editProfile")}
           </Button>
         </GlassCard>
@@ -123,7 +127,9 @@ function SettingsPage() {
       <Section title={t("settings.location")}>
         <GlassCard className="flex items-center justify-between gap-3">
           <p className="min-w-0 text-sm">
-            <span className="block truncate font-medium">{city?.name || t("city.unknownCity")}</span>
+            <span className="block truncate font-medium">
+              {city?.name || t("city.unknownCity")}
+            </span>
             <span className="block text-xs text-muted-foreground">{t("city.chooseCityBody")}</span>
           </p>
           <Button variant="glass" size="sm" onClick={() => setCityPickerOpen(true)}>

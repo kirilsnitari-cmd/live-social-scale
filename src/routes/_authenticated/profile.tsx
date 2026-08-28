@@ -1,10 +1,15 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { CalendarCheck, ChevronRight, EyeOff, LogOut, Pencil, ShieldCheck, Store, UserRound } from "lucide-react";
-import { toast } from "sonner";
+import {
+  ChevronRight,
+  Pencil,
+  Settings as SettingsIcon,
+  ShieldCheck,
+  Store,
+  UserRound,
+} from "lucide-react";
 
-import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/ui/status-badge";
 import {
@@ -13,7 +18,6 @@ import {
   type OwnedPlace,
 } from "@/components/business/VenueManagerSheet";
 import { interestLabel } from "@/config/interests";
-import { supabase } from "@/integrations/supabase/client";
 import { resolveAvatar } from "@/lib/avatar";
 
 import { AppShell } from "@/components/layout/AppShell";
@@ -22,15 +26,8 @@ import { EmptyState, GlassCard, Section } from "@/components/ui/section";
 import { openCreate } from "@/components/create/create-store";
 import { useAuth } from "@/hooks/useAuth";
 import { useI18n } from "@/i18n";
-import { useCity } from "@/lib/city";
-import { CityPicker } from "@/components/city/CityPicker";
-import { LanguageSwitcher } from "@/components/settings/LanguageSwitcher";
-import { InstallSection } from "@/components/settings/InstallApp";
 import { LiveStatusCard } from "@/components/settings/LiveStatusCard";
 
-import { parseMeetingLabel } from "@/config/meetingActivities";
-import { formatMeetingTime } from "@/lib/interaction";
-import { useInbox } from "@/lib/social";
 import { useMyCommunities, useMyEvents } from "@/lib/participation";
 
 export const Route = createFileRoute("/_authenticated/profile")({
@@ -49,52 +46,14 @@ export const Route = createFileRoute("/_authenticated/profile")({
 });
 
 function ProfilePage() {
-  const { user, profile, roles, isBusiness, signOut } = useAuth();
+  const { user, profile, roles, isBusiness } = useAuth();
   const { t } = useI18n();
-  const { city } = useCity();
-  const [cityPickerOpen, setCityPickerOpen] = useState(false);
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const [avatar, setAvatar] = useState<string | null>(null);
-  const inbox = useInbox(user?.id);
-  const meetings = (inbox.data?.connections ?? []).filter(
-    (c) => c.meeting_status === "completed" || c.meetings_completed > 0,
-  );
-  const meetingsTotal = meetings.reduce((sum, c) => sum + Math.max(c.meetings_completed, 1), 0);
 
   useEffect(() => {
     void resolveAvatar(profile?.avatar_url).then(setAvatar);
   }, [profile?.avatar_url]);
-
-  const privacy = useMutation({
-    mutationFn: async (hidden: boolean) => {
-      const { error } = await supabase
-        .from("profiles")
-        .update({ hide_from_map: hidden })
-        .eq("id", user!.id);
-      if (error) throw error;
-      return hidden;
-    },
-    // Optimistic: the switch flips instantly, the map query is refetched after.
-    onMutate: async (hidden) => {
-      await queryClient.cancelQueries({ queryKey: ["profile"] });
-      const previous = queryClient.getQueryData(["profile", user?.id]);
-      queryClient.setQueryData(["profile", user?.id], (old: unknown) =>
-        old && typeof old === "object" ? { ...old, hide_from_map: hidden } : old,
-      );
-      return { previous };
-    },
-    onSuccess: async (hidden) => {
-      await queryClient.invalidateQueries({ queryKey: ["profile"] });
-      await queryClient.invalidateQueries({ queryKey: ["map", "markers"] });
-      toast.success(hidden ? "Вы скрыты с карты" : "Вы снова видны на карте");
-    },
-    onError: (error: Error, _hidden, context) => {
-      if (context?.previous !== undefined)
-        queryClient.setQueryData(["profile", user?.id], context.previous);
-      toast.error(error.message);
-    },
-  });
 
   return (
     <AppShell title="Профиль" subtitle={profile?.display_name ?? user?.email ?? undefined}>

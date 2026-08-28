@@ -95,9 +95,7 @@ export function PublicCommunityView({
 
           {community.owner_name ? (
             <div className="mt-3">
-              <StatusBadge>
-                {t("communityPage.owner", { name: community.owner_name })}
-              </StatusBadge>
+              <StatusBadge>{t("communityPage.owner", { name: community.owner_name })}</StatusBadge>
             </div>
           ) : null}
 
