@@ -191,6 +191,11 @@ function OverviewPage() {
   const myIds = new Set(
     [...(mine.data?.managing ?? []), ...(mine.data?.joined ?? [])].map((c) => c.id),
   );
+  // Only communities with something scheduled surface in Overview.
+  const activeMine = [...(mine.data?.managing ?? []), ...(mine.data?.joined ?? [])].filter(
+    (c) => c.next,
+  );
+
   const myLive = useMyLiveStatus(user?.id);
   const agenda = useAgenda(user?.id);
   const liveCount = useCityLiveCount(scope);
