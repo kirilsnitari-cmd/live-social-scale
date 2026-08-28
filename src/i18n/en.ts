@@ -158,7 +158,11 @@ export const en = {
     inReview: "In review",
     clusterLabel: "{count} points nearby",
     closeSearch: "Close search",
+    noResultsFor: "No results for “{query}”",
+    tryAnother: "Try another search or clear the query.",
+    clearSearch: "Clear search",
     nothingFound: "Nothing found",
+
   },
   share: {
     event: "Share",
