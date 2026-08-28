@@ -61,6 +61,8 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
   const [endsAt, setEndsAt] = useState(toLocalInput(event.ends_at));
   const [cover, setCover] = useState<File | null>(null);
   const [coverPreview, setCoverPreview] = useState<string | null>(event.cover_src);
+  // Community events carry their own distribution choice.
+  const [showInCity, setShowInCity] = useState(event.show_in_city);
 
   const timeIssue = validateEventTimes(startsAt, endsAt);
   const timeError =
@@ -95,6 +97,7 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
           description: description.trim() || null,
           starts_at: starts,
           ends_at: ends,
+          ...(event.community ? { show_in_city: showInCity } : {}),
           ...(coverPath !== undefined ? { cover_url: coverPath } : {}),
           ...(coverPreview === null && !cover ? { cover_url: null } : {}),
         })
@@ -247,6 +250,32 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
             <p className="text-destructive text-xs" role="alert">
               {timeError}
             </p>
+          ) : null}
+          {event.community ? (
+            <div className="space-y-1.5">
+              <Label>{t("eventReach.label")}</Label>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={showInCity ? "glass" : "live"}
+                  onClick={() => setShowInCity(false)}
+                >
+                  {t("eventReach.communityOnly")}
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={showInCity ? "live" : "glass"}
+                  onClick={() => setShowInCity(true)}
+                >
+                  {t("eventReach.alsoInCity")}
+                </Button>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {showInCity ? t("eventReach.alsoInCityHint") : t("eventReach.communityOnlyHint")}
+              </p>
+            </div>
           ) : null}
           <div className="space-y-1.5">
             <Label htmlFor="event-description">{t("communityForm.k13")}</Label>
