@@ -43,11 +43,12 @@ const MAX_INTERESTS = 4;
  * ("Другое — в" / "Other ·"). Empty or punctuation-only parts are dropped.
  */
 function joinCopy(parts: (string | null | undefined)[]): string {
+  const seen = new Set<string>();
   return parts
-    .flatMap((part) => String(part ?? "").split(/\s+[—·-]\s+/))
+    .flatMap((part) => String(part ?? "").split(/\s+[—·]\s+/))
     .map((part) => part.trim())
-    .filter((part) => part.length > 1 || /[\p{L}\p{N}]/u.test(part))
     .filter((part) => /[\p{L}\p{N}]/u.test(part))
+    .filter((part) => !seen.has(part.toLowerCase()) && seen.add(part.toLowerCase()))
     .join(" · ");
 }
 
