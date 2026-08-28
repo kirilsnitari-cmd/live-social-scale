@@ -133,7 +133,9 @@ function MyCommunityCard({ community }: { community: OverviewCommunity }) {
         <Button
           variant="glass"
           size="sm"
-          onClick={() => openCreate("event", { communityId: community.id })}
+          onClick={() =>
+            openCreate("event", { communityId: community.id, communityName: community.name })
+          }
         >
           <Plus className="size-4" aria-hidden />
           Событие
@@ -249,16 +251,6 @@ function OverviewPage() {
     <AppShell
       title="Обзор"
       subtitle={scopeLabel ? `Что происходит · ${scopeLabel}` : "Что происходит рядом"}
-      action={
-        <Button
-          variant="glass"
-          size="icon"
-          aria-label="Создать сообщество"
-          onClick={() => openCreate("community")}
-        >
-          <Plus className="size-4 text-live" />
-        </Button>
-      }
     >
       {/* Two intents, one screen: my own life vs the city. */}
       <div className="glass mt-1 mb-2 grid grid-cols-2 gap-1 rounded-2xl p-1">
@@ -294,18 +286,6 @@ function OverviewPage() {
                     ? `${liveCount.data} человек в эфире рядом`
                     : "В эфире пока тихо — вы можете быть первым"}
               </p>
-              <div className="flex gap-2">
-                <Button variant="glass" className="flex-1" asChild>
-                  <Link to="/">
-                    <Radio className="size-4" aria-hidden /> На карту
-                  </Link>
-                </Button>
-                {!myLive.data ? (
-                  <Button variant="live" className="flex-1" onClick={() => openCreate("live")}>
-                    <Radio className="size-4" aria-hidden /> В эфир
-                  </Button>
-                ) : null}
-              </div>
             </GlassCard>
           </Section>
 
@@ -331,9 +311,6 @@ function OverviewPage() {
                     </GlassCard>
                   </Link>
                 ))}
-                <Button variant="glass" className="w-full" asChild>
-                  <Link to="/meetings">Открыть мои встречи</Link>
-                </Button>
               </div>
             </Section>
           ) : null}
