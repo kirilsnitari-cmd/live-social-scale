@@ -6,14 +6,16 @@
  * straight back here.
  */
 import { Link } from "@tanstack/react-router";
-import { MapPin, Tag, Users } from "lucide-react";
+import { Lock, MapPin, Tag, Users } from "lucide-react";
 
 import { BrandLockup } from "@/components/brand/BrandMark";
 import { ShareCommunityButton } from "@/components/social/ShareCommunityButton";
 import { Button } from "@/components/ui/button";
 import { GlassCard, Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { useAuth } from "@/hooks/useAuth";
 import { useI18n } from "@/i18n";
+import { useCommunity, useJoinCommunity } from "@/lib/participation";
 import type { PublicCommunityCard } from "@/lib/community-share.functions";
 
 export function PublicCommunityView({
@@ -25,6 +27,7 @@ export function PublicCommunityView({
   returnTo: string;
 }) {
   const { t } = useI18n();
+  const isTeaser = Boolean(community?.teaser);
 
   return (
     <div className="mx-auto w-full max-w-lg px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-16">
@@ -56,6 +59,14 @@ export function PublicCommunityView({
           ) : null}
 
           <h1 className="text-xl font-semibold">{community.name}</h1>
+
+          {isTeaser ? (
+            <div className="mt-2">
+              <StatusBadge>
+                <Lock className="size-3.5" aria-hidden /> {t("communityPage.closedLabel")}
+              </StatusBadge>
+            </div>
+          ) : null}
 
           <div className="mt-3 grid gap-1.5 text-sm text-muted-foreground">
             <span className="flex items-center gap-2">
@@ -98,19 +109,69 @@ export function PublicCommunityView({
             </Section>
           ) : null}
 
-          <Section title={t("communityPage.joinTitle")}>
+          <Section
+            title={isTeaser ? t("communityPage.requestTitle") : t("communityPage.joinTitle")}
+          >
             <GlassCard className="space-y-3">
-              <p className="text-sm text-muted-foreground">{t("communityPage.joinBody")}</p>
-              <Button variant="live" className="w-full" asChild>
-                <Link to="/auth" search={{ redirect: returnTo }}>
-                  {t("communityPage.joinCta")}
-                </Link>
-              </Button>
+              <p className="text-sm text-muted-foreground">
+                {isTeaser ? t("communityPage.requestBody") : t("communityPage.joinBody")}
+              </p>
+              <AccessCta communityId={community.id} isTeaser={isTeaser} returnTo={returnTo} />
               <ShareCommunityButton community={community} className="w-full" />
             </GlassCard>
           </Section>
         </>
       )}
     </div>
+  );
+}
+
+/**
+ * One relationship CTA: sign in for visitors, request access (or join) for
+ * signed-in outsiders, and a quiet "request sent" state afterwards.
+ */
+function AccessCta({
+  communityId,
+  isTeaser,
+  returnTo,
+}: {
+  communityId: string;
+  isTeaser: boolean;
+  returnTo: string;
+}) {
+  const { t } = useI18n();
+  const { session, user } = useAuth();
+  const membership = useCommunity(session ? communityId : null, user?.id);
+  const join = useJoinCommunity(communityId, user?.id);
+
+  const label = isTeaser ? t("communityPage.requestAccess") : t("communityPage.joinCta");
+
+  if (!session) {
+    return (
+      <Button variant="live" className="w-full" asChild>
+        <Link to="/auth" search={{ redirect: returnTo }}>
+          {label}
+        </Link>
+      </Button>
+    );
+  }
+
+  if (membership.data?.mine === "pending" || join.isSuccess) {
+    return (
+      <Button variant="glass" className="w-full" disabled>
+        {t("communityPage.requestSent")}
+      </Button>
+    );
+  }
+
+  return (
+    <Button
+      variant="live"
+      className="w-full"
+      disabled={join.isPending}
+      onClick={() => join.mutate()}
+    >
+      {label}
+    </Button>
   );
 }

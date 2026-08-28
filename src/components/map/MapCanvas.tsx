@@ -145,7 +145,14 @@ function MapCanvas({
     map.scrollZoom.setWheelZoomRate(1 / 250);
 
     map.addControl(new mapboxgl.AttributionControl({ compact: true }), "bottom-left");
-    map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), "bottom-right");
+    // Mobile users pinch to zoom — the +/- pair only competes with the bottom
+    // navigation there. Desktop keeps it, grouped above the locate button.
+    const isTouchOnly =
+      typeof window !== "undefined" &&
+      window.matchMedia("(pointer: coarse), (max-width: 767px)").matches;
+    if (!isTouchOnly) {
+      map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), "bottom-right");
+    }
 
     const geolocate = new mapboxgl.GeolocateControl({
       positionOptions: { enableHighAccuracy: true },

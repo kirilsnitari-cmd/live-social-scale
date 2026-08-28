@@ -11,6 +11,7 @@ import { CommunityPage } from "@/components/social/CommunityPage";
 import { PublicCommunityView } from "@/components/social/PublicCommunityView";
 import { useAuth } from "@/hooks/useAuth";
 import { getPublicCommunity } from "@/lib/community-share.functions";
+import { useCommunity } from "@/lib/participation";
 import { PUBLIC_SITE_URL } from "@/lib/share";
 
 export const Route = createFileRoute("/c/$slug")({
@@ -89,11 +90,18 @@ export const Route = createFileRoute("/c/$slug")({
 function CommunitySlugRoute() {
   const { slug } = Route.useParams();
   const { community } = Route.useLoaderData();
-  const { session, loading } = useAuth();
+  const { session, loading, user } = useAuth();
+  // Closed/hidden communities arrive as a safe teaser. Members and owners can
+  // still read the real row through RLS, so they get the full page.
+  const membership = useCommunity(community?.teaser ? community.id : null, user?.id);
 
-  if (community && session) return <CommunityPage community={community} />;
   if (loading && community) return null;
-  return (
-    <PublicCommunityView community={community} returnTo={`/c/${encodeURIComponent(slug)}`} />
-  );
+  if (community && session && !community.teaser) return <CommunityPage community={community} />;
+  if (community?.teaser && session) {
+    if (membership.isLoading) return null;
+    if (membership.data && (membership.data.isOwner || membership.data.mine === "member")) {
+      return <CommunityPage community={community} />;
+    }
+  }
+  return <PublicCommunityView community={community} returnTo={`/c/${encodeURIComponent(slug)}`} />;
 }

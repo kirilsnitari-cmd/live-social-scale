@@ -169,103 +169,6 @@ function ProfilePage() {
         <LiveStatusCard userId={user?.id} />
       </Section>
 
-      <Section title="Установить Live Social">
-        <InstallSection />
-      </Section>
-
-      <Section title="История встреч">
-
-        {meetings.length ? (
-          <div className="space-y-2">
-            <GlassCard className="flex items-center gap-3">
-              <span className="bg-live/15 text-live grid size-10 place-items-center rounded-2xl">
-                <CalendarCheck className="size-4" aria-hidden />
-              </span>
-              <p className="text-sm">
-                Встреч в реальной жизни: <span className="font-semibold">{meetingsTotal}</span>
-              </p>
-            </GlassCard>
-            {meetings.map((c) => {
-              const meeting = parseMeetingLabel(c.meeting_label);
-              const when = formatMeetingTime(c.meeting_at);
-              return (
-                <GlassCard key={c.id} className="flex items-center gap-3">
-                  <span
-                    className="bg-social/15 grid size-10 place-items-center rounded-2xl text-lg"
-                    aria-hidden
-                  >
-                    {meeting.activity?.emoji ?? "📍"}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">
-                      {meeting.title} с {c.peer?.display_name ?? "друг"}
-                    </p>
-                    <p className="truncate text-xs text-muted-foreground">
-                      {[meeting.place, when].filter(Boolean).join(" · ") || "Состоялась"}
-                    </p>
-                  </div>
-                </GlassCard>
-              );
-            })}
-          </div>
-        ) : (
-          <GlassCard>
-            <p className="text-sm text-muted-foreground">
-              Пока ни одной встречи. Скажите «Привет» на карте и предложите активность — здесь
-              появится, например, «☕ Кофе с Анной».
-            </p>
-          </GlassCard>
-        )}
-      </Section>
-
-      <Section title={t("common.language")}>
-        <GlassCard className="flex items-center justify-between gap-3">
-          <p className="text-sm text-muted-foreground">
-            {t("common.english")} · {t("common.russian")}
-          </p>
-          <LanguageSwitcher />
-        </GlassCard>
-      </Section>
-
-      <Section title={t("city.changeCity")}>
-        <GlassCard className="flex items-center justify-between gap-3">
-          <p className="min-w-0 text-sm">
-            <span className="block truncate font-medium">
-              {city?.name || t("city.unknownCity")}
-            </span>
-            <span className="block text-xs text-muted-foreground">{t("city.chooseCityBody")}</span>
-          </p>
-          <Button variant="glass" size="sm" onClick={() => setCityPickerOpen(true)}>
-            {t("city.changeCity")}
-          </Button>
-        </GlassCard>
-      </Section>
-      <CityPicker open={cityPickerOpen} onOpenChange={setCityPickerOpen} />
-
-      <Section title="Приватность">
-        <GlassCard className="space-y-3">
-          <label className="flex items-center justify-between gap-3 text-sm">
-            <span className="flex items-center gap-2">
-              <EyeOff className="size-4 text-social" aria-hidden /> Скрыть меня с карты
-            </span>
-            <Switch
-              checked={Boolean(profile?.hide_from_map)}
-              disabled={privacy.isPending}
-              onCheckedChange={(next) => privacy.mutate(next)}
-            />
-          </label>
-          <p className="text-xs text-muted-foreground">
-            Другие видят только приблизительную зону вашего чек-ина, точные координаты никогда не
-            передаются. С этим переключателем вы исчезаете с карты мгновенно.
-          </p>
-          {profile?.hide_from_map ? (
-            <p className="rounded-2xl border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs text-amber-300">
-              Вы скрыты: ваши Live-статусы видны только вам и не попадают в публичные запросы.
-            </p>
-          ) : null}
-        </GlassCard>
-      </Section>
-
       <Section title="Мои сообщества">
         <MyCommunities userId={user?.id} />
       </Section>
@@ -278,16 +181,15 @@ function ProfilePage() {
         <MyPlaces userId={user?.id} isBusiness={isBusiness} />
       </Section>
 
-      <Section title="Сессия">
-        <Button
-          variant="glass"
-          className="w-full"
-          onClick={async () => {
-            await signOut();
-            navigate({ to: "/auth", replace: true });
-          }}
-        >
-          <LogOut className="size-4" /> Выйти
+      {/* Every global utility lives in one destination now. */}
+      <Section title={t("settings.title")}>
+        <Button variant="glass" className="w-full justify-between" asChild>
+          <Link to="/settings">
+            <span className="flex items-center gap-2">
+              <SettingsIcon className="size-4" aria-hidden /> {t("settings.open")}
+            </span>
+            <ChevronRight className="size-4" aria-hidden />
+          </Link>
         </Button>
       </Section>
     </AppShell>
