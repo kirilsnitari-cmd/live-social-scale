@@ -180,7 +180,11 @@ function DiscoveryEventCard({ event, accent }: { event: DiscoveryEvent; accent?:
             {[event.place, event.city].filter(Boolean).join(" · ")}
           </p>
         ) : null}
-        {event.going ? <StatusBadge tone="social">{event.going} идут</StatusBadge> : null}
+        {event.going ? (
+          <StatusBadge tone="social">
+            {t("communityPage.going", { count: event.going })}
+          </StatusBadge>
+        ) : null}
       </GlassCard>
     </Link>
   );
