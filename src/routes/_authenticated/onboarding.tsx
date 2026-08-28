@@ -18,15 +18,15 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/onboarding")({
   head: () => ({
     meta: [
-      { title: "Знакомство — Live Social" },
+      { title: t("onboarding.k1") },
       {
         name: "description",
-        content: "Заполните имя, фото, короткое био и интересы, чтобы появиться на живой карте.",
+        content: t("onboarding.k2"),
       },
-      { property: "og:title", content: "Знакомство — Live Social" },
+      { property: "og:title", content: t("onboarding.k1") },
       {
         property: "og:description",
-        content: "Пара шагов — и вы готовы к первому чек-ину в Live Social.",
+        content: t("onboarding.k3"),
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

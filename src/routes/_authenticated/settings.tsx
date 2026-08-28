@@ -23,15 +23,15 @@ import { useCity } from "@/lib/city";
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({
     meta: [
-      { title: "Настройки — Live Social" },
+      { title: t("settings.k1") },
       {
         name: "description",
-        content: "Приватность, язык, город, установка приложения и выход из аккаунта Live Social.",
+        content: t("settings.k2"),
       },
-      { property: "og:title", content: "Настройки — Live Social" },
+      { property: "og:title", content: t("settings.k1") },
       {
         property: "og:description",
-        content: "Управляйте приватностью, языком и городом в Live Social.",
+        content: t("settings.k3"),
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

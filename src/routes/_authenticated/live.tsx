@@ -16,12 +16,12 @@ export const Route = createFileRoute("/_authenticated/live")({
       { title: "Go Live — Live Social" },
       {
         name: "description",
-        content: "Расскажите, чем заняты сейчас, и появитесь на живой карте города.",
+        content: t("live.k1"),
       },
       { property: "og:title", content: "Go Live — Live Social" },
       {
         property: "og:description",
-        content: "Поделитесь живым намерением и найдите людей рядом прямо сейчас.",
+        content: t("live.k2"),
       },
     ],
   }),

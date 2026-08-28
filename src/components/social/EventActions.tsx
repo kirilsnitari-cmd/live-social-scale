@@ -99,14 +99,14 @@ export function EventActions({
     });
 
   const status = data.isHost
-    ? "Вы организатор"
+    ? t("agendaEventCard.k5")
     : going
-      ? "Вы идёте"
+      ? t("agendaEventCard.k6")
       : interested
-        ? "Вам интересно"
+        ? t("eventActions.k3")
         : data.isFull
-          ? "Мест больше нет"
-          : "Вы ещё не записались";
+          ? t("eventActions.k4")
+          : t("eventActions.k5");
 
   return (
     <div className={cn("space-y-3", className)}>
@@ -133,13 +133,13 @@ export function EventActions({
         <span className="flex items-center gap-2">
           <Users className="size-3.5 text-social" aria-hidden />
           {data.going} идут
-          {data.capacity ? ` из ${data.capacity}` : ""}
-          {data.interested ? ` · ${data.interested} интересуются` : ""}
+          {data.capacity ? t("eventActions.k6", { capacity: data.capacity! }) : ""}
+          {data.interested ? t("eventActions.k7", { count: data.interested }) : ""}
         </span>
         {data.host ? (
           <span className="flex items-center gap-2">
             <UserRound className="size-3.5 text-social" aria-hidden />
-            Организатор: {data.host.display_name ?? "Хост"}
+            Организатор: {data.host.display_name ?? t("agendaEventCard.k4")}
           </span>
         ) : null}
       </div>
@@ -181,16 +181,15 @@ export function EventActions({
       ) : going ? (
         <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
           <Button variant="glass" className="min-w-0" disabled>
-            <Check className="size-4 text-social" /> Вы идёте
-          </Button>
+            <Check className="size-4 text-social" />{t("agendaEventCard.k6")}</Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="glass" size="icon" aria-label="Ещё">
+              <Button variant="glass" size="icon" aria-label={t("communityActions.k5")}>
                 <MoreHorizontal className="size-4" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="glass">
-              <DropdownMenuItem onSelect={() => set("interested", "Отмечено: интересно")}>
+              <DropdownMenuItem onSelect={() => set("interested", t("eventActions.k10"))}>
                 Перевести в «Интересно»
               </DropdownMenuItem>
               <DropdownMenuItem className="text-destructive" onSelect={() => setConfirmLeave(true)}>
@@ -205,21 +204,21 @@ export function EventActions({
             variant="live"
             className="min-w-0"
             disabled={busy || data.isFull}
-            onClick={() => set("going", "Вы записались на событие")}
+            onClick={() => set("going", t("eventActions.k11"))}
           >
             <Check className="size-4" />
-            {data.isFull ? "Мест нет" : busy ? "Сохраняем…" : "Пойду"}
+            {data.isFull ? t("eventActions.k12") : busy ? t("eventActions.k13") : t("eventActions.k14")}
           </Button>
           <Button
             variant="glass"
             className="min-w-0"
             disabled={busy}
             onClick={() =>
-              interested ? set(null, "Отметка снята") : set("interested", "Отмечено: интересно")
+              interested ? set(null, t("eventActions.k15")) : set("interested", t("eventActions.k10"))
             }
           >
             <Star className={cn("size-4", interested && "text-live")} />
-            {interested ? "Интересно ✓" : "Интересно"}
+            {interested ? t("eventActions.k16") : t("agendaEventCard.k7")}
           </Button>
         </div>
       )}
@@ -256,14 +255,14 @@ export function EventActions({
       <AlertDialog open={confirmLeave} onOpenChange={setConfirmLeave}>
         <AlertDialogContent className="glass">
           <AlertDialogHeader>
-            <AlertDialogTitle>Отменить участие?</AlertDialogTitle>
+            <AlertDialogTitle>{t("agendaEventCard.k11")}</AlertDialogTitle>
             <AlertDialogDescription>
               Вы освободите своё место, и организатор увидит обновлённый список.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Остаться</AlertDialogCancel>
-            <AlertDialogAction onClick={() => set(null, "Участие отменено")}>
+            <AlertDialogCancel>{t("agendaEventCard.k12")}</AlertDialogCancel>
+            <AlertDialogAction onClick={() => set(null, t("agendaEventCard.k8"))}>
               Отменить участие
             </AlertDialogAction>
           </AlertDialogFooter>

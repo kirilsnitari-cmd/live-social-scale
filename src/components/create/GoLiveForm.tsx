@@ -59,11 +59,11 @@ export function GoLiveForm({
   const radius = liveRadii.find((r) => r.id === radiusId)!;
 
   // Location is never requested on mount: the native permission dialog is only
-  // reached when the user explicitly taps "Разрешить местоположение".
+  // reached when the user explicitly taps t("goLiveForm.k1").
   const useMyLocation = async () => {
     setGeoState("loading");
     const position = await requestPosition(
-      "Чтобы люди рядом увидели вас на карте, Live Social нужен доступ к местоположению.",
+      t("goLiveForm.k2"),
     );
     if (!position) {
       setGeoState("blocked");
@@ -81,7 +81,7 @@ export function GoLiveForm({
 
   const goLive = useMutation({
     mutationFn: async () => {
-      const base = meetup ? `Встреча: ${activity!.label}` : activity!.label;
+      const base = meetup ? t("goLiveForm.k3", { activity: activity!.label }) : activity!.label;
       const intention = note.trim() ? `${base} — ${note.trim()}` : base;
       // Only one active check-in at a time.
       await deactivateMyStatuses(user!.id);
@@ -118,17 +118,17 @@ export function GoLiveForm({
   if (publishedId) {
     return (
       <SuccessPanel
-        title={meetup ? "Приглашение в эфире" : "Вы в эфире"}
+        title={meetup ? t("goLiveForm.k4") : t("goLiveForm.k5")}
         description={
           coords
-            ? `${activity?.label} · ${duration.label} · ${radius.label} — люди рядом уже видят вас на карте`
-            : `${activity?.label} · ${duration.label} — вы Live, но без точки на карте: включите местоположение, чтобы вас нашли рядом`
+            ? t("goLiveForm.k6", { activity: activity?.label ?? "", duration: duration.label, radius: radius.label })
+            : t("goLiveForm.k7", { activity: activity?.label ?? "", duration: duration.label })
         }
         shareTitle="Live Social"
         shareText={
           meetup
-            ? `Ищу компанию: ${activity?.label} (${duration.label})`
-            : `Я свободен сейчас: ${activity?.label} (${duration.label})`
+            ? t("goLiveForm.k8", { activity: activity?.label ?? "", duration: duration.label })
+            : t("goLiveForm.k9", { activity: activity?.label ?? "", duration: duration.label })
         }
         onViewMap={() => {
           onDone();
@@ -142,7 +142,7 @@ export function GoLiveForm({
   return (
     <div className="space-y-4">
       <FormCard>
-        <Field label={meetup ? "На что приглашаете" : "Активность"}>
+        <Field label={meetup ? t("goLiveForm.k10") : t("goLiveForm.k11")}>
           <div className="grid grid-cols-3 gap-2">
             {liveActivities.map((item) => {
               const Icon = item.icon;
@@ -181,18 +181,18 @@ export function GoLiveForm({
       </FormCard>
 
       <FormCard>
-        <Field label="Заметка" hint={`${note.length}/${NOTE_MAX} символов`}>
+        <Field label={t("goLiveForm.k12")} hint={t("goLiveForm.k13", { count: note.length, max: NOTE_MAX })}>
           <Input
             value={note}
             maxLength={NOTE_MAX}
             onChange={(e) => setNote(e.target.value)}
             placeholder={
-              meetup ? "Например: кофе через 30 минут на Molos" : "Например: свободен до вечера"
+              meetup ? t("goLiveForm.k14") : t("goLiveForm.k15")
             }
           />
         </Field>
 
-        <Field label="Длительность">
+        <Field label={t("goLiveForm.k16")}>
           <div className="flex flex-wrap gap-2">
             {liveDurations.map((item) => (
               <Chip
@@ -206,7 +206,7 @@ export function GoLiveForm({
           </div>
         </Field>
 
-        <Field label="Радиус видимости" hint={radius.hint}>
+        <Field label={t("goLiveForm.k17")} hint={radius.hint}>
           <div className="flex flex-wrap gap-2">
             {liveRadii.map((item) => (
               <Chip
@@ -221,10 +221,8 @@ export function GoLiveForm({
           </div>
         </Field>
 
-        <Field label="Местоположение">
-          <p className="mb-2 text-[0.72rem] text-muted-foreground">
-            Чтобы люди рядом увидели вас на карте, Live Social нужен доступ к местоположению.
-          </p>
+        <Field label={t("goLiveForm.k18")}>
+          <p className="mb-2 text-[0.72rem] text-muted-foreground">{t("goLiveForm.k2")}</p>
 
           {geoState === "ready" ? (
             <p className="text-social flex items-start gap-2 text-[0.7rem]">
@@ -261,9 +259,7 @@ export function GoLiveForm({
                 className="w-full"
                 onClick={() => void useMyLocation()}
               >
-                <MapPin className="text-social size-4" aria-hidden />
-                Разрешить местоположение
-              </Button>
+                <MapPin className="text-social size-4" aria-hidden />{t("goLiveForm.k1")}</Button>
             </div>
           ) : (
             <div className="grid gap-2">
@@ -274,7 +270,7 @@ export function GoLiveForm({
                 onClick={() => void useMyLocation()}
               >
                 <MapPin className="text-social size-4" aria-hidden />
-                {geoState === "loading" ? "Определяем местоположение…" : "Разрешить местоположение"}
+                {geoState === "loading" ? t("goLiveForm.k19") : t("goLiveForm.k1")}
               </Button>
               <Button type="button" variant="ghost" onClick={() => setGeoState("skipped")}>
                 Продолжить без карты
@@ -298,10 +294,10 @@ export function GoLiveForm({
           <Check className="size-4" aria-hidden />
         )}
         {meetup
-          ? "Опубликовать приглашение"
+          ? t("goLiveForm.k20")
           : coords
-            ? "Опубликовать на карте"
-            : "Выйти в эфир без карты"}
+            ? t("goLiveForm.k21")
+            : t("goLiveForm.k22")}
       </Button>
     </div>
   );

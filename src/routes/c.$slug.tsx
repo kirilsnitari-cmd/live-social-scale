@@ -26,11 +26,11 @@ export const Route = createFileRoute("/c/$slug")({
     if (!community) {
       return {
         meta: [
-          { title: "Сообщество — Live Social" },
+          { title: t("cSlug.k1") },
           {
             name: "description",
             content:
-              "Это сообщество закрытое или больше недоступно. Откройте Live Social и найдите локальные сообщества рядом.",
+              t("cSlug.k2"),
           },
           { name: "robots", content: "noindex" },
           { property: "og:title", content: "Live Social" },
@@ -42,10 +42,10 @@ export const Route = createFileRoute("/c/$slug")({
     }
 
     const title = `${community.name} — Live Social`;
-    const description = [community.category, community.city, `${community.member_count} участников`]
+    const description = [community.category, community.city, `${community.member_count} ${MEMBERS_WORD}`]
       .filter(Boolean)
       .join(" · ")
-      .concat(". Вступайте в сообщество в Live Social.")
+      .concat(t("cSlug.k4"))
       .slice(0, 158);
     const image =
       community.cover_src && /^https:\/\//.test(community.cover_src) ? community.cover_src : null;

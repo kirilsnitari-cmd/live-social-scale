@@ -81,7 +81,7 @@ export function Wizard({
         {step.content}
         {touched && !step.valid ? (
           <p className="text-live text-xs">
-            {step.error ?? "Заполните этот шаг, чтобы продолжить"}
+            {step.error ?? t("wizard.k1")}
           </p>
         ) : null}
       </div>
@@ -90,7 +90,7 @@ export function Wizard({
         {index > 0 ? (
           <Button variant="glass" size="lg" className="shrink-0" onClick={() => go(index - 1)}>
             <ArrowLeft className="size-4" aria-hidden />
-            <span className="sr-only">Назад</span>
+            <span className="sr-only">{t("wizard.k2")}</span>
           </Button>
         ) : null}
         <Button variant="live" size="lg" className="flex-1" disabled={submitting} onClick={advance}>

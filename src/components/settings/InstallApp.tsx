@@ -18,25 +18,25 @@ function IOSInstructions({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="bottom" className="rounded-t-3xl">
         <SheetHeader>
-          <SheetTitle>Установить на iPhone</SheetTitle>
+          <SheetTitle>{t("installApp.k9")}</SheetTitle>
         </SheetHeader>
         <ol className="space-y-3 pt-2 text-sm text-muted-foreground">
           <li className="flex items-start gap-3">
             <Share2 className="text-social mt-0.5 size-4 shrink-0" aria-hidden />
             <span>
-              Нажмите <span className="text-foreground font-medium">«Поделиться»</span> в нижней
+              Нажмите <span className="text-foreground font-medium">{t("installApp.k10")}</span> в нижней
               панели Safari.
             </span>
           </li>
           <li className="flex items-start gap-3">
             <SquarePlus className="text-social mt-0.5 size-4 shrink-0" aria-hidden />
             <span>
-              Выберите <span className="text-foreground font-medium">«На экран “Домой”»</span>.
+              Выберите <span className="text-foreground font-medium">{t("installApp.k11")}</span>.
             </span>
           </li>
           <li className="flex items-start gap-3">
             <Download className="text-social mt-0.5 size-4 shrink-0" aria-hidden />
-            <span>Подтвердите «Добавить» — Live Social откроется как приложение.</span>
+            <span>{t("installApp.k12")}</span>
           </li>
         </ol>
       </SheetContent>
@@ -54,14 +54,14 @@ export function InstallSection() {
       <GlassCard className="flex items-center justify-between gap-3">
         <p className="min-w-0 text-sm">
           <span className="block font-medium">
-            {installed ? "Приложение установлено" : "Установить Live Social"}
+            {installed ? t("installApp.k1") : t("installApp.k2")}
           </span>
           <span className="block text-xs text-muted-foreground">
             {installed
-              ? "Вы открыли Live Social как приложение — карта на весь экран."
+              ? t("installApp.k3")
               : ios
-                ? "Добавьте на экран «Домой» — полноэкранная карта без адресной строки."
-                : "Полноэкранная карта, быстрый запуск с иконки на главном экране."}
+                ? t("installApp.k4")
+                : t("installApp.k5")}
           </span>
         </p>
         {installed ? null : (
@@ -70,8 +70,7 @@ export function InstallSection() {
             size="sm"
             onClick={() => (canPrompt ? void install() : setSheetOpen(true))}
           >
-            <Download className="size-4" aria-hidden /> Установить
-          </Button>
+            <Download className="size-4" aria-hidden />{t("installApp.k7")}</Button>
         )}
       </GlassCard>
       <IOSInstructions open={sheetOpen} onOpenChange={setSheetOpen} />
@@ -92,7 +91,7 @@ export function InstallBanner() {
       <div className="pointer-events-none fixed inset-x-0 bottom-24 z-40 px-4">
         <div className="glass pointer-events-auto mx-auto flex max-w-lg items-center gap-3 rounded-2xl px-4 py-3">
           <Download className="text-live size-4 shrink-0" aria-hidden />
-          <p className="min-w-0 flex-1 text-xs">Установите Live Social — карта на весь экран.</p>
+          <p className="min-w-0 flex-1 text-xs">{t("installApp.k13")}</p>
           <Button
             variant="live"
             size="sm"
@@ -102,11 +101,11 @@ export function InstallBanner() {
               dismissBanner();
             }}
           >
-            {ios ? "Как" : "Установить"}
+            {ios ? t("installApp.k6") : t("installApp.k7")}
           </Button>
           <button
             type="button"
-            aria-label="Скрыть"
+            aria-label={t("installApp.k8")}
             className="text-muted-foreground"
             onClick={dismissBanner}
           >

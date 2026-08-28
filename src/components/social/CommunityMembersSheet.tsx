@@ -1,7 +1,7 @@
 /**
  * Community member list.
  *
- * Opened from the "X участников" row of a community card. It shows only
+ * Opened from the t("communityMembersSheet.k1") row of a community card. It shows only
  * approved members — the same rows the `member_count` trigger counts — with
  * the owner first, then admins, then everyone else. Visibility is enforced by
  * RLS, so a private community simply returns nothing for outsiders and the
@@ -21,9 +21,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useCommunityMembers, type CommunityMemberRole } from "@/lib/participation";
 
 const roleLabel: Record<CommunityMemberRole, string> = {
-  owner: "Организатор",
-  admin: "Администратор",
-  member: "Участник",
+  owner: t("communityMembersSheet.k2"),
+  admin: t("communityMembersSheet.k3"),
+  member: t("communityActions.k11"),
 };
 
 export function CommunityMembersSheet({
@@ -45,7 +45,7 @@ export function CommunityMembersSheet({
             <Users className="text-social size-4" aria-hidden /> Участники
           </DrawerTitle>
           <DrawerDescription>
-            {members.data ? `${members.data.length} участников` : "Загружаем список…"}
+            {members.data ? t("communityMembersSheet.k5", { count: members.data.length }) : t("communityMembersSheet.k6")}
           </DrawerDescription>
         </DrawerHeader>
 
@@ -91,7 +91,7 @@ export function CommunityMembersSheet({
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold">
-                  {member.display_name ?? "Участник"}
+                  {member.display_name ?? t("communityActions.k11")}
                 </span>
                 <span className="block text-[0.68rem] text-muted-foreground">
                   {roleLabel[member.role]}

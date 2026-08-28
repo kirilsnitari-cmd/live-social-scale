@@ -45,7 +45,7 @@ export function CommunityQRSheet({ community }: { community: ShareableCommunity 
   return (
     <Drawer open={open} onOpenChange={setOpen}>
       <DrawerTrigger asChild>
-        <Button variant="glass" size="icon" aria-label="QR-код сообщества">
+        <Button variant="glass" size="icon" aria-label={t("communityQRSheet.k1")}>
           <QrCode className="size-4" aria-hidden />
         </Button>
       </DrawerTrigger>
@@ -60,7 +60,7 @@ export function CommunityQRSheet({ community }: { community: ShareableCommunity 
           {dataUrl ? (
             <img
               src={dataUrl}
-              alt={`QR-код сообщества ${community.name}`}
+              alt={t("communityQRSheet.k2", { name: community.name })}
               className="size-56 rounded-2xl bg-white p-2"
             />
           ) : (

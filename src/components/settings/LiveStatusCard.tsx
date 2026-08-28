@@ -7,8 +7,8 @@ import { useMyLiveStatus, useStopLive } from "@/lib/live-status";
 
 function remaining(expiresAt: string): string {
   const min = Math.max(0, Math.round((new Date(expiresAt).getTime() - Date.now()) / 60_000));
-  if (min < 60) return `осталось ${min} мин`;
-  return `осталось ~${Math.round(min / 60)} ч`;
+  if (min < 60) return t("liveStatusCard.k1", { min });
+  return t("liveStatusCard.k2", { hours: Math.round(min / 60) });
 }
 
 /** The user's own live check-in: state, time left and an immediate stop. */
@@ -20,7 +20,7 @@ export function LiveStatusCard({ userId }: { userId?: string }) {
     return (
       <GlassCard className="flex items-center justify-between gap-3">
         <p className="min-w-0 text-sm">
-          <span className="block font-medium">Вы не в эфире</span>
+          <span className="block font-medium">{t("liveStatusCard.k4")}</span>
           <span className="block text-xs text-muted-foreground">
             Опубликуйте намерение — люди рядом увидят вас на карте.
           </span>
@@ -36,7 +36,7 @@ export function LiveStatusCard({ userId }: { userId?: string }) {
     <GlassCard className="flex items-center justify-between gap-3">
       <p className="min-w-0 text-sm">
         <span className="text-live block truncate font-medium">
-          {status.data.category ?? "Вы в эфире"}
+          {status.data.category ?? t("goLiveForm.k5")}
         </span>
         <span className="block truncate text-xs text-muted-foreground">
           {status.data.intention} · {remaining(status.data.expires_at)}

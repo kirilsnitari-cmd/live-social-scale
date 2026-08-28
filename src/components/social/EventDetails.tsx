@@ -60,15 +60,15 @@ export function EventDetails({ eventId }: { eventId: string }) {
       <header className="glass mb-4 flex items-center gap-3 rounded-3xl px-3 py-3">
         <Link
           to="/meetings"
-          aria-label="Назад к встречам"
+          aria-label={t("eventDetails.k1")}
           className="grid size-9 shrink-0 place-items-center rounded-2xl text-muted-foreground"
         >
           <ArrowLeft className="size-4" aria-hidden />
         </Link>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-sm font-semibold">{data?.name ?? "Событие"}</h1>
+          <h1 className="truncate text-sm font-semibold">{data?.name ?? t("createSheet.k3")}</h1>
           <p className="truncate text-xs text-muted-foreground">
-            {data ? formatEventRange(data.starts_at, data.ends_at) : "Загружаем…"}
+            {data ? formatEventRange(data.starts_at, data.ends_at) : t("eventDetails.k3")}
           </p>
         </div>
         {state ? (
@@ -93,7 +93,7 @@ export function EventDetails({ eventId }: { eventId: string }) {
 
       {data ? (
         <>
-          <Section title="О событии">
+          <Section title={t("eventDetails.k4")}>
             <GlassCard className="space-y-3">
               <img
                 src={data.cover_src ?? eventShareCardUrl(data.id)}
@@ -125,8 +125,8 @@ export function EventDetails({ eventId }: { eventId: string }) {
                 <span className="flex items-center gap-2">
                   <Users className="text-social size-3.5" aria-hidden />
                   {data.going} идут
-                  {data.capacity ? ` из ${data.capacity}` : ""}
-                  {remaining != null ? ` · осталось мест: ${remaining}` : ""}
+                  {data.capacity ? t("eventActions.k6", { capacity: data.capacity! }) : ""}
+                  {remaining != null ? t("eventDetails.k6", { remaining: remaining! }) : ""}
                 </span>
               </div>
               {data.description ? (
@@ -134,7 +134,7 @@ export function EventDetails({ eventId }: { eventId: string }) {
               ) : null}
               <div className="flex flex-wrap gap-2">
                 <StatusBadge tone={data.visibility === "public" ? "social" : "warning"}>
-                  {data.visibility === "public" ? "Открытое событие" : "Только по приглашению"}
+                  {data.visibility === "public" ? t("eventDetails.k7") : t("eventDetails.k8")}
                 </StatusBadge>
                 {data.lat != null && data.lng != null ? (
                   <StatusBadge>
@@ -145,7 +145,7 @@ export function EventDetails({ eventId }: { eventId: string }) {
             </GlassCard>
           </Section>
 
-          <Section title="Организатор">
+          <Section title={t("communityMembersSheet.k2")}>
             <GlassCard>
               <Link
                 to="/person/$personId"
@@ -167,15 +167,15 @@ export function EventDetails({ eventId }: { eventId: string }) {
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold">
-                    {data.host?.display_name ?? "Хост"}
+                    {data.host?.display_name ?? t("agendaEventCard.k4")}
                   </p>
-                  <p className="text-xs text-muted-foreground">Открыть профиль организатора</p>
+                  <p className="text-xs text-muted-foreground">{t("eventDetails.k23")}</p>
                 </div>
               </Link>
             </GlassCard>
           </Section>
 
-          <Section title="Участники" hint={`${data.going} идут`}>
+          <Section title={t("communityPage.k2")} hint={t("eventDetails.k12", { count: data.going })}>
             {data.attendees.length ? (
               <div className="space-y-2">
                 {data.attendees.map((person) => (
@@ -198,18 +198,18 @@ export function EventDetails({ eventId }: { eventId: string }) {
                         (person.display_name ?? "??").slice(0, 2).toUpperCase()
                       )}
                     </span>
-                    <p className="truncate text-sm">{person.display_name ?? "Участник"}</p>
+                    <p className="truncate text-sm">{person.display_name ?? t("communityActions.k11")}</p>
                   </Link>
                 ))}
               </div>
             ) : (
               <GlassCard>
-                <p className="text-sm text-muted-foreground">Пока никто не записался.</p>
+                <p className="text-sm text-muted-foreground">{t("eventDetails.k24")}</p>
               </GlassCard>
             )}
           </Section>
 
-          <Section title="Действия">
+          <Section title={t("eventDetails.k14")}>
             <GlassCard className="space-y-2">
               {data.isHost ? (
                 <EventManageSheet event={data} />
@@ -218,7 +218,7 @@ export function EventDetails({ eventId }: { eventId: string }) {
                   variant="glass"
                   className="w-full"
                   disabled={attendance.isPending}
-                  onClick={() => set(null, "Участие отменено")}
+                  onClick={() => set(null, t("agendaEventCard.k8"))}
                 >
                   <LogOut className="size-4" aria-hidden /> Вы идёте · отменить участие
                 </Button>
@@ -228,9 +228,9 @@ export function EventDetails({ eventId }: { eventId: string }) {
                     variant="live"
                     className="min-w-0"
                     disabled={attendance.isPending || data.isFull}
-                    onClick={() => set("going", "Вы записались на событие")}
+                    onClick={() => set("going", t("eventActions.k11"))}
                   >
-                    {data.isFull ? "Мест нет" : "Пойду"}
+                    {data.isFull ? t("eventActions.k12") : t("eventActions.k14")}
                   </Button>
                   <Button
                     variant="glass"
@@ -238,12 +238,12 @@ export function EventDetails({ eventId }: { eventId: string }) {
                     disabled={attendance.isPending}
                     onClick={() =>
                       data.mine === "interested"
-                        ? set(null, "Отметка снята")
-                        : set("interested", "Отмечено: интересно")
+                        ? set(null, t("eventActions.k15"))
+                        : set("interested", t("eventActions.k10"))
                     }
                   >
                     <Star className="size-4" aria-hidden />
-                    {data.mine === "interested" ? "Интересно ✓" : "Интересно"}
+                    {data.mine === "interested" ? t("eventActions.k16") : t("agendaEventCard.k7")}
                   </Button>
                 </div>
               )}

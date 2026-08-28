@@ -10,17 +10,17 @@ import { useSession } from "@/hooks/useAuth";
 export const Route = createFileRoute("/welcome")({
   head: () => ({
     meta: [
-      { title: "Live Social — живые намерения рядом с вами" },
+      { title: t("welcome.k1") },
       {
         name: "description",
         content:
-          "Live Social показывает, что происходит вокруг прямо сейчас: люди, сообщества, события и места на живой карте. Начните за 30 секунд.",
+          t("welcome.k2"),
       },
-      { property: "og:title", content: "Live Social — живые намерения рядом с вами" },
+      { property: "og:title", content: t("welcome.k1") },
       {
         property: "og:description",
         content:
-          "Карта живых намерений: люди, сообщества, события и места, которые активны прямо сейчас.",
+          t("welcome.k3"),
       },
     ],
   }),
@@ -31,20 +31,20 @@ const highlights = [
   {
     icon: Radio,
     accent: "live" as const,
-    title: "Live-статусы",
-    text: "Скажите, чего хотите сейчас — и найдите тех, кто хочет того же.",
+    title: t("welcome.k4"),
+    text: t("welcome.k5"),
   },
   {
     icon: Users,
     accent: "social" as const,
-    title: "Сообщества",
-    text: "Живые круги по интересам вместо ленты подписчиков.",
+    title: t("demoMap.k2"),
+    text: t("welcome.k7"),
   },
   {
     icon: Store,
     accent: "social" as const,
-    title: "Места и бизнес",
-    text: "Заведения показывают реальную активность и собирают аудиторию.",
+    title: t("welcome.k8"),
+    text: t("welcome.k9"),
   },
 ];
 
@@ -76,7 +76,7 @@ function WelcomePage() {
           Живые намерения вместо подписчиков
         </span>
         <h1 className="mt-4 text-[2rem] leading-[1.1] font-bold">
-          Что происходит <span className="text-gradient-live">рядом</span> прямо сейчас
+          Что происходит <span className="text-gradient-live">{t("welcome.k10")}</span> прямо сейчас
         </h1>
         <p className="mt-3 text-sm text-muted-foreground">
           Люди, сообщества, события и места на одной живой карте. Без бесконечной ленты — только то,

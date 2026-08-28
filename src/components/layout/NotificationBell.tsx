@@ -36,7 +36,7 @@ export function NotificationBell({ indicator = "count", className }: Notificatio
   return (
     <Link
       to="/notifications"
-      aria-label={unread ? `Уведомления, новых: ${unread}` : "Уведомления"}
+      aria-label={unread ? t("notificationBell.k1", { count: unread }) : t("notificationBell.k2")}
       className={cn(
         "relative grid size-9 shrink-0 place-items-center rounded-2xl text-muted-foreground transition-colors hover:text-foreground",
         className,

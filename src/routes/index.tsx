@@ -19,16 +19,16 @@ export const Route = createFileRoute("/")({
 
   head: () => ({
     meta: [
-      { title: "Live Social — карта живых намерений" },
+      { title: t("index.k1") },
       {
         name: "description",
         content:
-          "Живая карта Live Social: люди, сообщества, места и события, которые происходят рядом прямо сейчас.",
+          t("index.k2"),
       },
-      { property: "og:title", content: "Live Social — карта живых намерений" },
+      { property: "og:title", content: t("index.k1") },
       {
         property: "og:description",
-        content: "Открывайте людей, сообщества, места и события рядом на живой карте.",
+        content: t("index.k3"),
       },
     ],
   }),

@@ -31,7 +31,7 @@ export function SuccessPanel({
         return;
       }
       await navigator.clipboard.writeText(`${payload.text} ${url}`.trim());
-      toast.success("Ссылка скопирована");
+      toast.success(t("eventSuccessPanel.k1"));
     } catch {
       // The user dismissed the native share sheet — nothing to report.
     }

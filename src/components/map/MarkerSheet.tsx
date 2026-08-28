@@ -38,10 +38,10 @@ import { distanceMeters } from "@/lib/geo";
 import { cn } from "@/lib/utils";
 
 const kindLabel: Record<MapMarker["kind"], string> = {
-  person: "Человек в эфире",
-  place: "Место",
-  community: "Сообщество",
-  event: "Событие",
+  person: t("markerSheet.k1"),
+  place: t("eventForm.k32"),
+  community: t("createSheet.k6"),
+  event: t("createSheet.k3"),
 };
 
 /** How many interest chips fit before the compact "+N" summary. */
@@ -49,7 +49,7 @@ const MAX_INTERESTS = 4;
 
 /**
  * Joins optional context without ever producing a dangling separator
- * ("Другое — в" / "Other ·"). Empty or punctuation-only parts are dropped.
+ * (t("markerSheet.k5") / "Other ·"). Empty or punctuation-only parts are dropped.
  */
 function joinCopy(parts: (string | null | undefined)[]): string {
   const seen = new Set<string>();
@@ -177,7 +177,7 @@ export function MarkerSheet({
                     {isSelf ? t("map.you") : marker.title}
                   </DrawerTitle>
                   {marker.isDemo ? <DemoBadge /> : null}
-                  {marker.pending ? <StatusBadge tone="warning">На проверке</StatusBadge> : null}
+                  {marker.pending ? <StatusBadge tone="warning">{t("markerSheet.k7")}</StatusBadge> : null}
                 </div>
 
                 {joinCopy([marker.activity, marker.intention]) ? (
@@ -353,7 +353,7 @@ export function MarkerSheet({
                   label={t("liveCard.share")}
                   onClick={() => void shareMarker(marker, t, locale)}
                 />
-                <SheetAction icon={Compass} label="Маршрут" onClick={() => openRoute(marker)} />
+                <SheetAction icon={Compass} label={t("markerSheet.k6")} onClick={() => openRoute(marker)} />
               </div>
             ) : null}
           </div>

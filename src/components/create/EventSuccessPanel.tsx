@@ -37,10 +37,10 @@ export function EventSuccessPanel({
         throw new Error("clipboard unavailable");
       }
       setCopied(true);
-      toast.success("Ссылка скопирована");
+      toast.success(t("eventSuccessPanel.k1"));
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast.error("Не удалось скопировать ссылку");
+      toast.error(t("eventSuccessPanel.k2"));
     }
   };
 
@@ -61,7 +61,7 @@ export function EventSuccessPanel({
           <Check className="size-8 text-live-foreground" strokeWidth={3} aria-hidden />
         </span>
         <div className="animate-fade-in mt-4 space-y-1.5">
-          <p className="text-lg font-semibold">Событие опубликовано</p>
+          <p className="text-lg font-semibold">{t("eventSuccessPanel.k5")}</p>
           <p className="mx-auto max-w-xs text-sm text-muted-foreground">
             Ваше событие уже на карте.
           </p>
@@ -80,7 +80,7 @@ export function EventSuccessPanel({
           ) : (
             <Copy className="size-4" aria-hidden />
           )}
-          {copied ? "Скопировано" : "Скопировать ссылку"}
+          {copied ? t("eventSuccessPanel.k3") : t("eventSuccessPanel.k4")}
         </Button>
         <Button
           variant="social"

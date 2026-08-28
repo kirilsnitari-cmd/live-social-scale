@@ -45,43 +45,43 @@ const options: {
   {
     id: "live",
     title: "Go Live",
-    hint: "Я свободен сейчас — покажите меня на карте",
-    meta: "20 секунд",
+    hint: t("createSheet.k1"),
+    meta: t("createSheet.k2"),
     icon: Radio,
     accent: "live",
   },
   {
     id: "event",
-    title: "Событие",
-    hint: "Место, время и сколько человек ждём",
-    meta: "5 шагов",
+    title: t("createSheet.k3"),
+    hint: t("createSheet.k4"),
+    meta: t("createSheet.k5"),
     icon: CalendarPlus,
     accent: "live",
   },
   {
     id: "community",
-    title: "Сообщество",
-    hint: "Люди с общим интересом в городе",
-    meta: "5 шагов",
+    title: t("createSheet.k6"),
+    hint: t("createSheet.k7"),
+    meta: t("createSheet.k5"),
     icon: Users,
     accent: "social",
   },
 ];
 
 const titles: Record<CreateMode, string> = {
-  menu: "Что создаём?",
+  menu: t("createSheet.k8"),
   live: "Go Live",
-  event: "Новое событие",
-  community: "Новое сообщество",
-  business: "Бизнес",
+  event: t("createSheet.k9"),
+  community: t("createSheet.k10"),
+  business: t("createSheet.k11"),
 };
 
 const subtitles: Record<CreateMode, string> = {
-  menu: "Всё начинается с действия в реальном мире",
-  live: "Появитесь на живой карте прямо сейчас",
-  event: "Событие увидят люди рядом",
-  community: "Соберите своих рядом",
-  business: "Ваше место на живой карте города",
+  menu: t("createSheet.k12"),
+  live: t("createSheet.k13"),
+  event: t("createSheet.k14"),
+  community: t("createSheet.k15"),
+  business: t("createSheet.k16"),
 };
 
 /** Central creation surface behind the "+" button. */
@@ -150,7 +150,7 @@ export function CreateSheet({
                 Создаём в сообществе
               </span>
               <span className="block truncate text-sm font-semibold">
-                {presetCommunityName || "Сообщество"}
+                {presetCommunityName || t("createSheet.k6")}
               </span>
             </span>
             <button

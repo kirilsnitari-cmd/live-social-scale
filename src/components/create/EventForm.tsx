@@ -101,9 +101,9 @@ export function EventForm({
   const startsAtDate = useMemo(() => parseLocalDateTime(startsAt), [startsAt]);
   const timeError = startsAt
     ? !startsAtDate
-      ? "Некорректная дата и время"
+      ? t("eventForm.k1")
       : startsAtDate.getTime() <= Date.now()
-        ? "Это время уже прошло — выберите будущее"
+        ? t("eventForm.k2")
         : null
     : null;
 
@@ -112,11 +112,11 @@ export function EventForm({
   const issue = validateEventTimes(startsAt, endsAt);
   const endError =
     issue === "endBeforeStart"
-      ? "Окончание должно быть позже начала."
+      ? t("eventForm.k3")
       : issue === "endInvalid"
-        ? "Некорректная дата и время."
+        ? t("eventForm.k4")
         : issue === "endMissing"
-          ? "Укажите, когда событие заканчивается."
+          ? t("eventForm.k5")
           : null;
 
   const coordsValid =
@@ -130,7 +130,7 @@ export function EventForm({
     mutationFn: async () => geocodeAddress(place.trim(), center),
     onSuccess: (result) => {
       if (!result) {
-        toast.error("Место не найдено — уточните адрес или используйте «Я здесь»");
+        toast.error(t("eventForm.k6"));
         return;
       }
       setCoords({ lat: result.lat, lng: result.lng });
@@ -142,15 +142,15 @@ export function EventForm({
   const useCurrentLocation = async () => {
     setLocating(true);
     const position = await requestPosition(
-      "Чтобы поставить событие на карту, нужно ваше текущее местоположение.",
+      t("eventForm.k7"),
     );
     setLocating(false);
     if (!position) {
-      toast.error("Не удалось получить местоположение");
+      toast.error(t("eventForm.k8"));
       return;
     }
     setCoords({ lat: position.coords.latitude, lng: position.coords.longitude });
-    setCoordsLabel("Текущее местоположение");
+    setCoordsLabel(t("eventForm.k9"));
   };
 
   const valid =
@@ -166,7 +166,7 @@ export function EventForm({
   const create = useMutation({
     mutationFn: async () => {
       if (!valid || !startsAtDate || !endsAtDate || !coords)
-        throw new Error("Заполните все поля события");
+        throw new Error(t("eventForm.k10"));
       // Covers reuse the same private storage bucket as community covers.
       const coverPath = cover ? await uploadAvatar(user!.id, cover) : null;
       const payload = {
@@ -218,8 +218,8 @@ export function EventForm({
       toast.error(
         friendlyEventError(
           error.message,
-          "Не удалось сохранить событие. Попробуйте снова.",
-          "Проверьте время события.",
+          t("eventForm.k11"),
+          t("eventForm.k12"),
         ),
       ),
   });
@@ -263,10 +263,10 @@ export function EventForm({
   const steps: WizardStep[] = [
     {
       id: "about",
-      label: "Название и суть",
-      hint: "Так событие увидят на карте — коротко и понятно",
+      label: t("eventForm.k13"),
+      hint: t("eventForm.k14"),
       valid: name.trim().length > 1,
-      error: "Введите название события",
+      error: t("eventForm.k15"),
       content: (
         <FormCard>
           <button
@@ -277,7 +277,7 @@ export function EventForm({
             {coverPreview ? (
               <img
                 src={coverPreview}
-                alt="Обложка события"
+                alt={t("eventForm.k16")}
                 className="size-12 shrink-0 rounded-xl object-cover"
               />
             ) : (
@@ -286,7 +286,7 @@ export function EventForm({
               </span>
             )}
             <span className="min-w-0 flex-1 truncate text-sm">
-              {cover ? cover.name : "Добавить фото"}
+              {cover ? cover.name : t("eventForm.k17")}
             </span>
           </button>
           {cover ? (
@@ -313,21 +313,21 @@ export function EventForm({
               setCoverPreview(file ? URL.createObjectURL(file) : null);
             }}
           />
-          <Field label="Название">
+          <Field label={t("communityForm.k11")}>
             <Input
               value={name}
               maxLength={80}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Sunset Run на Molos"
+              placeholder={t("eventForm.k19")}
             />
           </Field>
-          <Field label="Описание" hint="Необязательно · до 280 символов">
+          <Field label={t("communityForm.k13")} hint={t("eventForm.k21")}>
             <Textarea
               value={description}
               maxLength={280}
               rows={3}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Что будет, для кого и что взять с собой"
+              placeholder={t("eventForm.k22")}
             />
           </Field>
         </FormCard>
@@ -335,13 +335,13 @@ export function EventForm({
     },
     {
       id: "when",
-      label: "Начало и окончание",
-      hint: "После окончания событие уходит с карты, но остаётся в истории",
+      label: t("eventForm.k23"),
+      hint: t("eventForm.k24"),
       valid: Boolean(startsAtDate) && Boolean(endsAtDate) && !timeError && !endError,
-      error: timeError ?? endError ?? "Выберите дату и время в будущем",
+      error: timeError ?? endError ?? t("eventForm.k25"),
       content: (
         <FormCard>
-          <Field label="Начало">
+          <Field label={t("eventForm.k26")}>
             <Input
               type="datetime-local"
               value={startsAt}
@@ -360,8 +360,8 @@ export function EventForm({
             {timeError ? <p className="text-live mt-2 text-[0.7rem]">{timeError}</p> : null}
           </Field>
           <Field
-            label="Окончание"
-            hint="Пока событие идёт, оно отмечено на карте как «Идёт сейчас»"
+            label={t("eventForm.k27")}
+            hint={t("eventForm.k28")}
           >
             <Input
               type="datetime-local"
@@ -381,13 +381,13 @@ export function EventForm({
 
     {
       id: "where",
-      label: "Место встречи",
-      hint: "Без точки на карте событие нельзя опубликовать",
+      label: t("eventForm.k29"),
+      hint: t("eventForm.k30"),
       valid: place.trim().length > 1 && coordsValid,
-      error: "Укажите место и точку на карте",
+      error: t("eventForm.k31"),
       content: (
         <FormCard>
-          <Field label="Место">
+          <Field label={t("eventForm.k32")}>
             <Input
               value={place}
               maxLength={120}
@@ -396,16 +396,16 @@ export function EventForm({
                 setCoords(null);
                 setCoordsLabel(null);
               }}
-              placeholder="Набережная Molos, вход у скульптуры"
+              placeholder={t("eventForm.k33")}
             />
           </Field>
 
           <Field
-            label="Точка на карте"
+            label={t("eventForm.k34")}
             hint={
               coordsValid
-                ? `${coordsLabel ?? "Координаты"} · ${coords!.lat.toFixed(5)}, ${coords!.lng.toFixed(5)}`
-                : "Найдите адрес или отметьте текущее местоположение"
+                ? t("eventForm.k35", { label: coordsLabel ?? t("eventForm.k55b"), lat: coords!.lat.toFixed(5), lng: coords!.lng.toFixed(5) })
+                : t("eventForm.k36")
             }
           >
             <div className="flex flex-wrap gap-2">
@@ -452,14 +452,14 @@ export function EventForm({
     },
     {
       id: "context",
-      label: "От кого событие",
-      hint: "Событие сообщества видно в его расписании и подписано его именем",
+      label: t("eventForm.k37"),
+      hint: t("eventForm.k38"),
       valid: true,
       content: (
         <FormCard>
           {/* Attribution is a decision, not a filter chip: full-width option rows
               make "personal vs community" impossible to miss. */}
-          <Field label="Кто публикует событие">
+          <Field label={t("eventForm.k39")}>
             <div className="space-y-2">
               <button
                 type="button"
@@ -476,7 +476,7 @@ export function EventForm({
                   <User className="size-5 text-muted-foreground" aria-hidden />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-semibold">Личное событие</span>
+                  <span className="block text-sm font-semibold">{t("eventForm.k58")}</span>
                   <span className="block text-xs text-muted-foreground">
                     Вы организатор, событие видно в городе
                   </span>
@@ -525,17 +525,17 @@ export function EventForm({
     },
     {
       id: "access",
-      label: "Доступ и места",
-      hint: "Открытое событие видно всем на карте и в поиске",
+      label: t("eventForm.k40"),
+      hint: t("eventForm.k41"),
       valid: visibility === "public" || visibility === "invite",
       content: (
         <FormCard>
           <Field
-            label="Кто видит событие"
+            label={t("eventForm.k42")}
             hint={
               visibility === "public"
-                ? "Открытое: событие видно всем на карте и в поиске"
-                : "По приглашению: событие видите вы и приглашённые"
+                ? t("eventForm.k43")
+                : t("eventForm.k44")
             }
           >
             <div className="flex flex-wrap gap-2">
@@ -543,15 +543,11 @@ export function EventForm({
                 active={visibility === "public"}
                 accent="social"
                 onClick={() => setVisibility("public")}
-              >
-                Открытое
-              </Chip>
-              <Chip active={visibility === "invite"} onClick={() => setVisibility("invite")}>
-                По приглашению
-              </Chip>
+              >{t("eventForm.k53")}</Chip>
+              <Chip active={visibility === "invite"} onClick={() => setVisibility("invite")}>{t("eventForm.k54")}</Chip>
             </div>
           </Field>
-          <Field label="Сколько человек" hint="Оставьте пустым, если без ограничений">
+          <Field label={t("eventForm.k45")} hint={t("eventForm.k46")}>
             <Input
               type="number"
               min={2}
@@ -566,41 +562,41 @@ export function EventForm({
     },
     {
       id: "preview",
-      label: "Проверьте и публикуйте",
-      hint: "Ровно так событие увидят люди рядом",
+      label: t("communityForm.k20"),
+      hint: t("eventForm.k48"),
       valid,
-      error: "Вернитесь назад и заполните пропущенные шаги",
+      error: t("eventForm.k49"),
       content: (
         <FormCard className="space-y-3">
           {coverPreview ? (
             <img
               src={coverPreview}
-              alt="Обложка события"
+              alt={t("eventForm.k16")}
               className="h-32 w-full rounded-2xl object-cover"
             />
           ) : (
             <div className="from-live/20 to-social/20 h-32 rounded-2xl bg-gradient-to-br" />
           )}
           <div className="space-y-1">
-            <p className="text-base font-semibold">{name.trim() || "Без названия"}</p>
+            <p className="text-base font-semibold">{name.trim() || t("communityForm.k22")}</p>
             <p className="text-xs text-muted-foreground">
               {startsAtDate && !timeError
                 ? dateTimeFormat.format(startsAtDate)
-                : "Время не выбрано"}
+                : t("eventForm.k51")}
             </p>
-            <p className="text-xs text-muted-foreground">{place.trim() || "Место не выбрано"}</p>
+            <p className="text-xs text-muted-foreground">{place.trim() || t("eventForm.k52")}</p>
             {description.trim() ? (
               <p className="pt-1 text-sm text-muted-foreground">{description.trim()}</p>
             ) : null}
           </div>
           <div className="flex flex-wrap gap-2">
             <StatusBadge tone={visibility === "public" ? "social" : "warning"}>
-              {visibility === "public" ? "Открытое" : "По приглашению"}
+              {visibility === "public" ? t("eventForm.k53") : t("eventForm.k54")}
             </StatusBadge>
             <StatusBadge tone={coordsValid ? "success" : "danger"}>
               {coordsValid
                 ? `${coords!.lat.toFixed(4)}, ${coords!.lng.toFixed(4)}`
-                : "Нет координат"}
+                : t("eventForm.k55")}
             </StatusBadge>
             {capacity ? <StatusBadge>до {capacity} чел.</StatusBadge> : null}
             {selectedCommunity ? (
@@ -615,7 +611,7 @@ export function EventForm({
   return (
     <Wizard
       steps={steps}
-      submitLabel={publishedId ? "Сохранить изменения" : "Опубликовать событие"}
+      submitLabel={publishedId ? t("eventForm.k56") : t("eventForm.k57")}
       submitIcon={<CalendarPlus className="size-4" aria-hidden />}
       submitting={create.isPending}
       onSubmit={() => create.mutate()}

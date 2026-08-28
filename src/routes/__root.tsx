@@ -20,7 +20,7 @@ function NotFoundComponent() {
     <div className="flex min-h-[100dvh] items-center justify-center px-6">
       <div className="glass max-w-sm rounded-3xl p-8 text-center">
         <h1 className="text-gradient-live text-6xl font-bold">404</h1>
-        <h2 className="mt-4 text-lg font-semibold">Страница не найдена</h2>
+        <h2 className="mt-4 text-lg font-semibold">{t("root.k2")}</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           Похоже, этот экран ещё не создан или был перемещён.
         </p>
@@ -45,7 +45,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   return (
     <div className="flex min-h-[100dvh] items-center justify-center px-6">
       <div className="glass max-w-sm rounded-3xl p-8 text-center">
-        <h1 className="text-lg font-semibold">Экран не загрузился</h1>
+        <h1 className="text-lg font-semibold">{t("root.k3")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Что-то пошло не так. Попробуйте обновить или вернуться на карту.
         </p>
@@ -83,7 +83,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Live Social — платформа живых намерений: находите сообщества, места и активности рядом на интерактивной карте.",
+          t("root.k1"),
       },
       { name: "theme-color", content: "#FFFFFF" },
       { name: "apple-mobile-web-app-capable", content: "yes" },

@@ -141,8 +141,8 @@ export function InteractionActions({
   const openCoordination = () => {
     if (!connection) return;
     if (!resolution.coordinationOpen) {
-      toast.info("Координация появится вместе со встречей", {
-        description: "Live Social ведёт к встрече офлайн — постоянной переписки здесь нет.",
+      toast.info(t("interactionActions.k1"), {
+        description: t("interactionActions.k2"),
       });
       return;
     }
@@ -158,8 +158,8 @@ export function InteractionActions({
 
   const run = (id: ActionDescriptor["id"]) => {
     if (isDemo) {
-      toast.info("Это демонстрационный пин", {
-        description: "Выйдите в эфир — и рядом появятся реальные люди.",
+      toast.info(t("interactionActions.k3"), {
+        description: t("interactionActions.k4"),
       });
       return;
     }
@@ -174,10 +174,10 @@ export function InteractionActions({
             onSuccess: (result) =>
               toast.success(
                 result?.status === "accepted"
-                  ? "Взаимно! Предложите встречу"
+                  ? t("interactionActions.k5")
                   : id === "say_hi"
-                    ? "Привет отправлен"
-                    : "Запрос отправлен",
+                    ? t("interactionActions.k6")
+                    : t("interactionActions.k7"),
               ),
             onError: fail,
           },
@@ -195,10 +195,10 @@ export function InteractionActions({
             onSuccess: () =>
               toast.success(
                 status === "accepted"
-                  ? "Взаимно! Предложите встречу"
+                  ? t("interactionActions.k5")
                   : status === "declined"
-                    ? "Запрос отклонён"
-                    : "Запрос отменён",
+                    ? t("interactionActions.k8")
+                    : t("interactionActions.k9"),
               ),
             onError: fail,
           },
@@ -243,12 +243,12 @@ export function InteractionActions({
             onSuccess: () =>
               toast.success(
                 status === "accepted"
-                  ? "Встреча подтверждена"
+                  ? t("interactionActions.k10")
                   : status === "completed"
-                    ? "Отметили встречу — можно закрепить связь"
+                    ? t("interactionActions.k11")
                     : status === "declined"
-                      ? "Встреча отклонена"
-                      : "Предложение отозвано",
+                      ? t("interactionActions.k12")
+                      : t("interactionActions.k13"),
               ),
             onError: fail,
           },
@@ -269,13 +269,13 @@ export function InteractionActions({
       case "make_permanent":
         if (!connection) return;
         makePermanent.mutate(connection.id, {
-          onSuccess: () => toast.success("Связь сохранена в постоянных"),
+          onSuccess: () => toast.success(t("interactionActions.k14")),
           onError: fail,
         });
         return;
       case "unblock":
         unblock.mutate(peerId, {
-          onSuccess: () => toast.success("Пользователь разблокирован"),
+          onSuccess: () => toast.success(t("interactionActions.k15")),
           onError: fail,
         });
         return;
@@ -355,7 +355,7 @@ export function InteractionActions({
         <InviteSheet
           open={inviteOpen}
           onOpenChange={setInviteOpen}
-          peerName={peerName ?? "собеседник"}
+          peerName={peerName ?? t("interactionActions.k16")}
           busy={proposeMeeting.isPending}
           onSubmit={({ label, at }) => {
             proposeMeeting.mutate(
@@ -363,7 +363,7 @@ export function InteractionActions({
               {
                 onSuccess: () => {
                   setInviteOpen(false);
-                  toast.success("Приглашение отправлено");
+                  toast.success(t("interactionActions.k17"));
                 },
                 onError: fail,
               },

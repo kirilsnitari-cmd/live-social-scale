@@ -38,16 +38,16 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/notifications")({
   head: () => ({
     meta: [
-      { title: "Уведомления — Live Social" },
+      { title: t("notifications.k1") },
       {
         name: "description",
         content:
-          "Центр уведомлений Live Social: приглашения на встречи, изменения событий, напоминания и анонсы сообществ.",
+          t("notifications.k2"),
       },
-      { property: "og:title", content: "Уведомления — Live Social" },
+      { property: "og:title", content: t("notifications.k1") },
       {
         property: "og:description",
-        content: "Всё важное о ваших встречах и событиях в одном месте.",
+        content: t("notifications.k3"),
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -74,9 +74,9 @@ function formatWhen(iso: string) {
   const date = new Date(iso);
   if (!Number.isFinite(date.getTime())) return "";
   const diff = Date.now() - date.getTime();
-  if (diff < 60_000) return "только что";
-  if (diff < 3_600_000) return `${Math.floor(diff / 60_000)} мин назад`;
-  if (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)} ч назад`;
+  if (diff < 60_000) return t("notifications.k4");
+  if (diff < 3_600_000) return t("notifications.k5", { min: Math.floor(diff / 60_000) });
+  if (diff < 86_400_000) return t("notifications.k6", { hours: Math.floor(diff / 3_600_000) });
   return new Intl.DateTimeFormat("ru-RU", {
     day: "numeric",
     month: "short",
@@ -111,7 +111,7 @@ function NotificationRow({
         <p className="mt-1 text-[0.65rem] text-muted-foreground">{formatWhen(item.created_at)}</p>
       </div>
       {!item.read_at ? (
-        <span className="bg-live mt-1.5 size-2 shrink-0 rounded-full" aria-label="Новое" />
+        <span className="bg-live mt-1.5 size-2 shrink-0 rounded-full" aria-label={t("notifications.k7")} />
       ) : null}
     </div>
   );
@@ -175,14 +175,14 @@ function NotificationsPage() {
 
   return (
     <AppShell
-      title="Уведомления"
-      subtitle={unread ? `${unread} новых` : "Всё прочитано"}
+      title={t("notificationBell.k2")}
+      subtitle={unread ? t("notifications.k9", { count: unread }) : t("notifications.k10")}
       action={
         unread ? (
           <Button
             variant="glass"
             size="icon"
-            aria-label="Отметить всё прочитанным"
+            aria-label={t("notifications.k11")}
             onClick={() => markRead.mutate("all")}
           >
             <CheckCheck className="size-4 text-social" />
@@ -211,8 +211,8 @@ function NotificationsPage() {
       {!notifications.isLoading && !items.length ? (
         <div className="mt-2">
           <EmptyState
-            title="Пока тихо"
-            description="Здесь появятся приглашения на встречи, изменения событий, напоминания и анонсы ваших сообществ."
+            title={t("notifications.k12")}
+            description={t("notifications.k13")}
           />
         </div>
       ) : null}

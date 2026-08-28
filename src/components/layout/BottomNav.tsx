@@ -76,7 +76,7 @@ export function BottomNav() {
   return (
     <>
       <nav
-        aria-label="Основная навигация"
+        aria-label={t("bottomNav.k1")}
         className="fixed inset-x-0 bottom-0 z-50 mx-auto w-full max-w-lg px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
       >
         <div className="glass relative flex items-stretch rounded-3xl px-1.5 py-1.5">
@@ -86,7 +86,7 @@ export function BottomNav() {
           <button
             type="button"
             onClick={() => openMenu(mapContext)}
-            aria-label="Создать: Go Live, событие, сообщество или бизнес"
+            aria-label={t("bottomNav.k2")}
             aria-haspopup="dialog"
             aria-expanded={createOpen}
             className="bg-gradient-live glow-live absolute -top-5 left-1/2 grid size-14 -translate-x-1/2 place-items-center rounded-full ring-4 ring-background/70 transition-transform duration-300 active:scale-95"

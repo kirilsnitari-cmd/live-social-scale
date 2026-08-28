@@ -27,10 +27,10 @@ export const Route = createFileRoute("/community/$communityId")({
   },
   head: () => ({
     meta: [
-      { title: "Сообщество — Live Social" },
+      { title: t("cSlug.k1") },
       {
         name: "description",
-        content: "Локальное сообщество в Live Social — люди, места и события рядом с вами.",
+        content: t("communityCommunityid.k2"),
       },
       { name: "robots", content: "noindex" },
       { property: "og:title", content: "Live Social" },

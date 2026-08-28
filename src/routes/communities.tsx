@@ -46,16 +46,16 @@ import { useI18n } from "@/i18n";
 export const Route = createFileRoute("/communities")({
   head: () => ({
     meta: [
-      { title: "Обзор: что происходит рядом — Live Social" },
+      { title: t("communities.k1") },
       {
         name: "description",
         content:
-          "Обзор Live Social: живые намерения сейчас, события сегодня и на этой неделе, ваши сообщества и открытые группы города.",
+          t("communities.k2"),
       },
-      { property: "og:title", content: "Обзор: что происходит рядом — Live Social" },
+      { property: "og:title", content: t("communities.k1") },
       {
         property: "og:description",
-        content: "Что происходит сейчас, что запланировано и в какие сообщества стоит вступить.",
+        content: t("communities.k3"),
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -110,10 +110,10 @@ function MyCommunityCard({ community }: { community: OverviewCommunity }) {
           {manages ? (
             <StatusBadge tone="warning">
               <Crown className="size-3" aria-hidden />
-              {community.relation === "owner" ? "Владелец" : "Организатор"}
+              {community.relation === "owner" ? t("communityActions.k4") : t("communityMembersSheet.k2")}
             </StatusBadge>
           ) : community.relation === "pending" ? (
-            <StatusBadge>Заявка</StatusBadge>
+            <StatusBadge>{t("profile.k17")}</StatusBadge>
           ) : null}
           <ShareCommunityButton community={community} withLabel={false} size="icon" />
         </div>
@@ -130,7 +130,7 @@ function MyCommunityCard({ community }: { community: OverviewCommunity }) {
           </p>
         </CommunityLink>
       ) : (
-        <p className="text-xs text-muted-foreground">Пока без событий в расписании</p>
+        <p className="text-xs text-muted-foreground">{t("communities.k30")}</p>
       )}
     </GlassCard>
   );
@@ -158,9 +158,7 @@ function DiscoveryEventCard({ event, accent }: { event: DiscoveryEvent; accent?:
               Идёт сейчас
             </StatusBadge>
           ) : event.phase === "soon" ? (
-            <StatusBadge tone="live" className="shrink-0">
-              Скоро
-            </StatusBadge>
+            <StatusBadge tone="live" className="shrink-0">{t("communities.k6")}</StatusBadge>
           ) : null}
         </div>
         <p className="text-xs text-muted-foreground">{formatShareWhen(event.starts_at, locale)}</p>
@@ -184,7 +182,7 @@ function OverviewPage() {
   const scopeLabel = cityScopeLabel(scope);
   const [tab, setTab] = useState<"me" | "city">(user ? "me" : "city");
 
-  // Time-based labels flip on their own; no refresh, no stale "Скоро".
+  // Time-based labels flip on their own; no refresh, no stale t("communities.k6").
   useNowTick();
 
   const mine = useMyCommunitiesOverview(user?.id);
@@ -243,15 +241,15 @@ function OverviewPage() {
 
   return (
     <AppShell
-      title="Обзор"
-      subtitle={scopeLabel ? `Что происходит · ${scopeLabel}` : "Что происходит рядом"}
+      title={t("communities.k7")}
+      subtitle={scopeLabel ? t("communities.k8", { scope: scopeLabel }) : t("communities.k9")}
     >
       {/* Two intents, one screen: my own life vs the city. */}
       <div className="glass mt-1 mb-2 grid grid-cols-2 gap-1 rounded-2xl p-1">
         {(
           [
-            { id: "me", label: "Для меня" },
-            { id: "city", label: "В городе" },
+            { id: "me", label: t("communities.k10") },
+            { id: "city", label: t("communities.k11") },
           ] as const
         ).map((item) => (
           <button
@@ -271,21 +269,21 @@ function OverviewPage() {
       {tab === "me" ? (
         <>
           {/* ---------- Now ---------- */}
-          <Section title="Сейчас">
+          <Section title={t("inviteSheet.k1")}>
             <GlassCard className="space-y-3">
               <p className="text-sm">
                 {myLive.data
-                  ? "Вы в эфире — вас видно на карте"
+                  ? t("communities.k13")
                   : liveCount.data
-                    ? `${liveCount.data} человек в эфире рядом`
-                    : "В эфире пока тихо — вы можете быть первым"}
+                    ? t("communities.k14", { count: liveCount.data })
+                    : t("communities.k15")}
               </p>
             </GlassCard>
           </Section>
 
           {/* ---------- My day ---------- */}
           {myDay.length ? (
-            <Section title="Мой день" hint={`${myDay.length}`}>
+            <Section title={t("communities.k16")} hint={`${myDay.length}`}>
               <div className="grid gap-3">
                 {myDay.map((event) => (
                   <Link
@@ -312,7 +310,7 @@ function OverviewPage() {
           {/* Overview stays discovery-only: your communities appear here only when
               they have something happening. The full list lives in Profile. */}
           {activeMine.length ? (
-            <Section title="В ваших сообществах" hint="Ближайшее">
+            <Section title={t("communities.k17")} hint={t("communities.k18")}>
               <div className="grid gap-3">
                 {activeMine.map((community) => (
                   <MyCommunityCard key={community.id} community={community} />
@@ -323,7 +321,7 @@ function OverviewPage() {
 
           {/* ---------- For you ---------- */}
           {forYou.length ? (
-            <Section title="Вам может подойти" hint="Открытые события города">
+            <Section title={t("communities.k19")} hint={t("communities.k20")}>
               <div className="grid gap-3">
                 {forYou.map((event) => (
                   <DiscoveryEventCard
@@ -337,7 +335,7 @@ function OverviewPage() {
           ) : null}
 
           {!mine.data?.managing.length && !mine.data?.joined.length ? (
-            <Section title="Сообщества">
+            <Section title={t("demoMap.k2")}>
               <GlassCard className="space-y-3">
                 <p className="text-sm text-muted-foreground">
                   Вы пока не в сообществах. Загляните в раздел «В городе» — там открытые группы,
@@ -354,7 +352,7 @@ function OverviewPage() {
         <>
           {/* ---------- Happening now ---------- */}
           {buckets.now.length ? (
-            <Section title="Происходит сейчас" hint={`${buckets.now.length}`}>
+            <Section title={t("communities.k22")} hint={`${buckets.now.length}`}>
               <div className="grid gap-3">
                 {buckets.now.map((event) => (
                   <DiscoveryEventCard key={event.id} event={event} accent />
@@ -365,7 +363,7 @@ function OverviewPage() {
 
           {/* ---------- Today ---------- */}
           {buckets.today.length ? (
-            <Section title="Сегодня">
+            <Section title={t("communities.k23")}>
               <div className="grid gap-3">
                 {buckets.today.map((event) => (
                   <DiscoveryEventCard key={event.id} event={event} />
@@ -376,8 +374,8 @@ function OverviewPage() {
 
           {/* ---------- Communities ---------- */}
           <Section
-            title={scopeLabel ? `Сообщества · ${scope?.canonical}` : "Открытые сообщества"}
-            hint={communities.isLoading ? "Загрузка…" : undefined}
+            title={scopeLabel ? t("communities.k24", { scope: scope?.canonical ?? "" }) : t("communities.k25")}
+            hint={communities.isLoading ? t("communities.k26") : undefined}
           >
             <div className="grid gap-3">
               {cityList.map((community) => (
@@ -392,7 +390,7 @@ function OverviewPage() {
                         />
                       </p>
                       <p className="mt-1 text-xs text-muted-foreground">
-                        {community.description ?? community.category ?? "Сообщество Live Social"}
+                        {community.description ?? community.category ?? t("communities.k27")}
                       </p>
                     </CommunityLink>
                     <div className="flex shrink-0 items-center gap-2">
@@ -420,7 +418,7 @@ function OverviewPage() {
 
           {/* ---------- This week ---------- */}
           {buckets.week.length ? (
-            <Section title="На этой неделе">
+            <Section title={t("communities.k28")}>
               <div className="grid gap-3">
                 {buckets.week.map((event) => (
                   <DiscoveryEventCard key={event.id} event={event} />

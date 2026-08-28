@@ -55,7 +55,7 @@ function Consent() {
   const { authorization_id } = Route.useSearch();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const clientName = details?.client?.name ?? "приложение";
+  const clientName = details?.client?.name ?? t("lovableOauthConsent.k1");
 
   async function decide(approve: boolean) {
     setBusy(true);
@@ -72,7 +72,7 @@ function Consent() {
     const target = data?.redirect_url ?? data?.redirect_to;
     if (!target) {
       setBusy(false);
-      setError("Сервер авторизации не вернул адрес возврата.");
+      setError(t("lovableOauthConsent.k2"));
       return;
     }
     window.location.href = target;

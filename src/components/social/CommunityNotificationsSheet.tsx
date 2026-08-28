@@ -30,16 +30,16 @@ import {
 const rows: { key: keyof CommunityPrefs; label: string; hint: string }[] = [
   {
     key: "important",
-    label: "Важное",
-    hint: "Отмена события, изменение времени или места",
+    label: t("communityNotificationsSheet.k1"),
+    hint: t("communityNotificationsSheet.k2"),
   },
-  { key: "event_reminders", label: "Напоминания", hint: "За день, за час и перед началом" },
-  { key: "new_events", label: "Новые события", hint: "Когда сообщество публикует событие" },
-  { key: "announcements", label: "Анонсы организаторов", hint: "Официальные сообщения хостов" },
+  { key: "event_reminders", label: t("communityNotificationsSheet.k3"), hint: t("communityNotificationsSheet.k4") },
+  { key: "new_events", label: t("communityNotificationsSheet.k5"), hint: t("communityNotificationsSheet.k6") },
+  { key: "announcements", label: t("communityNotificationsSheet.k7"), hint: t("communityNotificationsSheet.k8") },
   {
     key: "member_live",
-    label: "Участники в эфире",
-    hint: "Кто-то из сообщества вышел в эфир рядом",
+    label: t("communityNotificationsSheet.k9"),
+    hint: t("communityNotificationsSheet.k10"),
   },
 ];
 
@@ -60,7 +60,7 @@ export function CommunityNotificationsSheet({ communityId }: { communityId: stri
       </SheetTrigger>
       <SheetContent side="bottom" className="glass rounded-t-3xl">
         <SheetHeader>
-          <SheetTitle>Уведомления сообщества</SheetTitle>
+          <SheetTitle>{t("communityNotificationsSheet.k11")}</SheetTitle>
           <SheetDescription>
             Выберите, о чём сообщать. Всё важное всегда останется в центре уведомлений.
           </SheetDescription>

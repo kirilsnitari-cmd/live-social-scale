@@ -29,11 +29,11 @@ export const Route = createFileRoute("/event/$eventId")({
     if (!event) {
       return {
         meta: [
-          { title: "Событие — Live Social" },
+          { title: t("eventEventid.k1") },
           {
             name: "description",
             content:
-              "Это событие приватное или больше недоступно. Откройте карту Live Social и найдите живые планы рядом.",
+              t("eventEventid.k2"),
           },
           { name: "robots", content: "noindex" },
           { property: "og:title", content: "Live Social" },
@@ -55,7 +55,7 @@ export const Route = createFileRoute("/event/$eventId")({
     const description = [when, where, `${event.going} идут`]
       .filter(Boolean)
       .join(" · ")
-      .concat(". Присоединяйтесь в Live Social.")
+      .concat(t("eventEventid.k4"))
       .slice(0, 158);
 
     return {

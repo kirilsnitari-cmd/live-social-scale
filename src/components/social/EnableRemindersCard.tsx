@@ -3,7 +3,7 @@
  *
  * Rendered only after a meaningful action (the first RSVP "Going"), never on
  * load, signup, map or community pages. The browser prompt itself opens only
- * when the user taps "Включить напоминания". Declining never blocks anything:
+ * when the user taps t("enableRemindersCard.k1"). Declining never blocks anything:
  * every notification still lands in the in-app Notification Center.
  */
 import { useState } from "react";
@@ -40,16 +40,14 @@ export function EnableRemindersCard({ className }: { className?: string }) {
             const result = await requestPushPermission();
             setBusy(false);
             setVisible(false);
-            if (result === "granted") toast.success("Напоминания включены");
+            if (result === "granted") toast.success(t("enableRemindersCard.k2"));
             else if (result === "unsupported")
               toast.info(
-                "Здесь системные уведомления недоступны — напоминания придут в приложении",
+                t("enableRemindersCard.k3"),
               );
-            else toast.info("Напоминания останутся внутри приложения");
+            else toast.info(t("enableRemindersCard.k4"));
           }}
-        >
-          Включить напоминания
-        </Button>
+        >{t("enableRemindersCard.k1")}</Button>
         <Button
           variant="glass"
           size="sm"

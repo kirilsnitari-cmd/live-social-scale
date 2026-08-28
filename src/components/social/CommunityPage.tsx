@@ -151,7 +151,7 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
 
       {/* ---------- Next up ---------- */}
       {nextUp ? (
-        <Section title="Дальше">
+        <Section title={t("communityPage.k1")}>
           <Link to="/event/$eventId" params={{ eventId: nextUp.id }} className="block">
             <GlassCard className="border-social/30 hover:border-social/50 space-y-2 transition-colors duration-300">
               <p className="text-social flex items-center gap-1.5 text-[0.65rem] font-semibold tracking-wide uppercase">
@@ -284,7 +284,7 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
       </Section>
 
       {/* ---------- Members ---------- */}
-      <Section title="Участники">
+      <Section title={t("communityPage.k2")}>
         <GlassCard className="space-y-3">
           {members.data?.length ? (
             <div className="flex items-center">
@@ -329,7 +329,7 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
       <Section title={t("communityPage.about")}>
         <GlassCard className="space-y-3">
           <p className="text-sm text-muted-foreground">
-            {community.description ?? "Сообщество Live Social — люди, места и события рядом."}
+            {community.description ?? t("communityPage.k3")}
           </p>
           {/* Membership settings and the destructive "leave" live at the bottom:
               secondary to the group's actual life above. */}

@@ -4,7 +4,7 @@
  * Two cheap paths, no OAuth: a Google Calendar template URL and a universal
  * `.ics` download that Apple Calendar and Outlook both import. Once the user
  * has exported an entry we stop presenting it as a pending step and show a
- * quiet "В календаре" state instead.
+ * quiet t("addToCalendar.k1") state instead.
  */
 import { useState } from "react";
 import { CalendarPlus, Check, CalendarDays, Download } from "lucide-react";

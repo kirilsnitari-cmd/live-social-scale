@@ -43,16 +43,16 @@ import {
 export const Route = createFileRoute("/_authenticated/meetings")({
   head: () => ({
     meta: [
-      { title: "Встречи — Live Social" },
+      { title: t("meetings.k1") },
       {
         name: "description",
         content:
-          "Подтверждённые встречи, приглашения на активности и новые приветы Live Social — путь от карты до встречи офлайн.",
+          t("meetings.k2"),
       },
-      { property: "og:title", content: "Встречи — Live Social" },
+      { property: "og:title", content: t("meetings.k1") },
       {
         property: "og:description",
-        content: "Live Social доводит знакомство до встречи в реальной жизни, а не до переписки.",
+        content: t("meetings.k3"),
       },
     ],
   }),
@@ -138,10 +138,10 @@ function MeetingsPage() {
         onSuccess: () =>
           toast.success(
             status === "accepted"
-              ? "Взаимно! Предложите встречу"
+              ? t("interactionActions.k5")
               : status === "declined"
-                ? "Запрос отклонён"
-                : "Запрос отменён",
+                ? t("interactionActions.k8")
+                : t("interactionActions.k9"),
           ),
         onError: (error: Error) => toast.error(error.message),
       },
@@ -158,14 +158,14 @@ function MeetingsPage() {
           <Avatar peer={c.peer} />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold">
-              {c.peer?.display_name ?? "Пользователь"}
+              {c.peer?.display_name ?? t("meetings.k7")}
               {c.peer?.is_demo ? <DemoBadge className="ml-1.5" /> : null}
             </p>
             <p className="truncate text-xs text-muted-foreground">
               {c.meeting_status === "none"
-                ? "Готовы встретиться — предложите активность"
+                ? t("meetings.k8")
                 : c.meeting_status === "declined"
-                  ? "Приглашение отклонено — предложите другое"
+                  ? t("meetings.k9")
                   : `${meeting.activity?.emoji ?? "📍"} ${meeting.title}${when ? ` · ${when}` : ""}`}
             </p>
           </div>
@@ -173,7 +173,7 @@ function MeetingsPage() {
             <Link
               to="/meeting/$connectionId"
               params={{ connectionId: c.id }}
-              aria-label="Карточка встречи"
+              aria-label={t("meetings.k10")}
               className="hover:text-live grid size-9 shrink-0 place-items-center rounded-2xl text-muted-foreground"
             >
               <CalendarCheck className="size-4" aria-hidden />
@@ -186,9 +186,9 @@ function MeetingsPage() {
   };
 
   return (
-    <AppShell title="Встречи" subtitle="От привета до встречи офлайн">
+    <AppShell title={t("agendaEventCard.k1")} subtitle={t("meetings.k12")}>
       {inbox.isLoading || agenda.isLoading ? (
-        <Section title="Загружаем ваши планы">
+        <Section title={t("meetings.k13")}>
           <div className="space-y-2">
             {Array.from({ length: 3 }).map((_, index) => (
               <Skeleton key={index} className="h-28 w-full rounded-3xl" />
@@ -201,7 +201,7 @@ function MeetingsPage() {
           They arrive through the inbox realtime subscription. */}
       {needsMyAnswer.length || data?.incoming.length ? (
         <Section
-          title="Требуют действия"
+          title={t("meetings.k14")}
           hint={`${needsMyAnswer.length + (data?.incoming.length ?? 0)}`}
         >
           <div className="space-y-2">
@@ -241,7 +241,7 @@ function MeetingsPage() {
                   className="hover:text-live inline-flex items-center gap-1 text-[0.68rem] text-muted-foreground"
                   onClick={() =>
                     block.mutate(r.sender_id, {
-                      onSuccess: () => toast.success("Пользователь заблокирован"),
+                      onSuccess: () => toast.success(t("meetings.k15")),
                     })
                   }
                 >
@@ -256,10 +256,10 @@ function MeetingsPage() {
       {/* UPCOMING — confirmed meetings (including ones happening right now)
           and events the user is going to, in chronological order. */}
       <Section
-        title="Предстоит"
+        title={t("liveMap.k13")}
         hint={
           happeningNow.length + upcoming.length + upcomingEvents.length
-            ? `${happeningNow.length + upcoming.length + upcomingEvents.length} в планах`
+            ? t("meetings.k17", { count: happeningNow.length + upcoming.length + upcomingEvents.length })
             : undefined
         }
       >
@@ -273,8 +273,8 @@ function MeetingsPage() {
           </div>
         ) : !inbox.isLoading && !agenda.isLoading ? (
           <EmptyState
-            title="В планах пока пусто"
-            description="Откройте карту и поздоровайтесь с теми, кто свободен сейчас — встреча начинается оттуда."
+            title={t("meetings.k18")}
+            description={t("meetings.k19")}
             action={
               <Button variant="live" size="lg" asChild>
                 <Link to="/">
@@ -288,7 +288,7 @@ function MeetingsPage() {
 
       {/* HISTORY — everything finished, cancelled or declined, collapsed. */}
       {history.length || pastEvents.length ? (
-        <Section title="История">
+        <Section title={t("meetings.k20")}>
           <details className="glass rounded-3xl px-4 py-3">
             <summary className="cursor-pointer text-sm text-muted-foreground">
               Завершённое и отклонённое ({history.length + pastEvents.length})
@@ -312,7 +312,7 @@ function RequestHeader({ request }: { request: ConnectionRequest }) {
       <Avatar peer={request.peer} />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold">
-          {request.peer?.display_name ?? "Пользователь"}
+          {request.peer?.display_name ?? t("meetings.k7")}
           {request.peer?.is_demo ? <DemoBadge className="ml-1.5" /> : null}
         </p>
         <p className="truncate text-xs text-muted-foreground">

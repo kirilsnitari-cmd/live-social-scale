@@ -21,10 +21,10 @@ import { cn } from "@/lib/utils";
 type TimeOption = { id: string; label: string; minutes: number | null };
 
 const timeOptions: TimeOption[] = [
-  { id: "now", label: "Сейчас", minutes: 0 },
-  { id: "30", label: "Через 30 мин", minutes: 30 },
-  { id: "60", label: "Через час", minutes: 60 },
-  { id: "custom", label: "Выбрать время", minutes: null },
+  { id: "now", label: t("inviteSheet.k1"), minutes: 0 },
+  { id: "30", label: t("inviteSheet.k2"), minutes: 30 },
+  { id: "60", label: t("inviteSheet.k3"), minutes: 60 },
+  { id: "custom", label: t("inviteSheet.k4"), minutes: null },
 ];
 
 function toIso(option: TimeOption, custom: string): string | null {
@@ -75,7 +75,7 @@ export function InviteSheet({
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent className="mx-auto max-w-lg">
         <DrawerHeader className="text-left">
-          <DrawerTitle className="text-base">🎉 Вы оба хотите встретиться</DrawerTitle>
+          <DrawerTitle className="text-base">{t("inviteSheet.k8")}</DrawerTitle>
           <DrawerDescription className="text-xs">
             Выберите активность — {peerName} получит приглашение, а не переписку.
           </DrawerDescription>
@@ -131,7 +131,7 @@ export function InviteSheet({
               type="time"
               value={custom}
               onChange={(e) => setCustom(e.target.value)}
-              aria-label="Время встречи"
+              aria-label={t("inviteSheet.k5")}
               className="glass h-11 w-full rounded-2xl px-4 text-sm outline-none"
             />
           ) : null}
@@ -140,8 +140,8 @@ export function InviteSheet({
             value={place}
             onChange={(e) => setPlace(e.target.value)}
             maxLength={120}
-            placeholder={`Место — например, ${activity.placeHint}`}
-            aria-label="Место встречи"
+            placeholder={t("inviteSheet.k6", { hint: activity.placeHint })}
+            aria-label={t("eventForm.k29")}
             className="glass h-11 w-full rounded-2xl px-4 text-sm outline-none placeholder:text-muted-foreground"
           />
 
