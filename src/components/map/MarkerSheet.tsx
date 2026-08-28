@@ -1,5 +1,14 @@
 import { Link } from "@tanstack/react-router";
-import { Compass, Flag, MoreHorizontal, Radio, Share2, ShieldBan, Square, Users } from "lucide-react";
+import {
+  Compass,
+  Flag,
+  MoreHorizontal,
+  Radio,
+  Share2,
+  ShieldBan,
+  Square,
+  Users,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { interestLabel } from "@/config/interests";

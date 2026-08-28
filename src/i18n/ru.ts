@@ -165,7 +165,6 @@ export const ru: Translations<Dictionary> = {
     tryAnother: "Попробуйте другой запрос или очистите поиск.",
     clearSearch: "Очистить поиск",
     nothingFound: "Ничего не найдено",
-
   },
   liveCard: {
     youLive: "Вы в эфире",
@@ -198,7 +197,6 @@ export const ru: Translations<Dictionary> = {
     saveFailed: "Не удалось сохранить событие. Попробуйте снова.",
   },
   share: {
-
     event: "Поделиться",
     preparing: "Готовим…",
     copied: "Ссылка на событие скопирована — вставьте её где угодно.",
