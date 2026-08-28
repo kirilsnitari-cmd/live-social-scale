@@ -37,26 +37,18 @@ import { supabase } from "@/integrations/supabase/client";
 import { uploadAvatar } from "@/lib/avatar";
 import { useAuth } from "@/hooks/useAuth";
 import { eventKey, type EventDetails } from "@/lib/participation";
-
-/** Date → the "YYYY-MM-DDTHH:mm" shape a `datetime-local` input expects. */
-function toLocalInput(iso: string | null | undefined): string {
-  if (!iso) return "";
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "";
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
-
-function fromLocalInput(value: string): string | null {
-  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value.trim());
-  if (!match) return null;
-  const [, y, m, d, hh, mm] = match;
-  const date = new Date(Number(y), Number(m) - 1, Number(d), Number(hh), Number(mm), 0, 0);
-  return Number.isNaN(date.getTime()) ? null : date.toISOString();
-}
+import { useI18n } from "@/i18n";
+import {
+  endForNewStart,
+  friendlyEventError,
+  localInputToISO,
+  toLocalInput,
+  validateEventTimes,
+} from "@/lib/event-time";
 
 export function EventManageSheet({ event }: { event: EventDetails }) {
   const { user } = useAuth();
+  const { t } = useI18n();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -70,6 +62,16 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
   const [cover, setCover] = useState<File | null>(null);
   const [coverPreview, setCoverPreview] = useState<string | null>(event.cover_src);
 
+  const timeIssue = validateEventTimes(startsAt, endsAt);
+  const timeError =
+    timeIssue === "endBeforeStart"
+      ? t("eventTime.endAfterStart")
+      : timeIssue === "endMissing"
+        ? t("eventTime.endMissing")
+        : timeIssue
+          ? t("eventTime.invalid")
+          : null;
+
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: eventKey(event.id, user?.id) });
     await queryClient.invalidateQueries({ queryKey: ["events"] });
@@ -79,9 +81,12 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
 
   const save = useMutation({
     mutationFn: async () => {
-      const starts = fromLocalInput(startsAt);
-      const ends = fromLocalInput(endsAt);
-      if (!name.trim() || !place.trim() || !starts) throw new Error("Заполните название, место и время");
+      const starts = localInputToISO(startsAt);
+      const ends = localInputToISO(endsAt);
+      if (!name.trim() || !place.trim() || !starts)
+        throw new Error("Заполните название, место и время");
+      // The database constraint stays; this simply never sends an invalid pair.
+      if (timeIssue) throw new Error(timeError!);
       const coverPath = cover ? await uploadAvatar(user!.id, cover) : undefined;
       const { error } = await supabase
         .from("events")
@@ -102,7 +107,10 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
       toast.success("Событие обновлено");
       setOpen(false);
     },
-    onError: (error: Error) => toast.error(error.message),
+    onError: (error: Error) =>
+      toast.error(
+        friendlyEventError(error.message, t("eventTime.saveFailed"), t("eventTime.checkTime")),
+      ),
   });
 
   const cancel = useMutation({
@@ -202,7 +210,12 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
                 id="event-start"
                 type="datetime-local"
                 value={startsAt}
-                onChange={(e) => setStartsAt(e.target.value)}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  // Moving the start carries the existing duration with it.
+                  setEndsAt(endForNewStart(startsAt, endsAt, next));
+                  setStartsAt(next);
+                }}
               />
             </div>
             <div className="min-w-0 space-y-1.5">
@@ -212,9 +225,15 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
                 type="datetime-local"
                 value={endsAt}
                 onChange={(e) => setEndsAt(e.target.value)}
+                aria-invalid={timeIssue === "endBeforeStart" || timeIssue === "endInvalid"}
               />
             </div>
           </div>
+          {timeError ? (
+            <p className="text-destructive text-xs" role="alert">
+              {timeError}
+            </p>
+          ) : null}
           <div className="space-y-1.5">
             <Label htmlFor="event-description">Описание</Label>
             <Textarea
@@ -229,7 +248,7 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
           <Button
             variant="live"
             className="w-full"
-            disabled={save.isPending}
+            disabled={save.isPending || Boolean(timeIssue)}
             onClick={() => save.mutate()}
           >
             {save.isPending ? "Сохраняем…" : "Сохранить изменения"}
