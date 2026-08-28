@@ -346,7 +346,6 @@ export function LiveMap({
     apiRef.current?.flyTo(latitude, longitude, 14.5);
     // Shows the Mapbox user dot / accuracy circle without a second button.
     apiRef.current?.locate();
-
   }, []);
 
   const focusMarker = useCallback((marker: MapMarker) => {
@@ -587,7 +586,6 @@ export function LiveMap({
           aria-hidden
         />
       </button>
-
 
       <MarkerSheet
         marker={selected}

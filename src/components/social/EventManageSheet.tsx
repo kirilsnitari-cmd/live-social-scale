@@ -115,7 +115,10 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
 
   const cancel = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from("events").update({ status: "cancelled" }).eq("id", event.id);
+      const { error } = await supabase
+        .from("events")
+        .update({ status: "cancelled" })
+        .eq("id", event.id);
       if (error) throw error;
     },
     onSuccess: async () => {
@@ -197,11 +200,21 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
 
           <div className="space-y-1.5">
             <Label htmlFor="event-name">Название</Label>
-            <Input id="event-name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
+            <Input
+              id="event-name"
+              value={name}
+              maxLength={80}
+              onChange={(e) => setName(e.target.value)}
+            />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="event-place">Место</Label>
-            <Input id="event-place" value={place} maxLength={120} onChange={(e) => setPlace(e.target.value)} />
+            <Input
+              id="event-place"
+              value={place}
+              maxLength={120}
+              onChange={(e) => setPlace(e.target.value)}
+            />
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="min-w-0 space-y-1.5">
@@ -271,7 +284,9 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
                   </AlertDialogHeader>
                   <AlertDialogFooter>
                     <AlertDialogCancel>Оставить</AlertDialogCancel>
-                    <AlertDialogAction onClick={() => cancel.mutate()}>Отменить событие</AlertDialogAction>
+                    <AlertDialogAction onClick={() => cancel.mutate()}>
+                      Отменить событие
+                    </AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>

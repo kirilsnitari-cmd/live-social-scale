@@ -1,7 +1,16 @@
 import { useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { CalendarPlus, Check, ImagePlus, LocateFixed, MapPin, Trash2, User, Users } from "lucide-react";
+import {
+  CalendarPlus,
+  Check,
+  ImagePlus,
+  LocateFixed,
+  MapPin,
+  Trash2,
+  User,
+  Users,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { Chip, Field, FormCard } from "@/components/create/primitives";
@@ -28,8 +37,6 @@ import {
   validateEventTimes,
 } from "@/lib/event-time";
 
-
-
 const dateTimeFormat = new Intl.DateTimeFormat("ru-RU", {
   dateStyle: "long",
   timeStyle: "short",
@@ -44,7 +51,6 @@ export function EventForm({
   /** When opened from a community page, the event belongs to that community. */
   presetCommunityId?: string | null;
 }) {
-
   const { user } = useAuth();
   const { city: activeCity, center } = useCity();
   const navigate = useNavigate();
@@ -147,7 +153,6 @@ export function EventForm({
     setCoordsLabel("Текущее местоположение");
   };
 
-
   const valid =
     name.trim().length > 1 &&
     place.trim().length > 1 &&
@@ -180,7 +185,6 @@ export function EventForm({
         community_id: communityId,
         ...(coverPath ? { cover_url: coverPath } : {}),
       };
-
 
       // Re-opening the wizard from the success screen edits the same event.
       if (publishedId) {
@@ -255,7 +259,6 @@ export function EventForm({
       />
     );
   }
-
 
   const steps: WizardStep[] = [
     {
@@ -356,15 +359,16 @@ export function EventForm({
             />
             {timeError ? <p className="text-live mt-2 text-[0.7rem]">{timeError}</p> : null}
           </Field>
-          <Field label="Окончание" hint="Пока событие идёт, оно отмечено на карте как «Идёт сейчас»">
+          <Field
+            label="Окончание"
+            hint="Пока событие идёт, оно отмечено на карте как «Идёт сейчас»"
+          >
             <Input
               type="datetime-local"
               value={endsAt}
               onChange={(e) => setEndsAt(e.target.value)}
             />
-            {endsAt && endError ? (
-              <p className="text-live mt-2 text-[0.7rem]">{endError}</p>
-            ) : null}
+            {endsAt && endError ? <p className="text-live mt-2 text-[0.7rem]">{endError}</p> : null}
           </Field>
           {startsAtDate && endsAtDate && !timeError && !endError ? (
             <p className="text-social text-xs">
@@ -477,9 +481,7 @@ export function EventForm({
                     Вы организатор, событие видно в городе
                   </span>
                 </span>
-                {!communityId ? (
-                  <Check className="text-live size-4 shrink-0" aria-hidden />
-                ) : null}
+                {!communityId ? <Check className="text-live size-4 shrink-0" aria-hidden /> : null}
               </button>
 
               {managedList.map((community) => {
