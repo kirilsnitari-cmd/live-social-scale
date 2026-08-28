@@ -6,7 +6,7 @@
  * live" is off by default because it is the one category that can turn a
  * community into noise.
  */
-import { Bell } from "lucide-react";
+import { SlidersHorizontal } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -55,7 +55,7 @@ export function CommunityNotificationsSheet({ communityId }: { communityId: stri
     <Sheet>
       <SheetTrigger asChild>
         <Button variant="glass" className="w-full">
-          <Bell className="size-4" aria-hidden /> Уведомления сообщества
+          <SlidersHorizontal className="size-4" aria-hidden /> Настройки уведомлений
         </Button>
       </SheetTrigger>
       <SheetContent side="bottom" className="glass rounded-t-3xl">
@@ -75,10 +75,9 @@ export function CommunityNotificationsSheet({ communityId }: { communityId: stri
               <Switch
                 checked={current[row.key]}
                 onCheckedChange={(checked) =>
-                  setPrefs.mutate(
-                    { [row.key]: checked } as Partial<CommunityPrefs>,
-                    { onError: (error: Error) => toast.error(error.message) },
-                  )
+                  setPrefs.mutate({ [row.key]: checked } as Partial<CommunityPrefs>, {
+                    onError: (error: Error) => toast.error(error.message),
+                  })
                 }
               />
             </label>
