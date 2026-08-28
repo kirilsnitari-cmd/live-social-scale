@@ -565,7 +565,15 @@ export function EventForm({
       error: "Вернитесь назад и заполните пропущенные шаги",
       content: (
         <FormCard className="space-y-3">
-          <CoverPreview name={name} />
+          {coverPreview ? (
+            <img
+              src={coverPreview}
+              alt="Обложка события"
+              className="h-32 w-full rounded-2xl object-cover"
+            />
+          ) : (
+            <div className="from-live/20 to-social/20 h-32 rounded-2xl bg-gradient-to-br" />
+          )}
           <div className="space-y-1">
             <p className="text-base font-semibold">{name.trim() || "Без названия"}</p>
             <p className="text-xs text-muted-foreground">
