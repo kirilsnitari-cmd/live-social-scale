@@ -9,6 +9,8 @@
  * `moderator` values, only `toCommunityRole` needs to change — every call site
  * already asks the capability questions below instead of comparing strings.
  */
+import { lazyLabels } from "@/i18n";
+
 export type StoredCommunityRole = "owner" | "admin" | "member";
 export type CommunityRole = "owner" | "host" | "moderator" | "member";
 
@@ -64,9 +66,9 @@ export const can = {
   goLiveInCommunity: (role: CommunityRole | null) => Boolean(role),
 } as const;
 
-export const communityRoleLabel: Record<CommunityRole, string> = {
-  owner: "Владелец",
-  host: "Организатор",
-  moderator: "Модератор",
-  member: "Участник",
-};
+export const communityRoleLabel = lazyLabels<CommunityRole>({
+  owner: "status.role.owner",
+  host: "status.role.host",
+  moderator: "status.role.moderator",
+  member: "status.role.member",
+});

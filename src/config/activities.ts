@@ -10,6 +10,8 @@ import {
   Users,
 } from "lucide-react";
 
+import { tSys } from "@/i18n";
+
 export type Scenario = { id: string; label: string; hint: string };
 
 export type Activity = {
@@ -20,82 +22,75 @@ export type Activity = {
   scenarios: Scenario[];
 };
 
+/** Scenario ids stay stable; label/hint resolve against the active locale. */
+function scenario(group: string, id: string): Scenario {
+  const base = `catalog.scenario.${group}_${id}`;
+  return Object.defineProperties({ id } as Scenario, {
+    label: { get: () => tSys(`${base}.label`), enumerable: true },
+    hint: { get: () => tSys(`${base}.hint`), enumerable: true },
+  });
+}
+
 const common: Scenario[] = [
-  { id: "partner", label: "Ищу компанию", hint: "Найти человека рядом" },
-  { id: "now", label: "Уже здесь", hint: "Занимаюсь прямо сейчас" },
-  { id: "plan", label: "Планирую", hint: "Соберусь в ближайшее время" },
+  scenario("common", "partner"),
+  scenario("common", "now"),
+  scenario("common", "plan"),
 ];
+
+function activity(
+  id: string,
+  icon: LucideIcon,
+  accent: "live" | "social",
+  scenarios: Scenario[],
+): Activity {
+  return Object.defineProperty({ id, icon, accent, scenarios } as Activity, "label", {
+    get: () => tSys(`catalog.activity.${id}`),
+    enumerable: true,
+  });
+}
 
 /** Activity catalog for the Live Status flow. Add a module here — flow picks it up. */
 export const activities: Activity[] = [
-  {
-    id: "tennis",
-    label: "Теннис",
-    icon: Dumbbell,
-    accent: "live",
-    scenarios: [
-      { id: "partner", label: "Ищу партнёра", hint: "Нужен человек на игру" },
-      { id: "now", label: "Играю сейчас", hint: "Уже на корте" },
-      { id: "training", label: "Тренировка", hint: "Отрабатываю технику" },
-      { id: "coaching", label: "Тренирую", hint: "Готов дать урок" },
-    ],
-  },
-  {
-    id: "coffee",
-    label: "Кофе",
-    icon: Coffee,
-    accent: "social",
-    scenarios: [
-      { id: "partner", label: "Ищу компанию", hint: "Кофе вдвоём лучше" },
-      { id: "now", label: "Сижу в кафе", hint: "Присоединяйтесь" },
-      { id: "work", label: "Работаю за кофе", hint: "Тихая компания welcome" },
-    ],
-  },
-  {
-    id: "networking",
-    label: "Нетворкинг",
-    icon: Briefcase,
-    accent: "social",
-    scenarios: [
-      { id: "partner", label: "Открыт к знакомству", hint: "Обменяться идеями" },
-      { id: "pitch", label: "Ищу партнёров", hint: "Проект или стартап" },
-      { id: "mentor", label: "Готов помочь", hint: "Менторство и советы" },
-    ],
-  },
-  {
-    id: "running",
-    label: "Бег",
-    icon: Footprints,
-    accent: "live",
-    scenarios: [
-      { id: "partner", label: "Ищу пару на пробежку", hint: "Темп любой" },
-      { id: "now", label: "Бегу сейчас", hint: "Присоединяйтесь по пути" },
-      { id: "plan", label: "Планирую пробежку", hint: "Соберу компанию" },
-    ],
-  },
-  {
-    id: "nightlife",
-    label: "Вечер",
-    icon: PartyPopper,
-    accent: "live",
-    scenarios: common,
-  },
-  { id: "music", label: "Музыка", icon: Music, accent: "social", scenarios: common },
-  { id: "art", label: "Искусство", icon: Palette, accent: "social", scenarios: common },
-  { id: "community", label: "Сообщество", icon: Users, accent: "social", scenarios: common },
+  activity("tennis", Dumbbell, "live", [
+    scenario("tennis", "partner"),
+    scenario("tennis", "now"),
+    scenario("tennis", "training"),
+    scenario("tennis", "coaching"),
+  ]),
+  activity("coffee", Coffee, "social", [
+    scenario("coffee", "partner"),
+    scenario("coffee", "now"),
+    scenario("coffee", "work"),
+  ]),
+  activity("networking", Briefcase, "social", [
+    scenario("networking", "partner"),
+    scenario("networking", "pitch"),
+    scenario("networking", "mentor"),
+  ]),
+  activity("running", Footprints, "live", [
+    scenario("running", "partner"),
+    scenario("running", "now"),
+    scenario("running", "plan"),
+  ]),
+  activity("nightlife", PartyPopper, "live", common),
+  activity("music", Music, "social", common),
+  activity("art", Palette, "social", common),
+  activity("community", Users, "social", common),
 ];
 
-export const durations = [
-  { id: "60", label: "1 час", minutes: 60 },
-  { id: "120", label: "2 часа", minutes: 120 },
-  { id: "240", label: "4 часа", minutes: 240 },
-];
+export const durations = (["60", "120", "240"] as const).map((id) =>
+  Object.defineProperty({ id, minutes: Number(id) }, "label", {
+    get: () => tSys(`catalog.duration.${id}`),
+    enumerable: true,
+  }),
+) as { id: string; label: string; minutes: number }[];
 
-export const visibilities = [
-  { id: "public", label: "Все", hint: "Виден всем рядом" },
-  { id: "friends", label: "Друзья", hint: "Только мои контакты" },
-  { id: "community", label: "Сообщество", hint: "Участники сообщества" },
-];
+export const visibilities = (["public", "friends", "community"] as const).map((id) =>
+  Object.defineProperties({ id }, {
+    label: { get: () => tSys(`catalog.visibility.${id}.label`), enumerable: true },
+    hint: { get: () => tSys(`catalog.visibility.${id}.hint`), enumerable: true },
+  }),
+) as { id: string; label: string; hint: string }[];
 
 export function findActivity(id: string | null | undefined) {
   return activities.find((a) => a.id === id) ?? null;

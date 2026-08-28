@@ -9,6 +9,8 @@
 import type { LucideIcon } from "lucide-react";
 import { Beer, CalendarHeart, Coffee, Footprints, Trophy, Waves } from "lucide-react";
 
+import { tSys } from "@/i18n";
+
 export type MeetingActivity = {
   id: string;
   label: string;
@@ -19,55 +21,26 @@ export type MeetingActivity = {
   placeHint: string;
 };
 
+function meeting(
+  id: string,
+  emoji: string,
+  icon: LucideIcon,
+  accent: "live" | "social",
+  placeHint: string,
+): MeetingActivity {
+  return Object.defineProperty({ id, emoji, icon, accent, placeHint } as MeetingActivity, "label", {
+    get: () => tSys(`catalog.meeting.${id}`),
+    enumerable: true,
+  });
+}
+
 export const meetingActivities: MeetingActivity[] = [
-  {
-    id: "coffee",
-    label: "Кофе",
-    emoji: "☕",
-    icon: Coffee,
-    accent: "social",
-    placeHint: "Starbucks Molos",
-  },
-  {
-    id: "drink",
-    label: "Напиток",
-    emoji: "🍺",
-    icon: Beer,
-    accent: "live",
-    placeHint: "Bar Anexartisias",
-  },
-  {
-    id: "walk",
-    label: "Прогулка",
-    emoji: "🚶",
-    icon: Footprints,
-    accent: "social",
-    placeHint: "Набережная Molos",
-  },
-  {
-    id: "tennis",
-    label: "Теннис",
-    emoji: "🎾",
-    icon: Trophy,
-    accent: "live",
-    placeHint: "Корты Limassol Sporting",
-  },
-  {
-    id: "beach",
-    label: "Пляж",
-    emoji: "🏖",
-    icon: Waves,
-    accent: "social",
-    placeHint: "Dasoudi Beach",
-  },
-  {
-    id: "event",
-    label: "Событие",
-    emoji: "🎉",
-    icon: CalendarHeart,
-    accent: "live",
-    placeHint: "Startup Meetup",
-  },
+  meeting("coffee", "\u2615", Coffee, "social", "Starbucks Molos"),
+  meeting("drink", "\ud83c\udf7a", Beer, "live", "Bar Anexartisias"),
+  meeting("walk", "\ud83d\udeb6", Footprints, "social", "Molos promenade"),
+  meeting("tennis", "\ud83c\udfbe", Trophy, "live", "Limassol Sporting courts"),
+  meeting("beach", "\ud83c\udfd6", Waves, "social", "Dasoudi Beach"),
+  meeting("event", "\ud83c\udf89", CalendarHeart, "live", "Startup Meetup"),
 ];
 
 const SEPARATOR = " · ";
@@ -79,7 +52,7 @@ export function findMeetingActivity(id: string | null | undefined) {
 /** Encode activity + place into the single `meeting_label` column. */
 export function buildMeetingLabel(activityId: string, place: string): string {
   const activity = findMeetingActivity(activityId);
-  const name = activity ? `${activity.emoji} ${activity.label}` : "Встреча";
+  const name = activity ? `${activity.emoji} ${activity.label}` : tSys("catalog.meeting.fallback");
   const trimmed = place.trim();
   return (trimmed ? `${name}${SEPARATOR}${trimmed}` : name).slice(0, 160);
 }
@@ -90,7 +63,7 @@ export function parseMeetingLabel(label: string | null | undefined): {
   title: string;
   place: string | null;
 } {
-  if (!label) return { activity: null, title: "Встреча", place: null };
+  if (!label) return { activity: null, title: tSys("catalog.meeting.fallback"), place: null };
   const activity = meetingActivities.find((a) => label.startsWith(a.emoji)) ?? null;
   const [head, ...rest] = label.split(SEPARATOR);
   const place = rest.join(SEPARATOR).trim() || null;

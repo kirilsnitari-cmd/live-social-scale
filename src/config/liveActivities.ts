@@ -13,6 +13,8 @@ import {
   Waves,
 } from "lucide-react";
 
+import { tSys } from "@/i18n";
+
 export type LiveActivity = {
   id: string;
   label: string;
@@ -20,37 +22,58 @@ export type LiveActivity = {
   accent: "live" | "social";
 };
 
+function live(id: string, icon: LucideIcon, accent: "live" | "social"): LiveActivity {
+  return Object.defineProperty({ id, icon, accent } as LiveActivity, "label", {
+    get: () => tSys(`catalog.live.${id}`),
+    enumerable: true,
+  });
+}
+
 /** Activity catalog for the "Go Live" sheet — add an entry and it appears. */
 export const liveActivities: LiveActivity[] = [
-  { id: "coffee", label: "Кофе", icon: Coffee, accent: "social" },
-  { id: "run", label: "Бег", icon: Footprints, accent: "live" },
-  { id: "tennis", label: "Теннис", icon: Trophy, accent: "live" },
-  { id: "drinks", label: "Напитки", icon: Beer, accent: "live" },
-  { id: "walk", label: "Прогулка", icon: Footprints, accent: "social" },
-  { id: "coworking", label: "Коворкинг", icon: Briefcase, accent: "social" },
-  { id: "yoga", label: "Йога", icon: Flower2, accent: "social" },
-  { id: "beach", label: "Пляж", icon: Waves, accent: "social" },
-  { id: "books", label: "Книги", icon: BookOpen, accent: "social" },
-  { id: "gaming", label: "Игры", icon: Gamepad2, accent: "live" },
-  { id: "other", label: "Другое", icon: Sparkles, accent: "live" },
+  live("coffee", Coffee, "social"),
+  live("run", Footprints, "live"),
+  live("tennis", Trophy, "live"),
+  live("drinks", Beer, "live"),
+  live("walk", Footprints, "social"),
+  live("coworking", Briefcase, "social"),
+  live("yoga", Flower2, "social"),
+  live("beach", Waves, "social"),
+  live("books", BookOpen, "social"),
+  live("gaming", Gamepad2, "live"),
+  live("other", Sparkles, "live"),
 ];
+
+/** Kept for compatibility with existing icon imports. */
+export const fallbackActivityIcon: LucideIcon = Dumbbell;
 
 /** Hard cap for any live check-in, including "until I stop". */
 export const LIVE_MAX_MINUTES = 12 * 60;
 
-export const liveDurations = [
-  { id: "15", label: "15 мин", minutes: 15 },
-  { id: "30", label: "30 мин", minutes: 30 },
-  { id: "60", label: "1 час", minutes: 60 },
-  { id: "120", label: "2 часа", minutes: 120 },
-  { id: "until", label: "Пока не остановлю", minutes: LIVE_MAX_MINUTES },
-];
+const LIVE_DURATION_MINUTES: Record<string, number> = {
+  "15": 15,
+  "30": 30,
+  "60": 60,
+  "120": 120,
+  until: LIVE_MAX_MINUTES,
+};
 
-export const liveRadii = [
-  { id: "500", label: "500 м", meters: 500, hint: "Только совсем рядом" },
-  { id: "1500", label: "1,5 км", meters: 1500, hint: "Район вокруг вас" },
-  { id: "3000", label: "3 км", meters: 3000, hint: "Весь центр города" },
-];
+export const liveDurations = Object.keys(LIVE_DURATION_MINUTES).map((id) =>
+  Object.defineProperty({ id, minutes: LIVE_DURATION_MINUTES[id] }, "label", {
+    get: () => tSys(`catalog.liveDuration.${id}`),
+    enumerable: true,
+  }),
+) as { id: string; label: string; minutes: number }[];
+
+export const liveRadii = (["500", "1500", "3000"] as const).map((id) =>
+  Object.defineProperties(
+    { id, meters: Number(id) },
+    {
+      label: { get: () => tSys(`catalog.liveRadius.${id}.label`), enumerable: true },
+      hint: { get: () => tSys(`catalog.liveRadius.${id}.hint`), enumerable: true },
+    },
+  ),
+) as { id: string; label: string; meters: number; hint: string }[];
 
 export const NOTE_MAX = 80;
 
@@ -58,24 +81,42 @@ export function findLiveActivity(id: string | null | undefined) {
   return liveActivities.find((a) => a.id === id) ?? null;
 }
 
+/**
+ * Category catalogs: `value` is the persisted identity (existing rows store the
+ * Russian string), `label` is the localized display text. No migration needed.
+ */
+function category(kind: "communityCategory" | "placeCategory", key: string, value: string) {
+  return Object.defineProperty({ id: key, value }, "label", {
+    get: () => tSys(`catalog.${kind}.${key}`),
+    enumerable: true,
+  }) as { id: string; value: string; label: string };
+}
+
 export const communityCategories = [
-  "Спорт",
-  "Стартапы",
-  "Творчество",
-  "Музыка",
-  "Еда",
-  "Путешествия",
-  "Технологии",
-  "Здоровье",
+  category("communityCategory", "sport", "Спорт"),
+  category("communityCategory", "startups", "Стартапы"),
+  category("communityCategory", "creative", "Творчество"),
+  category("communityCategory", "music", "Музыка"),
+  category("communityCategory", "food", "Еда"),
+  category("communityCategory", "travel", "Путешествия"),
+  category("communityCategory", "tech", "Технологии"),
+  category("communityCategory", "health", "Здоровье"),
 ];
 
 export const placeCategories = [
-  "Кафе",
-  "Бар",
-  "Ресторан",
-  "Коворкинг",
-  "Спорт",
-  "Студия",
-  "Магазин",
-  "Другое",
+  category("placeCategory", "cafe", "Кафе"),
+  category("placeCategory", "bar", "Бар"),
+  category("placeCategory", "restaurant", "Ресторан"),
+  category("placeCategory", "coworking", "Коворкинг"),
+  category("placeCategory", "sport", "Спорт"),
+  category("placeCategory", "studio", "Студия"),
+  category("placeCategory", "shop", "Магазин"),
+  category("placeCategory", "other", "Другое"),
 ];
+
+/** Localized display text for a persisted category value (any legacy string). */
+export function categoryLabel(value: string | null | undefined): string {
+  if (!value) return "";
+  const match = [...communityCategories, ...placeCategories].find((c) => c.value === value);
+  return match ? match.label : value;
+}

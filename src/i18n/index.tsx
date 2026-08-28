@@ -97,6 +97,48 @@ export function translate(locale: Locale, key: string, vars?: Vars): string {
 
 export type TranslateFn = (key: string, vars?: Vars) => string;
 
+/**
+ * Locale for system catalogs/status maps that live outside React hooks.
+ * Matches `useSyncExternalStore`'s server snapshot before hydration so
+ * catalog labels and hook strings never disagree in the same render.
+ */
+export function getRenderLocale(): Locale {
+  return hydrated ? current : "en";
+}
+
+/** Translate outside a component; resolved lazily on every read. */
+export function tSys(key: string, vars?: Vars): string {
+  return translate(getRenderLocale(), key, vars);
+}
+
+/** Intl locale tag matching the active render locale. */
+export function systemIntlLocale(): string {
+  return intlLocale[getRenderLocale()];
+}
+
+/**
+ * Build a `Record<K, string>` whose values resolve on read, so existing
+ * `map[key]` call sites stay unchanged while becoming locale-aware.
+ */
+export function lazyLabels<K extends string>(keys: Record<K, string>): Record<K, string> {
+  const target = {} as Record<K, string>;
+  for (const id of Object.keys(keys) as K[]) {
+    Object.defineProperty(target, id, {
+      get: () => tSys(keys[id]),
+      enumerable: true,
+    });
+  }
+  return target;
+}
+
+/** Attach a lazily translated `label` to a catalog entry. */
+export function withLabel<T extends object>(item: T, key: string): T & { label: string } {
+  return Object.defineProperty({ ...item }, "label", {
+    get: () => tSys(key),
+    enumerable: true,
+  }) as T & { label: string };
+}
+
 /** Subscribe to the active locale and get a stable `t()` for that locale. */
 export function useI18n() {
   const locale = useSyncExternalStore(subscribe, getLocale, () => "en" as Locale);
