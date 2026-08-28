@@ -208,7 +208,7 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
               onClick={() => openCreate("live", { communityId: community.id, communityName: community.name })}
             >
               <Radio className="size-4" aria-hidden />
-              {t("communityPage.goLiveIn", { name: community.name })}
+              Выйти Live в «{community.name}»
             </Button>
           ) : null}
         </GlassCard>
