@@ -6,7 +6,7 @@ import { BrandMark } from "@/components/brand/BrandMark";
 import { DemoMap } from "@/components/welcome/DemoMap";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/useAuth";
-import { useI18n } from "@/i18n";
+import { useI18n, type TranslateFn } from "@/i18n";
 
 export const Route = createFileRoute("/welcome")({
   head: () => ({
@@ -28,7 +28,7 @@ export const Route = createFileRoute("/welcome")({
   component: WelcomePage,
 });
 
-const highlights = [
+const highlights = (t: TranslateFn) => [
   {
     icon: Radio,
     accent: "live" as const,
@@ -94,7 +94,7 @@ function WelcomePage() {
       </div>
 
       <section className="mt-6 grid gap-3">
-        {highlights.map((item) => (
+        {highlights(t).map((item) => (
           <div key={item.title} className="glass flex items-start gap-3 rounded-3xl p-4">
             <span
               className={`grid size-10 shrink-0 place-items-center rounded-2xl ${

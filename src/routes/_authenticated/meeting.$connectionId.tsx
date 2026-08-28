@@ -11,7 +11,7 @@ import { parseMeetingLabel } from "@/config/meetingActivities";
 import { useAuth } from "@/hooks/useAuth";
 import { formatMeetingTime } from "@/lib/interaction";
 import { useInbox } from "@/lib/social";
-import { useI18n } from "@/i18n";
+import { useI18n, type TranslateFn } from "@/i18n";
 
 export const Route = createFileRoute("/_authenticated/meeting/$connectionId")({
   head: () => ({
@@ -31,13 +31,13 @@ export const Route = createFileRoute("/_authenticated/meeting/$connectionId")({
   component: MeetingPage,
 });
 
-const statusLabel: Record<string, string> = {
+const statusLabel = (t: TranslateFn): Record<string, string> => ({
   none: t("meetingConnectionid.k4"),
   proposed: t("interactionActions.k17"),
   accepted: t("interactionActions.k10"),
   declined: t("meetingConnectionid.k7"),
   completed: t("meetingConnectionid.k8"),
-};
+});
 
 function MeetingPage() {
   const { t } = useI18n();
@@ -72,7 +72,7 @@ function MeetingPage() {
             {connection?.peer?.is_demo ? <DemoBadge className="ml-1.5" /> : null}
           </h1>
           <p className="truncate text-xs text-muted-foreground">
-            {statusLabel[connection?.meeting_status ?? "none"]}
+            {statusLabel(t)[connection?.meeting_status ?? "none"]}
           </p>
         </div>
       </header>

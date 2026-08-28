@@ -19,13 +19,13 @@ import {
 } from "@/components/ui/drawer";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCommunityMembers, type CommunityMemberRole } from "@/lib/participation";
-import { useI18n } from "@/i18n";
+import { useI18n, type TranslateFn } from "@/i18n";
 
-const roleLabel: Record<CommunityMemberRole, string> = {
+const roleLabel = (t: TranslateFn): Record<CommunityMemberRole, string> => ({
   owner: t("communityMembersSheet.k2"),
   admin: t("communityMembersSheet.k3"),
   member: t("communityActions.k11"),
-};
+});
 
 export function CommunityMembersSheet({
   communityId,
@@ -95,7 +95,7 @@ export function CommunityMembersSheet({
                   {member.display_name ?? t("communityActions.k11")}
                 </span>
                 <span className="block text-[0.68rem] text-muted-foreground">
-                  {roleLabel[member.role]}
+                  {roleLabel(t)[member.role]}
                 </span>
               </span>
               <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />

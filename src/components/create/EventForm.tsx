@@ -28,7 +28,7 @@ import { cn } from "@/lib/utils";
 import { useManagedCommunities } from "@/lib/community-live";
 import { requestPosition } from "@/lib/location-consent";
 import { uploadAvatar } from "@/lib/avatar";
-import { useI18n } from "@/i18n";
+import { useI18n, type TranslateFn } from "@/i18n";
 import {
   DEFAULT_EVENT_DURATION_MS,
   endForNewStart,
@@ -38,7 +38,7 @@ import {
   validateEventTimes,
 } from "@/lib/event-time";
 
-const dateTimeFormat = new Intl.DateTimeFormat("ru-RU", {
+const dateTimeFormat = (t: TranslateFn) => new Intl.DateTimeFormat("ru-RU", {
   dateStyle: "long",
   timeStyle: "short",
 });
@@ -373,7 +373,7 @@ export function EventForm({
           </Field>
           {startsAtDate && endsAtDate && !timeError && !endError ? (
             <p className="text-social text-xs">
-              {dateTimeFormat.format(startsAtDate)} — {dateTimeFormat.format(endsAtDate)}
+              {dateTimeFormat(t).format(startsAtDate)} — {dateTimeFormat(t).format(endsAtDate)}
             </p>
           ) : null}
         </FormCard>
@@ -582,7 +582,7 @@ export function EventForm({
             <p className="text-base font-semibold">{name.trim() || t("communityForm.k22")}</p>
             <p className="text-xs text-muted-foreground">
               {startsAtDate && !timeError
-                ? dateTimeFormat.format(startsAtDate)
+                ? dateTimeFormat(t).format(startsAtDate)
                 : t("eventForm.k51")}
             </p>
             <p className="text-xs text-muted-foreground">{place.trim() || t("eventForm.k52")}</p>

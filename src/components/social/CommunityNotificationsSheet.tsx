@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/hooks/useAuth";
-import { useI18n } from "@/i18n";
+import { useI18n, type TranslateFn } from "@/i18n";
 import {
   defaultCommunityPrefs,
   useCommunityPrefs,
@@ -28,7 +28,7 @@ import {
   type CommunityPrefs,
 } from "@/lib/notifications";
 
-const rows: { key: keyof CommunityPrefs; label: string; hint: string }[] = [
+const rows = (t: TranslateFn): { key: keyof CommunityPrefs; label: string; hint: string }[] => [
   {
     key: "important",
     label: t("communityNotificationsSheet.k1"),
@@ -67,7 +67,7 @@ export function CommunityNotificationsSheet({ communityId }: { communityId: stri
           </SheetDescription>
         </SheetHeader>
         <div className="mt-4 space-y-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          {rows.map((row) => (
+          {rows(t).map((row) => (
             <label key={row.key} className="flex items-start justify-between gap-3">
               <span className="min-w-0">
                 <span className="block text-sm font-medium">{row.label}</span>

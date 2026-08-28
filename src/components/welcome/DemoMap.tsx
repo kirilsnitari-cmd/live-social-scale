@@ -3,7 +3,7 @@ import { CalendarHeart, Radio, Store, Users } from "lucide-react";
 
 import { BrandMark } from "@/components/brand/BrandMark";
 import { cn } from "@/lib/utils";
-import { useI18n } from "@/i18n";
+import { useI18n, type TranslateFn } from "@/i18n";
 
 type Layer = "people" | "communities" | "events" | "places";
 
@@ -29,7 +29,7 @@ type Pin = {
   delay: number;
 };
 
-const pins: Pin[] = [
+const pins = (t: TranslateFn): Pin[] => [
   {
     id: "p1",
     layer: "people",
@@ -106,7 +106,7 @@ const pins: Pin[] = [
 
 /**
  * Non-functional, purely presentational preview of the live map.
- * Sells the product before sign-up: sonar pins, layer filters, live callout.
+ * Sells the product before sign-up: sonar pins(t), layer filters, live callout.
  */
 export function DemoMap() {
   const { t } = useI18n();
@@ -114,7 +114,7 @@ export function DemoMap() {
   const [spotlight, setSpotlight] = useState(0);
 
   const visible = useMemo(
-    () => (active === "all" ? pins : pins.filter((p) => p.layer === active)),
+    () => (active === "all" ? pins(t) : pins(t).filter((p) => p.layer === active)),
     [active],
   );
 
@@ -123,7 +123,7 @@ export function DemoMap() {
     return () => window.clearInterval(timer);
   }, []);
 
-  const featured = visible[spotlight % Math.max(visible.length, 1)] ?? pins[0];
+  const featured = visible[spotlight % Math.max(visible.length, 1)] ?? pins(t)[0];
 
   return (
     <div className="relative overflow-hidden rounded-[2rem] border border-border">

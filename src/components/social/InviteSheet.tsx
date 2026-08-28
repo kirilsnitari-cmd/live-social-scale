@@ -17,11 +17,11 @@ import {
 } from "@/components/ui/drawer";
 import { buildMeetingLabel, meetingActivities } from "@/config/meetingActivities";
 import { cn } from "@/lib/utils";
-import { useI18n } from "@/i18n";
+import { useI18n, type TranslateFn } from "@/i18n";
 
 type TimeOption = { id: string; label: string; minutes: number | null };
 
-const timeOptions: TimeOption[] = [
+const timeOptions = (t: TranslateFn): TimeOption[] => [
   { id: "now", label: t("inviteSheet.k1"), minutes: 0 },
   { id: "30", label: t("inviteSheet.k2"), minutes: 30 },
   { id: "60", label: t("inviteSheet.k3"), minutes: 60 },
@@ -63,7 +63,7 @@ export function InviteSheet({
     () => meetingActivities.find((a) => a.id === activityId) ?? meetingActivities[0],
     [activityId],
   );
-  const timeOption = timeOptions.find((t) => t.id === timeId) ?? timeOptions[0];
+  const timeOption = timeOptions(t).find((t) => t.id === timeId) ?? timeOptions(t)[0];
 
   const submit = () => {
     onSubmit({
@@ -111,7 +111,7 @@ export function InviteSheet({
           </div>
 
           <div className="flex flex-wrap gap-2">
-            {timeOptions.map((t) => (
+            {timeOptions(t).map((t) => (
               <button
                 key={t.id}
                 type="button"

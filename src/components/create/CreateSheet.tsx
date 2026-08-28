@@ -6,20 +6,20 @@ import type { CreateMode } from "@/components/create/create-store";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/useAuth";
-import { useI18n } from "@/i18n";
+import { useI18n, type TranslateFn } from "@/i18n";
 
 // Heavy multi-step wizards stay out of the initial bundle: the menu must appear
 // the instant "+" is tapped, forms stream in when a flow is picked.
-const GoLiveForm = lazy(() =>
+const GoLiveForm = (t: TranslateFn) => lazy(() =>
   import("@/components/create/GoLiveForm").then((m) => ({ default: m.GoLiveForm })),
 );
-const EventForm = lazy(() =>
+const EventForm = (t: TranslateFn) => lazy(() =>
   import("@/components/create/EventForm").then((m) => ({ default: m.EventForm })),
 );
-const CommunityForm = lazy(() =>
+const CommunityForm = (t: TranslateFn) => lazy(() =>
   import("@/components/create/CommunityForm").then((m) => ({ default: m.CommunityForm })),
 );
-const BusinessForm = lazy(() =>
+const BusinessForm = (t: TranslateFn) => lazy(() =>
   import("@/components/create/BusinessForm").then((m) => ({ default: m.BusinessForm })),
 );
 
@@ -35,14 +35,14 @@ function FormFallback() {
 
 export type { CreateMode };
 
-const options: {
+const options = (t: TranslateFn): {
   id: Exclude<CreateMode, "menu">;
   title: string;
   hint: string;
   meta: string;
   icon: typeof Radio;
   accent: "live" | "social";
-}[] = [
+}[] => [
   {
     id: "live",
     title: "Go Live",
@@ -69,21 +69,21 @@ const options: {
   },
 ];
 
-const titles: Record<CreateMode, string> = {
+const titles = (t: TranslateFn): Record<CreateMode, string> => ({
   menu: t("createSheet.k8"),
   live: "Go Live",
   event: t("createSheet.k9"),
   community: t("createSheet.k10"),
   business: t("createSheet.k11"),
-};
+});
 
-const subtitles: Record<CreateMode, string> = {
+const subtitles = (t: TranslateFn): Record<CreateMode, string> => ({
   menu: t("createSheet.k12"),
   live: t("createSheet.k13"),
   event: t("createSheet.k14"),
   community: t("createSheet.k15"),
   business: t("createSheet.k16"),
-};
+});
 
 /** Central creation surface behind the "+" button. */
 export function CreateSheet({
@@ -138,9 +138,9 @@ export function CreateSheet({
         />
         <SheetHeader className="mb-5 space-y-1.5 text-left">
           <SheetTitle className="text-gradient-live text-2xl font-semibold tracking-tight">
-            {titles[mode]}
+            {titles(t)[mode]}
           </SheetTitle>
-          <p className="text-xs leading-relaxed text-muted-foreground">{subtitles[mode]}</p>
+          <p className="text-xs leading-relaxed text-muted-foreground">{subtitles(t)[mode]}</p>
         </SheetHeader>
 
         {/* Community context, shown once for the whole sheet. */}
@@ -166,7 +166,7 @@ export function CreateSheet({
 
         {mode === "menu" ? (
           <div className="space-y-3 pb-2">
-            {options.map((item) => {
+            {options(t).map((item) => {
               const Icon = item.icon;
               return (
                 <button
@@ -218,14 +218,14 @@ export function CreateSheet({
             </button>
             <Suspense fallback={<FormFallback />}>
               {mode === "live" ? (
-                <GoLiveForm onDone={close} presetCommunityId={communityId} />
+                <GoLiveForm(t) onDone={close} presetCommunityId={communityId} />
               ) : null}
               {mode === "event" ? (
-                <EventForm onDone={close} presetCommunityId={communityId} />
+                <EventForm(t) onDone={close} presetCommunityId={communityId} />
               ) : null}
 
-              {mode === "community" ? <CommunityForm onDone={close} /> : null}
-              {mode === "business" ? <BusinessForm onDone={close} /> : null}
+              {mode === "community" ? <CommunityForm(t) onDone={close} /> : null}
+              {mode === "business" ? <BusinessForm(t) onDone={close} /> : null}
             </Suspense>
           </div>
         )}

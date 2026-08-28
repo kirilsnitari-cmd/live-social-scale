@@ -37,12 +37,12 @@ import { formatDistance, formatRemaining, type MapMarker } from "@/lib/geo";
 import { distanceMeters } from "@/lib/geo";
 import { cn } from "@/lib/utils";
 
-const kindLabel: Record<MapMarker["kind"], string> = {
+const kindLabel = (t: TranslateFn): Record<MapMarker["kind"], string> => ({
   person: t("markerSheet.k1"),
   place: t("eventForm.k32"),
   community: t("createSheet.k6"),
   event: t("createSheet.k3"),
-};
+});
 
 /** How many interest chips fit before the compact "+N" summary. */
 const MAX_INTERESTS = 4;
@@ -196,7 +196,7 @@ export function MarkerSheet({
                   ? isSelf
                     ? t("liveCard.youLive")
                     : t("liveCard.personLive")
-                  : kindLabel[marker.kind]}
+                  : kindLabel(t)[marker.kind]}
               </span>
             </div>
 
