@@ -12,7 +12,7 @@ import { CommunityPage } from "@/components/social/CommunityPage";
 import { PublicCommunityView } from "@/components/social/PublicCommunityView";
 import { useAuth } from "@/hooks/useAuth";
 import { getPublicCommunity } from "@/lib/community-share.functions";
-import { useI18n } from "@/i18n";
+import { useI18n, translate, getLocale } from "@/i18n";
 
 export const Route = createFileRoute("/community/$communityId")({
   loader: async ({ params }) => {
@@ -28,10 +28,10 @@ export const Route = createFileRoute("/community/$communityId")({
   },
   head: () => ({
     meta: [
-      { title: t("cSlug.k1") },
+      { title: translate(getLocale(), "cSlug.k1") },
       {
         name: "description",
-        content: t("communityCommunityid.k2"),
+        content: translate(getLocale(), "communityCommunityid.k2"),
       },
       { name: "robots", content: "noindex" },
       { property: "og:title", content: "Live Social" },

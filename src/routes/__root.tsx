@@ -14,7 +14,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { LocationConsentDialog } from "@/lib/location-consent";
 import { supabase } from "@/integrations/supabase/client";
-import { useI18n } from "@/i18n";
+import { useI18n, translate, getLocale } from "@/i18n";
 
 function NotFoundComponent() {
   const { t } = useI18n();
@@ -86,7 +86,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          t("root.k1"),
+          translate(getLocale(), "root.k1"),
       },
       { name: "theme-color", content: "#FFFFFF" },
       { name: "apple-mobile-web-app-capable", content: "yes" },

@@ -13,7 +13,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { getPublicCommunity } from "@/lib/community-share.functions";
 import { useCommunity } from "@/lib/participation";
 import { PUBLIC_SITE_URL } from "@/lib/share";
-import { useI18n } from "@/i18n";
+import { useI18n, translate, getLocale } from "@/i18n";
 
 export const Route = createFileRoute("/c/$slug")({
   loader: async ({ params }) => {
@@ -27,11 +27,11 @@ export const Route = createFileRoute("/c/$slug")({
     if (!community) {
       return {
         meta: [
-          { title: t("cSlug.k1") },
+          { title: translate(getLocale(), "cSlug.k1") },
           {
             name: "description",
             content:
-              t("cSlug.k2"),
+              translate(getLocale(), "cSlug.k2"),
           },
           { name: "robots", content: "noindex" },
           { property: "og:title", content: "Live Social" },
@@ -46,7 +46,7 @@ export const Route = createFileRoute("/c/$slug")({
     const description = [community.category, community.city, `${community.member_count} ${MEMBERS_WORD}`]
       .filter(Boolean)
       .join(" · ")
-      .concat(t("cSlug.k4"))
+      .concat(translate(getLocale(), "cSlug.k4"))
       .slice(0, 158);
     const image =
       community.cover_src && /^https:\/\//.test(community.cover_src) ? community.cover_src : null;

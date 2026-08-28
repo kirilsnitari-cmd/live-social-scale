@@ -11,20 +11,20 @@ import { parseMeetingLabel } from "@/config/meetingActivities";
 import { useAuth } from "@/hooks/useAuth";
 import { formatMeetingTime } from "@/lib/interaction";
 import { useInbox } from "@/lib/social";
-import { useI18n, type TranslateFn } from "@/i18n";
+import { useI18n, type TranslateFn, translate, getLocale } from "@/i18n";
 
 export const Route = createFileRoute("/_authenticated/meeting/$connectionId")({
   head: () => ({
     meta: [
-      { title: t("meetingConnectionid.k1") },
+      { title: translate(getLocale(), "meetingConnectionid.k1") },
       {
         name: "description",
-        content: t("meetingConnectionid.k2"),
+        content: translate(getLocale(), "meetingConnectionid.k2"),
       },
-      { property: "og:title", content: t("meetingConnectionid.k1") },
+      { property: "og:title", content: translate(getLocale(), "meetingConnectionid.k1") },
       {
         property: "og:description",
-        content: t("meetingConnectionid.k3"),
+        content: translate(getLocale(), "meetingConnectionid.k3"),
       },
     ],
   }),

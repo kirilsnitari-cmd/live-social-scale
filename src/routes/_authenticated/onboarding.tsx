@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { interests as interestCatalog } from "@/config/interests";
 import { useAuth } from "@/hooks/useAuth";
-import { useI18n } from "@/i18n";
+import { useI18n, translate, getLocale } from "@/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { resolveAvatar, uploadAvatar } from "@/lib/avatar";
 import { cn } from "@/lib/utils";
@@ -18,15 +18,15 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/onboarding")({
   head: () => ({
     meta: [
-      { title: t("onboarding.k1") },
+      { title: translate(getLocale(), "onboarding.k1") },
       {
         name: "description",
-        content: t("onboarding.k2"),
+        content: translate(getLocale(), "onboarding.k2"),
       },
-      { property: "og:title", content: t("onboarding.k1") },
+      { property: "og:title", content: translate(getLocale(), "onboarding.k1") },
       {
         property: "og:description",
-        content: t("onboarding.k3"),
+        content: translate(getLocale(), "onboarding.k3"),
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -41,21 +41,21 @@ import {
 import { useMyLiveStatus } from "@/lib/live-status";
 import { formatShareWhen } from "@/lib/share";
 import { cn } from "@/lib/utils";
-import { useI18n } from "@/i18n";
+import { useI18n, translate, getLocale } from "@/i18n";
 
 export const Route = createFileRoute("/communities")({
   head: () => ({
     meta: [
-      { title: t("communities.k1") },
+      { title: translate(getLocale(), "communities.k1") },
       {
         name: "description",
         content:
-          t("communities.k2"),
+          translate(getLocale(), "communities.k2"),
       },
-      { property: "og:title", content: t("communities.k1") },
+      { property: "og:title", content: translate(getLocale(), "communities.k1") },
       {
         property: "og:description",
-        content: t("communities.k3"),
+        content: translate(getLocale(), "communities.k3"),
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -110,10 +110,10 @@ function MyCommunityCard({ community }: { community: OverviewCommunity }) {
           {manages ? (
             <StatusBadge tone="warning">
               <Crown className="size-3" aria-hidden />
-              {community.relation === "owner" ? t("communityActions.k4") : t("communityMembersSheet.k2")}
+              {community.relation === "owner" ? translate(getLocale(), "communityActions.k4") : translate(getLocale(), "communityMembersSheet.k2")}
             </StatusBadge>
           ) : community.relation === "pending" ? (
-            <StatusBadge>{t("profile.k17")}</StatusBadge>
+            <StatusBadge>{translate(getLocale(), "profile.k17")}</StatusBadge>
           ) : null}
           <ShareCommunityButton community={community} withLabel={false} size="icon" />
         </div>
@@ -130,7 +130,7 @@ function MyCommunityCard({ community }: { community: OverviewCommunity }) {
           </p>
         </CommunityLink>
       ) : (
-        <p className="text-xs text-muted-foreground">{t("communities.k30")}</p>
+        <p className="text-xs text-muted-foreground">{translate(getLocale(), "communities.k30")}</p>
       )}
     </GlassCard>
   );
@@ -158,7 +158,7 @@ function DiscoveryEventCard({ event, accent }: { event: DiscoveryEvent; accent?:
               Идёт сейчас
             </StatusBadge>
           ) : event.phase === "soon" ? (
-            <StatusBadge tone="live" className="shrink-0">{t("communities.k6")}</StatusBadge>
+            <StatusBadge tone="live" className="shrink-0">{translate(getLocale(), "communities.k6")}</StatusBadge>
           ) : null}
         </div>
         <p className="text-xs text-muted-foreground">{formatShareWhen(event.starts_at, locale)}</p>

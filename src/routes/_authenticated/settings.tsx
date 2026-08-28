@@ -16,22 +16,22 @@ import { Button } from "@/components/ui/button";
 import { GlassCard, Section } from "@/components/ui/section";
 import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/hooks/useAuth";
-import { useI18n } from "@/i18n";
+import { useI18n, translate, getLocale } from "@/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { useCity } from "@/lib/city";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({
     meta: [
-      { title: t("settings.k1") },
+      { title: translate(getLocale(), "settings.k1") },
       {
         name: "description",
-        content: t("settings.k2"),
+        content: translate(getLocale(), "settings.k2"),
       },
-      { property: "og:title", content: t("settings.k1") },
+      { property: "og:title", content: translate(getLocale(), "settings.k1") },
       {
         property: "og:description",
-        content: t("settings.k3"),
+        content: translate(getLocale(), "settings.k3"),
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

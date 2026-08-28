@@ -22,7 +22,7 @@ import { EmptyState, GlassCard, Section } from "@/components/ui/section";
 import { useAuth } from "@/hooks/useAuth";
 import { parseMeetingLabel } from "@/config/meetingActivities";
 import { formatMeetingTime } from "@/lib/interaction";
-import { useI18n } from "@/i18n";
+import { useI18n, translate, getLocale } from "@/i18n";
 import {
   eventState,
   useAgenda,
@@ -44,16 +44,16 @@ import {
 export const Route = createFileRoute("/_authenticated/meetings")({
   head: () => ({
     meta: [
-      { title: t("meetings.k1") },
+      { title: translate(getLocale(), "meetings.k1") },
       {
         name: "description",
         content:
-          t("meetings.k2"),
+          translate(getLocale(), "meetings.k2"),
       },
-      { property: "og:title", content: t("meetings.k1") },
+      { property: "og:title", content: translate(getLocale(), "meetings.k1") },
       {
         property: "og:description",
-        content: t("meetings.k3"),
+        content: translate(getLocale(), "meetings.k3"),
       },
     ],
   }),

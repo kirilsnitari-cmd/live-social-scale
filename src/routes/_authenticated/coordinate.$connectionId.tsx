@@ -20,21 +20,21 @@ import { useAuth } from "@/hooks/useAuth";
 import { formatMeetingTime } from "@/lib/interaction";
 import { useChat, useInbox, useRespondMeeting } from "@/lib/social";
 import { cn } from "@/lib/utils";
-import { useI18n } from "@/i18n";
+import { useI18n, translate, getLocale } from "@/i18n";
 
 export const Route = createFileRoute("/_authenticated/coordinate/$connectionId")({
   head: () => ({
     meta: [
-      { title: t("coordinateConnectionid.k1") },
+      { title: translate(getLocale(), "coordinateConnectionid.k1") },
       {
         name: "description",
         content:
-          t("coordinateConnectionid.k2"),
+          translate(getLocale(), "coordinateConnectionid.k2"),
       },
-      { property: "og:title", content: t("coordinateConnectionid.k1") },
+      { property: "og:title", content: translate(getLocale(), "coordinateConnectionid.k1") },
       {
         property: "og:description",
-        content: t("coordinateConnectionid.k3"),
+        content: translate(getLocale(), "coordinateConnectionid.k3"),
       },
     ],
   }),

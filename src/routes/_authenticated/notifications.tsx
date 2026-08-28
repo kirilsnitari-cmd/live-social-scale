@@ -34,21 +34,21 @@ import {
   type NotificationPriority,
 } from "@/lib/notifications";
 import { cn } from "@/lib/utils";
-import { useI18n } from "@/i18n";
+import { useI18n, translate, getLocale } from "@/i18n";
 
 export const Route = createFileRoute("/_authenticated/notifications")({
   head: () => ({
     meta: [
-      { title: t("notifications.k1") },
+      { title: translate(getLocale(), "notifications.k1") },
       {
         name: "description",
         content:
-          t("notifications.k2"),
+          translate(getLocale(), "notifications.k2"),
       },
-      { property: "og:title", content: t("notifications.k1") },
+      { property: "og:title", content: translate(getLocale(), "notifications.k1") },
       {
         property: "og:description",
-        content: t("notifications.k3"),
+        content: translate(getLocale(), "notifications.k3"),
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -75,9 +75,9 @@ function formatWhen(iso: string) {
   const date = new Date(iso);
   if (!Number.isFinite(date.getTime())) return "";
   const diff = Date.now() - date.getTime();
-  if (diff < 60_000) return t("notifications.k4");
-  if (diff < 3_600_000) return t("notifications.k5", { min: Math.floor(diff / 60_000) });
-  if (diff < 86_400_000) return t("notifications.k6", { hours: Math.floor(diff / 3_600_000) });
+  if (diff < 60_000) return translate(getLocale(), "notifications.k4");
+  if (diff < 3_600_000) return translate(getLocale(), "notifications.k5", { min: Math.floor(diff / 60_000) });
+  if (diff < 86_400_000) return translate(getLocale(), "notifications.k6", { hours: Math.floor(diff / 3_600_000) });
   return new Intl.DateTimeFormat("ru-RU", {
     day: "numeric",
     month: "short",

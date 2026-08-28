@@ -26,7 +26,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, GlassCard, Section } from "@/components/ui/section";
 import { openCreate } from "@/components/create/create-store";
 import { useAuth } from "@/hooks/useAuth";
-import { useI18n } from "@/i18n";
+import { useI18n, translate, getLocale } from "@/i18n";
 import { LiveStatusCard } from "@/components/settings/LiveStatusCard";
 
 import { useMyCommunities, useMyEvents } from "@/lib/participation";
@@ -34,13 +34,13 @@ import { useMyCommunities, useMyEvents } from "@/lib/participation";
 export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({
     meta: [
-      { title: t("profile.k1") },
+      { title: translate(getLocale(), "profile.k1") },
       {
         name: "description",
-        content: t("profile.k2"),
+        content: translate(getLocale(), "profile.k2"),
       },
-      { property: "og:title", content: t("profile.k1") },
-      { property: "og:description", content: t("profile.k3") },
+      { property: "og:title", content: translate(getLocale(), "profile.k1") },
+      { property: "og:description", content: translate(getLocale(), "profile.k3") },
     ],
   }),
   component: ProfilePage,

@@ -9,7 +9,7 @@ import { useEffect } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 
 import { openCreate } from "@/components/create/create-store";
-import { useI18n } from "@/i18n";
+import { useI18n, translate, getLocale } from "@/i18n";
 
 export const Route = createFileRoute("/_authenticated/live")({
   head: () => ({
@@ -17,12 +17,12 @@ export const Route = createFileRoute("/_authenticated/live")({
       { title: "Go Live — Live Social" },
       {
         name: "description",
-        content: t("live.k1"),
+        content: translate(getLocale(), "live.k1"),
       },
       { property: "og:title", content: "Go Live — Live Social" },
       {
         property: "og:description",
-        content: t("live.k2"),
+        content: translate(getLocale(), "live.k2"),
       },
     ],
   }),

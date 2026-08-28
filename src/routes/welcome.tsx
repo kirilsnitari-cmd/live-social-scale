@@ -6,22 +6,22 @@ import { BrandMark } from "@/components/brand/BrandMark";
 import { DemoMap } from "@/components/welcome/DemoMap";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/useAuth";
-import { useI18n, type TranslateFn } from "@/i18n";
+import { useI18n, type TranslateFn, translate, getLocale } from "@/i18n";
 
 export const Route = createFileRoute("/welcome")({
   head: () => ({
     meta: [
-      { title: t("welcome.k1") },
+      { title: translate(getLocale(), "welcome.k1") },
       {
         name: "description",
         content:
-          t("welcome.k2"),
+          translate(getLocale(), "welcome.k2"),
       },
-      { property: "og:title", content: t("welcome.k1") },
+      { property: "og:title", content: translate(getLocale(), "welcome.k1") },
       {
         property: "og:description",
         content:
-          t("welcome.k3"),
+          translate(getLocale(), "welcome.k3"),
       },
     ],
   }),

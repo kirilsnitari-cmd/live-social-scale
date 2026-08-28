@@ -4,12 +4,12 @@ import { Button } from "@/components/ui/button";
 import { GlassCard } from "@/components/ui/section";
 import { openCreate } from "@/components/create/create-store";
 import { useMyLiveStatus, useStopLive } from "@/lib/live-status";
-import { useI18n } from "@/i18n";
+import { useI18n, translate, getLocale } from "@/i18n";
 
 function remaining(expiresAt: string): string {
   const min = Math.max(0, Math.round((new Date(expiresAt).getTime() - Date.now()) / 60_000));
-  if (min < 60) return t("liveStatusCard.k1", { min });
-  return t("liveStatusCard.k2", { hours: Math.round(min / 60) });
+  if (min < 60) return translate(getLocale(), "liveStatusCard.k1", { min });
+  return translate(getLocale(), "liveStatusCard.k2", { hours: Math.round(min / 60) });
 }
 
 /** The user's own live check-in: state, time left and an immediate stop. */

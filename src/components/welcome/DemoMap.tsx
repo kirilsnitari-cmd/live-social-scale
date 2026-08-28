@@ -3,7 +3,7 @@ import { CalendarHeart, Radio, Store, Users } from "lucide-react";
 
 import { BrandMark } from "@/components/brand/BrandMark";
 import { cn } from "@/lib/utils";
-import { useI18n, type TranslateFn } from "@/i18n";
+import { useI18n, type TranslateFn, translate, getLocale } from "@/i18n";
 
 type Layer = "people" | "communities" | "events" | "places";
 
@@ -13,10 +13,10 @@ export const demoLayers: {
   icon: typeof Radio;
   accent: "live" | "social";
 }[] = [
-  { id: "people", label: t("demoMap.k1"), icon: Radio, accent: "live" },
-  { id: "communities", label: t("demoMap.k2"), icon: Users, accent: "social" },
-  { id: "events", label: t("demoMap.k3"), icon: CalendarHeart, accent: "live" },
-  { id: "places", label: t("demoMap.k4"), icon: Store, accent: "social" },
+  { id: "people", label: translate(getLocale(), "demoMap.k1"), icon: Radio, accent: "live" },
+  { id: "communities", label: translate(getLocale(), "demoMap.k2"), icon: Users, accent: "social" },
+  { id: "events", label: translate(getLocale(), "demoMap.k3"), icon: CalendarHeart, accent: "live" },
+  { id: "places", label: translate(getLocale(), "demoMap.k4"), icon: Store, accent: "social" },
 ];
 
 type Pin = {

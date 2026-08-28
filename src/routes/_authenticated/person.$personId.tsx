@@ -15,21 +15,21 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { interestLabel } from "@/config/interests";
 import { useAuth } from "@/hooks/useAuth";
 import { formatEventWhen, usePersonProfile } from "@/lib/agenda";
-import { useI18n } from "@/i18n";
+import { useI18n, translate, getLocale } from "@/i18n";
 
 export const Route = createFileRoute("/_authenticated/person/$personId")({
   head: () => ({
     meta: [
-      { title: t("personPersonid.k1") },
+      { title: translate(getLocale(), "personPersonid.k1") },
       {
         name: "description",
         content:
-          t("personPersonid.k2"),
+          translate(getLocale(), "personPersonid.k2"),
       },
-      { property: "og:title", content: t("personPersonid.k1") },
+      { property: "og:title", content: translate(getLocale(), "personPersonid.k1") },
       {
         property: "og:description",
-        content: t("personPersonid.k3"),
+        content: translate(getLocale(), "personPersonid.k3"),
       },
       { property: "og:type", content: "profile" },
       { name: "twitter:card", content: "summary" },

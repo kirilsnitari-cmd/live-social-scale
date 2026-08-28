@@ -4,7 +4,7 @@ import { SimulatorPanel } from "@/components/dev/SimulatorPanel";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { LiveMap } from "@/components/map/LiveMap";
 import { InstallBanner } from "@/components/settings/InstallApp";
-import { useI18n } from "@/i18n";
+import { useI18n, translate, getLocale } from "@/i18n";
 
 export const Route = createFileRoute("/")({
   validateSearch: (
@@ -20,16 +20,16 @@ export const Route = createFileRoute("/")({
 
   head: () => ({
     meta: [
-      { title: t("index.k1") },
+      { title: translate(getLocale(), "index.k1") },
       {
         name: "description",
         content:
-          t("index.k2"),
+          translate(getLocale(), "index.k2"),
       },
-      { property: "og:title", content: t("index.k1") },
+      { property: "og:title", content: translate(getLocale(), "index.k1") },
       {
         property: "og:description",
-        content: t("index.k3"),
+        content: translate(getLocale(), "index.k3"),
       },
     ],
   }),
