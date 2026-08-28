@@ -89,6 +89,7 @@ export const Route = createFileRoute("/c/$slug")({
 });
 
 function CommunitySlugRoute() {
+  const { t } = useI18n();
   const { slug } = Route.useParams();
   const { community } = Route.useLoaderData();
   const { session, loading, user } = useAuth();

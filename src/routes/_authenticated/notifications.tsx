@@ -93,6 +93,7 @@ function NotificationRow({
   item: AppNotification;
   onDelete: (id: string) => void;
 }) {
+  const { t } = useI18n();
   const Icon = kindIcon[item.kind] ?? Bell;
   const critical = item.priority === "critical";
 

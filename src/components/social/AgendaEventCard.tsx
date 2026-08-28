@@ -82,6 +82,7 @@ export function AgendaEventCard({
   event: AgendaEvent;
   myLocation?: { lat: number; lng: number } | null;
 }) {
+  const { t } = useI18n();
   const { user } = useAuth();
   const attendance = useSetAttendance(event.id, user?.id);
   const [confirmLeave, setConfirmLeave] = useState(false);

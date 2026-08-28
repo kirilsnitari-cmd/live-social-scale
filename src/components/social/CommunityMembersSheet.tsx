@@ -36,6 +36,7 @@ export function CommunityMembersSheet({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t } = useI18n();
   const members = useCommunityMembers(communityId, open);
 
   return (

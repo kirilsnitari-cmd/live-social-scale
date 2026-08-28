@@ -28,6 +28,7 @@ type NotificationBellProps = {
 };
 
 export function NotificationBell({ indicator = "count", className }: NotificationBellProps) {
+  const { t } = useI18n();
   const { user } = useAuth();
   useRealtimeNotifications(user?.id);
   const unread = useUnreadCount(user?.id);

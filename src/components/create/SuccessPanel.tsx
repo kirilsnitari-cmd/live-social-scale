@@ -23,6 +23,7 @@ export function SuccessPanel({
   shareText?: string;
   onDone: () => void;
 }) {
+  const { t } = useI18n();
   const share = async () => {
     const url = typeof window !== "undefined" ? window.location.origin : "";
     const payload = { title: shareTitle ?? title, text: shareText ?? description, url };

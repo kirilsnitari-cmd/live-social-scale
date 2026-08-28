@@ -71,6 +71,7 @@ export function EventActions({
   onNavigate?: () => void;
   className?: string;
 }) {
+  const { t } = useI18n();
   const { user } = useAuth();
   const event = useEvent(eventId, user?.id);
   const attendance = useSetAttendance(eventId, user?.id);

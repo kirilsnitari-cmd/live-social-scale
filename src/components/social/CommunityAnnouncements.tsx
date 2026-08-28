@@ -38,6 +38,7 @@ export function CommunityAnnouncements({
   communityId: string;
   canPublish: boolean;
 }) {
+  const { t } = useI18n();
   const { user } = useAuth();
   const list = useAnnouncements(communityId);
   const publish = usePublishAnnouncement(communityId, user?.id);

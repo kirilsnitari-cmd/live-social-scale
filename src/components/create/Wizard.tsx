@@ -35,6 +35,7 @@ export function Wizard({
   onSubmit: () => void;
   submitIcon?: ReactNode;
 }) {
+  const { t } = useI18n();
   const [index, setIndex] = useState(0);
   const [touched, setTouched] = useState(false);
   const step = steps[Math.min(index, steps.length - 1)];

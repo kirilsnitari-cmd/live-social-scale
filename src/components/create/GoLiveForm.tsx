@@ -38,6 +38,7 @@ export function GoLiveForm({
   /** When opened from a community page, the status is attached to it. */
   presetCommunityId?: string | null;
 }) {
+  const { t } = useI18n();
   const meetup = variant === "meetup";
   const { user } = useAuth();
   const navigate = useNavigate();

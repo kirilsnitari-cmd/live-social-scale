@@ -19,6 +19,7 @@ import { useI18n } from "@/i18n";
 
 /** Guided creation of a community people can discover and join. */
 export function CommunityForm({ onDone }: { onDone: () => void }) {
+  const { t } = useI18n();
   const { user } = useAuth();
   const { city: activeCity } = useCity();
   const navigate = useNavigate();

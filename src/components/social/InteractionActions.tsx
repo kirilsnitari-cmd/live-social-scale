@@ -80,6 +80,7 @@ export function InteractionActions({
   onViewProfile?: () => void;
   onReport?: () => void;
 }) {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const [inviteOpen, setInviteOpen] = useState(false);
   const { user } = useAuth();

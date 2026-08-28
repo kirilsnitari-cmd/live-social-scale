@@ -34,6 +34,7 @@ import { eventShareCardUrl } from "@/lib/share";
 import { useI18n } from "@/i18n";
 
 export function EventDetails({ eventId }: { eventId: string }) {
+  const { t } = useI18n();
   const { user } = useAuth();
   useRealtimeAgenda(user?.id);
   const event = useEvent(eventId, user?.id);

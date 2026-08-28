@@ -45,6 +45,7 @@ const rows = (t: TranslateFn): { key: keyof CommunityPrefs; label: string; hint:
 ];
 
 export function CommunityNotificationsSheet({ communityId }: { communityId: string }) {
+  const { t } = useI18n();
   const { user } = useAuth();
   const prefs = useCommunityPrefs(communityId, user?.id);
   const setPrefs = useSetCommunityPrefs(communityId, user?.id);

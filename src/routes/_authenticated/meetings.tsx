@@ -309,6 +309,7 @@ function MeetingsPage() {
 }
 
 function RequestHeader({ request }: { request: ConnectionRequest }) {
+  const { t } = useI18n();
   return (
     <div className="flex items-center gap-3">
       <Avatar peer={request.peer} />

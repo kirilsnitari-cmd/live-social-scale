@@ -52,6 +52,7 @@ export function EventForm({
   /** When opened from a community page, the event belongs to that community. */
   presetCommunityId?: string | null;
 }) {
+  const { t } = useI18n();
   const { user } = useAuth();
   const { city: activeCity, center } = useCity();
   const navigate = useNavigate();

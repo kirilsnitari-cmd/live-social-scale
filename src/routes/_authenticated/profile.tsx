@@ -158,6 +158,7 @@ function ProfilePage() {
 
 /** Owner-side list of registered venues, including the ones awaiting moderation. */
 function MyPlaces({ userId, isBusiness }: { userId?: string; isBusiness: boolean }) {
+  const { t } = useI18n();
   const [managed, setManaged] = useState<OwnedPlace | null>(null);
 
   const places = useQuery({
@@ -231,6 +232,7 @@ function MyPlaces({ userId, isBusiness }: { userId?: string; isBusiness: boolean
 
 /** Communities the user joined or requested to join. */
 function MyCommunities({ userId }: { userId?: string }) {
+  const { t } = useI18n();
   const communities = useMyCommunities(userId);
 
   if (!communities.data?.length) {
@@ -289,6 +291,7 @@ function MyCommunities({ userId }: { userId?: string }) {
 
 /** Events the user is going to or marked as interesting. */
 function MyEvents({ userId }: { userId?: string }) {
+  const { t } = useI18n();
   const events = useMyEvents(userId);
 
   if (!events.data?.length) {

@@ -48,6 +48,7 @@ export function CommunityActions({
   compact?: boolean;
   className?: string;
 }) {
+  const { t } = useI18n();
   const { user } = useAuth();
   const community = useCommunity(communityId, user?.id);
   const join = useJoinCommunity(communityId, user?.id);

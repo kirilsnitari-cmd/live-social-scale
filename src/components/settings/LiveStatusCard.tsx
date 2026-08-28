@@ -14,6 +14,7 @@ function remaining(expiresAt: string): string {
 
 /** The user's own live check-in: state, time left and an immediate stop. */
 export function LiveStatusCard({ userId }: { userId?: string }) {
+  const { t } = useI18n();
   const status = useMyLiveStatus(userId);
   const stop = useStopLive(userId);
 

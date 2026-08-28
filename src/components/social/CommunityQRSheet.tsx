@@ -22,6 +22,7 @@ import { communityShareUrl, type ShareableCommunity } from "@/lib/share";
 import { useI18n } from "@/i18n";
 
 export function CommunityQRSheet({ community }: { community: ShareableCommunity }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [dataUrl, setDataUrl] = useState<string | null>(null);
   const url = communityShareUrl(community);

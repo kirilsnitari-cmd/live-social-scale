@@ -102,6 +102,7 @@ export function CreateSheet({
   presetCommunityId?: string | null;
   presetCommunityName?: string | null;
 }) {
+  const { t } = useI18n();
   const { user } = useAuth();
   const navigate = useNavigate();
   const [mode, setMode] = useState<CreateMode>(initialMode);

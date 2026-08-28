@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { useI18n } from "@/i18n";
 
 export function EnableRemindersCard({ className }: { className?: string }) {
+  const { t } = useI18n();
   const [visible, setVisible] = useState(() => shouldOfferPush());
   const [busy, setBusy] = useState(false);
 

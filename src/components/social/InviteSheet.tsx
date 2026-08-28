@@ -54,6 +54,7 @@ export function InviteSheet({
   busy?: boolean;
   onSubmit: (input: { label: string; at: string | null }) => void;
 }) {
+  const { t } = useI18n();
   const [activityId, setActivityId] = useState<string>("coffee");
   const [timeId, setTimeId] = useState<string>("now");
   const [custom, setCustom] = useState("");

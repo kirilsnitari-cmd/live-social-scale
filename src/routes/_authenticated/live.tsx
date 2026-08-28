@@ -30,6 +30,7 @@ export const Route = createFileRoute("/_authenticated/live")({
 });
 
 function LiveRedirect() {
+  const { t } = useI18n();
   const navigate = useNavigate();
 
   useEffect(() => {
