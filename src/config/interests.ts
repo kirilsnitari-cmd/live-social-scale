@@ -1,25 +1,35 @@
-/** Interest catalog for onboarding and profile matching. */
-export const interests: { id: string; label: string }[] = [
-  { id: "tennis", label: "Теннис" },
-  { id: "running", label: "Бег" },
-  { id: "gym", label: "Спортзал" },
-  { id: "coffee", label: "Кофе" },
-  { id: "food", label: "Еда" },
-  { id: "nightlife", label: "Вечеринки" },
-  { id: "music", label: "Музыка" },
-  { id: "art", label: "Искусство" },
-  { id: "startups", label: "Стартапы" },
-  { id: "networking", label: "Нетворкинг" },
-  { id: "surf", label: "Сёрф и море" },
-  { id: "yoga", label: "Йога" },
-  { id: "travel", label: "Путешествия" },
-  { id: "cinema", label: "Кино" },
-  { id: "books", label: "Книги" },
-  { id: "pets", label: "Питомцы" },
-];
+import { tSys } from "@/i18n";
 
-const byId = new Map(interests.map((i) => [i.id, i.label] as const));
+/**
+ * Interest catalog for onboarding and profile matching.
+ * Ids are the stable persisted identity; labels are localized on read.
+ */
+const INTEREST_IDS = [
+  "tennis",
+  "running",
+  "gym",
+  "coffee",
+  "food",
+  "nightlife",
+  "music",
+  "art",
+  "startups",
+  "networking",
+  "surf",
+  "yoga",
+  "travel",
+  "cinema",
+  "books",
+  "pets",
+] as const;
+
+export const interests: { id: string; label: string }[] = INTEREST_IDS.map((id) =>
+  Object.defineProperty({ id }, "label", {
+    get: () => tSys(`catalog.interest.${id}`),
+    enumerable: true,
+  }),
+) as { id: string; label: string }[];
 
 export function interestLabel(id: string): string {
-  return byId.get(id) ?? id;
+  return (INTEREST_IDS as readonly string[]).includes(id) ? tSys(`catalog.interest.${id}`) : id;
 }
