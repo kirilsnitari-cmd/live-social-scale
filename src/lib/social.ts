@@ -10,6 +10,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
 import { resolveAvatars } from "@/lib/avatar";
+import { lazyLabels } from "@/i18n";
 
 export type RequestKind = "hi" | "join";
 export type RequestStatus = "pending" | "accepted" | "declined" | "cancelled" | "expired";

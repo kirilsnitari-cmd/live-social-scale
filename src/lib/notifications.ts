@@ -13,6 +13,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
+import { lazyLabels } from "@/i18n";
 
 export type NotificationKind = Database["public"]["Enums"]["notification_kind"];
 export type NotificationPriority = Database["public"]["Enums"]["notification_priority"];
