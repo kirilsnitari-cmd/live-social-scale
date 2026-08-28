@@ -32,6 +32,7 @@ export function BottomNav() {
     requestId,
     openMenu,
     presetCommunityId,
+    presetCommunityName,
   } = useCreateLauncher();
 
   const left = primaryNav.slice(0, 2);
@@ -84,7 +85,7 @@ export function BottomNav() {
           <div className="w-16 shrink-0" aria-hidden />
           <button
             type="button"
-            onClick={openMenu}
+            onClick={() => openMenu(mapContext)}
             aria-label="Создать: Go Live, событие, сообщество или бизнес"
             aria-haspopup="dialog"
             aria-expanded={createOpen}
@@ -110,6 +111,7 @@ export function BottomNav() {
         initialMode={createMode}
         requestId={requestId}
         presetCommunityId={presetCommunityId}
+        presetCommunityName={presetCommunityName}
       />
 
     </>
