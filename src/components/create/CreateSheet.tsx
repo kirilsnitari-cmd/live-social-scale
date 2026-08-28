@@ -72,7 +72,6 @@ const options: {
 const titles: Record<CreateMode, string> = {
   menu: "Что создаём?",
   live: "Go Live",
-  meetup: "Мини-встреча",
   event: "Новое событие",
   community: "Новое сообщество",
   business: "Бизнес",
@@ -81,7 +80,6 @@ const titles: Record<CreateMode, string> = {
 const subtitles: Record<CreateMode, string> = {
   menu: "Всё начинается с действия в реальном мире",
   live: "Появитесь на живой карте прямо сейчас",
-  meetup: "Одно предложение — и люди рядом откликнутся",
   event: "Событие увидят люди рядом",
   community: "Соберите своих рядом",
   business: "Ваше место на живой карте города",
