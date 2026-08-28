@@ -38,7 +38,7 @@ import {
   validateEventTimes,
 } from "@/lib/event-time";
 
-const dateTimeFormat = (t: TranslateFn) => new Intl.DateTimeFormat("ru-RU", {
+const dateTimeFormat = new Intl.DateTimeFormat("ru-RU", {
   dateStyle: "long",
   timeStyle: "short",
 });
@@ -373,7 +373,7 @@ export function EventForm({
           </Field>
           {startsAtDate && endsAtDate && !timeError && !endError ? (
             <p className="text-social text-xs">
-              {dateTimeFormat(t).format(startsAtDate)} — {dateTimeFormat(t).format(endsAtDate)}
+              {dateTimeFormat.format(startsAtDate)} — {dateTimeFormat.format(endsAtDate)}
             </p>
           ) : null}
         </FormCard>
@@ -582,7 +582,7 @@ export function EventForm({
             <p className="text-base font-semibold">{name.trim() || t("communityForm.k22")}</p>
             <p className="text-xs text-muted-foreground">
               {startsAtDate && !timeError
-                ? dateTimeFormat(t).format(startsAtDate)
+                ? dateTimeFormat.format(startsAtDate)
                 : t("eventForm.k51")}
             </p>
             <p className="text-xs text-muted-foreground">{place.trim() || t("eventForm.k52")}</p>

@@ -10,16 +10,16 @@ import { useI18n, type TranslateFn } from "@/i18n";
 
 // Heavy multi-step wizards stay out of the initial bundle: the menu must appear
 // the instant "+" is tapped, forms stream in when a flow is picked.
-const GoLiveForm = (t: TranslateFn) => lazy(() =>
+const GoLiveForm = lazy(() =>
   import("@/components/create/GoLiveForm").then((m) => ({ default: m.GoLiveForm })),
 );
-const EventForm = (t: TranslateFn) => lazy(() =>
+const EventForm = lazy(() =>
   import("@/components/create/EventForm").then((m) => ({ default: m.EventForm })),
 );
-const CommunityForm = (t: TranslateFn) => lazy(() =>
+const CommunityForm = lazy(() =>
   import("@/components/create/CommunityForm").then((m) => ({ default: m.CommunityForm })),
 );
-const BusinessForm = (t: TranslateFn) => lazy(() =>
+const BusinessForm = lazy(() =>
   import("@/components/create/BusinessForm").then((m) => ({ default: m.BusinessForm })),
 );
 
@@ -218,14 +218,14 @@ export function CreateSheet({
             </button>
             <Suspense fallback={<FormFallback />}>
               {mode === "live" ? (
-                <GoLiveForm(t) onDone={close} presetCommunityId={communityId} />
+                <GoLiveForm onDone={close} presetCommunityId={communityId} />
               ) : null}
               {mode === "event" ? (
-                <EventForm(t) onDone={close} presetCommunityId={communityId} />
+                <EventForm onDone={close} presetCommunityId={communityId} />
               ) : null}
 
-              {mode === "community" ? <CommunityForm(t) onDone={close} /> : null}
-              {mode === "business" ? <BusinessForm(t) onDone={close} /> : null}
+              {mode === "community" ? <CommunityForm onDone={close} /> : null}
+              {mode === "business" ? <BusinessForm onDone={close} /> : null}
             </Suspense>
           </div>
         )}
