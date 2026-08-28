@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/drawer";
 import { buildMeetingLabel, meetingActivities } from "@/config/meetingActivities";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/i18n";
 
 type TimeOption = { id: string; label: string; minutes: number | null };
 

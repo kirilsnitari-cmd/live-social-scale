@@ -15,6 +15,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useCity } from "@/lib/city";
 import { uploadAvatar } from "@/lib/avatar";
+import { useI18n } from "@/i18n";
 
 /** Guided creation of a community people can discover and join. */
 export function CommunityForm({ onDone }: { onDone: () => void }) {

@@ -38,6 +38,7 @@ import {
 } from "@/lib/agenda";
 import { distanceMeters, formatDistance } from "@/lib/geo";
 import { useSetAttendance } from "@/lib/participation";
+import { useI18n } from "@/i18n";
 
 export function openRoute(event: Pick<AgendaEvent, "lat" | "lng" | "place" | "city">) {
   const query =

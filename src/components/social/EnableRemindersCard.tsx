@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { markPushAsked, requestPushPermission, shouldOfferPush } from "@/lib/push";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/i18n";
 
 export function EnableRemindersCard({ className }: { className?: string }) {
   const [visible, setVisible] = useState(() => shouldOfferPush());

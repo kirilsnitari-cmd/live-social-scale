@@ -14,6 +14,7 @@ import { geocodeAddress } from "@/lib/geocode";
 import { supabase } from "@/integrations/supabase/client";
 import { useCity } from "@/lib/city";
 import { requestPosition } from "@/lib/location-consent";
+import { useI18n } from "@/i18n";
 
 type BusinessMode = "menu" | "venue" | "offer" | "promo";
 

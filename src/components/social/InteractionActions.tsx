@@ -43,6 +43,7 @@ import {
   useUnblockUser,
 } from "@/lib/social";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/i18n";
 
 const icons: Partial<Record<ActionDescriptor["id"], LucideIcon>> = {
   say_hi: Hand,

@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/hooks/useAuth";
+import { useI18n } from "@/i18n";
 import {
   defaultCommunityPrefs,
   useCommunityPrefs,

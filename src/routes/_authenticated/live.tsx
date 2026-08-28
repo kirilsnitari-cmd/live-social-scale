@@ -9,6 +9,7 @@ import { useEffect } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 
 import { openCreate } from "@/components/create/create-store";
+import { useI18n } from "@/i18n";
 
 export const Route = createFileRoute("/_authenticated/live")({
   head: () => ({

@@ -21,6 +21,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { deactivateMyStatuses } from "@/lib/live-status";
 import { clearLocationDenial, requestPosition } from "@/lib/location-consent";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/i18n";
 
 /**
  * Step 1 of the "+" flow: publish a live intention on the map.

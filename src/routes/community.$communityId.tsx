@@ -12,6 +12,7 @@ import { CommunityPage } from "@/components/social/CommunityPage";
 import { PublicCommunityView } from "@/components/social/PublicCommunityView";
 import { useAuth } from "@/hooks/useAuth";
 import { getPublicCommunity } from "@/lib/community-share.functions";
+import { useI18n } from "@/i18n";
 
 export const Route = createFileRoute("/community/$communityId")({
   loader: async ({ params }) => {

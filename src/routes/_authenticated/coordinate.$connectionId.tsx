@@ -20,6 +20,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { formatMeetingTime } from "@/lib/interaction";
 import { useChat, useInbox, useRespondMeeting } from "@/lib/social";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/i18n";
 
 export const Route = createFileRoute("/_authenticated/coordinate/$connectionId")({
   head: () => ({
@@ -44,6 +45,7 @@ export const Route = createFileRoute("/_authenticated/coordinate/$connectionId")
 const WINDOW_MS = 12 * 60 * 60 * 1000;
 
 function CoordinationPage() {
+  const { t } = useI18n();
   const { connectionId } = Route.useParams();
   const navigate = useNavigate();
   const { user } = useAuth();

@@ -13,6 +13,7 @@ import { GlassCard, Section } from "@/components/ui/section";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/hooks/useAuth";
+import { useI18n } from "@/i18n";
 import {
   useAnnouncements,
   useDeleteAnnouncement,

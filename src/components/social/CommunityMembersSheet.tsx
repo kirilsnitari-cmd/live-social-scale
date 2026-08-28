@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/drawer";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCommunityMembers, type CommunityMemberRole } from "@/lib/participation";
+import { useI18n } from "@/i18n";
 
 const roleLabel: Record<CommunityMemberRole, string> = {
   owner: t("communityMembersSheet.k2"),

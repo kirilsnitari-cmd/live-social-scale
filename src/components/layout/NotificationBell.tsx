@@ -15,6 +15,7 @@ import { Bell } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useRealtimeNotifications, useUnreadCount } from "@/lib/notifications";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/i18n";
 
 type NotificationBellProps = {
   /**

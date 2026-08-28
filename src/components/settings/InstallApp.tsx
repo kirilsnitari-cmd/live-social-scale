@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { GlassCard } from "@/components/ui/section";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { usePWAInstall } from "@/hooks/usePWAInstall";
+import { useI18n } from "@/i18n";
 
 /** iOS has no install prompt — Safari requires the Share → Add to Home Screen path. */
 function IOSInstructions({
@@ -46,6 +47,7 @@ function IOSInstructions({
 
 /** Profile section: install Live Social as an app. */
 export function InstallSection() {
+  const { t } = useI18n();
   const { installed, ios, canPrompt, install } = usePWAInstall();
   const [sheetOpen, setSheetOpen] = useState(false);
 
@@ -80,6 +82,7 @@ export function InstallSection() {
 
 /** One-time banner shown above the tab bar until installed or dismissed. */
 export function InstallBanner() {
+  const { t } = useI18n();
   const { installed, ios, canPrompt, canInstall, bannerDismissed, install, dismissBanner } =
     usePWAInstall();
   const [sheetOpen, setSheetOpen] = useState(false);

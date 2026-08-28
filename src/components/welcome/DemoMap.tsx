@@ -3,6 +3,7 @@ import { CalendarHeart, Radio, Store, Users } from "lucide-react";
 
 import { BrandMark } from "@/components/brand/BrandMark";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/i18n";
 
 type Layer = "people" | "communities" | "events" | "places";
 
@@ -108,6 +109,7 @@ const pins: Pin[] = [
  * Sells the product before sign-up: sonar pins, layer filters, live callout.
  */
 export function DemoMap() {
+  const { t } = useI18n();
   const [active, setActive] = useState<Layer | "all">("all");
   const [spotlight, setSpotlight] = useState(0);
 

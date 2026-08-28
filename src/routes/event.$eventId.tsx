@@ -13,6 +13,7 @@ import { PublicEventView } from "@/components/social/PublicEventView";
 import { useAuth } from "@/hooks/useAuth";
 import { getPublicEvent } from "@/lib/event-share.functions";
 import { EVENT_OG_IMAGE, PUBLIC_SITE_URL } from "@/lib/share";
+import { useI18n } from "@/i18n";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

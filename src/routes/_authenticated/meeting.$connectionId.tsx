@@ -11,6 +11,7 @@ import { parseMeetingLabel } from "@/config/meetingActivities";
 import { useAuth } from "@/hooks/useAuth";
 import { formatMeetingTime } from "@/lib/interaction";
 import { useInbox } from "@/lib/social";
+import { useI18n } from "@/i18n";
 
 export const Route = createFileRoute("/_authenticated/meeting/$connectionId")({
   head: () => ({
@@ -39,6 +40,7 @@ const statusLabel: Record<string, string> = {
 };
 
 function MeetingPage() {
+  const { t } = useI18n();
   const { connectionId } = Route.useParams();
   const { user } = useAuth();
   const inbox = useInbox(user?.id);

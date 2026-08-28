@@ -6,6 +6,7 @@ import type { CreateMode } from "@/components/create/create-store";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/useAuth";
+import { useI18n } from "@/i18n";
 
 // Heavy multi-step wizards stay out of the initial bundle: the menu must appear
 // the instant "+" is tapped, forms stream in when a flow is picked.

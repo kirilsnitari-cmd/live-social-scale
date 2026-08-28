@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
 import { communityShareUrl, type ShareableCommunity } from "@/lib/share";
+import { useI18n } from "@/i18n";
 
 export function CommunityQRSheet({ community }: { community: ShareableCommunity }) {
   const [open, setOpen] = useState(false);

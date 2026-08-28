@@ -15,6 +15,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { interestLabel } from "@/config/interests";
 import { useAuth } from "@/hooks/useAuth";
 import { formatEventWhen, usePersonProfile } from "@/lib/agenda";
+import { useI18n } from "@/i18n";
 
 export const Route = createFileRoute("/_authenticated/person/$personId")({
   head: () => ({
@@ -38,6 +39,7 @@ export const Route = createFileRoute("/_authenticated/person/$personId")({
 });
 
 function PersonPage() {
+  const { t } = useI18n();
   const { personId } = Route.useParams();
   const { user } = useAuth();
   const person = usePersonProfile(personId);

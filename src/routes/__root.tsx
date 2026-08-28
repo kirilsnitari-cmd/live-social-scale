@@ -14,8 +14,10 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { LocationConsentDialog } from "@/lib/location-consent";
 import { supabase } from "@/integrations/supabase/client";
+import { useI18n } from "@/i18n";
 
 function NotFoundComponent() {
+  const { t } = useI18n();
   return (
     <div className="flex min-h-[100dvh] items-center justify-center px-6">
       <div className="glass max-w-sm rounded-3xl p-8 text-center">

@@ -31,6 +31,7 @@ import {
 import { distanceMeters, formatDistance } from "@/lib/geo";
 import { useEvent, useSetAttendance } from "@/lib/participation";
 import { eventShareCardUrl } from "@/lib/share";
+import { useI18n } from "@/i18n";
 
 export function EventDetails({ eventId }: { eventId: string }) {
   const { user } = useAuth();

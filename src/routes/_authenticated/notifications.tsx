@@ -34,6 +34,7 @@ import {
   type NotificationPriority,
 } from "@/lib/notifications";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/i18n";
 
 export const Route = createFileRoute("/_authenticated/notifications")({
   head: () => ({
@@ -153,6 +154,7 @@ function NotificationRow({
 }
 
 function NotificationsPage() {
+  const { t } = useI18n();
   const { user } = useAuth();
   const notifications = useNotifications(user?.id);
   const markRead = useMarkNotificationsRead(user?.id);

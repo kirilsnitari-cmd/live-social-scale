@@ -2,6 +2,7 @@ import { Check, Map, Share2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/i18n";
 
 /**
  * Shared "it's live" moment after publishing. Small celebration, one clear

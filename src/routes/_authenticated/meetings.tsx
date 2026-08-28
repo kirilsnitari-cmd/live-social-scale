@@ -22,6 +22,7 @@ import { EmptyState, GlassCard, Section } from "@/components/ui/section";
 import { useAuth } from "@/hooks/useAuth";
 import { parseMeetingLabel } from "@/config/meetingActivities";
 import { formatMeetingTime } from "@/lib/interaction";
+import { useI18n } from "@/i18n";
 import {
   eventState,
   useAgenda,
@@ -78,6 +79,7 @@ function Avatar({ peer }: { peer: PeerProfile | null }) {
 }
 
 function MeetingsPage() {
+  const { t } = useI18n();
   const { user } = useAuth();
   useRealtimeInbox(user?.id);
   useRealtimeAgenda(user?.id);

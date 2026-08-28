@@ -6,6 +6,7 @@ import { BrandMark } from "@/components/brand/BrandMark";
 import { DemoMap } from "@/components/welcome/DemoMap";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/useAuth";
+import { useI18n } from "@/i18n";
 
 export const Route = createFileRoute("/welcome")({
   head: () => ({
@@ -49,6 +50,7 @@ const highlights = [
 ];
 
 function WelcomePage() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const { session, loading } = useSession();
 

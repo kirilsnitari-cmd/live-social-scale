@@ -174,6 +174,7 @@ function DiscoveryEventCard({ event, accent }: { event: DiscoveryEvent; accent?:
 }
 
 function OverviewPage() {
+  const { t } = useI18n();
   const { user } = useAuth();
   // One global active city drives this list, exactly like the map — but a
   // suburb and its city are the same discovery world.

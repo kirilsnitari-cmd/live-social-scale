@@ -6,6 +6,7 @@ import type { FeatureCollection, Point } from "geojson";
 
 import { getLocale, translate } from "@/i18n";
 import type { MapMarker } from "@/lib/geo";
+import { useI18n } from "@/i18n";
 
 /** Light-first Mapbox basemap. */
 const STYLE_URL = "mapbox://styles/mapbox/light-v11";
