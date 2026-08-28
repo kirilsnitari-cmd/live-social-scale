@@ -164,6 +164,28 @@ export const en = {
     nothingFound: "Nothing found",
 
   },
+  liveCard: {
+    youLive: "You're Live",
+    personLive: "Live",
+    place: "Place",
+    community: "Community",
+    event: "Event",
+    editLive: "Edit Live",
+    share: "Share",
+    endLive: "End Live",
+    endLiveConfirm: "End your Live status now?",
+    route: "Route",
+    more: "More actions",
+    block: "Block",
+    report: "Report",
+    reportPrompt: "What happened? Describe it briefly",
+    reported: "Report sent",
+    blocked: "User blocked",
+    moreInterests: "+{count}",
+    communityLabel: "Community",
+    privacyNote:
+      "Exact coordinates are never shared. After a mutual hi you pick an activity — Live Social leads to meeting offline, not chatting.",
+  },
   eventTime: {
     endAfterStart: "End time must be after start time.",
     endMissing: "Add when the event ends.",
