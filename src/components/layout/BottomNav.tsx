@@ -113,7 +113,6 @@ export function BottomNav() {
         presetCommunityId={presetCommunityId}
         presetCommunityName={presetCommunityName}
       />
-
     </>
   );
 }

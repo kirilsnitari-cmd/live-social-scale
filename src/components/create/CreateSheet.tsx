@@ -68,7 +68,6 @@ const options: {
   },
 ];
 
-
 const titles: Record<CreateMode, string> = {
   menu: "Что создаём?",
   live: "Go Live",
@@ -116,9 +115,6 @@ export function CreateSheet({
       setCommunityId(presetCommunityId);
     }
   }, [open, initialMode, presetCommunityId, requestId]);
-
-
-
 
   useEffect(() => {
     if (open && !user) {
@@ -223,7 +219,9 @@ export function CreateSheet({
               {mode === "live" ? (
                 <GoLiveForm onDone={close} presetCommunityId={communityId} />
               ) : null}
-              {mode === "event" ? <EventForm onDone={close} presetCommunityId={communityId} /> : null}
+              {mode === "event" ? (
+                <EventForm onDone={close} presetCommunityId={communityId} />
+              ) : null}
 
               {mode === "community" ? <CommunityForm onDone={close} /> : null}
               {mode === "business" ? <BusinessForm onDone={close} /> : null}
