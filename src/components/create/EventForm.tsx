@@ -19,24 +19,14 @@ import { cn } from "@/lib/utils";
 import { useManagedCommunities } from "@/lib/community-live";
 import { requestPosition } from "@/lib/location-consent";
 import { uploadAvatar } from "@/lib/avatar";
+import {
+  DEFAULT_EVENT_DURATION_MS,
+  endForNewStart,
+  parseLocalDateTime,
+  toLocalInput,
+  validateEventTimes,
+} from "@/lib/event-time";
 
-/**
- * `datetime-local` gives "YYYY-MM-DDTHH:mm" without a zone. We parse the parts
- * explicitly instead of letting the browser guess, so the value always means
- * "this wall-clock time here" and is stored as the matching UTC instant.
- */
-function parseLocalDateTime(value: string): Date | null {
-  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value.trim());
-  if (!match) return null;
-  const [, y, m, d, hh, mm] = match;
-  const date = new Date(Number(y), Number(m) - 1, Number(d), Number(hh), Number(mm), 0, 0);
-  return Number.isNaN(date.getTime()) ? null : date;
-}
-/** Date → the "YYYY-MM-DDTHH:mm" shape a `datetime-local` input expects. */
-function toLocalInput(date: Date): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
 
 
 const dateTimeFormat = new Intl.DateTimeFormat("ru-RU", {
@@ -111,14 +101,16 @@ export function EventForm({
     : null;
 
   const endsAtDate = useMemo(() => parseLocalDateTime(endsAt), [endsAt]);
-  const endError = endsAt
-    ? !endsAtDate
-      ? "Некорректная дата и время окончания"
-      : startsAtDate && endsAtDate.getTime() <= startsAtDate.getTime()
-        ? "Окончание должно быть позже начала"
-        : null
-    : "Укажите, когда событие заканчивается";
-
+  // One shared invariant for every event editor.
+  const issue = validateEventTimes(startsAt, endsAt);
+  const endError =
+    issue === "endBeforeStart"
+      ? "Окончание должно быть позже начала."
+      : issue === "endInvalid"
+        ? "Некорректная дата и время."
+        : issue === "endMissing"
+          ? "Укажите, когда событие заканчивается."
+          : null;
 
   const coordsValid =
     coords != null &&
@@ -343,10 +335,14 @@ export function EventForm({
               value={startsAt}
               onChange={(e) => {
                 const next = e.target.value;
-                setStartsAt(next);
-                // Default duration of two hours — the host can change it.
                 const parsed = parseLocalDateTime(next);
-                if (parsed && !endsAt) setEndsAt(toLocalInput(new Date(parsed.getTime() + 7_200_000)));
+                // End must never stay behind the new start; duration is preserved.
+                if (parsed && !endsAt) {
+                  setEndsAt(toLocalInput(new Date(parsed.getTime() + DEFAULT_EVENT_DURATION_MS)));
+                } else if (parsed) {
+                  setEndsAt(endForNewStart(startsAt, endsAt, next));
+                }
+                setStartsAt(next);
               }}
             />
             {timeError ? <p className="text-live mt-2 text-[0.7rem]">{timeError}</p> : null}
