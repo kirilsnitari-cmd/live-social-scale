@@ -154,6 +154,9 @@ function MapCanvas({
       map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), "bottom-right");
     }
 
+    // One action = one control. The app owns the visible locate button, so the
+    // Mapbox control is kept purely as the engine for the user dot / accuracy
+    // circle and its own button is removed from the DOM.
     const geolocate = new mapboxgl.GeolocateControl({
       positionOptions: { enableHighAccuracy: true },
       trackUserLocation: true,
@@ -162,6 +165,12 @@ function MapCanvas({
     });
     geolocateRef.current = geolocate;
     map.addControl(geolocate, "bottom-right");
+    const geolocateGroup = map
+      .getContainer()
+      .querySelector(".mapboxgl-ctrl-geolocate")
+      ?.closest(".mapboxgl-ctrl-group") as HTMLElement | null;
+    if (geolocateGroup) geolocateGroup.style.display = "none";
+
     geolocate.on("geolocate", (event: unknown) => {
       const coords = (event as GeolocationPosition | undefined)?.coords;
       if (coords) onUserPosition?.({ lat: coords.latitude, lng: coords.longitude });
