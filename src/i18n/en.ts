@@ -218,6 +218,13 @@ export const en = {
     deleted: "Community deleted",
     failed: "Could not delete the community",
   },
+  eventReach: {
+    label: "Where this event is shown",
+    communityOnly: "Community only",
+    alsoInCity: "Also show in city",
+    communityOnlyHint: "Visible on the community page and community map only.",
+    alsoInCityHint: "Also appears on the city map and in city discovery.",
+  },
   eventTime: {
     endAfterStart: "End time must be after start time.",
     endMissing: "Add when the event ends.",
