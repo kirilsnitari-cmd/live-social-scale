@@ -85,7 +85,7 @@ function CommunityLink({
 }
 
 function MyCommunityCard({ community }: { community: OverviewCommunity }) {
-  const { locale } = useI18n();
+  const { locale, t } = useI18n();
   const manages = community.relation === "owner" || community.relation === "host";
 
   return (
@@ -126,7 +126,8 @@ function MyCommunityCard({ community }: { community: OverviewCommunity }) {
           <p className="text-social flex items-center gap-1.5 text-xs">
             <CalendarClock className="size-3.5 shrink-0" aria-hidden />
             <span className="truncate">
-              Дальше: {community.next.name} · {formatShareWhen(community.next.starts_at, locale)}
+              {t("labels.nextUp", { name: community.next.name })} ·{" "}
+              {formatShareWhen(community.next.starts_at, locale)}
             </span>
           </p>
         </CommunityLink>
@@ -139,7 +140,7 @@ function MyCommunityCard({ community }: { community: OverviewCommunity }) {
 
 /** Compact discovery row: name, when, where, how many are going. */
 function DiscoveryEventCard({ event, accent }: { event: DiscoveryEvent; accent?: boolean }) {
-  const { locale } = useI18n();
+  const { locale, t } = useI18n();
   return (
     <Link to="/event/$eventId" params={{ eventId: event.id }} className="block">
       <GlassCard
@@ -149,7 +150,17 @@ function DiscoveryEventCard({ event, accent }: { event: DiscoveryEvent; accent?:
         )}
       >
         <div className="flex items-start justify-between gap-2">
-          <p className="flex min-w-0 items-center gap-1 text-sm font-semibold">
+          <p className="flex min-w-0 items-center gap-2 text-sm font-semibold">
+            {/* A real cover always wins over a placeholder. */}
+            {event.cover_src ? (
+              <img
+                src={event.cover_src}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="size-10 shrink-0 rounded-xl object-cover"
+              />
+            ) : null}
             <span className="truncate">{event.name}</span>
             <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
           </p>
@@ -170,7 +181,11 @@ function DiscoveryEventCard({ event, accent }: { event: DiscoveryEvent; accent?:
             {[event.place, event.city].filter(Boolean).join(" · ")}
           </p>
         ) : null}
-        {event.going ? <StatusBadge tone="social">{event.going} идут</StatusBadge> : null}
+        {event.going ? (
+          <StatusBadge tone="social">
+            {t("communityPage.going", { count: event.going })}
+          </StatusBadge>
+        ) : null}
       </GlassCard>
     </Link>
   );
@@ -400,7 +415,7 @@ function OverviewPage() {
                     </CommunityLink>
                     <div className="flex shrink-0 items-center gap-2">
                       <span className="bg-social/15 text-social rounded-full px-2.5 py-1 text-[0.65rem]">
-                        {community.member_count} чел.
+                        {t("labels.peopleCount", { count: community.member_count })}
                       </span>
                       <ShareCommunityButton community={community} withLabel={false} size="icon" />
                     </div>

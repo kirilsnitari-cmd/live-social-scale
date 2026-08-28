@@ -128,14 +128,16 @@ export function AgendaEventCard({
             </span>
             <span className="flex items-center gap-2">
               <Users className="text-social size-3.5" aria-hidden />
-              {event.going} идут
+              {t("labels.goingCount", { count: event.going })}
               {event.capacity ? t("agendaEventCard.k2", { capacity: event.capacity! }) : ""}
               {event.remaining != null
                 ? t("agendaEventCard.k3", { remaining: event.remaining! })
                 : ""}
             </span>
             {event.community ? (
-              <span className="truncate">Сообщество · {event.community.name}</span>
+              <span className="truncate">
+                {t("labels.communityLabel")} · {event.community.name}
+              </span>
             ) : null}
           </div>
         </div>
@@ -161,7 +163,7 @@ export function AgendaEventCard({
             )}
           </span>
           <span className="truncate">
-            Организатор: {event.host?.display_name ?? t("agendaEventCard.k4")}
+            {t("labels.hostLabel", { name: event.host?.display_name ?? t("agendaEventCard.k4") })}
           </span>
         </Link>
         <StatusBadge tone={event.isHost ? "social" : "success"}>

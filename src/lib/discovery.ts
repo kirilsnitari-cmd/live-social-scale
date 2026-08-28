@@ -11,6 +11,8 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { EVENT_FALLBACK_DURATION_MS, eventPhase, type EventPhase } from "@/lib/agenda";
 import { cityOrFilter, type CityScope } from "@/lib/city-scope";
+import { resolveAvatars } from "@/lib/avatar";
+import { eventCoverSrc, fetchEventCommunities } from "@/lib/event-community";
 
 export type DiscoveryEvent = {
   id: string;
@@ -20,6 +22,8 @@ export type DiscoveryEvent = {
   starts_at: string;
   ends_at: string | null;
   community_id: string | null;
+  /** Signed, renderable cover (event cover, community cover as fallback). */
+  cover_src: string | null;
   going: number;
   phase: EventPhase;
 };
@@ -43,9 +47,12 @@ export function useCityEvents(scope: CityScope | null) {
       const horizonStart = new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString();
       let query = supabase
         .from("events")
-        .select("id, name, place, city, starts_at, ends_at, community_id")
+        .select("id, name, place, city, starts_at, ends_at, community_id, cover_url")
         .eq("visibility", "public")
         .eq("status", "active")
+        // Community-only events stay inside their community and never reach
+        // city discovery. Personal events are always city-wide.
+        .or("community_id.is.null,show_in_city.is.true")
         .gte("starts_at", horizonStart)
         .order("starts_at", { ascending: true })
         .limit(60);
@@ -71,10 +78,20 @@ export function useCityEvents(scope: CityScope | null) {
       for (const row of participants ?? [])
         going.set(row.event_id, (going.get(row.event_id) ?? 0) + 1);
 
+      // Covers reuse the shared fallback order: event cover, community cover.
+      const [communities, covers] = await Promise.all([
+        fetchEventCommunities(rows.map((row) => row.community_id)),
+        resolveAvatars(rows.map((row) => row.cover_url)),
+      ]);
+
       const now = Date.now();
       return rows
         .map((row) => ({
           ...row,
+          cover_src: eventCoverSrc(
+            (row.cover_url ? covers.get(row.cover_url) : null) ?? null,
+            row.community_id ? communities.get(row.community_id) : null,
+          ),
           going: going.get(row.id) ?? 0,
           phase: eventPhase(row),
         }))

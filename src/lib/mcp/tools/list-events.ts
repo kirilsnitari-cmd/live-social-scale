@@ -19,6 +19,8 @@ export default defineTool({
     let query = supabase
       .from("events")
       .select("id, name, description, place, city, starts_at, ends_at, capacity, host_id")
+      // City discovery excludes community-only events.
+      .or("community_id.is.null,show_in_city.is.true")
       .gte("starts_at", new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString())
       .order("starts_at", { ascending: true })
       .limit(limit ?? 20);
