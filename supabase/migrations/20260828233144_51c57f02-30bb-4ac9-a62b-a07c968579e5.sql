@@ -1,0 +1,2 @@
+ALTER TABLE public.events ADD COLUMN IF NOT EXISTS show_in_city boolean NOT NULL DEFAULT true;
+COMMENT ON COLUMN public.events.show_in_city IS 'Community events: when false the event stays inside the community (page + community map) and is excluded from global city discovery.';

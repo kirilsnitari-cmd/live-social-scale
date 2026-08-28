@@ -499,6 +499,7 @@ export type Database = {
           lng: number | null
           name: string
           place: string
+          show_in_city: boolean
           starts_at: string
           status: Database["public"]["Enums"]["event_status"]
           updated_at: string
@@ -518,6 +519,7 @@ export type Database = {
           lng?: number | null
           name: string
           place: string
+          show_in_city?: boolean
           starts_at: string
           status?: Database["public"]["Enums"]["event_status"]
           updated_at?: string
@@ -537,6 +539,7 @@ export type Database = {
           lng?: number | null
           name?: string
           place?: string
+          show_in_city?: boolean
           starts_at?: string
           status?: Database["public"]["Enums"]["event_status"]
           updated_at?: string
