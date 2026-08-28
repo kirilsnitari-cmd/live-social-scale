@@ -489,6 +489,7 @@ export type Database = {
           capacity: number | null
           city: string | null
           community_id: string | null
+          cover_url: string | null
           created_at: string
           description: string | null
           ends_at: string | null
@@ -507,6 +508,7 @@ export type Database = {
           capacity?: number | null
           city?: string | null
           community_id?: string | null
+          cover_url?: string | null
           created_at?: string
           description?: string | null
           ends_at?: string | null
@@ -525,6 +527,7 @@ export type Database = {
           capacity?: number | null
           city?: string | null
           community_id?: string | null
+          cover_url?: string | null
           created_at?: string
           description?: string | null
           ends_at?: string | null
