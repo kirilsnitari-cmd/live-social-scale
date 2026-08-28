@@ -144,12 +144,12 @@ export function CommunityForm({ onDone }: { onDone: () => void }) {
             <div className="flex flex-wrap gap-2">
               {communityCategories.map((item) => (
                 <Chip
-                  key={item}
+                  key={item.id}
                   accent="social"
-                  active={category === item}
-                  onClick={() => setCategory(item)}
+                  active={category === item.value}
+                  onClick={() => setCategory(item.value)}
                 >
-                  {item}
+                  {item.label}
                 </Chip>
               ))}
             </div>
