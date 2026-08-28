@@ -364,7 +364,11 @@ export type CommunityMember = {
   avatar: string | null;
 };
 
-export const communityMembersKey = (id: string | null | undefined) => ["community", id ?? null, "members"];
+export const communityMembersKey = (id: string | null | undefined) => [
+  "community",
+  id ?? null,
+  "members",
+];
 
 const roleWeight: Record<CommunityMemberRole, number> = { owner: 0, admin: 1, member: 2 };
 

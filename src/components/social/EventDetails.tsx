@@ -250,7 +250,12 @@ export function EventDetails({ eventId }: { eventId: string }) {
 
               {/* One compact secondary row: route, calendar, share — each once. */}
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                <Button variant="glass" size="sm" className="min-w-0" onClick={() => openRoute(data)}>
+                <Button
+                  variant="glass"
+                  size="sm"
+                  className="min-w-0"
+                  onClick={() => openRoute(data)}
+                >
                   <Navigation className="size-4" aria-hidden /> Маршрут
                 </Button>
                 <AddToCalendar

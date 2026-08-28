@@ -44,7 +44,6 @@ export function communityRoleFor(input: {
  */
 const managers: CommunityRole[] = ["owner"];
 
-
 export const can = {
   /** Edit community identity, cover, visibility. */
   editCommunity: (role: CommunityRole | null) => role === "owner",

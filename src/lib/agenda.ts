@@ -229,7 +229,9 @@ export function useAgenda(userId: string | null | undefined) {
           const forEvent = rows.filter((r) => r.event_id === event.id);
           const going = forEvent.filter((r) => r.status === "going");
           const isFull = event.capacity != null && going.length >= event.capacity;
-          const community = event.community_id ? (communities.get(event.community_id) ?? null) : null;
+          const community = event.community_id
+            ? (communities.get(event.community_id) ?? null)
+            : null;
           return {
             ...event,
             community,
@@ -304,7 +306,6 @@ export function useDeviceLocation() {
 
   return position;
 }
-
 
 /** Public profile of another member — organiser or participant. */
 export function usePersonProfile(personId: string | null | undefined) {
