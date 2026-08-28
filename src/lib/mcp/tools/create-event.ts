@@ -23,7 +23,10 @@ export default defineTool({
     if (!ctx.isAuthenticated())
       return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
     if (new Date(input.ends_at) <= new Date(input.starts_at))
-      return { content: [{ type: "text", text: "ends_at must be after starts_at" }], isError: true };
+      return {
+        content: [{ type: "text", text: "ends_at must be after starts_at" }],
+        isError: true,
+      };
 
     const supabase = supabaseForUser(ctx);
     const { data, error } = await supabase

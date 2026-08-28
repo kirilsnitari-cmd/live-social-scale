@@ -76,7 +76,6 @@ export function CommunityActions({
     <div className={cn("space-y-3", className)}>
       {status ? <p className="text-[0.68rem] text-muted-foreground">{status}</p> : null}
 
-
       {!compact ? (
         <div className="grid gap-1.5 text-xs text-muted-foreground">
           <button
@@ -107,7 +106,6 @@ export function CommunityActions({
           ) : null}
         </div>
       ) : null}
-
 
       {data.isOwner ? (
         <Button variant="glass" className="w-full" disabled>

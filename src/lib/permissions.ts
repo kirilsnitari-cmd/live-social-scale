@@ -47,6 +47,8 @@ const managers: CommunityRole[] = ["owner"];
 export const can = {
   /** Edit community identity, cover, visibility. */
   editCommunity: (role: CommunityRole | null) => role === "owner",
+  /** Deleting a community is owner-only and re-checked by RLS. */
+  deleteCommunity: (role: CommunityRole | null) => role === "owner",
   /** Transfer ownership / delete the community. */
   transferOwnership: (role: CommunityRole | null) => role === "owner",
   /**

@@ -24,6 +24,7 @@ import {
   markInCalendar,
   type CalendarPayload,
 } from "@/lib/calendar";
+import { useI18n } from "@/i18n";
 import { cn } from "@/lib/utils";
 
 export function AddToCalendar({
@@ -32,7 +33,7 @@ export function AddToCalendar({
   className,
   variant = "glass",
   size,
-  label = "В календарь",
+  label,
 }: {
   payload: CalendarPayload;
   /** Stable id (event or meeting) — also the ICS UID and the "added" marker. */
@@ -42,6 +43,7 @@ export function AddToCalendar({
   size?: "sm" | "lg" | "icon";
   label?: string;
 }) {
+  const { t } = useI18n();
   const [added, setAdded] = useState(() => isInCalendar(uid));
   const google = googleCalendarUrl(payload);
 
@@ -56,14 +58,22 @@ export function AddToCalendar({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant={variant} size={size} className={cn(className)}>
+        {/* One stable pill: the icon and the label always live inside the same
+            button, before and after a successful export. */}
+        <Button
+          variant={variant}
+          size={size === "icon" ? undefined : size}
+          className={cn("min-w-0 max-w-full", className)}
+        >
           {added ? (
             <>
-              <Check className="size-4 text-social" aria-hidden /> В календаре
+              <Check className="text-social size-4 shrink-0" aria-hidden />
+              <span className="truncate">{t("calendar.added")}</span>
             </>
           ) : (
             <>
-              <CalendarPlus className="size-4" aria-hidden /> {label}
+              <CalendarPlus className="size-4 shrink-0" aria-hidden />
+              <span className="truncate">{label ?? t("calendar.add")}</span>
             </>
           )}
         </Button>
@@ -75,19 +85,19 @@ export function AddToCalendar({
             remember();
           }}
         >
-          <CalendarDays className="size-4" aria-hidden /> Google Календарь
+          <CalendarDays className="size-4" aria-hidden /> {t("calendar.google")}
         </DropdownMenuItem>
         <DropdownMenuItem
           onSelect={() => {
             if (downloadIcs(payload, `${uid}@livesocial.app`)) {
               remember();
-              toast.success("Файл календаря скачан");
+              toast.success(t("calendar.downloaded"));
             } else {
-              toast.error("Не удалось создать файл календаря");
+              toast.error(t("calendar.failed"));
             }
           }}
         >
-          <Download className="size-4" aria-hidden /> Apple / Outlook (.ics)
+          <Download className="size-4" aria-hidden /> {t("calendar.ics")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

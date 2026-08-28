@@ -22,7 +22,6 @@ import { deactivateMyStatuses } from "@/lib/live-status";
 import { clearLocationDenial, requestPosition } from "@/lib/location-consent";
 import { cn } from "@/lib/utils";
 
-
 /**
  * Step 1 of the "+" flow: publish a live intention on the map.
  * The "meetup" variant is the lightweight format — an activity, a note and a
@@ -38,7 +37,6 @@ export function GoLiveForm({
   /** When opened from a community page, the status is attached to it. */
   presetCommunityId?: string | null;
 }) {
-
   const meetup = variant === "meetup";
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -81,7 +79,6 @@ export function GoLiveForm({
     await useMyLocation();
   };
 
-
   const goLive = useMutation({
     mutationFn: async () => {
       const base = meetup ? `Встреча: ${activity!.label}` : activity!.label;
@@ -117,7 +114,6 @@ export function GoLiveForm({
     },
     onError: (error: Error) => toast.error(error.message),
   });
-
 
   if (publishedId) {
     return (
@@ -286,7 +282,6 @@ export function GoLiveForm({
             </div>
           )}
         </Field>
-
       </FormCard>
 
       <Button

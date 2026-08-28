@@ -42,7 +42,9 @@ export function EnableRemindersCard({ className }: { className?: string }) {
             setVisible(false);
             if (result === "granted") toast.success("Напоминания включены");
             else if (result === "unsupported")
-              toast.info("Здесь системные уведомления недоступны — напоминания придут в приложении");
+              toast.info(
+                "Здесь системные уведомления недоступны — напоминания придут в приложении",
+              );
             else toast.info("Напоминания останутся внутри приложения");
           }}
         >

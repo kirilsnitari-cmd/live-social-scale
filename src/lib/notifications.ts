@@ -162,12 +162,10 @@ export const defaultCommunityPrefs: CommunityPrefs = {
   member_live: false,
 };
 
-export const communityPrefsKey = (communityId: string | null | undefined, userId?: string | null) => [
-  "community",
-  communityId ?? null,
-  "notification-prefs",
-  userId ?? null,
-];
+export const communityPrefsKey = (
+  communityId: string | null | undefined,
+  userId?: string | null,
+) => ["community", communityId ?? null, "notification-prefs", userId ?? null];
 
 export function useCommunityPrefs(
   communityId: string | null | undefined,
@@ -200,10 +198,12 @@ export function useSetCommunityPrefs(
     mutationFn: async (next: Partial<CommunityPrefs>) => {
       if (!communityId || !userId) throw new Error("Войдите, чтобы настроить уведомления");
       const current = queryClient.getQueryData<CommunityPrefs>(key) ?? defaultCommunityPrefs;
-      const { error } = await supabase.from("community_notification_prefs").upsert(
-        { community_id: communityId, user_id: userId, ...current, ...next },
-        { onConflict: "community_id,user_id" },
-      );
+      const { error } = await supabase
+        .from("community_notification_prefs")
+        .upsert(
+          { community_id: communityId, user_id: userId, ...current, ...next },
+          { onConflict: "community_id,user_id" },
+        );
       if (error) throw error;
       return { ...current, ...next };
     },

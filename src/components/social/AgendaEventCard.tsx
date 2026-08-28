@@ -189,40 +189,44 @@ export function AgendaEventCard({
         </div>
       ) : null}
 
-      <div className="flex gap-2">
-        <Button variant="live" className="flex-1" asChild>
+      <div className="space-y-2">
+        <Button variant="live" className="w-full" asChild>
           <Link to="/event/$eventId" params={{ eventId: event.id }}>
             Открыть событие
           </Link>
         </Button>
-        <Button variant="glass" className="flex-1" onClick={() => openRoute(event)}>
-          <Navigation className="size-4" aria-hidden /> Маршрут
-        </Button>
-        <ShareEventButton event={event} withLabel={false} />
-        {/* The event is already a personal plan here, so export needs no CTA copy. */}
-        <AddToCalendar
-          uid={event.id}
-          size="icon"
-          label=""
-          payload={{
-            title: event.name,
-            start: event.starts_at,
-            end: event.ends_at,
-            location: [event.place, event.city].filter(Boolean).join(", ") || null,
-            url: eventCalendarUrl(event.id),
-          }}
-        />
-
-        {event.isHost ? null : (
-          <Button
-            variant="glass"
-            size="icon"
-            aria-label="Отменить участие"
-            onClick={() => setConfirmLeave(true)}
-          >
-            <LogOut className="size-4" aria-hidden />
+        {/* Secondary actions keep one stable slot each, so the calendar pill can
+            switch to its "added" state without pushing neighbours around. */}
+        <div className="grid grid-cols-2 gap-2">
+          <Button variant="glass" size="sm" className="min-w-0" onClick={() => openRoute(event)}>
+            <Navigation className="size-4 shrink-0" aria-hidden />
+            <span className="truncate">Маршрут</span>
           </Button>
-        )}
+          <AddToCalendar
+            uid={event.id}
+            size="sm"
+            className="min-w-0"
+            payload={{
+              title: event.name,
+              start: event.starts_at,
+              end: event.ends_at,
+              location: [event.place, event.city].filter(Boolean).join(", ") || null,
+              url: eventCalendarUrl(event.id),
+            }}
+          />
+          <ShareEventButton event={event} className="min-w-0" />
+          {event.isHost ? null : (
+            <Button
+              variant="glass"
+              size="sm"
+              className="min-w-0"
+              onClick={() => setConfirmLeave(true)}
+            >
+              <LogOut className="size-4 shrink-0" aria-hidden />
+              <span className="truncate">Отменить участие</span>
+            </Button>
+          )}
+        </div>
       </div>
 
       <AlertDialog open={confirmLeave} onOpenChange={setConfirmLeave}>

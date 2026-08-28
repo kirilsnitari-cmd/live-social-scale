@@ -165,15 +165,12 @@ function usePendingPrompt() {
 export function LocationConsentDialog() {
   const prompt = usePendingPrompt();
 
-  const answer = useCallback(
-    (allowed: boolean) => {
-      const current = pending;
-      pending = null;
-      emit();
-      current?.resolve(allowed);
-    },
-    [],
-  );
+  const answer = useCallback((allowed: boolean) => {
+    const current = pending;
+    pending = null;
+    emit();
+    current?.resolve(allowed);
+  }, []);
 
   return (
     <Drawer open={Boolean(prompt)} onOpenChange={(open) => !open && answer(false)}>

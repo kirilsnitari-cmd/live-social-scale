@@ -46,7 +46,6 @@ export const liveDurations = [
   { id: "until", label: "Пока не остановлю", minutes: LIVE_MAX_MINUTES },
 ];
 
-
 export const liveRadii = [
   { id: "500", label: "500 м", meters: 500, hint: "Только совсем рядом" },
   { id: "1500", label: "1,5 км", meters: 1500, hint: "Район вокруг вас" },

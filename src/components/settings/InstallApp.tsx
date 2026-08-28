@@ -7,7 +7,13 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { usePWAInstall } from "@/hooks/usePWAInstall";
 
 /** iOS has no install prompt — Safari requires the Share → Add to Home Screen path. */
-function IOSInstructions({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
+function IOSInstructions({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+}) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="bottom" className="rounded-t-3xl">
@@ -25,8 +31,7 @@ function IOSInstructions({ open, onOpenChange }: { open: boolean; onOpenChange: 
           <li className="flex items-start gap-3">
             <SquarePlus className="text-social mt-0.5 size-4 shrink-0" aria-hidden />
             <span>
-              Выберите{" "}
-              <span className="text-foreground font-medium">«На экран “Домой”»</span>.
+              Выберите <span className="text-foreground font-medium">«На экран “Домой”»</span>.
             </span>
           </li>
           <li className="flex items-start gap-3">
@@ -87,9 +92,7 @@ export function InstallBanner() {
       <div className="pointer-events-none fixed inset-x-0 bottom-24 z-40 px-4">
         <div className="glass pointer-events-auto mx-auto flex max-w-lg items-center gap-3 rounded-2xl px-4 py-3">
           <Download className="text-live size-4 shrink-0" aria-hidden />
-          <p className="min-w-0 flex-1 text-xs">
-            Установите Live Social — карта на весь экран.
-          </p>
+          <p className="min-w-0 flex-1 text-xs">Установите Live Social — карта на весь экран.</p>
           <Button
             variant="live"
             size="sm"

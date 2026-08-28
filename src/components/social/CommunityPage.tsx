@@ -9,7 +9,7 @@
  * members and events always lead back to the main map or to a public event page.
  */
 import { useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import {
   CalendarClock,
   CalendarPlus,
@@ -18,8 +18,11 @@ import {
   MapPin,
   Radio,
   Tag,
+  Trash2,
   Users,
 } from "lucide-react";
+
+import { toast } from "sonner";
 
 import { BrandLockup } from "@/components/brand/BrandMark";
 import { NotificationBell } from "@/components/layout/NotificationBell";
@@ -31,6 +34,16 @@ import { CommunityNotificationsSheet } from "@/components/social/CommunityNotifi
 import { CommunityMembersSheet } from "@/components/social/CommunityMembersSheet";
 import { CommunityQRSheet } from "@/components/social/CommunityQRSheet";
 import { ShareCommunityButton } from "@/components/social/ShareCommunityButton";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { GlassCard, Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -39,7 +52,7 @@ import { useI18n } from "@/i18n";
 import { useCommunityLive } from "@/lib/community-live";
 import type { PublicCommunityCard } from "@/lib/community-share.functions";
 import { openCreate } from "@/components/create/create-store";
-import { useCommunity, useCommunityMembers } from "@/lib/participation";
+import { useCommunity, useCommunityMembers, useDeleteCommunity } from "@/lib/participation";
 import { can, communityRoleFor, communityRoleLabel } from "@/lib/permissions";
 import { formatShareWhen } from "@/lib/share";
 
@@ -51,6 +64,9 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
   const details = useCommunity(community.id, user?.id);
   const members = useCommunityMembers(community.id);
   const [membersOpen, setMembersOpen] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const navigate = useNavigate();
+  const remove = useDeleteCommunity(user?.id);
   // This route has no bottom navigation, so the page hosts its own create
   // sheet to make the global "+" store work here too.
   const createLauncher = useCreateLauncher();
@@ -319,7 +335,50 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
               secondary to the group's actual life above. */}
           {role ? <CommunityNotificationsSheet communityId={community.id} /> : null}
         </GlassCard>
+
+        {/* Danger zone: only the owner can delete, and the backend enforces it. */}
+        {can.deleteCommunity(role) ? (
+          <GlassCard className="border-destructive/30 mt-3 space-y-2">
+            <p className="text-destructive text-sm font-semibold">{t("communityDanger.zone")}</p>
+            <Button
+              variant="outline"
+              className="text-destructive border-destructive/40 w-full min-w-0"
+              disabled={remove.isPending}
+              onClick={() => setConfirmDelete(true)}
+            >
+              <Trash2 className="size-4 shrink-0" aria-hidden />
+              <span className="truncate">{t("communityDanger.delete")}</span>
+            </Button>
+          </GlassCard>
+        ) : null}
       </Section>
+
+      <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
+        <AlertDialogContent className="glass">
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {t("communityDanger.confirmTitle", { name: community.name })}
+            </AlertDialogTitle>
+            <AlertDialogDescription>{t("communityDanger.confirmBody")}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("communityDanger.cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() =>
+                remove.mutate(community.id, {
+                  onSuccess: () => {
+                    toast.success(t("communityDanger.deleted"));
+                    void navigate({ to: "/communities" });
+                  },
+                  onError: () => toast.error(t("communityDanger.failed")),
+                })
+              }
+            >
+              {t("communityDanger.delete")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <CommunityMembersSheet
         communityId={community.id}

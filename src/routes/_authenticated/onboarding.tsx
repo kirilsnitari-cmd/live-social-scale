@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { interests as interestCatalog } from "@/config/interests";
 import { useAuth } from "@/hooks/useAuth";
+import { useI18n } from "@/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { resolveAvatar, uploadAvatar } from "@/lib/avatar";
 import { cn } from "@/lib/utils";
@@ -35,6 +36,7 @@ export const Route = createFileRoute("/_authenticated/onboarding")({
 });
 
 function OnboardingPage() {
+  const { t } = useI18n();
   const { user, profile } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -45,6 +47,7 @@ function OnboardingPage() {
   const [picked, setPicked] = useState<string[]>([]);
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
+  const [allInterests, setAllInterests] = useState(false);
   const hydrated = useRef(false);
 
   useEffect(() => {
@@ -75,7 +78,7 @@ function OnboardingPage() {
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["profile"] });
-      toast.success("Профиль готов — можно выходить в эфир");
+      toast.success(t("onboarding.saved"));
       navigate({ to: "/" });
     },
     onError: (error: Error) => toast.error(error.message),
@@ -88,10 +91,8 @@ function OnboardingPage() {
       <header className="flex items-center gap-3 pb-6">
         <BrandMark className="size-11" alt="" />
         <div>
-          <h1 className="text-xl font-semibold">Расскажите о себе</h1>
-          <p className="text-xs text-muted-foreground">
-            Так вас узнают люди рядом, когда вы выйдете в эфир
-          </p>
+          <h1 className="text-xl font-semibold">{t("onboarding.title")}</h1>
+          <p className="text-xs text-muted-foreground">{t("onboarding.subtitle")}</p>
         </div>
       </header>
 
@@ -100,8 +101,8 @@ function OnboardingPage() {
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
-            className="bg-gradient-live glow-live relative grid size-20 shrink-0 place-items-center overflow-hidden rounded-3xl"
-            aria-label="Загрузить фото профиля"
+            className="bg-gradient-live glow-live relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-3xl"
+            aria-label={t("onboarding.changePhoto")}
           >
             {preview ? (
               <img src={preview} alt="" className="size-full object-cover" />
@@ -110,10 +111,14 @@ function OnboardingPage() {
             )}
           </button>
           <div className="min-w-0">
-            <p className="text-sm font-semibold">Фото профиля</p>
-            <p className="text-xs text-muted-foreground">
-              Именно оно станет вашим маркером на карте
-            </p>
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              className="text-sm font-semibold underline-offset-4 hover:underline"
+            >
+              {t("onboarding.changePhoto")}
+            </button>
+            <p className="text-xs text-muted-foreground">{t("onboarding.photoHint")}</p>
           </div>
           <input
             ref={fileRef}
@@ -123,7 +128,7 @@ function OnboardingPage() {
             onChange={(event) => {
               const next = event.target.files?.[0];
               if (!next) return;
-              if (next.size > 5_000_000) return toast.error("Файл больше 5 МБ");
+              if (next.size > 5_000_000) return toast.error(t("onboarding.tooLarge"));
               setFile(next);
               setPreview(URL.createObjectURL(next));
             }}
@@ -132,33 +137,33 @@ function OnboardingPage() {
 
         <div className="glass space-y-3 rounded-3xl p-4">
           <label className="block space-y-2">
-            <span className="text-sm font-semibold">Имя</span>
+            <span className="text-sm font-semibold">{t("onboarding.name")}</span>
             <Input
               value={displayName}
               onChange={(event) => setDisplayName(event.target.value)}
               maxLength={40}
-              placeholder="Как вас называть"
+              placeholder={t("onboarding.namePlaceholder")}
             />
           </label>
           <label className="block space-y-2">
-            <span className="text-sm font-semibold">Коротко о себе</span>
+            <span className="text-sm font-semibold">{t("onboarding.bio")}</span>
             <Textarea
               value={bio}
               onChange={(event) => setBio(event.target.value)}
               maxLength={160}
               rows={3}
-              placeholder="Одна строка, которая объясняет, зачем к вам подойти"
+              placeholder={t("onboarding.bioPlaceholder")}
             />
           </label>
         </div>
 
         <div className="glass space-y-3 rounded-3xl p-4">
           <div>
-            <p className="text-sm font-semibold">Интересы</p>
-            <p className="text-xs text-muted-foreground">Выберите хотя бы один</p>
+            <p className="text-sm font-semibold">{t("onboarding.interests")}</p>
+            <p className="text-xs text-muted-foreground">{t("onboarding.interestsHint")}</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            {interestCatalog.map((item) => {
+            {(allInterests ? interestCatalog : interestCatalog.slice(0, 8)).map((item) => {
               const active = picked.includes(item.id);
               return (
                 <button
@@ -182,6 +187,15 @@ function OnboardingPage() {
                 </button>
               );
             })}
+            {allInterests ? null : (
+              <button
+                type="button"
+                onClick={() => setAllInterests(true)}
+                className="glass rounded-full px-3.5 py-1.5 text-xs font-medium text-muted-foreground"
+              >
+                {t("onboarding.more")}
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -198,7 +212,7 @@ function OnboardingPage() {
         ) : (
           <Check className="size-4" />
         )}
-        Готово
+        {t("onboarding.done")}
       </Button>
     </div>
   );
