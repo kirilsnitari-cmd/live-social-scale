@@ -11,6 +11,8 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { EVENT_FALLBACK_DURATION_MS, eventPhase, type EventPhase } from "@/lib/agenda";
 import { cityOrFilter, type CityScope } from "@/lib/city-scope";
+import { resolveAvatars } from "@/lib/avatar";
+import { eventCoverSrc, fetchEventCommunities } from "@/lib/event-community";
 
 export type DiscoveryEvent = {
   id: string;
