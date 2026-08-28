@@ -164,7 +164,16 @@ export const en = {
     nothingFound: "Nothing found",
 
   },
+  eventTime: {
+    endAfterStart: "End time must be after start time.",
+    endMissing: "Add when the event ends.",
+    invalid: "Invalid date and time.",
+    past: "That time has already passed — pick a future one.",
+    checkTime: "Check the event time.",
+    saveFailed: "Could not save the event. Please try again.",
+  },
   share: {
+
     event: "Share",
     preparing: "Preparing…",
     copied: "Event link copied — paste it anywhere.",
