@@ -139,7 +139,7 @@ function MyCommunityCard({ community }: { community: OverviewCommunity }) {
 
 /** Compact discovery row: name, when, where, how many are going. */
 function DiscoveryEventCard({ event, accent }: { event: DiscoveryEvent; accent?: boolean }) {
-  const { locale } = useI18n();
+  const { locale, t } = useI18n();
   return (
     <Link to="/event/$eventId" params={{ eventId: event.id }} className="block">
       <GlassCard
