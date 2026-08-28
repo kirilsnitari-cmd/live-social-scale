@@ -199,12 +199,12 @@ function VenueForm({ onDone, onBack }: { onDone: () => void; onBack: () => void 
           <div className="flex flex-wrap gap-2">
             {placeCategories.map((item) => (
               <Chip
-                key={item}
+                key={item.id}
                 accent="social"
-                active={category === item}
-                onClick={() => setCategory(item)}
+                active={category === item.value}
+                onClick={() => setCategory(item.value)}
               >
-                {item}
+                {item.label}
               </Chip>
             ))}
           </div>
