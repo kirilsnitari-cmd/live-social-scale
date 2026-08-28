@@ -428,3 +428,28 @@ export function useCommunityMembers(communityId: string | null | undefined, enab
     },
   });
 }
+
+/**
+ * Owner-only community deletion. Authorization is enforced by RLS
+ * ("Owners can delete their communities"); the UI only hides the control.
+ * Related rows follow the existing foreign keys: members, notification prefs,
+ * announcements and notifications cascade, events and live statuses keep
+ * existing but lose their community link.
+ */
+export function useDeleteCommunity(userId: string | null | undefined) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (communityId: string) => {
+      const { error } = await supabase.from("communities").delete().eq("id", communityId);
+      if (error) throw error;
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: ["communities"] });
+      void queryClient.invalidateQueries({ queryKey: ["community"] });
+      void queryClient.invalidateQueries({ queryKey: ["map", "markers"] });
+      void queryClient.invalidateQueries({ queryKey: ["discovery"] });
+      void queryClient.invalidateQueries({ queryKey: ["agenda", userId] });
+    },
+  });
+}
