@@ -221,14 +221,9 @@ export function CreateSheet({
             </button>
             <Suspense fallback={<FormFallback />}>
               {mode === "live" ? (
-                <GoLiveForm onDone={close} presetCommunityId={presetCommunityId} />
+                <GoLiveForm onDone={close} presetCommunityId={communityId} />
               ) : null}
-              {mode === "meetup" ? (
-                <GoLiveForm onDone={close} variant="meetup" presetCommunityId={presetCommunityId} />
-              ) : null}
-              {mode === "event" ? (
-                <EventForm onDone={close} presetCommunityId={presetCommunityId} />
-              ) : null}
+              {mode === "event" ? <EventForm onDone={close} presetCommunityId={communityId} /> : null}
 
               {mode === "community" ? <CommunityForm onDone={close} /> : null}
               {mode === "business" ? <BusinessForm onDone={close} /> : null}
