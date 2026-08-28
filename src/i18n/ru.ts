@@ -3,6 +3,9 @@ import type { Dictionary } from "./en";
 /** Same shape as the English dictionary, values relaxed to plain strings. */
 export type Translations<T> = {
   [K in keyof T]: T[K] extends string ? string : Translations<T[K]>;
+};
+
+export const ru: Translations<Dictionary> = {
   common: {
     appName: "Live Social",
     tagline: "Живые намерения вместо подписчиков",
@@ -808,7 +811,4 @@ export type Translations<T> = {
     k1: "Заполните этот шаг, чтобы продолжить",
     k2: "Назад",
   },
-};
-
-export const ru: Translations<Dictionary> = {
 };
