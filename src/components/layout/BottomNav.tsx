@@ -11,6 +11,17 @@ import { cn } from "@/lib/utils";
 
 export function BottomNav() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  // Community Map keeps its context in the URL, so the central "+" inherits it
+  // instead of dropping the user back into a city-wide creation flow.
+  const mapContext = useRouterState({
+    select: (s) => {
+      const search = s.location.search as { community?: string; cname?: string };
+      return {
+        communityId: typeof search?.community === "string" ? search.community : null,
+        communityName: typeof search?.cname === "string" ? search.cname : null,
+      };
+    },
+  });
   const { user } = useAuth();
   const pending = usePendingCount(user?.id);
   const { t } = useI18n();
