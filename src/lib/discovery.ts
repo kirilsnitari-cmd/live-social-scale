@@ -76,10 +76,20 @@ export function useCityEvents(scope: CityScope | null) {
       for (const row of participants ?? [])
         going.set(row.event_id, (going.get(row.event_id) ?? 0) + 1);
 
+      // Covers reuse the shared fallback order: event cover, community cover.
+      const [communities, covers] = await Promise.all([
+        fetchEventCommunities(rows.map((row) => row.community_id)),
+        resolveAvatars(rows.map((row) => row.cover_url)),
+      ]);
+
       const now = Date.now();
       return rows
         .map((row) => ({
           ...row,
+          cover_src: eventCoverSrc(
+            (row.cover_url ? covers.get(row.cover_url) : null) ?? null,
+            row.community_id ? communities.get(row.community_id) : null,
+          ),
           going: going.get(row.id) ?? 0,
           phase: eventPhase(row),
         }))
