@@ -557,8 +557,9 @@ export function LiveMap({
         ) : null}
       </div>
 
-      {/* Empty city: an opportunity, never a dead screen. */}
-      {!data.isLoading && visible.length === 0 ? (
+      {/* Empty city: an opportunity, never a dead screen — and never while searching. */}
+      {!data.isLoading && visible.length === 0 && !query.trim() ? (
+
         <div className="pointer-events-auto absolute inset-x-4 top-1/2 -translate-y-1/2">
           {communityId ? (
             /* Community context: no city-wide onboarding here, just a calm state. */
