@@ -38,11 +38,11 @@ export const priorityWeight: Record<NotificationPriority, number> = {
   discovery: 2,
 };
 
-export const priorityLabel: Record<NotificationPriority, string> = {
-  critical: "Важное",
-  reminder: "Напоминания",
-  discovery: "Сообщества",
-};
+export const priorityLabel = lazyLabels<NotificationPriority>({
+  critical: "status.priority.critical",
+  reminder: "status.priority.reminder",
+  discovery: "status.priority.discovery",
+});
 
 export const notificationsKey = (userId: string | null | undefined) => [
   "notifications",

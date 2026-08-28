@@ -91,15 +91,15 @@ export function eventState(event: {
   return "upcoming";
 }
 
-export const eventStateLabel: Record<EventState, string> = {
-  today: "Сегодня",
-  upcoming: "Предстоит",
-  soon: "Скоро начнётся",
-  live: "Идёт сейчас",
-  finished: "Завершено",
-  cancelled: "Отменено",
-  full: "Мест нет",
-};
+export const eventStateLabel = lazyLabels<EventState>({
+  today: "status.eventState.today",
+  upcoming: "status.eventState.upcoming",
+  soon: "status.eventState.soon",
+  live: "status.eventState.live",
+  finished: "status.eventState.finished",
+  cancelled: "status.eventState.cancelled",
+  full: "status.eventState.full",
+});
 
 export const eventStateTone: Record<
   EventState,
@@ -129,7 +129,7 @@ export function useNowTick(intervalMs = 30_000) {
 
 export function formatEventWhen(iso: string) {
   const date = new Date(iso);
-  return new Intl.DateTimeFormat("ru-RU", {
+  return new Intl.DateTimeFormat(systemIntlLocale(), {
     weekday: "short",
     day: "numeric",
     month: "short",
@@ -145,7 +145,7 @@ export function formatEventRange(startsAt: string, endsAt?: string | null) {
   const end = new Date(endsAt);
   if (Number.isNaN(end.getTime())) return start;
   const sameDay = new Date(startsAt).toDateString() === end.toDateString();
-  const endLabel = new Intl.DateTimeFormat("ru-RU", {
+  const endLabel = new Intl.DateTimeFormat(systemIntlLocale(), {
     ...(sameDay ? {} : { weekday: "short", day: "numeric", month: "short" }),
     hour: "2-digit",
     minute: "2-digit",

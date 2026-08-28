@@ -64,9 +64,9 @@ export const can = {
   goLiveInCommunity: (role: CommunityRole | null) => Boolean(role),
 } as const;
 
-export const communityRoleLabel: Record<CommunityRole, string> = {
-  owner: "Владелец",
-  host: "Организатор",
-  moderator: "Модератор",
-  member: "Участник",
-};
+export const communityRoleLabel = lazyLabels<CommunityRole>({
+  owner: "status.role.owner",
+  host: "status.role.host",
+  moderator: "status.role.moderator",
+  member: "status.role.member",
+});

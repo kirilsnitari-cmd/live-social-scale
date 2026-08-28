@@ -437,15 +437,15 @@ export function useShareMeetingPoint(userId: string | null | undefined) {
   });
 }
 
-export const requestStatusLabel: Record<RequestStatus, string> = {
-  pending: "Ожидает ответа",
-  accepted: "Принято",
-  declined: "Отклонено",
-  cancelled: "Отменено",
-  expired: "Истекло",
-};
+export const requestStatusLabel = lazyLabels<RequestStatus>({
+  pending: "status.requestStatus.pending",
+  accepted: "status.requestStatus.accepted",
+  declined: "status.requestStatus.declined",
+  cancelled: "status.requestStatus.cancelled",
+  expired: "status.requestStatus.expired",
+});
 
-export const requestKindLabel: Record<RequestKind, string> = {
-  hi: "Привет",
-  join: "Присоединиться",
-};
+export const requestKindLabel = lazyLabels<RequestKind>({
+  hi: "status.requestKind.hi",
+  join: "status.requestKind.join",
+});
