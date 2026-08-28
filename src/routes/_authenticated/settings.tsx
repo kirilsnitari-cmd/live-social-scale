@@ -1,11 +1,11 @@
 /**
  * The canonical home for every global utility: privacy, city, language,
- * installation, meeting history and sign-out. Profile stays about the person.
+ * installation, and sign-out. Profile stays about the person.
  */
 import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { CalendarCheck, EyeOff, LogOut, Pencil } from "lucide-react";
+import { EyeOff, LogOut, Pencil } from "lucide-react";
 import { toast } from "sonner";
 
 import { AppShell } from "@/components/layout/AppShell";
@@ -19,9 +19,6 @@ import { useAuth } from "@/hooks/useAuth";
 import { useI18n } from "@/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { useCity } from "@/lib/city";
-import { parseMeetingLabel } from "@/config/meetingActivities";
-import { formatMeetingTime } from "@/lib/interaction";
-import { useInbox } from "@/lib/social";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({
@@ -51,12 +48,6 @@ function SettingsPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [cityPickerOpen, setCityPickerOpen] = useState(false);
-  const inbox = useInbox(user?.id);
-  const meetings = (inbox.data?.connections ?? []).filter(
-    (c) => c.meeting_status === "completed" || c.meetings_completed > 0,
-  );
-  const meetingsTotal = meetings.reduce((sum, c) => sum + Math.max(c.meetings_completed, 1), 0);
-
   const privacy = useMutation({
     mutationFn: async (hidden: boolean) => {
       const { error } = await supabase
@@ -150,45 +141,6 @@ function SettingsPage() {
 
       <Section title={t("settings.app")}>
         <InstallSection />
-      </Section>
-
-      <Section title={t("settings.history")}>
-        {meetings.length ? (
-          <div className="space-y-2">
-            <GlassCard className="flex items-center gap-3">
-              <span className="bg-live/15 text-live grid size-10 place-items-center rounded-2xl">
-                <CalendarCheck className="size-4" aria-hidden />
-              </span>
-              <p className="text-sm">{t("settings.historyCount", { count: meetingsTotal })}</p>
-            </GlassCard>
-            {meetings.map((c) => {
-              const meeting = parseMeetingLabel(c.meeting_label);
-              const when = formatMeetingTime(c.meeting_at);
-              return (
-                <GlassCard key={c.id} className="flex items-center gap-3">
-                  <span
-                    className="bg-social/15 grid size-10 place-items-center rounded-2xl text-lg"
-                    aria-hidden
-                  >
-                    {meeting.activity?.emoji ?? "📍"}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">
-                      {meeting.title} · {c.peer?.display_name ?? ""}
-                    </p>
-                    <p className="truncate text-xs text-muted-foreground">
-                      {[meeting.place, when].filter(Boolean).join(" · ")}
-                    </p>
-                  </div>
-                </GlassCard>
-              );
-            })}
-          </div>
-        ) : (
-          <GlassCard>
-            <p className="text-sm text-muted-foreground">{t("settings.historyEmpty")}</p>
-          </GlassCard>
-        )}
       </Section>
 
       <Section title={t("settings.session")}>
