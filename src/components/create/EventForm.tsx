@@ -184,6 +184,8 @@ export function EventForm({
         lat: coords.lat,
         lng: coords.lng,
         community_id: communityId,
+        // Distribution: community-only events never reach city discovery.
+        show_in_city: communityId ? showInCity : true,
         ...(coverPath ? { cover_url: coverPath } : {}),
       };
 
@@ -250,6 +252,7 @@ export function EventForm({
           setCover(null);
           setCoverPreview(null);
           setCommunityId(presetCommunityId);
+          setShowInCity(!presetCommunityId);
         }}
       />
     );
@@ -463,7 +466,10 @@ export function EventForm({
               <button
                 type="button"
                 aria-pressed={!communityId}
-                onClick={() => setCommunityId(null)}
+                onClick={() => {
+                  setCommunityId(null);
+                  setShowInCity(true);
+                }}
                 className={cn(
                   "flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition-colors duration-200",
                   !communityId
@@ -488,7 +494,10 @@ export function EventForm({
                     key={community.id}
                     type="button"
                     aria-pressed={active}
-                    onClick={() => setCommunityId(community.id)}
+                    onClick={() => {
+                      setCommunityId(community.id);
+                      setShowInCity(false);
+                    }}
                     className={cn(
                       "flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition-colors duration-200",
                       active ? "border-live bg-live/6" : "border-border bg-surface hover:bg-muted",
@@ -513,6 +522,23 @@ export function EventForm({
               <p className="mt-2 text-[0.7rem] text-muted-foreground">{t("ui.k19")}</p>
             ) : null}
           </Field>
+
+          {/* Distribution belongs to the community decision, not to access. */}
+          {communityId ? (
+            <Field
+              label={t("eventReach.label")}
+              hint={showInCity ? t("eventReach.alsoInCityHint") : t("eventReach.communityOnlyHint")}
+            >
+              <div className="flex flex-wrap gap-2">
+                <Chip active={!showInCity} onClick={() => setShowInCity(false)}>
+                  {t("eventReach.communityOnly")}
+                </Chip>
+                <Chip active={showInCity} accent="social" onClick={() => setShowInCity(true)}>
+                  {t("eventReach.alsoInCity")}
+                </Chip>
+              </div>
+            </Field>
+          ) : null}
         </FormCard>
       ),
     },
@@ -591,9 +617,14 @@ export function EventForm({
                 ? `${coords!.lat.toFixed(4)}, ${coords!.lng.toFixed(4)}`
                 : t("eventForm.k55")}
             </StatusBadge>
-            {capacity ? <StatusBadge>до {capacity} чел.</StatusBadge> : null}
+            {capacity ? <StatusBadge>{t("eventForm.capacityBadge", { count: capacity })}</StatusBadge> : null}
             {selectedCommunity ? (
               <StatusBadge tone="social">{selectedCommunity.name}</StatusBadge>
+            ) : null}
+            {selectedCommunity ? (
+              <StatusBadge tone={showInCity ? "social" : "neutral"}>
+                {showInCity ? t("eventReach.alsoInCity") : t("eventReach.communityOnly")}
+              </StatusBadge>
             ) : null}
           </div>
         </FormCard>
