@@ -92,6 +92,7 @@ export function CreateSheet({
   initialMode = "menu",
   requestId = 0,
   presetCommunityId = null,
+  presetCommunityName = null,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -99,15 +100,24 @@ export function CreateSheet({
   requestId?: number;
   /** Community context a flow was opened with (e.g. "+" from a community page). */
   presetCommunityId?: string | null;
+  presetCommunityName?: string | null;
 }) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [mode, setMode] = useState<CreateMode>(initialMode);
+  // The community context survives the whole sheet session; clearing it is an
+  // explicit user choice ("create for the whole city"), never a side effect.
+  const [communityId, setCommunityId] = useState<string | null>(presetCommunityId);
 
   // Re-seed on every open request so deep links land on the right flow.
   useEffect(() => {
-    if (open) setMode(initialMode);
-  }, [open, initialMode, requestId]);
+    if (open) {
+      setMode(initialMode);
+      setCommunityId(presetCommunityId);
+    }
+  }, [open, initialMode, presetCommunityId, requestId]);
+
+
 
 
   useEffect(() => {
