@@ -149,7 +149,17 @@ function DiscoveryEventCard({ event, accent }: { event: DiscoveryEvent; accent?:
         )}
       >
         <div className="flex items-start justify-between gap-2">
-          <p className="flex min-w-0 items-center gap-1 text-sm font-semibold">
+          <p className="flex min-w-0 items-center gap-2 text-sm font-semibold">
+            {/* A real cover always wins over a placeholder. */}
+            {event.cover_src ? (
+              <img
+                src={event.cover_src}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="size-10 shrink-0 rounded-xl object-cover"
+              />
+            ) : null}
             <span className="truncate">{event.name}</span>
             <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
           </p>
