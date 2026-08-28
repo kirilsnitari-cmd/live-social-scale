@@ -1,5 +1,14 @@
 import { Link } from "@tanstack/react-router";
-import { Compass, Flag, MoreHorizontal, Pencil, Share2, ShieldBan, Square, Users } from "lucide-react";
+import {
+  Compass,
+  Flag,
+  MoreHorizontal,
+  Pencil,
+  Share2,
+  ShieldBan,
+  Square,
+  Users,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { interestLabel } from "@/config/interests";
@@ -100,7 +109,6 @@ async function shareMarker(marker: MapMarker, t: TranslateFn, locale: Locale) {
     toast.error(t("share.failed"));
   }
 }
-
 
 /** Quick-action bottom sheet — opens on any marker tap. */
 export function MarkerSheet({

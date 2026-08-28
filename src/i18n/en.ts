@@ -162,7 +162,6 @@ export const en = {
     tryAnother: "Try another search or clear the query.",
     clearSearch: "Clear search",
     nothingFound: "Nothing found",
-
   },
   liveCard: {
     youLive: "You're Live",
@@ -191,7 +190,6 @@ export const en = {
     saveFailed: "Could not save the event. Please try again.",
   },
   share: {
-
     event: "Share",
     preparing: "Preparing…",
     copied: "Event link copied — paste it anywhere.",
