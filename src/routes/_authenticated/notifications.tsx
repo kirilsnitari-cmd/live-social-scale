@@ -42,8 +42,7 @@ export const Route = createFileRoute("/_authenticated/notifications")({
       { title: translate(getLocale(), "notifications.k1") },
       {
         name: "description",
-        content:
-          translate(getLocale(), "notifications.k2"),
+        content: translate(getLocale(), "notifications.k2"),
       },
       { property: "og:title", content: translate(getLocale(), "notifications.k1") },
       {
@@ -76,8 +75,10 @@ function formatWhen(iso: string) {
   if (!Number.isFinite(date.getTime())) return "";
   const diff = Date.now() - date.getTime();
   if (diff < 60_000) return translate(getLocale(), "notifications.k4");
-  if (diff < 3_600_000) return translate(getLocale(), "notifications.k5", { min: Math.floor(diff / 60_000) });
-  if (diff < 86_400_000) return translate(getLocale(), "notifications.k6", { hours: Math.floor(diff / 3_600_000) });
+  if (diff < 3_600_000)
+    return translate(getLocale(), "notifications.k5", { min: Math.floor(diff / 60_000) });
+  if (diff < 86_400_000)
+    return translate(getLocale(), "notifications.k6", { hours: Math.floor(diff / 3_600_000) });
   return new Intl.DateTimeFormat("ru-RU", {
     day: "numeric",
     month: "short",
@@ -113,7 +114,10 @@ function NotificationRow({
         <p className="mt-1 text-[0.65rem] text-muted-foreground">{formatWhen(item.created_at)}</p>
       </div>
       {!item.read_at ? (
-        <span className="bg-live mt-1.5 size-2 shrink-0 rounded-full" aria-label={t("notifications.k7")} />
+        <span
+          className="bg-live mt-1.5 size-2 shrink-0 rounded-full"
+          aria-label={t("notifications.k7")}
+        />
       ) : null}
     </div>
   );
@@ -213,10 +217,7 @@ function NotificationsPage() {
 
       {!notifications.isLoading && !items.length ? (
         <div className="mt-2">
-          <EmptyState
-            title={t("notifications.k12")}
-            description={t("notifications.k13")}
-          />
+          <EmptyState title={t("notifications.k12")} description={t("notifications.k13")} />
         </div>
       ) : null}
     </AppShell>

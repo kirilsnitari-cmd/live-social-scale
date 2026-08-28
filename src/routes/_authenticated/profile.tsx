@@ -57,7 +57,10 @@ function ProfilePage() {
   }, [profile?.avatar_url]);
 
   return (
-    <AppShell title={t("personPersonid.k5")} subtitle={profile?.display_name ?? user?.email ?? undefined}>
+    <AppShell
+      title={t("personPersonid.k5")}
+      subtitle={profile?.display_name ?? user?.email ?? undefined}
+    >
       <Section title={t("profile.k5")}>
         <GlassCard className="space-y-4">
           <div className="flex items-center gap-3">
@@ -280,7 +283,11 @@ function MyCommunities({ userId }: { userId?: string }) {
               </p>
             </Link>
             <span className="glass shrink-0 rounded-full px-2.5 py-1 text-[0.65rem] text-muted-foreground">
-              {row.status === "pending" ? t("profile.k17") : row.role === "owner" ? t("communityActions.k4") : t("communityActions.k11")}
+              {row.status === "pending"
+                ? t("profile.k17")
+                : row.role === "owner"
+                  ? t("communityActions.k4")
+                  : t("communityActions.k11")}
             </span>
           </GlassCard>
         );

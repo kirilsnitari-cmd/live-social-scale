@@ -33,8 +33,7 @@ export const Route = createFileRoute("/event/$eventId")({
           { title: translate(getLocale(), "eventEventid.k1") },
           {
             name: "description",
-            content:
-              translate(getLocale(), "eventEventid.k2"),
+            content: translate(getLocale(), "eventEventid.k2"),
           },
           { name: "robots", content: "noindex" },
           { property: "og:title", content: "Live Social" },

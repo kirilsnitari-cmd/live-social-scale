@@ -26,8 +26,8 @@ function IOSInstructions({
           <li className="flex items-start gap-3">
             <Share2 className="text-social mt-0.5 size-4 shrink-0" aria-hidden />
             <span>
-              Нажмите <span className="text-foreground font-medium">{t("installApp.k10")}</span> в нижней
-              панели Safari.
+              Нажмите <span className="text-foreground font-medium">{t("installApp.k10")}</span> в
+              нижней панели Safari.
             </span>
           </li>
           <li className="flex items-start gap-3">
@@ -60,11 +60,7 @@ export function InstallSection() {
             {installed ? t("installApp.k1") : t("installApp.k2")}
           </span>
           <span className="block text-xs text-muted-foreground">
-            {installed
-              ? t("installApp.k3")
-              : ios
-                ? t("installApp.k4")
-                : t("installApp.k5")}
+            {installed ? t("installApp.k3") : ios ? t("installApp.k4") : t("installApp.k5")}
           </span>
         </p>
         {installed ? null : (
@@ -73,7 +69,9 @@ export function InstallSection() {
             size="sm"
             onClick={() => (canPrompt ? void install() : setSheetOpen(true))}
           >
-            <Download className="size-4" aria-hidden />{t("installApp.k7")}</Button>
+            <Download className="size-4" aria-hidden />
+            {t("installApp.k7")}
+          </Button>
         )}
       </GlassCard>
       <IOSInstructions open={sheetOpen} onOpenChange={setSheetOpen} />

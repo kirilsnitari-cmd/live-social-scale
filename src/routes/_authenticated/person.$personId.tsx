@@ -23,8 +23,7 @@ export const Route = createFileRoute("/_authenticated/person/$personId")({
       { title: translate(getLocale(), "personPersonid.k1") },
       {
         name: "description",
-        content:
-          translate(getLocale(), "personPersonid.k2"),
+        content: translate(getLocale(), "personPersonid.k2"),
       },
       { property: "og:title", content: translate(getLocale(), "personPersonid.k1") },
       {

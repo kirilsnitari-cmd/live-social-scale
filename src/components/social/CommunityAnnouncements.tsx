@@ -58,7 +58,9 @@ export function CommunityAnnouncements({
           <GlassCard key={item.id} className="space-y-1.5">
             <p className="text-social flex items-center gap-1.5 text-[0.65rem] font-semibold tracking-wide uppercase">
               <Megaphone className="size-3.5" aria-hidden />
-              {item.audience === "event_attendees" ? t("communityAnnouncements.k2") : t("communityAnnouncements.k3")}
+              {item.audience === "event_attendees"
+                ? t("communityAnnouncements.k2")
+                : t("communityAnnouncements.k3")}
             </p>
             <p className="text-sm font-semibold">{item.title}</p>
             {item.body ? <p className="text-xs text-muted-foreground">{item.body}</p> : null}

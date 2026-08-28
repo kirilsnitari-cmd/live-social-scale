@@ -23,8 +23,7 @@ export const Route = createFileRoute("/")({
       { title: translate(getLocale(), "index.k1") },
       {
         name: "description",
-        content:
-          translate(getLocale(), "index.k2"),
+        content: translate(getLocale(), "index.k2"),
       },
       { property: "og:title", content: translate(getLocale(), "index.k1") },
       {

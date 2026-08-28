@@ -47,7 +47,9 @@ export function CommunityMembersSheet({
             <Users className="text-social size-4" aria-hidden /> Участники
           </DrawerTitle>
           <DrawerDescription>
-            {members.data ? t("communityMembersSheet.k5", { count: members.data.length }) : t("communityMembersSheet.k6")}
+            {members.data
+              ? t("communityMembersSheet.k5", { count: members.data.length })
+              : t("communityMembersSheet.k6")}
           </DrawerDescription>
         </DrawerHeader>
 

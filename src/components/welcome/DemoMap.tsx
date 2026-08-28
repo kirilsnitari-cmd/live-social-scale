@@ -15,7 +15,12 @@ export const demoLayers: {
 }[] = [
   { id: "people", label: translate(getLocale(), "demoMap.k1"), icon: Radio, accent: "live" },
   { id: "communities", label: translate(getLocale(), "demoMap.k2"), icon: Users, accent: "social" },
-  { id: "events", label: translate(getLocale(), "demoMap.k3"), icon: CalendarHeart, accent: "live" },
+  {
+    id: "events",
+    label: translate(getLocale(), "demoMap.k3"),
+    icon: CalendarHeart,
+    accent: "live",
+  },
   { id: "places", label: translate(getLocale(), "demoMap.k4"), icon: Store, accent: "social" },
 ];
 
@@ -196,7 +201,11 @@ export function DemoMap() {
 
         {/* Layer filters */}
         <div className="absolute inset-x-3 top-3 flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none]">
-          <FilterChip label={t("demoMap.k18")} active={active === "all"} onClick={() => setActive("all")} />
+          <FilterChip
+            label={t("demoMap.k18")}
+            active={active === "all"}
+            onClick={() => setActive("all")}
+          />
           {demoLayers.map((layer) => (
             <FilterChip
               key={layer.id}

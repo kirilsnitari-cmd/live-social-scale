@@ -49,8 +49,7 @@ export const Route = createFileRoute("/communities")({
       { title: translate(getLocale(), "communities.k1") },
       {
         name: "description",
-        content:
-          translate(getLocale(), "communities.k2"),
+        content: translate(getLocale(), "communities.k2"),
       },
       { property: "og:title", content: translate(getLocale(), "communities.k1") },
       {
@@ -110,7 +109,9 @@ function MyCommunityCard({ community }: { community: OverviewCommunity }) {
           {manages ? (
             <StatusBadge tone="warning">
               <Crown className="size-3" aria-hidden />
-              {community.relation === "owner" ? translate(getLocale(), "communityActions.k4") : translate(getLocale(), "communityMembersSheet.k2")}
+              {community.relation === "owner"
+                ? translate(getLocale(), "communityActions.k4")
+                : translate(getLocale(), "communityMembersSheet.k2")}
             </StatusBadge>
           ) : community.relation === "pending" ? (
             <StatusBadge>{translate(getLocale(), "profile.k17")}</StatusBadge>
@@ -158,7 +159,9 @@ function DiscoveryEventCard({ event, accent }: { event: DiscoveryEvent; accent?:
               Идёт сейчас
             </StatusBadge>
           ) : event.phase === "soon" ? (
-            <StatusBadge tone="live" className="shrink-0">{translate(getLocale(), "communities.k6")}</StatusBadge>
+            <StatusBadge tone="live" className="shrink-0">
+              {translate(getLocale(), "communities.k6")}
+            </StatusBadge>
           ) : null}
         </div>
         <p className="text-xs text-muted-foreground">{formatShareWhen(event.starts_at, locale)}</p>
@@ -375,7 +378,11 @@ function OverviewPage() {
 
           {/* ---------- Communities ---------- */}
           <Section
-            title={scopeLabel ? t("communities.k24", { scope: scope?.canonical ?? "" }) : t("communities.k25")}
+            title={
+              scopeLabel
+                ? t("communities.k24", { scope: scope?.canonical ?? "" })
+                : t("communities.k25")
+            }
             hint={communities.isLoading ? t("communities.k26") : undefined}
           >
             <div className="grid gap-3">

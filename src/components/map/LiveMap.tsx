@@ -338,9 +338,7 @@ export function LiveMap({
   }, []);
 
   const recenter = useCallback(async () => {
-    const position = await requestPosition(
-      t("liveMap.k8"),
-    );
+    const position = await requestPosition(t("liveMap.k8"));
     if (!position) return;
     const { latitude, longitude } = position.coords;
     setOrigin({ lat: latitude, lng: longitude });

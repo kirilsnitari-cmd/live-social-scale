@@ -177,7 +177,10 @@ export function EventDetails({ eventId }: { eventId: string }) {
             </GlassCard>
           </Section>
 
-          <Section title={t("communityPage.k2")} hint={t("eventDetails.k12", { count: data.going })}>
+          <Section
+            title={t("communityPage.k2")}
+            hint={t("eventDetails.k12", { count: data.going })}
+          >
             {data.attendees.length ? (
               <div className="space-y-2">
                 {data.attendees.map((person) => (
@@ -200,7 +203,9 @@ export function EventDetails({ eventId }: { eventId: string }) {
                         (person.display_name ?? "??").slice(0, 2).toUpperCase()
                       )}
                     </span>
-                    <p className="truncate text-sm">{person.display_name ?? t("communityActions.k11")}</p>
+                    <p className="truncate text-sm">
+                      {person.display_name ?? t("communityActions.k11")}
+                    </p>
                   </Link>
                 ))}
               </div>

@@ -30,8 +30,7 @@ export const Route = createFileRoute("/c/$slug")({
           { title: translate(getLocale(), "cSlug.k1") },
           {
             name: "description",
-            content:
-              translate(getLocale(), "cSlug.k2"),
+            content: translate(getLocale(), "cSlug.k2"),
           },
           { name: "robots", content: "noindex" },
           { property: "og:title", content: "Live Social" },
@@ -43,7 +42,11 @@ export const Route = createFileRoute("/c/$slug")({
     }
 
     const title = `${community.name} — Live Social`;
-    const description = [community.category, community.city, `${community.member_count} ${MEMBERS_WORD}`]
+    const description = [
+      community.category,
+      community.city,
+      `${community.member_count} ${translate(getLocale(), "common.members")}`,
+    ]
       .filter(Boolean)
       .join(" · ")
       .concat(translate(getLocale(), "cSlug.k4"))

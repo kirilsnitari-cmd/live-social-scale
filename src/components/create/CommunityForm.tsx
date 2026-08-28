@@ -184,11 +184,7 @@ export function CommunityForm({ onDone }: { onDone: () => void }) {
         <FormCard>
           <Field
             label={t("communityForm.k17")}
-            hint={
-              visibility === "public"
-                ? t("communityForm.k18")
-                : t("communityForm.k19")
-            }
+            hint={visibility === "public" ? t("communityForm.k18") : t("communityForm.k19")}
           >
             <div className="flex flex-wrap gap-2">
               <Chip

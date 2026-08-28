@@ -47,8 +47,7 @@ export const Route = createFileRoute("/_authenticated/meetings")({
       { title: translate(getLocale(), "meetings.k1") },
       {
         name: "description",
-        content:
-          translate(getLocale(), "meetings.k2"),
+        content: translate(getLocale(), "meetings.k2"),
       },
       { property: "og:title", content: translate(getLocale(), "meetings.k1") },
       {
@@ -261,7 +260,9 @@ function MeetingsPage() {
         title={t("liveMap.k13")}
         hint={
           happeningNow.length + upcoming.length + upcomingEvents.length
-            ? t("meetings.k17", { count: happeningNow.length + upcoming.length + upcomingEvents.length })
+            ? t("meetings.k17", {
+                count: happeningNow.length + upcoming.length + upcomingEvents.length,
+              })
             : undefined
         }
       >

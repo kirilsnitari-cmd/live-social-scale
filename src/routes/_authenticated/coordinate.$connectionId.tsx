@@ -28,8 +28,7 @@ export const Route = createFileRoute("/_authenticated/coordinate/$connectionId")
       { title: translate(getLocale(), "coordinateConnectionid.k1") },
       {
         name: "description",
-        content:
-          translate(getLocale(), "coordinateConnectionid.k2"),
+        content: translate(getLocale(), "coordinateConnectionid.k2"),
       },
       { property: "og:title", content: translate(getLocale(), "coordinateConnectionid.k1") },
       {

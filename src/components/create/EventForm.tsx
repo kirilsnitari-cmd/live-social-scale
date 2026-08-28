@@ -143,9 +143,7 @@ export function EventForm({
 
   const useCurrentLocation = async () => {
     setLocating(true);
-    const position = await requestPosition(
-      t("eventForm.k7"),
-    );
+    const position = await requestPosition(t("eventForm.k7"));
     setLocating(false);
     if (!position) {
       toast.error(t("eventForm.k8"));
@@ -167,8 +165,7 @@ export function EventForm({
 
   const create = useMutation({
     mutationFn: async () => {
-      if (!valid || !startsAtDate || !endsAtDate || !coords)
-        throw new Error(t("eventForm.k10"));
+      if (!valid || !startsAtDate || !endsAtDate || !coords) throw new Error(t("eventForm.k10"));
       // Covers reuse the same private storage bucket as community covers.
       const coverPath = cover ? await uploadAvatar(user!.id, cover) : null;
       const payload = {
@@ -217,13 +214,7 @@ export function EventForm({
     },
     // Constraint violations become human copy; the raw text stays in the console.
     onError: (error: Error) =>
-      toast.error(
-        friendlyEventError(
-          error.message,
-          t("eventForm.k11"),
-          t("eventForm.k12"),
-        ),
-      ),
+      toast.error(friendlyEventError(error.message, t("eventForm.k11"), t("eventForm.k12"))),
   });
 
   if (publishedId && !editing) {
@@ -361,10 +352,7 @@ export function EventForm({
             />
             {timeError ? <p className="text-live mt-2 text-[0.7rem]">{timeError}</p> : null}
           </Field>
-          <Field
-            label={t("eventForm.k27")}
-            hint={t("eventForm.k28")}
-          >
+          <Field label={t("eventForm.k27")} hint={t("eventForm.k28")}>
             <Input
               type="datetime-local"
               value={endsAt}
@@ -406,7 +394,11 @@ export function EventForm({
             label={t("eventForm.k34")}
             hint={
               coordsValid
-                ? t("eventForm.k35", { label: coordsLabel ?? t("eventForm.k55b"), lat: coords!.lat.toFixed(5), lng: coords!.lng.toFixed(5) })
+                ? t("eventForm.k35", {
+                    label: coordsLabel ?? t("eventForm.k55b"),
+                    lat: coords!.lat.toFixed(5),
+                    lng: coords!.lng.toFixed(5),
+                  })
                 : t("eventForm.k36")
             }
           >
@@ -534,19 +526,19 @@ export function EventForm({
         <FormCard>
           <Field
             label={t("eventForm.k42")}
-            hint={
-              visibility === "public"
-                ? t("eventForm.k43")
-                : t("eventForm.k44")
-            }
+            hint={visibility === "public" ? t("eventForm.k43") : t("eventForm.k44")}
           >
             <div className="flex flex-wrap gap-2">
               <Chip
                 active={visibility === "public"}
                 accent="social"
                 onClick={() => setVisibility("public")}
-              >{t("eventForm.k53")}</Chip>
-              <Chip active={visibility === "invite"} onClick={() => setVisibility("invite")}>{t("eventForm.k54")}</Chip>
+              >
+                {t("eventForm.k53")}
+              </Chip>
+              <Chip active={visibility === "invite"} onClick={() => setVisibility("invite")}>
+                {t("eventForm.k54")}
+              </Chip>
             </div>
           </Field>
           <Field label={t("eventForm.k45")} hint={t("eventForm.k46")}>

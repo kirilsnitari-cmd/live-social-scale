@@ -35,7 +35,9 @@ function FormFallback() {
 
 export type { CreateMode };
 
-const options = (t: TranslateFn): {
+const options = (
+  t: TranslateFn,
+): {
   id: Exclude<CreateMode, "menu">;
   title: string;
   hint: string;

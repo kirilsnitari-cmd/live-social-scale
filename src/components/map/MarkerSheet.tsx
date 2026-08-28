@@ -177,7 +177,9 @@ export function MarkerSheet({
                     {isSelf ? t("map.you") : marker.title}
                   </DrawerTitle>
                   {marker.isDemo ? <DemoBadge /> : null}
-                  {marker.pending ? <StatusBadge tone="warning">{t("markerSheet.k7")}</StatusBadge> : null}
+                  {marker.pending ? (
+                    <StatusBadge tone="warning">{t("markerSheet.k7")}</StatusBadge>
+                  ) : null}
                 </div>
 
                 {joinCopy([marker.activity, marker.intention]) ? (
@@ -353,7 +355,11 @@ export function MarkerSheet({
                   label={t("liveCard.share")}
                   onClick={() => void shareMarker(marker, t, locale)}
                 />
-                <SheetAction icon={Compass} label={t("markerSheet.k6")} onClick={() => openRoute(marker)} />
+                <SheetAction
+                  icon={Compass}
+                  label={t("markerSheet.k6")}
+                  onClick={() => openRoute(marker)}
+                />
               </div>
             ) : null}
           </div>

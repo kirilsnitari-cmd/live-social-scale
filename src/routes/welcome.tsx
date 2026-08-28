@@ -14,14 +14,12 @@ export const Route = createFileRoute("/welcome")({
       { title: translate(getLocale(), "welcome.k1") },
       {
         name: "description",
-        content:
-          translate(getLocale(), "welcome.k2"),
+        content: translate(getLocale(), "welcome.k2"),
       },
       { property: "og:title", content: translate(getLocale(), "welcome.k1") },
       {
         property: "og:description",
-        content:
-          translate(getLocale(), "welcome.k3"),
+        content: translate(getLocale(), "welcome.k3"),
       },
     ],
   }),

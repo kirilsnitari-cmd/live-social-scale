@@ -151,7 +151,11 @@ export function CommunityActions({
           }
         >
           <Users className="size-4" />
-          {join.isPending ? t("communityActions.k8") : isPrivate ? t("communityActions.k9") : t("communityActions.k10")}
+          {join.isPending
+            ? t("communityActions.k8")
+            : isPrivate
+              ? t("communityActions.k9")
+              : t("communityActions.k10")}
         </Button>
       )}
 

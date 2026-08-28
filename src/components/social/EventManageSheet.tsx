@@ -83,8 +83,7 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
     mutationFn: async () => {
       const starts = localInputToISO(startsAt);
       const ends = localInputToISO(endsAt);
-      if (!name.trim() || !place.trim() || !starts)
-        throw new Error(t("eventManageSheet.k1"));
+      if (!name.trim() || !place.trim() || !starts) throw new Error(t("eventManageSheet.k1"));
       // The database constraint stays; this simply never sends an invalid pair.
       if (timeIssue) throw new Error(timeError!);
       const coverPath = cover ? await uploadAvatar(user!.id, cover) : undefined;
@@ -294,7 +293,9 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
 
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button variant="outline" className="text-destructive w-full">{t("eventManageSheet.k20")}</Button>
+                <Button variant="outline" className="text-destructive w-full">
+                  {t("eventManageSheet.k20")}
+                </Button>
               </AlertDialogTrigger>
               <AlertDialogContent className="glass">
                 <AlertDialogHeader>
@@ -305,7 +306,9 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                   <AlertDialogCancel>{t("eventManageSheet.k19")}</AlertDialogCancel>
-                  <AlertDialogAction onClick={() => remove.mutate()}>{t("eventManageSheet.k20")}</AlertDialogAction>
+                  <AlertDialogAction onClick={() => remove.mutate()}>
+                    {t("eventManageSheet.k20")}
+                  </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>

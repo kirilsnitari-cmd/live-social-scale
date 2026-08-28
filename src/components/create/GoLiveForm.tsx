@@ -64,9 +64,7 @@ export function GoLiveForm({
   // reached when the user explicitly taps t("goLiveForm.k1").
   const useMyLocation = async () => {
     setGeoState("loading");
-    const position = await requestPosition(
-      t("goLiveForm.k2"),
-    );
+    const position = await requestPosition(t("goLiveForm.k2"));
     if (!position) {
       setGeoState("blocked");
       return;
@@ -123,7 +121,11 @@ export function GoLiveForm({
         title={meetup ? t("goLiveForm.k4") : t("goLiveForm.k5")}
         description={
           coords
-            ? t("goLiveForm.k6", { activity: activity?.label ?? "", duration: duration.label, radius: radius.label })
+            ? t("goLiveForm.k6", {
+                activity: activity?.label ?? "",
+                duration: duration.label,
+                radius: radius.label,
+              })
             : t("goLiveForm.k7", { activity: activity?.label ?? "", duration: duration.label })
         }
         shareTitle="Live Social"
@@ -183,14 +185,15 @@ export function GoLiveForm({
       </FormCard>
 
       <FormCard>
-        <Field label={t("goLiveForm.k12")} hint={t("goLiveForm.k13", { count: note.length, max: NOTE_MAX })}>
+        <Field
+          label={t("goLiveForm.k12")}
+          hint={t("goLiveForm.k13", { count: note.length, max: NOTE_MAX })}
+        >
           <Input
             value={note}
             maxLength={NOTE_MAX}
             onChange={(e) => setNote(e.target.value)}
-            placeholder={
-              meetup ? t("goLiveForm.k14") : t("goLiveForm.k15")
-            }
+            placeholder={meetup ? t("goLiveForm.k14") : t("goLiveForm.k15")}
           />
         </Field>
 
@@ -261,7 +264,9 @@ export function GoLiveForm({
                 className="w-full"
                 onClick={() => void useMyLocation()}
               >
-                <MapPin className="text-social size-4" aria-hidden />{t("goLiveForm.k1")}</Button>
+                <MapPin className="text-social size-4" aria-hidden />
+                {t("goLiveForm.k1")}
+              </Button>
             </div>
           ) : (
             <div className="grid gap-2">
@@ -295,11 +300,7 @@ export function GoLiveForm({
         ) : (
           <Check className="size-4" aria-hidden />
         )}
-        {meetup
-          ? t("goLiveForm.k20")
-          : coords
-            ? t("goLiveForm.k21")
-            : t("goLiveForm.k22")}
+        {meetup ? t("goLiveForm.k20") : coords ? t("goLiveForm.k21") : t("goLiveForm.k22")}
       </Button>
     </div>
   );

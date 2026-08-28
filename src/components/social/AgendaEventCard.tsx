@@ -130,7 +130,9 @@ export function AgendaEventCard({
               <Users className="text-social size-3.5" aria-hidden />
               {event.going} идут
               {event.capacity ? t("agendaEventCard.k2", { capacity: event.capacity! }) : ""}
-              {event.remaining != null ? t("agendaEventCard.k3", { remaining: event.remaining! }) : ""}
+              {event.remaining != null
+                ? t("agendaEventCard.k3", { remaining: event.remaining! })
+                : ""}
             </span>
             {event.community ? (
               <span className="truncate">Сообщество · {event.community.name}</span>
@@ -158,10 +160,16 @@ export function AgendaEventCard({
               (event.host?.display_name ?? "?").slice(0, 1).toUpperCase()
             )}
           </span>
-          <span className="truncate">Организатор: {event.host?.display_name ?? t("agendaEventCard.k4")}</span>
+          <span className="truncate">
+            Организатор: {event.host?.display_name ?? t("agendaEventCard.k4")}
+          </span>
         </Link>
         <StatusBadge tone={event.isHost ? "social" : "success"}>
-          {event.isHost ? t("agendaEventCard.k5") : event.mine === "going" ? t("agendaEventCard.k6") : t("agendaEventCard.k7")}
+          {event.isHost
+            ? t("agendaEventCard.k5")
+            : event.mine === "going"
+              ? t("agendaEventCard.k6")
+              : t("agendaEventCard.k7")}
         </StatusBadge>
       </div>
 
@@ -248,7 +256,9 @@ export function AgendaEventCard({
                   onError: (error: Error) => toast.error(error.message),
                 })
               }
-            >{t("agendaEventCard.k10")}</AlertDialogAction>
+            >
+              {t("agendaEventCard.k10")}
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

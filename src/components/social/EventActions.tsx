@@ -183,7 +183,9 @@ export function EventActions({
       ) : going ? (
         <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
           <Button variant="glass" className="min-w-0" disabled>
-            <Check className="size-4 text-social" />{t("agendaEventCard.k6")}</Button>
+            <Check className="size-4 text-social" />
+            {t("agendaEventCard.k6")}
+          </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="glass" size="icon" aria-label={t("communityActions.k5")}>
@@ -209,14 +211,20 @@ export function EventActions({
             onClick={() => set("going", t("eventActions.k11"))}
           >
             <Check className="size-4" />
-            {data.isFull ? t("eventActions.k12") : busy ? t("eventActions.k13") : t("eventActions.k14")}
+            {data.isFull
+              ? t("eventActions.k12")
+              : busy
+                ? t("eventActions.k13")
+                : t("eventActions.k14")}
           </Button>
           <Button
             variant="glass"
             className="min-w-0"
             disabled={busy}
             onClick={() =>
-              interested ? set(null, t("eventActions.k15")) : set("interested", t("eventActions.k10"))
+              interested
+                ? set(null, t("eventActions.k15"))
+                : set("interested", t("eventActions.k10"))
             }
           >
             <Star className={cn("size-4", interested && "text-live")} />

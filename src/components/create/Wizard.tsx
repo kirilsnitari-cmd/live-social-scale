@@ -82,9 +82,7 @@ export function Wizard({
       <div key={step.id} className="animate-fade-in space-y-4">
         {step.content}
         {touched && !step.valid ? (
-          <p className="text-live text-xs">
-            {step.error ?? t("wizard.k1")}
-          </p>
+          <p className="text-live text-xs">{step.error ?? t("wizard.k1")}</p>
         ) : null}
       </div>
 

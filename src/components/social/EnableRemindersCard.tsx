@@ -43,13 +43,12 @@ export function EnableRemindersCard({ className }: { className?: string }) {
             setBusy(false);
             setVisible(false);
             if (result === "granted") toast.success(t("enableRemindersCard.k2"));
-            else if (result === "unsupported")
-              toast.info(
-                t("enableRemindersCard.k3"),
-              );
+            else if (result === "unsupported") toast.info(t("enableRemindersCard.k3"));
             else toast.info(t("enableRemindersCard.k4"));
           }}
-        >{t("enableRemindersCard.k1")}</Button>
+        >
+          {t("enableRemindersCard.k1")}
+        </Button>
         <Button
           variant="glass"
           size="sm"

@@ -34,9 +34,21 @@ const rows = (t: TranslateFn): { key: keyof CommunityPrefs; label: string; hint:
     label: t("communityNotificationsSheet.k1"),
     hint: t("communityNotificationsSheet.k2"),
   },
-  { key: "event_reminders", label: t("communityNotificationsSheet.k3"), hint: t("communityNotificationsSheet.k4") },
-  { key: "new_events", label: t("communityNotificationsSheet.k5"), hint: t("communityNotificationsSheet.k6") },
-  { key: "announcements", label: t("communityNotificationsSheet.k7"), hint: t("communityNotificationsSheet.k8") },
+  {
+    key: "event_reminders",
+    label: t("communityNotificationsSheet.k3"),
+    hint: t("communityNotificationsSheet.k4"),
+  },
+  {
+    key: "new_events",
+    label: t("communityNotificationsSheet.k5"),
+    hint: t("communityNotificationsSheet.k6"),
+  },
+  {
+    key: "announcements",
+    label: t("communityNotificationsSheet.k7"),
+    hint: t("communityNotificationsSheet.k8"),
+  },
   {
     key: "member_live",
     label: t("communityNotificationsSheet.k9"),
