@@ -45,9 +45,12 @@ export function useCityEvents(scope: CityScope | null) {
       const horizonStart = new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString();
       let query = supabase
         .from("events")
-        .select("id, name, place, city, starts_at, ends_at, community_id")
+        .select("id, name, place, city, starts_at, ends_at, community_id, cover_url")
         .eq("visibility", "public")
         .eq("status", "active")
+        // Community-only events stay inside their community and never reach
+        // city discovery. Personal events are always city-wide.
+        .or("community_id.is.null,show_in_city.is.true")
         .gte("starts_at", horizonStart)
         .order("starts_at", { ascending: true })
         .limit(60);
