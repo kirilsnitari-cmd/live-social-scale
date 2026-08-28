@@ -76,9 +76,7 @@ function WelcomePage() {
           {t("ui.k2")}
         </span>
         <h1 className="mt-4 text-[2rem] leading-[1.1] font-bold">
-          {t("ui.k3")}
-          <span className="text-gradient-live">{t("welcome.k10")}</span>
-          {t("ui.k4")}
+          {t("ui.k3")} <span className="text-gradient-live">{t("welcome.k10")}</span> {t("ui.k4")}
         </h1>
         <p className="mt-3 text-sm text-muted-foreground">{t("ui.k5")}</p>
       </section>

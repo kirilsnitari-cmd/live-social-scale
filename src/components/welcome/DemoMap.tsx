@@ -3,25 +3,27 @@ import { CalendarHeart, Radio, Store, Users } from "lucide-react";
 
 import { BrandMark } from "@/components/brand/BrandMark";
 import { cn } from "@/lib/utils";
-import { useI18n, type TranslateFn, translate, getLocale } from "@/i18n";
+import { useI18n, type TranslateFn } from "@/i18n";
 
 type Layer = "people" | "communities" | "events" | "places";
 
-export const demoLayers: {
+export const demoLayers = (
+  t: TranslateFn,
+): {
   id: Layer;
   label: string;
   icon: typeof Radio;
   accent: "live" | "social";
-}[] = [
-  { id: "people", label: translate(getLocale(), "demoMap.k1"), icon: Radio, accent: "live" },
-  { id: "communities", label: translate(getLocale(), "demoMap.k2"), icon: Users, accent: "social" },
+}[] => [
+  { id: "people", label: t("demoMap.k1"), icon: Radio, accent: "live" },
+  { id: "communities", label: t("demoMap.k2"), icon: Users, accent: "social" },
   {
     id: "events",
-    label: translate(getLocale(), "demoMap.k3"),
+    label: t("demoMap.k3"),
     icon: CalendarHeart,
     accent: "live",
   },
-  { id: "places", label: translate(getLocale(), "demoMap.k4"), icon: Store, accent: "social" },
+  { id: "places", label: t("demoMap.k4"), icon: Store, accent: "social" },
 ];
 
 type Pin = {
@@ -206,7 +208,7 @@ export function DemoMap() {
             active={active === "all"}
             onClick={() => setActive("all")}
           />
-          {demoLayers.map((layer) => (
+          {demoLayers(t).map((layer) => (
             <FilterChip
               key={layer.id}
               label={layer.label}
