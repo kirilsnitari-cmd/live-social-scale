@@ -292,8 +292,7 @@ export function EventForm({
               }}
               className="inline-flex items-center gap-1.5 text-[0.7rem] text-muted-foreground"
             >
-              <Trash2 className="size-3.5" aria-hidden /> Убрать фото
-            </button>
+              <Trash2 className="size-3.5" aria-hidden />{t("ui.k13")}</button>
           ) : null}
           <input
             ref={fileRef}
@@ -410,8 +409,7 @@ export function EventForm({
                 disabled={place.trim().length < 3 || resolveAddress.isPending}
                 onClick={() => resolveAddress.mutate()}
               >
-                <MapPin className="size-4" aria-hidden /> Найти по адресу
-              </Button>
+                <MapPin className="size-4" aria-hidden />{t("ui.k14")}</Button>
               <Button
                 type="button"
                 variant="glass"
@@ -419,8 +417,7 @@ export function EventForm({
                 disabled={locating}
                 onClick={() => void useCurrentLocation()}
               >
-                <LocateFixed className="size-4" aria-hidden /> Я здесь
-              </Button>
+                <LocateFixed className="size-4" aria-hidden />{t("ui.k15")}</Button>
             </div>
             {venues.data?.length ? (
               <div className="mt-2 flex flex-wrap gap-2">
@@ -471,9 +468,7 @@ export function EventForm({
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-semibold">{t("eventForm.k58")}</span>
-                  <span className="block text-xs text-muted-foreground">
-                    Вы организатор, событие видно в городе
-                  </span>
+                  <span className="block text-xs text-muted-foreground">{t("ui.k16")}</span>
                 </span>
                 {!communityId ? <Check className="text-live size-4 shrink-0" aria-hidden /> : null}
               </button>
@@ -495,13 +490,9 @@ export function EventForm({
                       <Users className="size-5 text-muted-foreground" aria-hidden />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[0.65rem] font-semibold tracking-wide text-muted-foreground uppercase">
-                        Событие сообщества
-                      </span>
+                      <span className="block text-[0.65rem] font-semibold tracking-wide text-muted-foreground uppercase">{t("ui.k17")}</span>
                       <span className="block truncate text-sm font-semibold">{community.name}</span>
-                      <span className="block text-xs text-muted-foreground">
-                        Появится в расписании и будет подписано сообществом
-                      </span>
+                      <span className="block text-xs text-muted-foreground">{t("ui.k18")}</span>
                     </span>
                     {active ? <Check className="text-live size-4 shrink-0" aria-hidden /> : null}
                   </button>
@@ -509,9 +500,7 @@ export function EventForm({
               })}
             </div>
             {!managedList.length ? (
-              <p className="mt-2 text-[0.7rem] text-muted-foreground">
-                Пока нет сообществ, где вы можете публиковать события.
-              </p>
+              <p className="mt-2 text-[0.7rem] text-muted-foreground">{t("ui.k19")}</p>
             ) : null}
           </Field>
         </FormCard>

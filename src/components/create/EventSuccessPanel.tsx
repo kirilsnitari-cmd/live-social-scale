@@ -62,9 +62,7 @@ export function EventSuccessPanel({
         </span>
         <div className="animate-fade-in mt-4 space-y-1.5">
           <p className="text-lg font-semibold">{t("eventSuccessPanel.k5")}</p>
-          <p className="mx-auto max-w-xs text-sm text-muted-foreground">
-            Ваше событие уже на карте.
-          </p>
+          <p className="mx-auto max-w-xs text-sm text-muted-foreground">{t("ui.k101")}</p>
         </div>
       </div>
 
@@ -89,19 +87,14 @@ export function EventSuccessPanel({
           disabled={busy}
           onClick={() => void share()}
         >
-          <Share2 className="size-4" aria-hidden /> Поделиться
-        </Button>
-        <Button variant="glass" size="lg" className="w-full" onClick={onView}>
-          Открыть событие
-        </Button>
+          <Share2 className="size-4" aria-hidden />{t("ui.k26")}</Button>
+        <Button variant="glass" size="lg" className="w-full" onClick={onView}>{t("ui.k53")}</Button>
 
         <div className="grid grid-cols-2 gap-2 pt-1">
           <Button variant="ghost" size="sm" onClick={onEdit}>
-            <PenLine className="size-4" aria-hidden /> Изменить
-          </Button>
+            <PenLine className="size-4" aria-hidden />{t("ui.k102")}</Button>
           <Button variant="ghost" size="sm" onClick={onCreateAnother}>
-            <Plus className="size-4" aria-hidden /> Ещё событие
-          </Button>
+            <Plus className="size-4" aria-hidden />{t("ui.k103")}</Button>
         </div>
       </div>
     </div>

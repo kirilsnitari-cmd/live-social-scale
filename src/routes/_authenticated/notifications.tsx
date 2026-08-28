@@ -152,8 +152,7 @@ function NotificationRow({
         onClick={() => onDelete(item.id)}
         className="inline-flex items-center gap-1 text-[0.65rem] text-muted-foreground hover:text-destructive"
       >
-        <Trash2 className="size-3" aria-hidden /> Убрать
-      </button>
+        <Trash2 className="size-3" aria-hidden />{t("ui.k41")}</button>
     </GlassCard>
   );
 }

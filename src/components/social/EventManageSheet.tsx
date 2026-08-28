@@ -146,8 +146,7 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
         <Button variant="live" className="w-full">
-          <Settings2 className="size-4" aria-hidden /> Управлять событием
-        </Button>
+          <Settings2 className="size-4" aria-hidden />{t("ui.k76")}</Button>
       </SheetTrigger>
       <SheetContent side="bottom" className="max-h-[90vh] overflow-y-auto rounded-t-3xl">
         <SheetHeader className="text-left">
@@ -182,8 +181,7 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
               }}
               className="inline-flex items-center gap-1.5 text-[0.7rem] text-muted-foreground"
             >
-              <Trash2 className="size-3.5" aria-hidden /> Убрать фото
-            </button>
+              <Trash2 className="size-3.5" aria-hidden />{t("ui.k13")}</button>
           ) : null}
           <input
             ref={fileRef}
@@ -270,22 +268,16 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
             {event.status !== "cancelled" ? (
               <AlertDialog>
                 <AlertDialogTrigger asChild>
-                  <Button variant="glass" className="w-full">
-                    Отменить событие
-                  </Button>
+                  <Button variant="glass" className="w-full">{t("ui.k84")}</Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent className="glass">
                   <AlertDialogHeader>
                     <AlertDialogTitle>{t("eventManageSheet.k16")}</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      Участники получат уведомление, событие уйдёт с карты и останется в истории.
-                    </AlertDialogDescription>
+                    <AlertDialogDescription>{t("ui.k85")}</AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
                     <AlertDialogCancel>{t("eventManageSheet.k17")}</AlertDialogCancel>
-                    <AlertDialogAction onClick={() => cancel.mutate()}>
-                      Отменить событие
-                    </AlertDialogAction>
+                    <AlertDialogAction onClick={() => cancel.mutate()}>{t("ui.k84")}</AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>
@@ -300,9 +292,7 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
               <AlertDialogContent className="glass">
                 <AlertDialogHeader>
                   <AlertDialogTitle>{t("eventManageSheet.k18")}</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    Это действие нельзя отменить — событие исчезнет вместе со списком участников.
-                  </AlertDialogDescription>
+                  <AlertDialogDescription>{t("ui.k86")}</AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                   <AlertDialogCancel>{t("eventManageSheet.k19")}</AlertDialogCancel>

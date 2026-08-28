@@ -155,9 +155,7 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
           <Link to="/event/$eventId" params={{ eventId: nextUp.id }} className="block">
             <GlassCard className="border-social/30 hover:border-social/50 space-y-2 transition-colors duration-300">
               <p className="text-social flex items-center gap-1.5 text-[0.65rem] font-semibold tracking-wide uppercase">
-                <CalendarClock className="size-3.5" aria-hidden />
-                Ближайшее событие
-              </p>
+                <CalendarClock className="size-3.5" aria-hidden />{t("ui.k42")}</p>
               <p className="flex items-center gap-1 text-base font-semibold">
                 <span className="truncate">{nextUp.name}</span>
                 <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
@@ -309,14 +307,10 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
               ))}
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">
-              Список участников видят участники сообщества.
-            </p>
+            <p className="text-sm text-muted-foreground">{t("ui.k43")}</p>
           )}
           <Button variant="glass" className="w-full" onClick={() => setMembersOpen(true)}>
-            <Users className="size-4" aria-hidden />
-            Открыть список
-          </Button>
+            <Users className="size-4" aria-hidden />{t("ui.k44")}</Button>
         </GlassCard>
       </Section>
 

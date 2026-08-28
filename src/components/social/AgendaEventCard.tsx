@@ -201,9 +201,7 @@ export function AgendaEventCard({
 
       <div className="space-y-2">
         <Button variant="live" className="w-full" asChild>
-          <Link to="/event/$eventId" params={{ eventId: event.id }}>
-            Открыть событие
-          </Link>
+          <Link to="/event/$eventId" params={{ eventId: event.id }}>{t("ui.k53")}</Link>
         </Button>
         {/* Secondary actions keep one stable slot each, so the calendar pill can
             switch to its "added" state without pushing neighbours around. */}
@@ -243,9 +241,7 @@ export function AgendaEventCard({
         <AlertDialogContent className="glass">
           <AlertDialogHeader>
             <AlertDialogTitle>{t("agendaEventCard.k11")}</AlertDialogTitle>
-            <AlertDialogDescription>
-              Событие исчезнет из ваших планов, а организатор увидит обновлённый список.
-            </AlertDialogDescription>
+            <AlertDialogDescription>{t("ui.k54")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t("agendaEventCard.k12")}</AlertDialogCancel>

@@ -54,9 +54,7 @@ export function CommunityQRSheet({ community }: { community: ShareableCommunity 
       <DrawerContent className="glass mx-auto max-w-lg rounded-t-[2rem] border-border px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         <DrawerHeader className="px-0 text-left">
           <DrawerTitle className="text-base">{community.name}</DrawerTitle>
-          <DrawerDescription>
-            Покажите код — он открывает страницу сообщества без установки приложения
-          </DrawerDescription>
+          <DrawerDescription>{t("ui.k96")}</DrawerDescription>
         </DrawerHeader>
         <div className="flex flex-col items-center gap-3 pb-2">
           {dataUrl ? (

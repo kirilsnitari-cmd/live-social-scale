@@ -118,9 +118,7 @@ export function EventActions({
           to="/event/$eventId"
           params={{ eventId }}
           className="hover:text-live text-[0.68rem] font-semibold text-muted-foreground"
-        >
-          Подробнее
-        </Link>
+        >{t("ui.k75")}</Link>
       </div>
 
       <div className="grid gap-1.5 text-xs text-muted-foreground">
@@ -176,9 +174,7 @@ export function EventActions({
 
       {data.isHost ? (
         <Button variant="live" className="w-full" asChild>
-          <Link to="/event/$eventId" params={{ eventId }}>
-            Управлять событием
-          </Link>
+          <Link to="/event/$eventId" params={{ eventId }}>{t("ui.k76")}</Link>
         </Button>
       ) : going ? (
         <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
@@ -193,12 +189,8 @@ export function EventActions({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="glass">
-              <DropdownMenuItem onSelect={() => set("interested", t("eventActions.k10"))}>
-                Перевести в «Интересно»
-              </DropdownMenuItem>
-              <DropdownMenuItem className="text-destructive" onSelect={() => setConfirmLeave(true)}>
-                Отменить участие
-              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => set("interested", t("eventActions.k10"))}>{t("ui.k77")}</DropdownMenuItem>
+              <DropdownMenuItem className="text-destructive" onSelect={() => setConfirmLeave(true)}>{t("ui.k78")}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -236,8 +228,7 @@ export function EventActions({
       {/* One compact secondary row — route, calendar and share appear once each. */}
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         <Button variant="glass" size="sm" className="min-w-0" onClick={onNavigate}>
-          <Navigation className="size-4" /> Маршрут
-        </Button>
+          <Navigation className="size-4" />{t("ui.k79")}</Button>
         <AddToCalendar
           uid={data.id}
           size="sm"
@@ -266,15 +257,11 @@ export function EventActions({
         <AlertDialogContent className="glass">
           <AlertDialogHeader>
             <AlertDialogTitle>{t("agendaEventCard.k11")}</AlertDialogTitle>
-            <AlertDialogDescription>
-              Вы освободите своё место, и организатор увидит обновлённый список.
-            </AlertDialogDescription>
+            <AlertDialogDescription>{t("ui.k80")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t("agendaEventCard.k12")}</AlertDialogCancel>
-            <AlertDialogAction onClick={() => set(null, t("agendaEventCard.k8"))}>
-              Отменить участие
-            </AlertDialogAction>
+            <AlertDialogAction onClick={() => set(null, t("agendaEventCard.k8"))}>{t("ui.k78")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

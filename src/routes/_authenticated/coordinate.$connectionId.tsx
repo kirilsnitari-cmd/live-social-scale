@@ -79,14 +79,10 @@ function CoordinationPage() {
       <div className="mx-auto w-full max-w-lg px-4 pt-[max(1rem,env(safe-area-inset-top))]">
         <GlassCard className="space-y-3 text-center">
           <p className="text-sm font-semibold">{t("coordinateConnectionid.k8")}</p>
-          <p className="text-sm text-muted-foreground">
-            Координация существует только во время активной встречи и исчезает после неё. Постоянной
-            переписки в Live Social нет.
-          </p>
+          <p className="text-sm text-muted-foreground">{t("ui.k32")}</p>
           <Link to="/meetings">
             <Button variant="live" className="w-full">
-              <CalendarCheck className="size-4" aria-hidden /> К встречам
-            </Button>
+              <CalendarCheck className="size-4" aria-hidden />{t("ui.k33")}</Button>
           </Link>
         </GlassCard>
       </div>
@@ -141,10 +137,7 @@ function CoordinationPage() {
           })
         ) : (
           <GlassCard>
-            <p className="text-sm text-muted-foreground">
-              Это не переписка, а короткая координация встречи. Отправьте сигнал одним касанием —
-              всё исчезнет, когда встреча закончится.
-            </p>
+            <p className="text-sm text-muted-foreground">{t("ui.k34")}</p>
           </GlassCard>
         )}
         <div ref={bottomRef} />
@@ -197,9 +190,7 @@ function CoordinationPage() {
             type="button"
             onClick={() => setNoteOpen(true)}
             className="w-full text-center text-[0.68rem] text-muted-foreground transition-colors duration-300 hover:text-foreground"
-          >
-            Нужна уточняющая заметка (до 140 символов)
-          </button>
+          >{t("ui.k35")}</button>
         )}
 
         <Button
@@ -220,8 +211,7 @@ function CoordinationPage() {
             );
           }}
         >
-          <X className="size-4" aria-hidden /> Отменить встречу
-        </Button>
+          <X className="size-4" aria-hidden />{t("ui.k36")}</Button>
       </footer>
     </div>
   );

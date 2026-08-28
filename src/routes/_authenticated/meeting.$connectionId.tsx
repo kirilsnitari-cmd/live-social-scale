@@ -121,8 +121,7 @@ function MeetingPage() {
                 );
               }}
             >
-              <Navigation className="size-4" aria-hidden /> Построить маршрут
-            </Button>
+              <Navigation className="size-4" aria-hidden />{t("ui.k48")}</Button>
           ) : null}
 
           {/* Only confirmed meetings can go to a calendar — a proposal is not a plan.
@@ -148,14 +147,10 @@ function MeetingPage() {
               params={{ connectionId: connection.id }}
               className="glass flex items-center justify-center gap-2 rounded-2xl px-3 py-2.5 text-xs text-muted-foreground"
             >
-              <MessageCircle className="size-3.5" aria-hidden /> Координация встречи — временная
-              панель
-            </Link>
+              <MessageCircle className="size-3.5" aria-hidden />{t("ui.k49")}</Link>
           ) : (
             <p className="flex items-center gap-2 text-[0.68rem] text-muted-foreground">
-              <MapPin className="size-3.5" aria-hidden /> Панель координации появляется только на
-              время активной встречи — переписки в Live Social нет.
-            </p>
+              <MapPin className="size-3.5" aria-hidden />{t("ui.k50")}</p>
           )}
         </GlassCard>
       </Section>

@@ -65,30 +65,19 @@ function WelcomePage() {
             <span className="text-gradient-live">Live</span> Social
           </span>
         </span>
-        <Link to="/auth" className="text-xs font-medium text-muted-foreground">
-          Уже с нами? Войти
-        </Link>
+        <Link to="/auth" className="text-xs font-medium text-muted-foreground">{t("ui.k1")}</Link>
       </header>
 
       <section className="mt-6">
         <span className="glass inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs text-muted-foreground">
-          <Sparkles className="size-3.5 text-live" aria-hidden />
-          Живые намерения вместо подписчиков
-        </span>
-        <h1 className="mt-4 text-[2rem] leading-[1.1] font-bold">
-          Что происходит <span className="text-gradient-live">{t("welcome.k10")}</span> прямо сейчас
-        </h1>
-        <p className="mt-3 text-sm text-muted-foreground">
-          Люди, сообщества, события и места на одной живой карте. Без бесконечной ленты — только то,
-          что можно сделать сегодня.
-        </p>
+          <Sparkles className="size-3.5 text-live" aria-hidden />{t("ui.k2")}</span>
+        <h1 className="mt-4 text-[2rem] leading-[1.1] font-bold">{t("ui.k3")}<span className="text-gradient-live">{t("welcome.k10")}</span>{t("ui.k4")}</h1>
+        <p className="mt-3 text-sm text-muted-foreground">{t("ui.k5")}</p>
       </section>
 
       <div className="mt-5">
         <DemoMap />
-        <p className="mt-2 text-center text-[0.7rem] text-muted-foreground">
-          Коснитесь точек и фильтров, чтобы осмотреться
-        </p>
+        <p className="mt-2 text-center text-[0.7rem] text-muted-foreground">{t("ui.k6")}</p>
       </div>
 
       <section className="mt-6 grid gap-3">
@@ -111,18 +100,15 @@ function WelcomePage() {
 
       <div className="mt-7 flex flex-col gap-3">
         <Button variant="live" size="lg" className="w-full" asChild>
-          <Link to="/auth">
-            Начать <ArrowRight className="size-4" />
+          <Link to="/auth">{t("ui.k7")}<ArrowRight className="size-4" />
           </Link>
         </Button>
         <Button variant="glass" size="lg" className="w-full" asChild>
           <Link to="/">
-            <MapPin className="size-4 text-social" /> Сначала осмотреться
-          </Link>
+            <MapPin className="size-4 text-social" />{t("ui.k8")}</Link>
         </Button>
         <p className="flex items-center justify-center gap-1.5 text-center text-[0.7rem] text-muted-foreground">
-          <ShieldCheck className="size-3.5" aria-hidden /> Статусы живут пару часов и исчезают
-        </p>
+          <ShieldCheck className="size-3.5" aria-hidden />{t("ui.k9")}</p>
       </div>
     </div>
   );

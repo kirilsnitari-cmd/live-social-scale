@@ -123,8 +123,7 @@ function ProfilePage() {
             className="w-full"
             onClick={() => navigate({ to: "/onboarding" })}
           >
-            <Pencil className="size-4" /> Редактировать профиль
-          </Button>
+            <Pencil className="size-4" />{t("ui.k28")}</Button>
         </GlassCard>
       </Section>
 
@@ -196,9 +195,7 @@ function MyPlaces({ userId, isBusiness }: { userId?: string; isBusiness: boolean
         title={t("profile.k11")}
         description={t("profile.k12")}
         action={
-          <Button variant="social" onClick={() => openCreate("business")}>
-            Добавить место
-          </Button>
+          <Button variant="social" onClick={() => openCreate("business")}>{t("ui.k29")}</Button>
         }
       />
     );
@@ -248,9 +245,7 @@ function MyCommunities({ userId }: { userId?: string }) {
             <Button variant="glass" asChild>
               <Link to="/communities">{t("profile.k24")}</Link>
             </Button>
-            <Button variant="social" onClick={() => openCreate("community")}>
-              Создать своё
-            </Button>
+            <Button variant="social" onClick={() => openCreate("community")}>{t("ui.k30")}</Button>
           </div>
         }
       />
@@ -311,9 +306,7 @@ function MyEvents({ userId }: { userId?: string }) {
             <Button variant="glass" asChild>
               <Link to="/">{t("profile.k25")}</Link>
             </Button>
-            <Button variant="live" onClick={() => openCreate("event")}>
-              Создать событие
-            </Button>
+            <Button variant="live" onClick={() => openCreate("event")}>{t("ui.k31")}</Button>
           </div>
         }
       />

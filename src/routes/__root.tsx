@@ -23,15 +23,11 @@ function NotFoundComponent() {
       <div className="glass max-w-sm rounded-3xl p-8 text-center">
         <h1 className="text-gradient-live text-6xl font-bold">404</h1>
         <h2 className="mt-4 text-lg font-semibold">{t("root.k2")}</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Похоже, этот экран ещё не создан или был перемещён.
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">{t("ui.k37")}</p>
         <Link
           to="/"
           className="bg-gradient-live glow-live mt-6 inline-flex h-11 items-center justify-center rounded-2xl px-5 text-sm font-semibold text-live-foreground"
-        >
-          На карту
-        </Link>
+        >{t("ui.k38")}</Link>
       </div>
     </div>
   );
@@ -49,9 +45,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
     <div className="flex min-h-[100dvh] items-center justify-center px-6">
       <div className="glass max-w-sm rounded-3xl p-8 text-center">
         <h1 className="text-lg font-semibold">{t("root.k3")}</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Что-то пошло не так. Попробуйте обновить или вернуться на карту.
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">{t("ui.k39")}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {
@@ -59,15 +53,11 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
               reset();
             }}
             className="bg-gradient-live glow-live inline-flex h-11 items-center justify-center rounded-2xl px-5 text-sm font-semibold text-live-foreground"
-          >
-            Повторить
-          </button>
+          >{t("ui.k40")}</button>
           <a
             href="/"
             className="glass inline-flex h-11 items-center justify-center rounded-2xl px-5 text-sm font-semibold"
-          >
-            На карту
-          </a>
+          >{t("ui.k38")}</a>
         </div>
       </div>
     </div>

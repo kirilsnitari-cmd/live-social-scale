@@ -94,8 +94,7 @@ export function CommunityActions({
           </button>
           {isPrivate ? (
             <span className="flex items-center gap-2">
-              <Lock className="size-3.5 text-social" aria-hidden /> Вступление по заявке
-            </span>
+              <Lock className="size-3.5 text-social" aria-hidden />{t("ui.k58")}</span>
           ) : null}
           {data.owner ? (
             <span className="flex items-center gap-2">
@@ -111,13 +110,11 @@ export function CommunityActions({
 
       {data.isOwner ? (
         <Button variant="glass" className="w-full" disabled>
-          <Check className="size-4 text-social" /> Вы владелец
-        </Button>
+          <Check className="size-4 text-social" />{t("ui.k59")}</Button>
       ) : data.mine === "member" ? (
         <div className="flex gap-2">
           <Button variant="glass" className="flex-1" disabled>
-            <Check className="size-4 text-social" /> Вы участник
-          </Button>
+            <Check className="size-4 text-social" />{t("ui.k60")}</Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="glass" size="icon" aria-label={t("communityActions.k5")}>
@@ -125,16 +122,13 @@ export function CommunityActions({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="glass">
-              <DropdownMenuItem className="text-destructive" onSelect={() => setConfirmLeave(true)}>
-                Покинуть сообщество
-              </DropdownMenuItem>
+              <DropdownMenuItem className="text-destructive" onSelect={() => setConfirmLeave(true)}>{t("ui.k61")}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
       ) : data.mine === "pending" ? (
         <Button variant="glass" className="w-full" disabled>
-          <Clock className="size-4" /> Заявка отправлена
-        </Button>
+          <Clock className="size-4" />{t("ui.k62")}</Button>
       ) : (
         <Button
           variant="social"
@@ -190,9 +184,7 @@ export function CommunityActions({
                     { onSuccess: () => toast.success(t("communityActions.k12")) },
                   )
                 }
-              >
-                Принять
-              </Button>
+              >{t("ui.k63")}</Button>
               <Button
                 size="sm"
                 variant="glass"
@@ -203,9 +195,7 @@ export function CommunityActions({
                     { onSuccess: () => toast.success(t("communityActions.k13")) },
                   )
                 }
-              >
-                Отклонить
-              </Button>
+              >{t("ui.k64")}</Button>
             </div>
           ))}
         </div>
@@ -221,9 +211,7 @@ export function CommunityActions({
         <AlertDialogContent className="glass">
           <AlertDialogHeader>
             <AlertDialogTitle>{t("communityActions.k16")}</AlertDialogTitle>
-            <AlertDialogDescription>
-              Вы перестанете видеть встречи сообщества. Вернуться можно в любой момент.
-            </AlertDialogDescription>
+            <AlertDialogDescription>{t("ui.k65")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t("agendaEventCard.k12")}</AlertDialogCancel>
@@ -234,9 +222,7 @@ export function CommunityActions({
                   onError: (error: Error) => toast.error(error.message),
                 })
               }
-            >
-              Покинуть
-            </AlertDialogAction>
+            >{t("ui.k66")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

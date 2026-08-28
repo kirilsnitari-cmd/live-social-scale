@@ -25,15 +25,11 @@ function IOSInstructions({
         <ol className="space-y-3 pt-2 text-sm text-muted-foreground">
           <li className="flex items-start gap-3">
             <Share2 className="text-social mt-0.5 size-4 shrink-0" aria-hidden />
-            <span>
-              Нажмите <span className="text-foreground font-medium">{t("installApp.k10")}</span> в
-              нижней панели Safari.
-            </span>
+            <span>{t("ui.k67")}<span className="text-foreground font-medium">{t("installApp.k10")}</span>{t("ui.k68")}</span>
           </li>
           <li className="flex items-start gap-3">
             <SquarePlus className="text-social mt-0.5 size-4 shrink-0" aria-hidden />
-            <span>
-              Выберите <span className="text-foreground font-medium">{t("installApp.k11")}</span>.
+            <span>{t("ui.k69")}<span className="text-foreground font-medium">{t("installApp.k11")}</span>.
             </span>
           </li>
           <li className="flex items-start gap-3">

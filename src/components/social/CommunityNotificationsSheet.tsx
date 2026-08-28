@@ -69,15 +69,12 @@ export function CommunityNotificationsSheet({ communityId }: { communityId: stri
     <Sheet>
       <SheetTrigger asChild>
         <Button variant="glass" className="w-full">
-          <SlidersHorizontal className="size-4" aria-hidden /> Настройки уведомлений
-        </Button>
+          <SlidersHorizontal className="size-4" aria-hidden />{t("ui.k46")}</Button>
       </SheetTrigger>
       <SheetContent side="bottom" className="glass rounded-t-3xl">
         <SheetHeader>
           <SheetTitle>{t("communityNotificationsSheet.k11")}</SheetTitle>
-          <SheetDescription>
-            Выберите, о чём сообщать. Всё важное всегда останется в центре уведомлений.
-          </SheetDescription>
+          <SheetDescription>{t("ui.k47")}</SheetDescription>
         </SheetHeader>
         <div className="mt-4 space-y-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
           {rows(t).map((row) => (

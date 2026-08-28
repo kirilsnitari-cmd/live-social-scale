@@ -221,21 +221,17 @@ function MeetingsPage() {
                   <Button variant="live" className="min-w-0" onClick={() => act(r.id, "accepted")}>
                     {r.kind === "hi" ? (
                       <>
-                        <Hand className="size-4" /> Привет в ответ
-                      </>
+                        <Hand className="size-4" />{t("ui.k98")}</>
                     ) : (
                       <>
-                        <Users className="size-4" /> Принять
-                      </>
+                        <Users className="size-4" />{t("ui.k63")}</>
                     )}
                   </Button>
                   <Button
                     variant="outline"
                     className="min-w-0"
                     onClick={() => act(r.id, "declined")}
-                  >
-                    Отклонить
-                  </Button>
+                  >{t("ui.k64")}</Button>
                 </div>
                 <button
                   type="button"
@@ -246,8 +242,7 @@ function MeetingsPage() {
                     })
                   }
                 >
-                  <ShieldBan className="size-3" aria-hidden /> Заблокировать
-                </button>
+                  <ShieldBan className="size-3" aria-hidden />{t("ui.k99")}</button>
               </GlassCard>
             ))}
           </div>
@@ -281,8 +276,7 @@ function MeetingsPage() {
             action={
               <Button variant="live" size="lg" asChild>
                 <Link to="/">
-                  <MapIcon className="size-4" aria-hidden /> Открыть карту
-                </Link>
+                  <MapIcon className="size-4" aria-hidden />{t("ui.k100")}</Link>
               </Button>
             }
           />

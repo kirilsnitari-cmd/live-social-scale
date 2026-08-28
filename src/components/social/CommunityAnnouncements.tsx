@@ -76,16 +76,13 @@ export function CommunityAnnouncements({
                 }
                 className="inline-flex items-center gap-1 text-[0.65rem] text-muted-foreground hover:text-destructive"
               >
-                <Trash2 className="size-3" aria-hidden /> Удалить
-              </button>
+                <Trash2 className="size-3" aria-hidden />{t("ui.k87")}</button>
             ) : null}
           </GlassCard>
         ))}
 
         {!items.length && canPublish ? (
-          <p className="text-xs text-muted-foreground">
-            Анонсов пока нет. Расскажите участникам о важном.
-          </p>
+          <p className="text-xs text-muted-foreground">{t("ui.k88")}</p>
         ) : null}
 
         {canPublish ? (
@@ -127,15 +124,12 @@ export function CommunityAnnouncements({
                   <Send className="size-4" aria-hidden />
                   {publish.isPending ? t("communityActions.k8") : t("communityAnnouncements.k9")}
                 </Button>
-                <Button variant="glass" onClick={() => setComposerOpen(false)}>
-                  Отмена
-                </Button>
+                <Button variant="glass" onClick={() => setComposerOpen(false)}>{t("ui.k89")}</Button>
               </div>
             </GlassCard>
           ) : (
             <Button variant="glass" className="w-full" onClick={() => setComposerOpen(true)}>
-              <Megaphone className="size-4" aria-hidden /> Новый анонс
-            </Button>
+              <Megaphone className="size-4" aria-hidden />{t("ui.k90")}</Button>
           )
         ) : null}
       </div>

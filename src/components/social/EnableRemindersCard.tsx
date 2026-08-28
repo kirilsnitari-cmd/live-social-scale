@@ -25,12 +25,8 @@ export function EnableRemindersCard({ className }: { className?: string }) {
   return (
     <div className={cn("glass space-y-2 rounded-2xl p-3", className)}>
       <p className="flex items-center gap-2 text-sm font-semibold">
-        <BellRing className="text-live size-4" aria-hidden />
-        Не пропустите событие
-      </p>
-      <p className="text-xs text-muted-foreground">
-        Live Social напомнит перед началом и предупредит, если организатор изменит время или место.
-      </p>
+        <BellRing className="text-live size-4" aria-hidden />{t("ui.k81")}</p>
+      <p className="text-xs text-muted-foreground">{t("ui.k82")}</p>
       <div className="flex gap-2">
         <Button
           variant="live"
@@ -56,9 +52,7 @@ export function EnableRemindersCard({ className }: { className?: string }) {
             markPushAsked();
             setVisible(false);
           }}
-        >
-          Не сейчас
-        </Button>
+        >{t("ui.k83")}</Button>
       </div>
     </div>
   );
