@@ -19,7 +19,6 @@ import { DemoBadge } from "@/components/dev/DemoBadge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState, GlassCard, Section } from "@/components/ui/section";
-import { openCreate } from "@/components/create/create-store";
 import { useAuth } from "@/hooks/useAuth";
 import { parseMeetingLabel } from "@/config/meetingActivities";
 import { formatMeetingTime } from "@/lib/interaction";
@@ -107,13 +106,10 @@ function MeetingsPage() {
   const needsMyAnswer = connections.filter(
     (c) => c.meeting_status === "proposed" && c.meeting_proposed_by !== user?.id,
   );
-  const awaitingPeer = connections.filter(
-    (c) => c.meeting_status === "proposed" && c.meeting_proposed_by === user?.id,
+  // Declined proposals belong to history — never to an actionable section.
+  const history = connections.filter(
+    (c) => c.meeting_status === "completed" || c.meeting_status === "declined",
   );
-  const readyToPropose = connections.filter(
-    (c) => c.meeting_status === "none" || c.meeting_status === "declined",
-  );
-  const past = connections.filter((c) => c.meeting_status === "completed");
 
   // Joined + hosted events, split purely by time: everything before `ends_at`
   // stays in Upcoming (upcoming / starting soon / live now), the rest is history.
@@ -201,11 +197,13 @@ function MeetingsPage() {
         </Section>
       ) : null}
 
-      {/* Incoming meeting proposals sit above everything: they need an answer.
-          They appear here through the inbox realtime subscription — no push
-          notification is required for the state to be visible. */}
-      {needsMyAnswer.length ? (
-        <Section title="Требуют действия" hint={`${needsMyAnswer.length}`}>
+      {/* REQUIRES ACTION — incoming proposals and new hellos, nothing else.
+          They arrive through the inbox realtime subscription. */}
+      {needsMyAnswer.length || data?.incoming.length ? (
+        <Section
+          title="Требуют действия"
+          hint={`${needsMyAnswer.length + (data?.incoming.length ?? 0)}`}
+        >
           <div className="space-y-2">
             {needsMyAnswer.map((c) => (
               <div key={c.id} className="relative">
@@ -215,72 +213,11 @@ function MeetingsPage() {
                 {renderConnection(c, true)}
               </div>
             ))}
-          </div>
-        </Section>
-      ) : null}
-
-      {happeningNow.length ? (
-        <Section title="Происходит сейчас">
-          <div className="space-y-2">{happeningNow.map((c) => renderConnection(c, true))}</div>
-        </Section>
-      ) : null}
-
-
-      <Section
-        title="Предстоит"
-        hint={
-          upcoming.length + upcomingEvents.length
-            ? `${upcoming.length + upcomingEvents.length} в планах`
-            : undefined
-        }
-      >
-        {upcoming.length || upcomingEvents.length ? (
-          <div className="space-y-2">
-            {upcomingEvents.map((event) => (
-              <AgendaEventCard key={event.id} event={event} myLocation={myLocation} />
-            ))}
-            {upcoming.map((c) => renderConnection(c, true))}
-          </div>
-        ) : !inbox.isLoading && !agenda.isLoading ? (
-          <EmptyState
-            title="В планах пока пусто"
-            description="Live Social нужен для встреч в реальности. Откройте карту и присоединяйтесь к тем, кто свободен сейчас."
-            action={
-              <div className="flex flex-wrap justify-center gap-2">
-                <Button variant="live" size="lg" asChild>
-                  <Link to="/">
-                    <MapIcon className="size-4" aria-hidden /> Открыть карту
-                  </Link>
-                </Button>
-                <Button variant="glass" size="lg" onClick={() => openCreate("meetup")}>
-                  <Hand className="size-4" aria-hidden /> Создать встречу
-                </Button>
-              </div>
-            }
-          />
-        ) : null}
-      </Section>
-
-      {awaitingPeer.length ? (
-        <Section title="Отправленные приглашения">
-          <div className="space-y-2">{awaitingPeer.map((c) => renderConnection(c, true))}</div>
-        </Section>
-      ) : null}
-
-      {readyToPropose.length ? (
-        <Section title="Готовы встретиться">
-          <div className="space-y-2">{readyToPropose.map((c) => renderConnection(c, false))}</div>
-        </Section>
-      ) : null}
-
-      <Section title="Новые приветы">
-        {data?.incoming.length ? (
-          <div className="space-y-2">
-            {data.incoming.map((r) => (
+            {(data?.incoming ?? []).map((r) => (
               <GlassCard key={r.id} className="space-y-3">
                 <RequestHeader request={r} />
                 <div className="grid grid-cols-2 gap-2">
-                  <Button variant="live" onClick={() => act(r.id, "accepted")}>
+                  <Button variant="live" className="min-w-0" onClick={() => act(r.id, "accepted")}>
                     {r.kind === "hi" ? (
                       <>
                         <Hand className="size-4" /> Привет в ответ
@@ -291,7 +228,7 @@ function MeetingsPage() {
                       </>
                     )}
                   </Button>
-                  <Button variant="outline" onClick={() => act(r.id, "declined")}>
+                  <Button variant="outline" className="min-w-0" onClick={() => act(r.id, "declined")}>
                     Отклонить
                   </Button>
                 </div>
@@ -309,46 +246,59 @@ function MeetingsPage() {
               </GlassCard>
             ))}
           </div>
-        ) : (
-          <GlassCard>
-            <p className="text-sm text-muted-foreground">
-              Пока тихо. Отправьте «Привет» кому-нибудь с карты — и сразу предложите встречу.
-            </p>
-          </GlassCard>
-        )}
-      </Section>
-
-      {data?.outgoing.length ? (
-        <Section title="Ждут ответа">
-          <div className="space-y-2">
-            {data.outgoing.map((r) => (
-              <GlassCard key={r.id} className="space-y-3">
-                <RequestHeader request={r} />
-                <Button variant="outline" size="sm" onClick={() => act(r.id, "cancelled")}>
-                  Отменить
-                </Button>
-              </GlassCard>
-            ))}
-          </div>
         </Section>
       ) : null}
 
-      {past.length || pastEvents.length ? (
-        <Section title="Прошедшее">
-          {/* History is collapsed by default: the hub is about what happens next. */}
+      {/* UPCOMING — confirmed meetings (including ones happening right now)
+          and events the user is going to, in chronological order. */}
+      <Section
+        title="Предстоит"
+        hint={
+          happeningNow.length + upcoming.length + upcomingEvents.length
+            ? `${happeningNow.length + upcoming.length + upcomingEvents.length} в планах`
+            : undefined
+        }
+      >
+        {happeningNow.length || upcoming.length || upcomingEvents.length ? (
+          <div className="space-y-2">
+            {happeningNow.map((c) => renderConnection(c, true))}
+            {upcomingEvents.map((event) => (
+              <AgendaEventCard key={event.id} event={event} myLocation={myLocation} />
+            ))}
+            {upcoming.map((c) => renderConnection(c, true))}
+          </div>
+        ) : !inbox.isLoading && !agenda.isLoading ? (
+          <EmptyState
+            title="В планах пока пусто"
+            description="Откройте карту и поздоровайтесь с теми, кто свободен сейчас — встреча начинается оттуда."
+            action={
+              <Button variant="live" size="lg" asChild>
+                <Link to="/">
+                  <MapIcon className="size-4" aria-hidden /> Открыть карту
+                </Link>
+              </Button>
+            }
+          />
+        ) : null}
+      </Section>
+
+      {/* HISTORY — everything finished, cancelled or declined, collapsed. */}
+      {history.length || pastEvents.length ? (
+        <Section title="История">
           <details className="glass rounded-3xl px-4 py-3">
             <summary className="cursor-pointer text-sm text-muted-foreground">
-              Завершённые планы ({past.length + pastEvents.length})
+              Завершённое и отклонённое ({history.length + pastEvents.length})
             </summary>
             <div className="mt-3 space-y-2">
               {pastEvents.map((event) => (
                 <AgendaEventCard key={event.id} event={event} myLocation={myLocation} />
               ))}
-              {past.map((c) => renderConnection(c, true))}
+              {history.map((c) => renderConnection(c, false))}
             </div>
           </details>
         </Section>
       ) : null}
+
     </AppShell>
   );
 }
