@@ -156,7 +156,7 @@ function DiscoveryEventCard({ event, accent }: { event: DiscoveryEvent; accent?:
           {event.phase === "live" ? (
             <StatusBadge tone="live" className="glow-live border-live/60 bg-live/20 shrink-0">
               <span className="bg-live size-1.5 animate-pulse rounded-full" aria-hidden />
-              {t("ui.k10")}
+              {translate(getLocale(), "ui.k10")}
             </StatusBadge>
           ) : event.phase === "soon" ? (
             <StatusBadge tone="live" className="shrink-0">
