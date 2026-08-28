@@ -161,7 +161,11 @@ export const ru: Translations<Dictionary> = {
     inReview: "На проверке",
     clusterLabel: "{count} точек рядом",
     closeSearch: "Закрыть поиск",
+    noResultsFor: "Ничего не найдено по «{query}»",
+    tryAnother: "Попробуйте другой запрос или очистите поиск.",
+    clearSearch: "Очистить поиск",
     nothingFound: "Ничего не найдено",
+
   },
   share: {
     event: "Поделиться",
