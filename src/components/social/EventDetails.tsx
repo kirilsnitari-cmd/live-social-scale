@@ -245,7 +245,7 @@ export function EventDetails({ eventId }: { eventId: string }) {
                 </Button>
                 <AddToCalendar
                   uid={data.id}
-                  compact
+                  size="sm"
                   className="min-w-0"
                   payload={{
                     title: data.name,
