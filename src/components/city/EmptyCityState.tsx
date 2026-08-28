@@ -1,6 +1,6 @@
 import { Plus } from "lucide-react";
 
-import { openMenu } from "@/components/create/create-store";
+import { openCreate } from "@/components/create/create-store";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n";
 
@@ -20,7 +20,7 @@ export function EmptyCityState({ cityName, compact }: { cityName?: string; compa
       </p>
       <p className="text-sm text-muted-foreground">{t("city.quietBody")}</p>
       {compact ? null : (
-        <Button variant="glass" size="sm" className="gap-2" onClick={() => openMenu()}>
+        <Button variant="glass" size="sm" className="gap-2" onClick={() => openCreate("menu")}>
           <Plus className="size-4" aria-hidden />
           {t("city.createFirst")}
         </Button>
