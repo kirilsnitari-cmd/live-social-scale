@@ -51,8 +51,19 @@ export function openRoute(event: Pick<AgendaEvent, "lat" | "lng" | "place" | "ci
   );
 }
 
-/** Cover placeholder: events have no photo yet, so the initial carries the brand. */
+/** Event cover, community cover as fallback, initial as last resort. */
 function Cover({ event }: { event: AgendaEvent }) {
+  if (event.cover_src) {
+    return (
+      <img
+        src={event.cover_src}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        className="size-14 shrink-0 rounded-2xl object-cover"
+      />
+    );
+  }
   return (
     <span
       className="from-live/25 to-social/25 grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br text-lg font-semibold"
@@ -119,6 +130,9 @@ export function AgendaEventCard({
               {event.capacity ? ` из ${event.capacity}` : ""}
               {event.remaining != null ? ` · осталось мест: ${event.remaining}` : ""}
             </span>
+            {event.community ? (
+              <span className="truncate">Сообщество · {event.community.name}</span>
+            ) : null}
           </div>
         </div>
       </div>
