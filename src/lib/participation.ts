@@ -10,6 +10,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
 import { resolveAvatar, resolveAvatars } from "@/lib/avatar";
+import { fetchEventCommunities, eventCoverSrc, type EventCommunity } from "@/lib/event-community";
 
 export type EventAttendance = "going" | "interested" | null;
 export type CommunityMembership = "member" | "pending" | null;

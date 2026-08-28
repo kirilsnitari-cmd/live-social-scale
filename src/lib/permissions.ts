@@ -49,8 +49,11 @@ export const can = {
   editCommunity: (role: CommunityRole | null) => role === "owner",
   /** Transfer ownership / delete the community. */
   transferOwnership: (role: CommunityRole | null) => role === "owner",
-  /** Publish an official community event (DB trigger: owner only). */
-  createCommunityEvent: (role: CommunityRole | null) => role === "owner",
+  /**
+   * Publish an official community event.
+   * Backend truth: `private.can_manage_community` accepts owner, host, admin.
+   */
+  createCommunityEvent: (role: CommunityRole | null) => role === "owner" || role === "host",
   /** Accept or reject join requests (RPC: owner only). */
   reviewJoinRequests: (role: CommunityRole | null) => Boolean(role && managers.includes(role)),
   /** Remove members, moderate content (RPC: owner only). */
