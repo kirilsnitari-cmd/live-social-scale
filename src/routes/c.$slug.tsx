@@ -16,8 +16,15 @@ import { PUBLIC_SITE_URL } from "@/lib/share";
 
 export const Route = createFileRoute("/c/$slug")({
   loader: async ({ params }) => {
-    const community = await getPublicCommunity({ data: { key: params.slug } });
-    return { community };
+    // A transient network failure must not blank the page: fall back to the
+    // public (visitor) view instead of throwing out of the loader.
+    try {
+      const community = await getPublicCommunity({ data: { key: params.slug } });
+      return { community };
+    } catch (error) {
+      console.error("[c/$slug loader]", error);
+      return { community: null };
+    }
   },
   head: ({ params, loaderData }) => {
     const url = `${PUBLIC_SITE_URL}/c/${encodeURIComponent(params.slug)}`;
