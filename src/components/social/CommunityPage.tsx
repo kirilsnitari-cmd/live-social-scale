@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 
 import { BrandLockup } from "@/components/brand/BrandMark";
+import { NotificationBell } from "@/components/layout/NotificationBell";
 import { CreateSheet } from "@/components/create/CreateSheet";
 import { useCreateLauncher } from "@/components/create/create-store";
 import { CommunityActions } from "@/components/social/CommunityActions";

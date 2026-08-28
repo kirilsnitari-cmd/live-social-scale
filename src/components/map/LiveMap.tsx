@@ -13,6 +13,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ChevronDown, Locate, Loader2, Radio, Search, X } from "lucide-react";
 
 import { BrandMark } from "@/components/brand/BrandMark";
+import { NotificationBell } from "@/components/layout/NotificationBell";
 import { Button } from "@/components/ui/button";
 
 import { MarkerSheet } from "@/components/map/MarkerSheet";
