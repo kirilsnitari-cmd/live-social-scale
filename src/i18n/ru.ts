@@ -167,6 +167,28 @@ export const ru: Translations<Dictionary> = {
     nothingFound: "Ничего не найдено",
 
   },
+  liveCard: {
+    youLive: "Вы в эфире",
+    personLive: "В эфире",
+    place: "Место",
+    community: "Сообщество",
+    event: "Событие",
+    editLive: "Изменить эфир",
+    share: "Поделиться",
+    endLive: "Завершить эфир",
+    endLiveConfirm: "Завершить ваш эфир сейчас?",
+    route: "Маршрут",
+    more: "Ещё действия",
+    block: "Заблокировать",
+    report: "Пожаловаться",
+    reportPrompt: "Что произошло? Опишите коротко",
+    reported: "Жалоба отправлена",
+    blocked: "Пользователь заблокирован",
+    moreInterests: "+{count}",
+    communityLabel: "Сообщество",
+    privacyNote:
+      "Точные координаты не передаются. После взаимного привета вы выбираете активность — Live Social ведёт к встрече офлайн, а не к переписке.",
+  },
   eventTime: {
     endAfterStart: "Окончание должно быть позже начала.",
     endMissing: "Укажите, когда событие заканчивается.",
