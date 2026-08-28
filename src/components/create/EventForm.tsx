@@ -72,6 +72,8 @@ export function EventForm({
   // Community attribution. Only communities the user may publish into are
   // offered — the database trigger enforces the same rule server-side.
   const [communityId, setCommunityId] = useState<string | null>(presetCommunityId);
+  // Community events default to "community only"; personal events are city-wide.
+  const [showInCity, setShowInCity] = useState(!presetCommunityId);
   const [cover, setCover] = useState<File | null>(null);
   const [coverPreview, setCoverPreview] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
