@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
  * Tiny pub/sub so any screen (empty states, cards) can open the central "+"
  * sheet on a specific step without threading props through the whole shell.
  */
-export type CreateMode = "menu" | "live" | "event" | "community";
+/** "business" is not offered in the central menu — it opens from Profile → venues. */
+export type CreateMode = "menu" | "live" | "event" | "community" | "business";
 
 /** Optional context a flow opens with — e.g. creating an event inside a community. */
 export type CreatePreset = { communityId?: string | null; communityName?: string | null };
