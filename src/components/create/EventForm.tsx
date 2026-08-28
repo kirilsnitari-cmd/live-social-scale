@@ -24,6 +24,7 @@ import {
   endForNewStart,
   parseLocalDateTime,
   toLocalInput,
+  friendlyEventError,
   validateEventTimes,
 } from "@/lib/event-time";
 
@@ -208,7 +209,15 @@ export function EventForm({
       setPublishedId(event.id as string);
       setEditing(false);
     },
-    onError: (error: Error) => toast.error(error.message),
+    // Constraint violations become human copy; the raw text stays in the console.
+    onError: (error: Error) =>
+      toast.error(
+        friendlyEventError(
+          error.message,
+          "Не удалось сохранить событие. Попробуйте снова.",
+          "Проверьте время события.",
+        ),
+      ),
   });
 
   if (publishedId && !editing) {
