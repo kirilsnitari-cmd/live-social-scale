@@ -10,7 +10,6 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { interests as interestCatalog } from "@/config/interests";
 import { useAuth } from "@/hooks/useAuth";
-import { useI18n } from "@/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { resolveAvatar, uploadAvatar } from "@/lib/avatar";
 import { cn } from "@/lib/utils";
@@ -37,7 +36,6 @@ export const Route = createFileRoute("/_authenticated/onboarding")({
 
 function OnboardingPage() {
   const { user, profile } = useAuth();
-  const { t } = useI18n();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -77,7 +75,7 @@ function OnboardingPage() {
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["profile"] });
-      toast.success(t("onboarding.saved"));
+      toast.success("Профиль готов — можно выходить в эфир");
       navigate({ to: "/" });
     },
     onError: (error: Error) => toast.error(error.message),
@@ -89,20 +87,21 @@ function OnboardingPage() {
     <div className="mx-auto flex min-h-[100dvh] w-full max-w-lg flex-col px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
       <header className="flex items-center gap-3 pb-6">
         <BrandMark className="size-11" alt="" />
-        <div className="min-w-0">
-          <h1 className="text-xl font-semibold">{t("onboarding.title")}</h1>
-          <p className="text-xs text-muted-foreground">{t("onboarding.subtitle")}</p>
+        <div>
+          <h1 className="text-xl font-semibold">Расскажите о себе</h1>
+          <p className="text-xs text-muted-foreground">
+            Так вас узнают люди рядом, когда вы выйдете в эфир
+          </p>
         </div>
       </header>
 
       <div className="flex-1 space-y-4">
-        {/* Compact identity block: avatar, one action, one short hint. */}
-        <div className="flex items-center gap-4">
+        <div className="glass flex items-center gap-4 rounded-3xl p-4">
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
             className="bg-gradient-live glow-live relative grid size-20 shrink-0 place-items-center overflow-hidden rounded-3xl"
-            aria-label={t("onboarding.changePhoto")}
+            aria-label="Загрузить фото профиля"
           >
             {preview ? (
               <img src={preview} alt="" className="size-full object-cover" />
@@ -111,10 +110,10 @@ function OnboardingPage() {
             )}
           </button>
           <div className="min-w-0">
-            <Button variant="glass" size="sm" onClick={() => fileRef.current?.click()}>
-              <Camera className="size-4" aria-hidden /> {t("onboarding.changePhoto")}
-            </Button>
-            <p className="pt-1.5 text-xs text-muted-foreground">{t("onboarding.photoHint")}</p>
+            <p className="text-sm font-semibold">Фото профиля</p>
+            <p className="text-xs text-muted-foreground">
+              Именно оно станет вашим маркером на карте
+            </p>
           </div>
           <input
             ref={fileRef}
@@ -124,7 +123,7 @@ function OnboardingPage() {
             onChange={(event) => {
               const next = event.target.files?.[0];
               if (!next) return;
-              if (next.size > 5_000_000) return toast.error(t("onboarding.fileTooLarge"));
+              if (next.size > 5_000_000) return toast.error("Файл больше 5 МБ");
               setFile(next);
               setPreview(URL.createObjectURL(next));
             }}
@@ -133,30 +132,30 @@ function OnboardingPage() {
 
         <div className="glass space-y-3 rounded-3xl p-4">
           <label className="block space-y-2">
-            <span className="text-sm font-semibold">{t("onboarding.name")}</span>
+            <span className="text-sm font-semibold">Имя</span>
             <Input
               value={displayName}
               onChange={(event) => setDisplayName(event.target.value)}
               maxLength={40}
-              placeholder={t("onboarding.namePlaceholder")}
+              placeholder="Как вас называть"
             />
           </label>
           <label className="block space-y-2">
-            <span className="text-sm font-semibold">{t("onboarding.bio")}</span>
+            <span className="text-sm font-semibold">Коротко о себе</span>
             <Textarea
               value={bio}
               onChange={(event) => setBio(event.target.value)}
               maxLength={160}
               rows={3}
-              placeholder={t("onboarding.bioPlaceholder")}
+              placeholder="Одна строка, которая объясняет, зачем к вам подойти"
             />
           </label>
         </div>
 
         <div className="glass space-y-3 rounded-3xl p-4">
           <div>
-            <p className="text-sm font-semibold">{t("onboarding.interests")}</p>
-            <p className="text-xs text-muted-foreground">{t("onboarding.interestsHint")}</p>
+            <p className="text-sm font-semibold">Интересы</p>
+            <p className="text-xs text-muted-foreground">Выберите хотя бы один</p>
           </div>
           <div className="flex flex-wrap gap-2">
             {interestCatalog.map((item) => {
@@ -199,7 +198,7 @@ function OnboardingPage() {
         ) : (
           <Check className="size-4" />
         )}
-        {t("onboarding.finish")}
+        Готово
       </Button>
     </div>
   );

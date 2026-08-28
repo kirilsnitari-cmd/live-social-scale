@@ -3,12 +3,11 @@
  *
  * Two cheap paths, no OAuth: a Google Calendar template URL and a universal
  * `.ics` download that Apple Calendar and Outlook both import. Once the user
- * has exported an entry the very same pill switches to a quiet "added" state —
- * icon and label always stay inside the same button, so the row never grows
- * into its neighbours.
+ * has exported an entry we stop presenting it as a pending step and show a
+ * quiet "В календаре" state instead.
  */
 import { useState } from "react";
-import { CalendarPlus, CalendarCheck, CalendarDays, Download } from "lucide-react";
+import { CalendarPlus, Check, CalendarDays, Download } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -18,7 +17,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useI18n } from "@/i18n";
 import {
   downloadIcs,
   googleCalendarUrl,
@@ -34,7 +32,7 @@ export function AddToCalendar({
   className,
   variant = "glass",
   size,
-  label,
+  label = "В календарь",
 }: {
   payload: CalendarPayload;
   /** Stable id (event or meeting) — also the ICS UID and the "added" marker. */
@@ -44,7 +42,6 @@ export function AddToCalendar({
   size?: "sm" | "lg" | "icon";
   label?: string;
 }) {
-  const { t } = useI18n();
   const [added, setAdded] = useState(() => isInCalendar(uid));
   const google = googleCalendarUrl(payload);
 
@@ -56,20 +53,19 @@ export function AddToCalendar({
     setAdded(true);
   };
 
-  const Icon = added ? CalendarCheck : CalendarPlus;
-  const text = added ? t("calendar.added") : (label ?? t("calendar.add"));
-
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button
-          variant={variant}
-          size={size}
-          aria-label={text}
-          className={cn("min-w-0 justify-center", className)}
-        >
-          <Icon className={cn("size-4 shrink-0", added && "text-social")} aria-hidden />
-          <span className="truncate">{text}</span>
+        <Button variant={variant} size={size} className={cn(className)}>
+          {added ? (
+            <>
+              <Check className="size-4 text-social" aria-hidden /> В календаре
+            </>
+          ) : (
+            <>
+              <CalendarPlus className="size-4" aria-hidden /> {label}
+            </>
+          )}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="glass">
@@ -79,19 +75,19 @@ export function AddToCalendar({
             remember();
           }}
         >
-          <CalendarDays className="size-4" aria-hidden /> {t("calendar.google")}
+          <CalendarDays className="size-4" aria-hidden /> Google Календарь
         </DropdownMenuItem>
         <DropdownMenuItem
           onSelect={() => {
             if (downloadIcs(payload, `${uid}@livesocial.app`)) {
               remember();
-              toast.success(t("calendar.downloaded"));
+              toast.success("Файл календаря скачан");
             } else {
-              toast.error(t("calendar.failed"));
+              toast.error("Не удалось создать файл календаря");
             }
           }}
         >
-          <Download className="size-4" aria-hidden /> {t("calendar.ics")}
+          <Download className="size-4" aria-hidden /> Apple / Outlook (.ics)
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
