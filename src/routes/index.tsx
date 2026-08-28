@@ -5,7 +5,6 @@ import { BottomNav } from "@/components/layout/BottomNav";
 import { LiveMap } from "@/components/map/LiveMap";
 import { InstallBanner } from "@/components/settings/InstallApp";
 
-
 export const Route = createFileRoute("/")({
   validateSearch: (
     search: Record<string, unknown>,
@@ -17,7 +16,6 @@ export const Route = createFileRoute("/")({
     if (str(search.cname)) out.cname = search.cname as string;
     return out;
   },
-
 
   head: () => ({
     meta: [

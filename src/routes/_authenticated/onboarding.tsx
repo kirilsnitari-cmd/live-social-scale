@@ -146,7 +146,7 @@ function OnboardingPage() {
             />
           </label>
           <label className="block space-y-2">
-            <span className="text-sm font-semibold">Коротко о себе</span>
+            <span className="text-sm font-semibold">{t("onboarding.bio")}</span>
             <Textarea
               value={bio}
               onChange={(event) => setBio(event.target.value)}

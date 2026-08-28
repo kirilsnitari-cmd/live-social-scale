@@ -140,7 +140,6 @@ function VenueForm({ onDone, onBack }: { onDone: () => void; onBack: () => void 
     setCoordsLabel("Текущее местоположение");
   };
 
-
   const resolveAddress = useMutation({
     mutationFn: async () => geocodeAddress(address.trim(), center),
     onSuccess: (result) => {

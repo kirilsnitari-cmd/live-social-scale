@@ -27,8 +27,10 @@ export default defineTool({
         .select("id, name, place, city, starts_at, ends_at, host_id")
         .eq("host_id", userId),
     ]);
-    if (joined.error) return { content: [{ type: "text", text: joined.error.message }], isError: true };
-    if (hosted.error) return { content: [{ type: "text", text: hosted.error.message }], isError: true };
+    if (joined.error)
+      return { content: [{ type: "text", text: joined.error.message }], isError: true };
+    if (hosted.error)
+      return { content: [{ type: "text", text: hosted.error.message }], isError: true };
 
     const byId = new Map<string, Record<string, unknown>>();
     for (const row of hosted.data ?? []) byId.set(row.id, { ...row, role: "host" });

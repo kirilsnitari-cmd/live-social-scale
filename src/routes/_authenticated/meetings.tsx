@@ -228,7 +228,11 @@ function MeetingsPage() {
                       </>
                     )}
                   </Button>
-                  <Button variant="outline" className="min-w-0" onClick={() => act(r.id, "declined")}>
+                  <Button
+                    variant="outline"
+                    className="min-w-0"
+                    onClick={() => act(r.id, "declined")}
+                  >
                     Отклонить
                   </Button>
                 </div>
@@ -298,7 +302,6 @@ function MeetingsPage() {
           </details>
         </Section>
       ) : null}
-
     </AppShell>
   );
 }

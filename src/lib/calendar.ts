@@ -45,7 +45,10 @@ function resolveRange(payload: CalendarPayload) {
   const start = toDate(payload.start);
   if (!start) return null;
   const end = toDate(payload.end) ?? new Date(start.getTime() + FALLBACK_DURATION_MS);
-  return { start, end: end.getTime() > start.getTime() ? end : new Date(start.getTime() + FALLBACK_DURATION_MS) };
+  return {
+    start,
+    end: end.getTime() > start.getTime() ? end : new Date(start.getTime() + FALLBACK_DURATION_MS),
+  };
 }
 
 /** Description body shared by Google and ICS so both read identically. */

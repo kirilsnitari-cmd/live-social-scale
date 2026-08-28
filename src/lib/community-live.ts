@@ -122,9 +122,8 @@ export function useMyCommunities(userId: string | null | undefined) {
 
       const ids = (memberships.data ?? []).map((r) => r.community_id);
       const joined = ids.length
-        ? ((
-            await supabase.from("communities").select("id, name, category").in("id", ids)
-          ).data ?? [])
+        ? ((await supabase.from("communities").select("id, name, category").in("id", ids)).data ??
+          [])
         : [];
 
       const byId = new Map<string, MyCommunity>();

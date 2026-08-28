@@ -117,7 +117,6 @@ export function scatterAround(
   };
 }
 
-
 /**
  * Lively demo layer so a fresh map is never empty while a city fills up.
  * Positions are generated around the active city — nothing is hardcoded.
