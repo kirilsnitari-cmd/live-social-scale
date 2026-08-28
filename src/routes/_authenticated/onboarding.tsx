@@ -199,7 +199,7 @@ function OnboardingPage() {
         ) : (
           <Check className="size-4" />
         )}
-        Готово
+        {t("onboarding.finish")}
       </Button>
     </div>
   );
