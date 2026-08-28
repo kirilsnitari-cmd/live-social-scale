@@ -85,7 +85,7 @@ function CommunityLink({
 }
 
 function MyCommunityCard({ community }: { community: OverviewCommunity }) {
-  const { locale } = useI18n();
+  const { locale, t } = useI18n();
   const manages = community.relation === "owner" || community.relation === "host";
 
   return (
