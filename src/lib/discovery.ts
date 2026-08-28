@@ -20,6 +20,8 @@ export type DiscoveryEvent = {
   starts_at: string;
   ends_at: string | null;
   community_id: string | null;
+  /** Signed, renderable cover (event cover, community cover as fallback). */
+  cover_src: string | null;
   going: number;
   phase: EventPhase;
 };
