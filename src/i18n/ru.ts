@@ -3,9 +3,6 @@ import type { Dictionary } from "./en";
 /** Same shape as the English dictionary, values relaxed to plain strings. */
 export type Translations<T> = {
   [K in keyof T]: T[K] extends string ? string : Translations<T[K]>;
-};
-
-export const ru: Translations<Dictionary> = {
   common: {
     appName: "Live Social",
     tagline: "Живые намерения вместо подписчиков",
@@ -207,6 +204,9 @@ export const ru: Translations<Dictionary> = {
     done: "Готово",
     saved: "Профиль готов — можно выходить в эфир",
     tooLarge: "Файл больше 5 МБ",
+    k1: "Знакомство — Live Social",
+    k2: "Заполните имя, фото, короткое био и интересы, чтобы появиться на живой карте.",
+    k3: "Пара шагов — и вы готовы к первому чек-ину в Live Social.",
   },
   communityDanger: {
     zone: "Опасная зона",
@@ -265,6 +265,9 @@ export const ru: Translations<Dictionary> = {
     historyEmpty:
       "Пока ни одной встречи. Скажите «Привет» на карте и предложите активность — здесь появится, например, «☕ Кофе с Анной».",
     session: "Сессия",
+    k1: "Настройки — Live Social",
+    k2: "Приватность, язык, город, установка приложения и выход из аккаунта Live Social.",
+    k3: "Управляйте приватностью, языком и городом в Live Social.",
   },
   communityPage: {
     liveTitle: "Кто сейчас в городе",
@@ -293,6 +296,9 @@ export const ru: Translations<Dictionary> = {
     unavailableTitle: "Сообщество недоступно",
     unavailableBody:
       "Возможно, оно закрытое или удалено организатором. Посмотрите открытые сообщества.",
+    k1: "Дальше",
+    k2: "Участники",
+    k3: "Сообщество Live Social — люди, места и события рядом.",
   },
   eventPage: {
     about: "О событии",
@@ -436,11 +442,6 @@ export const ru: Translations<Dictionary> = {
     k9: "Участники в эфире",
     k10: "Кто-то из сообщества вышел в эфир рядом",
     k11: "Уведомления сообщества",
-  },
-  communityPage: {
-    k1: "Дальше",
-    k2: "Участники",
-    k3: "Сообщество Live Social — люди, места и события рядом.",
   },
   communityQRSheet: {
     k1: "QR-код сообщества",
@@ -756,11 +757,6 @@ export const ru: Translations<Dictionary> = {
     k12: "Пока тихо",
     k13: "Здесь появятся приглашения на встречи, изменения событий, напоминания и анонсы ваших сообществ.",
   },
-  onboarding: {
-    k1: "Знакомство — Live Social",
-    k2: "Заполните имя, фото, короткое био и интересы, чтобы появиться на живой карте.",
-    k3: "Пара шагов — и вы готовы к первому чек-ину в Live Social.",
-  },
   personPersonid: {
     k1: "Профиль участника — Live Social",
     k2: "Кто этот человек: интересы, сообщества и события, которые он проводит в Live Social.",
@@ -797,11 +793,6 @@ export const ru: Translations<Dictionary> = {
     k2: "Страница не найдена",
     k3: "Экран не загрузился",
   },
-  settings: {
-    k1: "Настройки — Live Social",
-    k2: "Приватность, язык, город, установка приложения и выход из аккаунта Live Social.",
-    k3: "Управляйте приватностью, языком и городом в Live Social.",
-  },
   welcome: {
     k1: "Live Social — живые намерения рядом с вами",
     k2: "Live Social показывает, что происходит вокруг прямо сейчас: люди, сообщества, события и места на живой карте. Начните за 30 секунд.",
@@ -817,4 +808,7 @@ export const ru: Translations<Dictionary> = {
     k1: "Заполните этот шаг, чтобы продолжить",
     k2: "Назад",
   },
+};
+
+export const ru: Translations<Dictionary> = {
 };

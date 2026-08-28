@@ -204,6 +204,9 @@ export const en = {
     done: "Done",
     saved: "Profile ready — you can go Live",
     tooLarge: "File is larger than 5 MB",
+    k1: "Getting started — Live Social",
+    k2: "Add your name, photo, a short bio and interests to appear on the live map.",
+    k3: "A couple of steps and you're ready for your first Live Social check-in.",
   },
   communityDanger: {
     zone: "Danger zone",
@@ -262,6 +265,9 @@ export const en = {
     historyEmpty:
       "No meetings yet. Say hi on the map and suggest an activity — it will appear here.",
     session: "Session",
+    k1: "Settings — Live Social",
+    k2: "Privacy, language, city, app install and signing out of Live Social.",
+    k3: "Manage privacy, language and city on Live Social.",
   },
   communityPage: {
     liveTitle: "Who is live now",
@@ -290,6 +296,9 @@ export const en = {
     unavailableTitle: "This community is not available",
     unavailableBody:
       "It may be request-only or removed by its organiser. Explore open communities instead.",
+    k1: "Next up",
+    k2: "Members",
+    k3: "A Live Social community — people, places and events nearby.",
   },
   eventPage: {
     about: "About this event",
@@ -432,11 +441,6 @@ export const en = {
     k9: "Members going Live",
     k10: "When someone from the community goes Live nearby",
     k11: "Community notifications",
-  },
-  communityPage: {
-    k1: "Next up",
-    k2: "Members",
-    k3: "A Live Social community — people, places and events nearby.",
   },
   communityQRSheet: {
     k1: "Community QR code",
@@ -752,11 +756,6 @@ export const en = {
     k12: "All quiet",
     k13: "Meeting invitations, event changes, reminders and announcements from your communities will appear here.",
   },
-  onboarding: {
-    k1: "Getting started — Live Social",
-    k2: "Add your name, photo, a short bio and interests to appear on the live map.",
-    k3: "A couple of steps and you're ready for your first Live Social check-in.",
-  },
   personPersonid: {
     k1: "Member profile — Live Social",
     k2: "Who this person is: interests, communities and the events they host on Live Social.",
@@ -792,11 +791,6 @@ export const en = {
     k1: "Live Social is a live-intent platform: find communities, places and activities near you on an interactive map.",
     k2: "Page not found",
     k3: "This screen didn't load",
-  },
-  settings: {
-    k1: "Settings — Live Social",
-    k2: "Privacy, language, city, app install and signing out of Live Social.",
-    k3: "Manage privacy, language and city on Live Social.",
   },
   welcome: {
     k1: "Live Social — live intents near you",
