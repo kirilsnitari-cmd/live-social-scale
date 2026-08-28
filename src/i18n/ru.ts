@@ -543,6 +543,7 @@ export const ru: Translations<Dictionary> = {
     k4: ". Присоединяйтесь в Live Social.",
   },
   eventForm: {
+    capacityBadge: "до {count} чел.",
     k1: "Некорректная дата и время",
     k2: "Это время уже прошло — выберите будущее",
     k3: "Окончание должно быть позже начала.",

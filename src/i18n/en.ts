@@ -539,6 +539,7 @@ export const en = {
     k4: ". Join on Live Social.",
   },
   eventForm: {
+    capacityBadge: "up to {count} people",
     k1: "Invalid date and time",
     k2: "That time has already passed — pick a future one",
     k3: "End time must be after start time.",
