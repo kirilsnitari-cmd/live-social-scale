@@ -396,6 +396,12 @@
 }
 
 /* Mapbox chrome tuned to the dark glass UI */
+/* The app renders its own locate button, so Mapbox's duplicate stays hidden
+   while the control keeps drawing the user dot and accuracy circle. */
+.mapboxgl-ctrl-group:has(.mapboxgl-ctrl-geolocate) {
+  display: none;
+}
+
 .mapboxgl-ctrl-group {
   background: color-mix(in oklab, var(--card) 70%, transparent) !important;
   border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);

@@ -165,11 +165,6 @@ function MapCanvas({
     });
     geolocateRef.current = geolocate;
     map.addControl(geolocate, "bottom-right");
-    const geolocateGroup = map
-      .getContainer()
-      .querySelector(".mapboxgl-ctrl-geolocate")
-      ?.closest(".mapboxgl-ctrl-group") as HTMLElement | null;
-    if (geolocateGroup) geolocateGroup.style.display = "none";
 
     geolocate.on("geolocate", (event: unknown) => {
       const coords = (event as GeolocationPosition | undefined)?.coords;
