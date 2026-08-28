@@ -147,6 +147,9 @@ export function LiveMap({
       if (communityId) {
         liveQuery = liveQuery.eq("community_id", communityId);
         eventQuery = eventQuery.eq("community_id", communityId);
+      } else {
+        // Community-only events belong to the community map, not the city map.
+        eventQuery = eventQuery.or("community_id.is.null,show_in_city.is.true");
       }
 
       // Communities are not map entities: most have no permanent address, so a
