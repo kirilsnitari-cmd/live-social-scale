@@ -13,6 +13,8 @@ import { useQuery } from "@tanstack/react-query";
 import { ChevronDown, Locate, Loader2, Radio, Search, X } from "lucide-react";
 
 import { BrandMark } from "@/components/brand/BrandMark";
+import { Button } from "@/components/ui/button";
+
 import { MarkerSheet } from "@/components/map/MarkerSheet";
 import type { MapApi } from "@/components/map/MapCanvas";
 import { useAuth } from "@/hooks/useAuth";
@@ -465,7 +467,16 @@ export function LiveMap({
                 </button>
               ))
             ) : (
-              <p className="px-3 py-2 text-xs text-muted-foreground">{t("map.nothingFound")}</p>
+              /* A failed search is not an empty city — keep it small and local. */
+              <div className="space-y-2 px-3 py-2 text-left">
+                <p className="text-sm font-semibold">
+                  {t("map.noResultsFor", { query: query.trim() })}
+                </p>
+                <p className="text-xs text-muted-foreground">{t("map.tryAnother")}</p>
+                <Button variant="glass" size="sm" onClick={() => setQuery("")}>
+                  {t("map.clearSearch")}
+                </Button>
+              </div>
             )}
           </div>
         ) : null}
@@ -545,8 +556,8 @@ export function LiveMap({
         ) : null}
       </div>
 
-      {/* Empty city: an opportunity, never a dead screen. */}
-      {!data.isLoading && visible.length === 0 ? (
+      {/* Empty city: an opportunity, never a dead screen — and never while searching. */}
+      {!data.isLoading && visible.length === 0 && !query.trim() ? (
         <div className="pointer-events-auto absolute inset-x-4 top-1/2 -translate-y-1/2">
           {communityId ? (
             /* Community context: no city-wide onboarding here, just a calm state. */
