@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { Check, ImagePlus, LocateFixed, MapPin, Trash2, User, Users } from "lucide-react";
+import { CalendarPlus, Check, ImagePlus, LocateFixed, MapPin, Trash2, User, Users } from "lucide-react";
 import { toast } from "sonner";
 
 import { Chip, Field, FormCard } from "@/components/create/primitives";
