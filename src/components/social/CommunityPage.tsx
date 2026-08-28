@@ -205,7 +205,9 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
             <Button
               variant="glass"
               className="w-full"
-              onClick={() => openCreate("live", { communityId: community.id })}
+              onClick={() =>
+                openCreate("live", { communityId: community.id, communityName: community.name })
+              }
             >
               <Radio className="size-4" aria-hidden />
               Выйти Live в «{community.name}»
@@ -252,7 +254,9 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
             <Button
               variant="glass"
               className="w-full"
-              onClick={() => openCreate("event", { communityId: community.id })}
+              onClick={() =>
+                openCreate("event", { communityId: community.id, communityName: community.name })
+              }
             >
               <CalendarPlus className="size-4" aria-hidden />
               {t("communityPage.createEvent")}
@@ -327,6 +331,7 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
         initialMode={createLauncher.mode}
         requestId={createLauncher.requestId}
         presetCommunityId={createLauncher.presetCommunityId}
+        presetCommunityName={createLauncher.presetCommunityName}
       />
     </div>
   );

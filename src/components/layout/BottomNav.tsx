@@ -11,6 +11,17 @@ import { cn } from "@/lib/utils";
 
 export function BottomNav() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  // Community Map keeps its context in the URL, so the central "+" inherits it
+  // instead of dropping the user back into a city-wide creation flow.
+  const mapContext = useRouterState({
+    select: (s) => {
+      const search = s.location.search as { community?: string; cname?: string };
+      return {
+        communityId: typeof search?.community === "string" ? search.community : null,
+        communityName: typeof search?.cname === "string" ? search.cname : null,
+      };
+    },
+  });
   const { user } = useAuth();
   const pending = usePendingCount(user?.id);
   const { t } = useI18n();
@@ -21,6 +32,7 @@ export function BottomNav() {
     requestId,
     openMenu,
     presetCommunityId,
+    presetCommunityName,
   } = useCreateLauncher();
 
   const left = primaryNav.slice(0, 2);
@@ -73,7 +85,7 @@ export function BottomNav() {
           <div className="w-16 shrink-0" aria-hidden />
           <button
             type="button"
-            onClick={openMenu}
+            onClick={() => openMenu(mapContext)}
             aria-label="Создать: Go Live, событие, сообщество или бизнес"
             aria-haspopup="dialog"
             aria-expanded={createOpen}
@@ -99,8 +111,8 @@ export function BottomNav() {
         initialMode={createMode}
         requestId={requestId}
         presetCommunityId={presetCommunityId}
+        presetCommunityName={presetCommunityName}
       />
-
     </>
   );
 }

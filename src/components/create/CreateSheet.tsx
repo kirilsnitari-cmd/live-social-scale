@@ -68,11 +68,9 @@ const options: {
   },
 ];
 
-
 const titles: Record<CreateMode, string> = {
   menu: "Что создаём?",
   live: "Go Live",
-  meetup: "Мини-встреча",
   event: "Новое событие",
   community: "Новое сообщество",
   business: "Бизнес",
@@ -81,7 +79,6 @@ const titles: Record<CreateMode, string> = {
 const subtitles: Record<CreateMode, string> = {
   menu: "Всё начинается с действия в реальном мире",
   live: "Появитесь на живой карте прямо сейчас",
-  meetup: "Одно предложение — и люди рядом откликнутся",
   event: "Событие увидят люди рядом",
   community: "Соберите своих рядом",
   business: "Ваше место на живой карте города",
@@ -94,6 +91,7 @@ export function CreateSheet({
   initialMode = "menu",
   requestId = 0,
   presetCommunityId = null,
+  presetCommunityName = null,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -101,16 +99,22 @@ export function CreateSheet({
   requestId?: number;
   /** Community context a flow was opened with (e.g. "+" from a community page). */
   presetCommunityId?: string | null;
+  presetCommunityName?: string | null;
 }) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [mode, setMode] = useState<CreateMode>(initialMode);
+  // The community context survives the whole sheet session; clearing it is an
+  // explicit user choice ("create for the whole city"), never a side effect.
+  const [communityId, setCommunityId] = useState<string | null>(presetCommunityId);
 
   // Re-seed on every open request so deep links land on the right flow.
   useEffect(() => {
-    if (open) setMode(initialMode);
-  }, [open, initialMode, requestId]);
-
+    if (open) {
+      setMode(initialMode);
+      setCommunityId(presetCommunityId);
+    }
+  }, [open, initialMode, presetCommunityId, requestId]);
 
   useEffect(() => {
     if (open && !user) {
@@ -137,6 +141,27 @@ export function CreateSheet({
           </SheetTitle>
           <p className="text-xs leading-relaxed text-muted-foreground">{subtitles[mode]}</p>
         </SheetHeader>
+
+        {/* Community context, shown once for the whole sheet. */}
+        {communityId ? (
+          <div className="mb-4 flex items-center gap-2 rounded-2xl border border-social/40 bg-social/10 px-3 py-2">
+            <span className="min-w-0 flex-1">
+              <span className="block text-[0.6rem] font-semibold tracking-wide text-social uppercase">
+                Создаём в сообществе
+              </span>
+              <span className="block truncate text-sm font-semibold">
+                {presetCommunityName || "Сообщество"}
+              </span>
+            </span>
+            <button
+              type="button"
+              onClick={() => setCommunityId(null)}
+              className="shrink-0 rounded-full bg-surface px-2.5 py-1 text-[0.7rem] font-semibold whitespace-nowrap text-muted-foreground"
+            >
+              Для всего города
+            </button>
+          </div>
+        ) : null}
 
         {mode === "menu" ? (
           <div className="space-y-3 pb-2">
@@ -192,13 +217,10 @@ export function CreateSheet({
             </button>
             <Suspense fallback={<FormFallback />}>
               {mode === "live" ? (
-                <GoLiveForm onDone={close} presetCommunityId={presetCommunityId} />
-              ) : null}
-              {mode === "meetup" ? (
-                <GoLiveForm onDone={close} variant="meetup" presetCommunityId={presetCommunityId} />
+                <GoLiveForm onDone={close} presetCommunityId={communityId} />
               ) : null}
               {mode === "event" ? (
-                <EventForm onDone={close} presetCommunityId={presetCommunityId} />
+                <EventForm onDone={close} presetCommunityId={communityId} />
               ) : null}
 
               {mode === "community" ? <CommunityForm onDone={close} /> : null}
