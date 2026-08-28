@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 
 import { BrandLockup } from "@/components/brand/BrandMark";
+import { NotificationBell } from "@/components/layout/NotificationBell";
 import { CreateSheet } from "@/components/create/CreateSheet";
 import { useCreateLauncher } from "@/components/create/create-store";
 import { CommunityActions } from "@/components/social/CommunityActions";
@@ -73,6 +74,7 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
           <BrandLockup />
         </Link>
         <div className="flex items-center gap-2">
+          <NotificationBell />
           <CommunityQRSheet community={community} />
           <ShareCommunityButton community={community} withLabel={false} />
         </div>

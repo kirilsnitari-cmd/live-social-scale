@@ -1,14 +1,9 @@
 import type { ReactNode } from "react";
-import { Link } from "@tanstack/react-router";
-import { Bell } from "lucide-react";
-
 import { BrandMark } from "@/components/brand/BrandMark";
 import { BottomNav } from "@/components/layout/BottomNav";
+import { NotificationBell } from "@/components/layout/NotificationBell";
 import { SimulatorPanel } from "@/components/dev/SimulatorPanel";
 import { InstallBanner } from "@/components/settings/InstallApp";
-import { useAuth } from "@/hooks/useAuth";
-import { useRealtimeNotifications, useUnreadCount } from "@/lib/notifications";
-
 import { cn } from "@/lib/utils";
 
 type AppShellProps = {
@@ -19,34 +14,6 @@ type AppShellProps = {
   /** Full-bleed surfaces (map) opt out of horizontal padding. */
   bleed?: boolean;
 };
-
-/**
- * The bell is part of the shell, not of any single screen: a critical item
- * (event cancelled, meeting proposed) must be reachable from wherever the user
- * happens to be, and it must work without push permission.
- */
-function NotificationBell() {
-  const { user } = useAuth();
-  useRealtimeNotifications(user?.id);
-  const unread = useUnreadCount(user?.id);
-
-  if (!user) return null;
-
-  return (
-    <Link
-      to="/notifications"
-      aria-label={unread ? `Уведомления, новых: ${unread}` : "Уведомления"}
-      className="relative grid size-9 shrink-0 place-items-center rounded-2xl text-muted-foreground transition-colors hover:text-foreground"
-    >
-      <Bell className="size-4" aria-hidden />
-      {unread ? (
-        <span className="bg-live text-live-foreground absolute -top-0.5 -right-0.5 grid min-w-4 place-items-center rounded-full px-1 text-[0.6rem] font-semibold">
-          {unread > 9 ? "9+" : unread}
-        </span>
-      ) : null}
-    </Link>
-  );
-}
 
 /**
  * Mobile-first app frame: sticky glass header, scrollable body, tab bar.
