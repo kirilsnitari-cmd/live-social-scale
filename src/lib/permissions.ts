@@ -36,13 +36,14 @@ export function communityRoleFor(input: {
 }
 
 /**
- * Only `owner` is enforced end-to-end today (RLS policies + RPC checks +
- * `private.can_manage_community`). Host/moderator exist in the vocabulary but
- * the database does not yet grant them anything, so the helpers below stay
- * owner-only: never expose a capability the backend would refuse. Pass 2 adds
- * the real roles to RLS/RPC and only these predicates change.
+ * Backend truth: `private.can_manage_community` accepts owner + `host`/`admin`
+ * members, so hosts may publish and manage community events. Everything that
+ * touches identity, roles, membership review or deletion stays owner-only,
+ * because the RPCs (`set_community_role`, `respond_community_request`,
+ * `remove_community_member`) check ownership explicitly.
  */
 const managers: CommunityRole[] = ["owner"];
+
 
 export const can = {
   /** Edit community identity, cover, visibility. */
