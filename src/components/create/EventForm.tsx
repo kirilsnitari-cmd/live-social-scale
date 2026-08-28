@@ -1,7 +1,7 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { CalendarPlus, Check, LocateFixed, MapPin, User, Users } from "lucide-react";
+import { Check, ImagePlus, LocateFixed, MapPin, Trash2, User, Users } from "lucide-react";
 import { toast } from "sonner";
 
 import { Chip, Field, FormCard } from "@/components/create/primitives";
@@ -18,6 +18,7 @@ import { useCity } from "@/lib/city";
 import { cn } from "@/lib/utils";
 import { useManagedCommunities } from "@/lib/community-live";
 import { requestPosition } from "@/lib/location-consent";
+import { uploadAvatar } from "@/lib/avatar";
 
 /**
  * `datetime-local` gives "YYYY-MM-DDTHH:mm" without a zone. We parse the parts
@@ -42,15 +43,6 @@ const dateTimeFormat = new Intl.DateTimeFormat("ru-RU", {
   dateStyle: "long",
   timeStyle: "short",
 });
-
-/** Cover art is generated from the title — events have no uploaded image yet. */
-function CoverPreview({ name }: { name: string }) {
-  return (
-    <div className="from-live/30 to-social/30 grid h-32 place-items-center rounded-2xl bg-gradient-to-br text-4xl font-semibold">
-      {(name.trim().slice(0, 1) || "?").toUpperCase()}
-    </div>
-  );
-}
 
 /** Guided creation of a real-world event that lands on the live map. */
 export function EventForm({
@@ -81,6 +73,9 @@ export function EventForm({
   // Community attribution. Only communities the user may publish into are
   // offered — the database trigger enforces the same rule server-side.
   const [communityId, setCommunityId] = useState<string | null>(presetCommunityId);
+  const [cover, setCover] = useState<File | null>(null);
+  const [coverPreview, setCoverPreview] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
   const [publishedId, setPublishedId] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
 
@@ -174,6 +169,8 @@ export function EventForm({
     mutationFn: async () => {
       if (!valid || !startsAtDate || !endsAtDate || !coords)
         throw new Error("Заполните все поля события");
+      // Covers reuse the same private storage bucket as community covers.
+      const coverPath = cover ? await uploadAvatar(user!.id, cover) : null;
       const payload = {
         name: name.trim(),
         description: description.trim() || null,
@@ -188,6 +185,7 @@ export function EventForm({
         lat: coords.lat,
         lng: coords.lng,
         community_id: communityId,
+        ...(coverPath ? { cover_url: coverPath } : {}),
       };
 
 
@@ -249,6 +247,8 @@ export function EventForm({
           setVisibility("public");
           setCoords(null);
           setCoordsLabel(null);
+          setCover(null);
+          setCoverPreview(null);
           setCommunityId(presetCommunityId);
         }}
       />
@@ -265,7 +265,50 @@ export function EventForm({
       error: "Введите название события",
       content: (
         <FormCard>
-          <CoverPreview name={name} />
+          <button
+            type="button"
+            onClick={() => fileRef.current?.click()}
+            className="glass flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left transition-all active:scale-[0.99]"
+          >
+            {coverPreview ? (
+              <img
+                src={coverPreview}
+                alt="Обложка события"
+                className="size-12 shrink-0 rounded-xl object-cover"
+              />
+            ) : (
+              <span className="bg-social/15 text-social grid size-12 shrink-0 place-items-center rounded-xl">
+                <ImagePlus className="size-5" aria-hidden />
+              </span>
+            )}
+            <span className="min-w-0 flex-1 truncate text-sm">
+              {cover ? cover.name : "Добавить фото"}
+            </span>
+          </button>
+          {cover ? (
+            <button
+              type="button"
+              onClick={() => {
+                setCover(null);
+                setCoverPreview(null);
+                if (fileRef.current) fileRef.current.value = "";
+              }}
+              className="inline-flex items-center gap-1.5 text-[0.7rem] text-muted-foreground"
+            >
+              <Trash2 className="size-3.5" aria-hidden /> Убрать фото
+            </button>
+          ) : null}
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/*"
+            className="sr-only"
+            onChange={(e) => {
+              const file = e.target.files?.[0] ?? null;
+              setCover(file);
+              setCoverPreview(file ? URL.createObjectURL(file) : null);
+            }}
+          />
           <Field label="Название">
             <Input
               value={name}
