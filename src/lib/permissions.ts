@@ -9,6 +9,8 @@
  * `moderator` values, only `toCommunityRole` needs to change — every call site
  * already asks the capability questions below instead of comparing strings.
  */
+import { lazyLabels } from "@/i18n";
+
 export type StoredCommunityRole = "owner" | "admin" | "member";
 export type CommunityRole = "owner" | "host" | "moderator" | "member";
 

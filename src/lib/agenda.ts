@@ -13,6 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { resolveAvatars } from "@/lib/avatar";
 import { requestPosition } from "@/lib/location-consent";
 import { fetchEventCommunities, eventCoverSrc, type EventCommunity } from "@/lib/event-community";
+import { lazyLabels, systemIntlLocale } from "@/i18n";
 
 export type AgendaPerson = { id: string; display_name: string | null; avatar: string | null };
 

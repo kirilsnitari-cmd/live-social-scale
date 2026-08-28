@@ -7,6 +7,7 @@
  * Share / Block / Report are separate, low-emphasis controls and must
  * never take its place.
  */
+import { systemIntlLocale, tSys } from "@/i18n";
 import type { Connection, ConnectionRequest } from "@/lib/social";
 
 export type InteractionState =
@@ -90,9 +91,9 @@ export function resolveInteraction(input: {
   if (isBlocked) {
     return {
       state: "blocked",
-      status: "Пользователь заблокирован — взаимодействие отключено",
-      primary: A("unblock", "Разблокировать", "social"),
-      secondary: A("report", "Пожаловаться", "ghost"),
+      status: tSys("interaction.status.blocked"),
+      primary: A("unblock", tSys("interaction.action.unblock"), "social"),
+      secondary: A("report", tSys("interaction.action.report"), "ghost"),
       tertiary: [],
       coordinationOpen: false,
       meeting: null,
@@ -113,9 +114,9 @@ export function resolveInteraction(input: {
       const isJoin = pending.kind === "join";
       return {
         state: isJoin ? "join_request_pending" : "outgoing_pending",
-        status: isJoin ? "Запрос на присоединение отправлен" : "Привет отправлен",
-        primary: A("cancel_request", "Ждём ответа", "ghost", true),
-        secondary: A("cancel_request", "Отменить запрос", "ghost"),
+        status: isJoin ? tSys("interaction.status.joinSent") : tSys("interaction.status.hiSent"),
+        primary: A("cancel_request", tSys("interaction.action.waiting"), "ghost", true),
+        secondary: A("cancel_request", tSys("interaction.action.cancelRequest"), "ghost"),
         tertiary: [],
         coordinationOpen: false,
         meeting: null,
@@ -125,19 +126,19 @@ export function resolveInteraction(input: {
       const isJoin = pending.kind === "join";
       return {
         state: isJoin ? "join_request_pending" : "incoming_hi",
-        status: isJoin ? "Хотят присоединиться к вам" : "Вам передали привет",
-        primary: A("hi_back", isJoin ? "Принять" : "Привет в ответ", "live"),
-        secondary: A("view_profile", "Профиль", "social"),
-        tertiary: [A("decline_request", "Отклонить", "ghost")],
+        status: isJoin ? tSys("interaction.status.joinIncoming") : tSys("interaction.status.hiIncoming"),
+        primary: A("hi_back", isJoin ? tSys("interaction.action.accept") : tSys("interaction.action.hiBack"), "live"),
+        secondary: A("view_profile", tSys("interaction.action.profile"), "social"),
+        tertiary: [A("decline_request", tSys("interaction.action.decline"), "ghost")],
         coordinationOpen: false,
         meeting: null,
       };
     }
     return {
       state: "no_relationship",
-      status: "Пока не знакомы",
-      primary: A("say_hi", "Say Hi", "live"),
-      secondary: A("join", "Присоединиться", "social"),
+      status: tSys("interaction.status.none"),
+      primary: A("say_hi", tSys("interaction.action.sayHi"), "live"),
+      secondary: A("join", tSys("interaction.action.join"), "social"),
       tertiary: [],
       coordinationOpen: false,
       meeting: null,
@@ -150,12 +151,12 @@ export function resolveInteraction(input: {
   if (status === "proposed" && proposedByMe) {
     return {
       state: "meeting_awaiting_peer",
-      status: "Приглашение отправлено — ждём подтверждения",
-      primary: A("open_meeting", "Карточка встречи", "social"),
+      status: tSys("interaction.status.awaitingPeer"),
+      primary: A("open_meeting", tSys("interaction.action.meetingCard"), "social"),
       secondary: null,
       tertiary: [
-        A("cancel_meeting", "Отозвать приглашение", "ghost"),
-        A("coordinate", "Координация", "ghost"),
+        A("cancel_meeting", tSys("interaction.action.cancelInvite"), "ghost"),
+        A("coordinate", tSys("interaction.action.coordinate"), "ghost"),
       ],
       coordinationOpen: true,
       meeting,
@@ -165,12 +166,12 @@ export function resolveInteraction(input: {
   if (status === "proposed") {
     return {
       state: "meeting_proposed",
-      status: "Вас приглашают на встречу",
-      primary: A("accept_meeting", "Принять приглашение", "live"),
-      secondary: A("open_meeting", "Детали", "social"),
+      status: tSys("interaction.status.proposed"),
+      primary: A("accept_meeting", tSys("interaction.action.acceptInvite"), "live"),
+      secondary: A("open_meeting", tSys("interaction.action.details"), "social"),
       tertiary: [
-        A("coordinate", "Координация", "ghost"),
-        A("decline_meeting", "Отклонить", "ghost"),
+        A("coordinate", tSys("interaction.action.coordinate"), "ghost"),
+        A("decline_meeting", tSys("interaction.action.decline"), "ghost"),
       ],
       coordinationOpen: true,
       meeting,
@@ -180,12 +181,12 @@ export function resolveInteraction(input: {
   if (status === "accepted") {
     return {
       state: "meeting_accepted",
-      status: "Встреча подтверждена",
-      primary: A("navigate", "Маршрут", "live"),
-      secondary: A("open_meeting", "Карточка встречи", "social"),
+      status: tSys("interaction.status.accepted"),
+      primary: A("navigate", tSys("interaction.action.route"), "live"),
+      secondary: A("open_meeting", tSys("interaction.action.meetingCard"), "social"),
       tertiary: [
-        A("coordinate", "Координация", "ghost"),
-        A("mark_completed", "Мы встретились", "ghost"),
+        A("coordinate", tSys("interaction.action.coordinate"), "ghost"),
+        A("mark_completed", tSys("interaction.action.markMet"), "ghost"),
       ],
       coordinationOpen: true,
       meeting,
@@ -196,13 +197,13 @@ export function resolveInteraction(input: {
     return {
       state: "meeting_completed",
       status: connection.is_permanent
-        ? "Постоянная связь"
-        : `Встреч состоялось: ${connection.meetings_completed}`,
-      primary: A("meet_again", "Встретиться снова", "live"),
-      secondary: A("open_meeting", "История встреч", "social"),
+        ? tSys("interaction.status.permanent")
+        : tSys("interaction.status.completedCount", { count: connection.meetings_completed }),
+      primary: A("meet_again", tSys("interaction.action.meetAgain"), "live"),
+      secondary: A("open_meeting", tSys("interaction.action.history"), "social"),
       tertiary: connection.is_permanent
         ? []
-        : [A("make_permanent", "Оставить в контактах", "ghost")],
+        : [A("make_permanent", tSys("interaction.action.keepContact"), "ghost")],
       coordinationOpen: false,
       meeting,
     };
@@ -212,10 +213,10 @@ export function resolveInteraction(input: {
     state: "mutual_connection",
     status:
       status === "declined"
-        ? "Встреча отклонена — предложите другую активность"
-        : "🎉 Взаимно — предложите встречу",
-    primary: A("propose_meeting", "Предложить встречу", "live"),
-    secondary: A("view_profile", "Профиль", "social"),
+        ? tSys("interaction.status.declined")
+        : tSys("interaction.status.mutual"),
+    primary: A("propose_meeting", tSys("interaction.action.proposeMeeting"), "live"),
+    secondary: A("view_profile", tSys("interaction.action.profile"), "social"),
     tertiary: [],
     coordinationOpen: false,
     meeting: status === "declined" ? null : meeting,
@@ -226,7 +227,7 @@ export function formatMeetingTime(at: string | null | undefined): string | null 
   if (!at) return null;
   const date = new Date(at);
   if (Number.isNaN(date.getTime())) return null;
-  return new Intl.DateTimeFormat("ru-RU", {
+  return new Intl.DateTimeFormat(systemIntlLocale(), {
     day: "numeric",
     month: "long",
     hour: "2-digit",
