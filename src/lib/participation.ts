@@ -9,7 +9,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
-import { resolveAvatars } from "@/lib/avatar";
+import { resolveAvatar, resolveAvatars } from "@/lib/avatar";
 
 export type EventAttendance = "going" | "interested" | null;
 export type CommunityMembership = "member" | "pending" | null;
@@ -28,6 +28,10 @@ export type EventDetails = {
   host_id: string;
   lat: number | null;
   lng: number | null;
+  /** Stored cover path (private bucket) — use `cover_src` to render. */
+  cover_url: string | null;
+  /** Signed, renderable cover URL when the host uploaded one. */
+  cover_src: string | null;
 
   host: { id: string; display_name: string | null; avatar: string | null } | null;
   going: number;
@@ -54,7 +58,7 @@ export function useEvent(eventId: string | null | undefined, userId: string | nu
       const { data: event, error } = await supabase
         .from("events")
         .select(
-          "id, name, description, place, city, starts_at, ends_at, capacity, visibility, status, host_id, lat, lng",
+          "id, name, description, place, city, starts_at, ends_at, capacity, visibility, status, host_id, lat, lng, cover_url",
         )
 
         .eq("id", eventId!)
@@ -91,6 +95,7 @@ export function useEvent(eventId: string | null | undefined, userId: string | nu
 
       return {
         ...event,
+        cover_src: await resolveAvatar(event.cover_url),
         host: decorate(event.host_id),
         going: going.length,
         interested: participants.filter((r) => r.status === "interested").length,
