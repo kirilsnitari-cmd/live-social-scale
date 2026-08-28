@@ -129,17 +129,6 @@ function MyCommunityCard({ community }: { community: OverviewCommunity }) {
             </span>
           </p>
         </CommunityLink>
-      ) : manages ? (
-        <Button
-          variant="glass"
-          size="sm"
-          onClick={() =>
-            openCreate("event", { communityId: community.id, communityName: community.name })
-          }
-        >
-          <Plus className="size-4" aria-hidden />
-          Событие
-        </Button>
       ) : (
         <p className="text-xs text-muted-foreground">Пока без событий в расписании</p>
       )}
@@ -315,20 +304,12 @@ function OverviewPage() {
             </Section>
           ) : null}
 
-          {mine.data?.managing.length ? (
-            <Section title="Я управляю" hint="Можно публиковать события сообщества">
+          {/* Overview stays discovery-only: your communities appear here only when
+              they have something happening. The full list lives in Profile. */}
+          {activeMine.length ? (
+            <Section title="В ваших сообществах" hint="Ближайшее">
               <div className="grid gap-3">
-                {mine.data.managing.map((community) => (
-                  <MyCommunityCard key={community.id} community={community} />
-                ))}
-              </div>
-            </Section>
-          ) : null}
-
-          {mine.data?.joined.length ? (
-            <Section title="Я участник">
-              <div className="grid gap-3">
-                {mine.data.joined.map((community) => (
+                {activeMine.map((community) => (
                   <MyCommunityCard key={community.id} community={community} />
                 ))}
               </div>
@@ -426,7 +407,7 @@ function OverviewPage() {
                   ))
                 : null}
 
-              {!communities.isLoading && cityList.length === 0 ? (
+              {!communities.isLoading && cityList.length === 0 && cityEvents.data?.length ? (
                 <EmptyCityState cityName={scope?.canonical} compact />
               ) : null}
             </div>
