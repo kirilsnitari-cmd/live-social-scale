@@ -221,6 +221,13 @@ export const ru: Translations<Dictionary> = {
     deleted: "Сообщество удалено",
     failed: "Не удалось удалить сообщество",
   },
+  eventReach: {
+    label: "Где показывать событие",
+    communityOnly: "Только в сообществе",
+    alsoInCity: "Также показать в городе",
+    communityOnlyHint: "Видно только на странице сообщества и на карте сообщества.",
+    alsoInCityHint: "Также появится на карте города и в городской подборке.",
+  },
   eventTime: {
     endAfterStart: "Окончание должно быть позже начала.",
     endMissing: "Укажите, когда событие заканчивается.",
