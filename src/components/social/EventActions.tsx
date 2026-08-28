@@ -173,16 +173,15 @@ export function EventActions({
       ) : null}
 
       {data.isHost ? (
-        <Button variant="glass" className="w-full" onClick={onNavigate}>
-          <Navigation className="size-4" /> Открыть маршрут
+        <Button variant="live" className="w-full" asChild>
+          <Link to="/event/$eventId" params={{ eventId }}>
+            Управлять событием
+          </Link>
         </Button>
       ) : going ? (
-        <div className="flex gap-2">
-          <Button variant="glass" className="flex-1" disabled>
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+          <Button variant="glass" className="min-w-0" disabled>
             <Check className="size-4 text-social" /> Вы идёте
-          </Button>
-          <Button variant="social" className="flex-1" onClick={onNavigate}>
-            <Navigation className="size-4" /> Маршрут
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -201,10 +200,10 @@ export function EventActions({
           </DropdownMenu>
         </div>
       ) : (
-        <div className="flex gap-2">
+        <div className="grid grid-cols-2 gap-2">
           <Button
             variant="live"
-            className="flex-1"
+            className="min-w-0"
             disabled={busy || data.isFull}
             onClick={() => set("going", "Вы записались на событие")}
           >
@@ -213,7 +212,7 @@ export function EventActions({
           </Button>
           <Button
             variant="glass"
-            className="flex-1"
+            className="min-w-0"
             disabled={busy}
             onClick={() =>
               interested ? set(null, "Отметка снята") : set("interested", "Отмечено: интересно")
@@ -225,31 +224,28 @@ export function EventActions({
         </div>
       )}
 
-      <ShareEventButton event={data} className="w-full" />
+      {/* One compact secondary row — route, calendar and share appear once each. */}
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+        <Button variant="glass" size="sm" className="min-w-0" onClick={onNavigate}>
+          <Navigation className="size-4" /> Маршрут
+        </Button>
+        <AddToCalendar
+          uid={data.id}
+          size="sm"
+          className="min-w-0"
+          payload={{
+            title: data.name,
+            start: data.starts_at,
+            end: data.ends_at,
+            location: [data.place, data.city].filter(Boolean).join(", ") || null,
+            description: data.description,
+            url: eventCalendarUrl(data.id),
+          }}
+        />
+        <ShareEventButton event={data} className="min-w-0" />
+      </div>
 
-      {/* RSVP turns an event into a personal plan: only then does it make sense
-          to offer calendar export, a route, and (once) system reminders. */}
-      {going || data.isHost ? (
-        <>
-          <AddToCalendar
-            uid={data.id}
-            className="w-full"
-            payload={{
-              title: data.name,
-              start: data.starts_at,
-              end: data.ends_at,
-              location: [data.place, data.city].filter(Boolean).join(", ") || null,
-              description: data.description,
-              url: eventCalendarUrl(data.id),
-            }}
-          />
-          <EnableRemindersCard />
-        </>
-      ) : null}
-
-
-
-
+      {going || data.isHost ? <EnableRemindersCard /> : null}
 
       {data.capacity && !data.isFull ? (
         <p className="flex items-center gap-1.5 text-[0.65rem] text-muted-foreground">

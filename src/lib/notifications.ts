@@ -41,7 +41,7 @@ export const priorityWeight: Record<NotificationPriority, number> = {
 export const priorityLabel: Record<NotificationPriority, string> = {
   critical: "Важное",
   reminder: "Напоминания",
-  discovery: "Рядом с вами",
+  discovery: "Сообщества",
 };
 
 export const notificationsKey = (userId: string | null | undefined) => [

@@ -11,6 +11,9 @@ import { toast } from "sonner";
 
 import { openRoute } from "@/components/social/AgendaEventCard";
 import { ShareEventButton } from "@/components/social/ShareEventButton";
+import { EventManageSheet } from "@/components/social/EventManageSheet";
+import { AddToCalendar } from "@/components/social/AddToCalendar";
+import { eventCalendarUrl } from "@/lib/calendar";
 import { Button } from "@/components/ui/button";
 import { GlassCard, Section } from "@/components/ui/section";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -71,7 +74,6 @@ export function EventDetails({ eventId }: { eventId: string }) {
         {state ? (
           <StatusBadge tone={eventStateTone[state]}>{eventStateLabel[state]}</StatusBadge>
         ) : null}
-        <ShareEventButton event={data ?? null} withLabel={false} />
       </header>
 
       {event.isLoading ? (
@@ -94,7 +96,7 @@ export function EventDetails({ eventId }: { eventId: string }) {
           <Section title="О событии">
             <GlassCard className="space-y-3">
               <img
-                src={eventShareCardUrl(data.id)}
+                src={data.cover_src ?? eventShareCardUrl(data.id)}
                 alt=""
                 loading="lazy"
                 decoding="async"
@@ -199,14 +201,8 @@ export function EventDetails({ eventId }: { eventId: string }) {
 
           <Section title="Действия">
             <GlassCard className="space-y-2">
-              <Button variant="live" className="w-full" onClick={() => openRoute(data)}>
-                <Navigation className="size-4" aria-hidden /> Открыть навигацию
-              </Button>
-              <ShareEventButton event={data} className="w-full" />
               {data.isHost ? (
-                <p className="text-xs text-muted-foreground">
-                  Вы организатор — участие отменить нельзя.
-                </p>
+                <EventManageSheet event={data} />
               ) : data.mine === "going" ? (
                 <Button
                   variant="glass"
@@ -214,13 +210,13 @@ export function EventDetails({ eventId }: { eventId: string }) {
                   disabled={attendance.isPending}
                   onClick={() => set(null, "Участие отменено")}
                 >
-                  <LogOut className="size-4" aria-hidden /> Отменить участие
+                  <LogOut className="size-4" aria-hidden /> Вы идёте · отменить участие
                 </Button>
               ) : (
-                <div className="flex gap-2">
+                <div className="grid grid-cols-2 gap-2">
                   <Button
                     variant="live"
-                    className="flex-1"
+                    className="min-w-0"
                     disabled={attendance.isPending || data.isFull}
                     onClick={() => set("going", "Вы записались на событие")}
                   >
@@ -228,7 +224,7 @@ export function EventDetails({ eventId }: { eventId: string }) {
                   </Button>
                   <Button
                     variant="glass"
-                    className="flex-1"
+                    className="min-w-0"
                     disabled={attendance.isPending}
                     onClick={() =>
                       data.mine === "interested"
@@ -241,6 +237,27 @@ export function EventDetails({ eventId }: { eventId: string }) {
                   </Button>
                 </div>
               )}
+
+              {/* One compact secondary row: route, calendar, share — each once. */}
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                <Button variant="glass" size="sm" className="min-w-0" onClick={() => openRoute(data)}>
+                  <Navigation className="size-4" aria-hidden /> Маршрут
+                </Button>
+                <AddToCalendar
+                  uid={data.id}
+                  size="sm"
+                  className="min-w-0"
+                  payload={{
+                    title: data.name,
+                    start: data.starts_at,
+                    end: data.ends_at,
+                    location: [data.place, data.city].filter(Boolean).join(", ") || null,
+                    description: data.description,
+                    url: eventCalendarUrl(data.id),
+                  }}
+                />
+                <ShareEventButton event={data} className="min-w-0" />
+              </div>
             </GlassCard>
           </Section>
         </>
