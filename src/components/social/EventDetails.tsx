@@ -225,7 +225,9 @@ export function EventDetails({ eventId }: { eventId: string }) {
                   disabled={attendance.isPending}
                   onClick={() => set(null, t("agendaEventCard.k8"))}
                 >
-                  <LogOut className="size-4" aria-hidden />{t("ui.k95")}</Button>
+                  <LogOut className="size-4" aria-hidden />
+                  {t("ui.k95")}
+                </Button>
               ) : (
                 <div className="grid grid-cols-2 gap-2">
                   <Button
@@ -260,7 +262,9 @@ export function EventDetails({ eventId }: { eventId: string }) {
                   className="min-w-0"
                   onClick={() => openRoute(data)}
                 >
-                  <Navigation className="size-4" aria-hidden />{t("ui.k79")}</Button>
+                  <Navigation className="size-4" aria-hidden />
+                  {t("ui.k79")}
+                </Button>
                 <AddToCalendar
                   uid={data.id}
                   size="sm"

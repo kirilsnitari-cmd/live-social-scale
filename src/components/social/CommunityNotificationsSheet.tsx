@@ -69,7 +69,9 @@ export function CommunityNotificationsSheet({ communityId }: { communityId: stri
     <Sheet>
       <SheetTrigger asChild>
         <Button variant="glass" className="w-full">
-          <SlidersHorizontal className="size-4" aria-hidden />{t("ui.k46")}</Button>
+          <SlidersHorizontal className="size-4" aria-hidden />
+          {t("ui.k46")}
+        </Button>
       </SheetTrigger>
       <SheetContent side="bottom" className="glass rounded-t-3xl">
         <SheetHeader>

@@ -201,7 +201,9 @@ export function AgendaEventCard({
 
       <div className="space-y-2">
         <Button variant="live" className="w-full" asChild>
-          <Link to="/event/$eventId" params={{ eventId: event.id }}>{t("ui.k53")}</Link>
+          <Link to="/event/$eventId" params={{ eventId: event.id }}>
+            {t("ui.k53")}
+          </Link>
         </Button>
         {/* Secondary actions keep one stable slot each, so the calendar pill can
             switch to its "added" state without pushing neighbours around. */}

@@ -82,7 +82,9 @@ function CoordinationPage() {
           <p className="text-sm text-muted-foreground">{t("ui.k32")}</p>
           <Link to="/meetings">
             <Button variant="live" className="w-full">
-              <CalendarCheck className="size-4" aria-hidden />{t("ui.k33")}</Button>
+              <CalendarCheck className="size-4" aria-hidden />
+              {t("ui.k33")}
+            </Button>
           </Link>
         </GlassCard>
       </div>
@@ -190,7 +192,9 @@ function CoordinationPage() {
             type="button"
             onClick={() => setNoteOpen(true)}
             className="w-full text-center text-[0.68rem] text-muted-foreground transition-colors duration-300 hover:text-foreground"
-          >{t("ui.k35")}</button>
+          >
+            {t("ui.k35")}
+          </button>
         )}
 
         <Button
@@ -211,7 +215,9 @@ function CoordinationPage() {
             );
           }}
         >
-          <X className="size-4" aria-hidden />{t("ui.k36")}</Button>
+          <X className="size-4" aria-hidden />
+          {t("ui.k36")}
+        </Button>
       </footer>
     </div>
   );

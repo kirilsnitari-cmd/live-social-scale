@@ -38,6 +38,8 @@ function LiveRedirect() {
   }, [navigate]);
 
   return (
-    <div className="grid min-h-[50vh] place-items-center px-4 text-sm text-muted-foreground">{t("ui.k45")}</div>
+    <div className="grid min-h-[50vh] place-items-center px-4 text-sm text-muted-foreground">
+      {t("ui.k45")}
+    </div>
   );
 }

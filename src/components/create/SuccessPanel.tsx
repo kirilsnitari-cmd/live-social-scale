@@ -52,11 +52,17 @@ export function SuccessPanel({
       <div className="space-y-2 text-left">
         {onViewMap ? (
           <Button variant="live" size="lg" className="w-full" onClick={onViewMap}>
-            <Map className="size-4" aria-hidden />{t("ui.k25")}</Button>
+            <Map className="size-4" aria-hidden />
+            {t("ui.k25")}
+          </Button>
         ) : null}
         <Button variant="glass" size="lg" className="w-full" onClick={share}>
-          <Share2 className="size-4" aria-hidden />{t("ui.k26")}</Button>
-        <Button variant="ghost" size="lg" className="w-full" onClick={onDone}>{t("ui.k27")}</Button>
+          <Share2 className="size-4" aria-hidden />
+          {t("ui.k26")}
+        </Button>
+        <Button variant="ghost" size="lg" className="w-full" onClick={onDone}>
+          {t("ui.k27")}
+        </Button>
       </div>
     </div>
   );

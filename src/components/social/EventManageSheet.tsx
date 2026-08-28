@@ -146,7 +146,9 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
         <Button variant="live" className="w-full">
-          <Settings2 className="size-4" aria-hidden />{t("ui.k76")}</Button>
+          <Settings2 className="size-4" aria-hidden />
+          {t("ui.k76")}
+        </Button>
       </SheetTrigger>
       <SheetContent side="bottom" className="max-h-[90vh] overflow-y-auto rounded-t-3xl">
         <SheetHeader className="text-left">
@@ -181,7 +183,9 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
               }}
               className="inline-flex items-center gap-1.5 text-[0.7rem] text-muted-foreground"
             >
-              <Trash2 className="size-3.5" aria-hidden />{t("ui.k13")}</button>
+              <Trash2 className="size-3.5" aria-hidden />
+              {t("ui.k13")}
+            </button>
           ) : null}
           <input
             ref={fileRef}
@@ -268,7 +272,9 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
             {event.status !== "cancelled" ? (
               <AlertDialog>
                 <AlertDialogTrigger asChild>
-                  <Button variant="glass" className="w-full">{t("ui.k84")}</Button>
+                  <Button variant="glass" className="w-full">
+                    {t("ui.k84")}
+                  </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent className="glass">
                   <AlertDialogHeader>
@@ -277,7 +283,9 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
                   </AlertDialogHeader>
                   <AlertDialogFooter>
                     <AlertDialogCancel>{t("eventManageSheet.k17")}</AlertDialogCancel>
-                    <AlertDialogAction onClick={() => cancel.mutate()}>{t("ui.k84")}</AlertDialogAction>
+                    <AlertDialogAction onClick={() => cancel.mutate()}>
+                      {t("ui.k84")}
+                    </AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>

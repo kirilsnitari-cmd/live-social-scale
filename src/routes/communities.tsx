@@ -155,7 +155,9 @@ function DiscoveryEventCard({ event, accent }: { event: DiscoveryEvent; accent?:
           </p>
           {event.phase === "live" ? (
             <StatusBadge tone="live" className="glow-live border-live/60 bg-live/20 shrink-0">
-              <span className="bg-live size-1.5 animate-pulse rounded-full" aria-hidden />{t("ui.k10")}</StatusBadge>
+              <span className="bg-live size-1.5 animate-pulse rounded-full" aria-hidden />
+              {t("ui.k10")}
+            </StatusBadge>
           ) : event.phase === "soon" ? (
             <StatusBadge tone="live" className="shrink-0">
               {translate(getLocale(), "communities.k6")}
@@ -340,7 +342,9 @@ function OverviewPage() {
             <Section title={t("demoMap.k2")}>
               <GlassCard className="space-y-3">
                 <p className="text-sm text-muted-foreground">{t("ui.k11")}</p>
-                <Button variant="social" className="w-full" onClick={() => setTab("city")}>{t("ui.k12")}</Button>
+                <Button variant="social" className="w-full" onClick={() => setTab("city")}>
+                  {t("ui.k12")}
+                </Button>
               </GlassCard>
             </Section>
           ) : null}

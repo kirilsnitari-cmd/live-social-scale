@@ -44,7 +44,9 @@ export function CommunityMembersSheet({
       <DrawerContent className="glass mx-auto max-w-lg rounded-t-[2rem] border-border px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         <DrawerHeader className="px-0 text-left">
           <DrawerTitle className="flex items-center gap-2 text-base">
-            <Users className="text-social size-4" aria-hidden />{t("ui.k55")}</DrawerTitle>
+            <Users className="text-social size-4" aria-hidden />
+            {t("ui.k55")}
+          </DrawerTitle>
           <DrawerDescription>
             {members.data
               ? t("communityMembersSheet.k5", { count: members.data.length })
@@ -59,9 +61,7 @@ export function CommunityMembersSheet({
               ))
             : null}
 
-          {members.isError ? (
-            <p className="text-sm text-destructive">{t("ui.k56")}</p>
-          ) : null}
+          {members.isError ? <p className="text-sm text-destructive">{t("ui.k56")}</p> : null}
 
           {!members.isLoading && !members.isError && !members.data?.length ? (
             <p className="text-sm text-muted-foreground">{t("ui.k57")}</p>

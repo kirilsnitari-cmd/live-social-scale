@@ -87,14 +87,22 @@ export function EventSuccessPanel({
           disabled={busy}
           onClick={() => void share()}
         >
-          <Share2 className="size-4" aria-hidden />{t("ui.k26")}</Button>
-        <Button variant="glass" size="lg" className="w-full" onClick={onView}>{t("ui.k53")}</Button>
+          <Share2 className="size-4" aria-hidden />
+          {t("ui.k26")}
+        </Button>
+        <Button variant="glass" size="lg" className="w-full" onClick={onView}>
+          {t("ui.k53")}
+        </Button>
 
         <div className="grid grid-cols-2 gap-2 pt-1">
           <Button variant="ghost" size="sm" onClick={onEdit}>
-            <PenLine className="size-4" aria-hidden />{t("ui.k102")}</Button>
+            <PenLine className="size-4" aria-hidden />
+            {t("ui.k102")}
+          </Button>
           <Button variant="ghost" size="sm" onClick={onCreateAnother}>
-            <Plus className="size-4" aria-hidden />{t("ui.k103")}</Button>
+            <Plus className="size-4" aria-hidden />
+            {t("ui.k103")}
+          </Button>
         </div>
       </div>
     </div>

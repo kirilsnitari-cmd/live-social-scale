@@ -231,21 +231,31 @@ export function GoLiveForm({
 
           {geoState === "ready" ? (
             <p className="text-social flex items-start gap-2 text-[0.7rem]">
-              <MapPin className="mt-0.5 size-3.5 shrink-0" aria-hidden />{t("ui.k70")}</p>
+              <MapPin className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+              {t("ui.k70")}
+            </p>
           ) : geoState === "blocked" ? (
             <div className="space-y-2">
               <p className="flex items-start gap-2 text-[0.7rem] text-muted-foreground">
-                <MapPin className="text-live mt-0.5 size-3.5 shrink-0" aria-hidden />{t("ui.k71")}</p>
+                <MapPin className="text-live mt-0.5 size-3.5 shrink-0" aria-hidden />
+                {t("ui.k71")}
+              </p>
               <div className="grid gap-2">
                 <Button type="button" variant="glass" onClick={() => void retryLocation()}>
-                  <MapPin className="text-social size-4" aria-hidden />{t("ui.k72")}</Button>
-                <Button type="button" variant="ghost" onClick={() => setGeoState("skipped")}>{t("ui.k73")}</Button>
+                  <MapPin className="text-social size-4" aria-hidden />
+                  {t("ui.k72")}
+                </Button>
+                <Button type="button" variant="ghost" onClick={() => setGeoState("skipped")}>
+                  {t("ui.k73")}
+                </Button>
               </div>
             </div>
           ) : geoState === "skipped" ? (
             <div className="space-y-2">
               <p className="text-live flex items-start gap-2 text-[0.7rem] font-medium">
-                <MapPin className="mt-0.5 size-3.5 shrink-0" aria-hidden />{t("ui.k74")}</p>
+                <MapPin className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+                {t("ui.k74")}
+              </p>
               <Button
                 type="button"
                 variant="glass"
@@ -267,7 +277,9 @@ export function GoLiveForm({
                 <MapPin className="text-social size-4" aria-hidden />
                 {geoState === "loading" ? t("goLiveForm.k19") : t("goLiveForm.k1")}
               </Button>
-              <Button type="button" variant="ghost" onClick={() => setGeoState("skipped")}>{t("ui.k73")}</Button>
+              <Button type="button" variant="ghost" onClick={() => setGeoState("skipped")}>
+                {t("ui.k73")}
+              </Button>
             </div>
           )}
         </Field>

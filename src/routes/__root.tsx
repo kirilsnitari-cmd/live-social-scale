@@ -27,7 +27,9 @@ function NotFoundComponent() {
         <Link
           to="/"
           className="bg-gradient-live glow-live mt-6 inline-flex h-11 items-center justify-center rounded-2xl px-5 text-sm font-semibold text-live-foreground"
-        >{t("ui.k38")}</Link>
+        >
+          {t("ui.k38")}
+        </Link>
       </div>
     </div>
   );
@@ -53,11 +55,15 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
               reset();
             }}
             className="bg-gradient-live glow-live inline-flex h-11 items-center justify-center rounded-2xl px-5 text-sm font-semibold text-live-foreground"
-          >{t("ui.k40")}</button>
+          >
+            {t("ui.k40")}
+          </button>
           <a
             href="/"
             className="glass inline-flex h-11 items-center justify-center rounded-2xl px-5 text-sm font-semibold"
-          >{t("ui.k38")}</a>
+          >
+            {t("ui.k38")}
+          </a>
         </div>
       </div>
     </div>

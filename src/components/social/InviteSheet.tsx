@@ -147,7 +147,9 @@ export function InviteSheet({
             className="glass h-11 w-full rounded-2xl px-4 text-sm outline-none placeholder:text-muted-foreground"
           />
 
-          <Button variant="live" className="w-full" disabled={busy} onClick={submit}>{t("ui.k51")}</Button>
+          <Button variant="live" className="w-full" disabled={busy} onClick={submit}>
+            {t("ui.k51")}
+          </Button>
           <p className="text-center text-[0.65rem] text-muted-foreground">{t("ui.k52")}</p>
         </div>
       </DrawerContent>

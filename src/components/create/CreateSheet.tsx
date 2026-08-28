@@ -150,7 +150,9 @@ export function CreateSheet({
         {communityId ? (
           <div className="mb-4 flex items-center gap-2 rounded-2xl border border-social/40 bg-social/10 px-3 py-2">
             <span className="min-w-0 flex-1">
-              <span className="block text-[0.6rem] font-semibold tracking-wide text-social uppercase">{t("ui.k20")}</span>
+              <span className="block text-[0.6rem] font-semibold tracking-wide text-social uppercase">
+                {t("ui.k20")}
+              </span>
               <span className="block truncate text-sm font-semibold">
                 {presetCommunityName || t("createSheet.k6")}
               </span>
@@ -159,7 +161,9 @@ export function CreateSheet({
               type="button"
               onClick={() => setCommunityId(null)}
               className="shrink-0 rounded-full bg-surface px-2.5 py-1 text-[0.7rem] font-semibold whitespace-nowrap text-muted-foreground"
-            >{t("ui.k21")}</button>
+            >
+              {t("ui.k21")}
+            </button>
           </div>
         ) : null}
 
@@ -212,7 +216,9 @@ export function CreateSheet({
               type="button"
               onClick={() => setMode("menu")}
               className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >{t("ui.k22")}</button>
+            >
+              {t("ui.k22")}
+            </button>
             <Suspense fallback={<FormFallback />}>
               {mode === "live" ? (
                 <GoLiveForm onDone={close} presetCommunityId={communityId} />

@@ -26,7 +26,9 @@ export function LiveStatusCard({ userId }: { userId?: string }) {
           <span className="block text-xs text-muted-foreground">{t("ui.k91")}</span>
         </p>
         <Button variant="live" size="sm" onClick={() => openCreate("live")}>
-          <Radio className="size-4" aria-hidden />{t("ui.k92")}</Button>
+          <Radio className="size-4" aria-hidden />
+          {t("ui.k92")}
+        </Button>
       </GlassCard>
     );
   }
@@ -42,7 +44,9 @@ export function LiveStatusCard({ userId }: { userId?: string }) {
         </span>
       </p>
       <Button variant="glass" size="sm" disabled={stop.isPending} onClick={() => stop.mutate()}>
-        <Square className="size-4" aria-hidden />{t("ui.k93")}</Button>
+        <Square className="size-4" aria-hidden />
+        {t("ui.k93")}
+      </Button>
     </GlassCard>
   );
 }

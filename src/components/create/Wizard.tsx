@@ -99,7 +99,9 @@ export function Wizard({
               {submitIcon ?? <Check className="size-4" aria-hidden />} {submitLabel}
             </>
           ) : (
-            <>{t("ui.k97")}<ArrowRight className="size-4" aria-hidden />
+            <>
+              {t("ui.k97")}
+              <ArrowRight className="size-4" aria-hidden />
             </>
           )}
         </Button>

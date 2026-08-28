@@ -191,8 +191,12 @@ export function CommunityForm({ onDone }: { onDone: () => void }) {
                 accent="social"
                 active={visibility === "public"}
                 onClick={() => setVisibility("public")}
-              >{t("ui.k23")}</Chip>
-              <Chip active={visibility === "private"} onClick={() => setVisibility("private")}>{t("ui.k24")}</Chip>
+              >
+                {t("ui.k23")}
+              </Chip>
+              <Chip active={visibility === "private"} onClick={() => setVisibility("private")}>
+                {t("ui.k24")}
+              </Chip>
             </div>
           </Field>
         </FormCard>
