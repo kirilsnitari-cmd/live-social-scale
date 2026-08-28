@@ -146,6 +146,27 @@ export function CreateSheet({
           <p className="text-xs leading-relaxed text-muted-foreground">{subtitles[mode]}</p>
         </SheetHeader>
 
+        {/* Community context, shown once for the whole sheet. */}
+        {communityId ? (
+          <div className="mb-4 flex items-center gap-2 rounded-2xl border border-social/40 bg-social/10 px-3 py-2">
+            <span className="min-w-0 flex-1">
+              <span className="block text-[0.6rem] font-semibold tracking-wide text-social uppercase">
+                Создаём в сообществе
+              </span>
+              <span className="block truncate text-sm font-semibold">
+                {presetCommunityName || "Сообщество"}
+              </span>
+            </span>
+            <button
+              type="button"
+              onClick={() => setCommunityId(null)}
+              className="shrink-0 rounded-full bg-surface px-2.5 py-1 text-[0.7rem] font-semibold whitespace-nowrap text-muted-foreground"
+            >
+              Для всего города
+            </button>
+          </div>
+        ) : null}
+
         {mode === "menu" ? (
           <div className="space-y-3 pb-2">
             {options.map((item) => {
