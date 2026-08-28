@@ -344,6 +344,9 @@ export function LiveMap({
     const { latitude, longitude } = position.coords;
     setOrigin({ lat: latitude, lng: longitude });
     apiRef.current?.flyTo(latitude, longitude, 14.5);
+    // Shows the Mapbox user dot / accuracy circle without a second button.
+    apiRef.current?.locate();
+
   }, []);
 
   const focusMarker = useCallback((marker: MapMarker) => {
