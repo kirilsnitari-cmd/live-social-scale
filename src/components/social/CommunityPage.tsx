@@ -73,6 +73,7 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
           <BrandLockup />
         </Link>
         <div className="flex items-center gap-2">
+          <NotificationBell />
           <CommunityQRSheet community={community} />
           <ShareCommunityButton community={community} withLabel={false} />
         </div>

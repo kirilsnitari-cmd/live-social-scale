@@ -432,9 +432,12 @@ export function LiveMap({
                 <span className="bg-live size-1.5 animate-pulse rounded-full" aria-hidden />
                 live
               </span>
+              {/* One global bell — shared component, shared unread state. */}
+              <NotificationBell indicator="dot" className="size-9" />
               <button
                 type="button"
                 aria-label={t("common.search")}
+                className="grid size-9 shrink-0 place-items-center rounded-2xl"
                 onClick={() => setSearchOpen(true)}
               >
                 <Search className="size-4 text-muted-foreground" aria-hidden />
