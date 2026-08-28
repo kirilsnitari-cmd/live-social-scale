@@ -1,18 +1,36 @@
 import { Link } from "@tanstack/react-router";
-import { Compass, Flag, Share2, ShieldBan, Users } from "lucide-react";
+import {
+  Compass,
+  Flag,
+  MoreHorizontal,
+  Pencil,
+  Share2,
+  ShieldBan,
+  Square,
+  Users,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { interestLabel } from "@/config/interests";
 
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { InteractionActions } from "@/components/social/InteractionActions";
 import { EventActions } from "@/components/social/EventActions";
 import { CommunityActions } from "@/components/social/CommunityActions";
 import { PlaceDetails } from "@/components/business/PlaceDetails";
 import { DemoBadge } from "@/components/dev/DemoBadge";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { openCreate } from "@/components/create/create-store";
 import { useAuth } from "@/hooks/useAuth";
 import { useI18n, type Locale, type TranslateFn } from "@/i18n";
+import { useStopLive } from "@/lib/live-status";
 import { shareCommunity, shareEvent } from "@/lib/share";
 import { useBlockUser, useReportUser } from "@/lib/social";
 import { formatDistance, formatRemaining, type MapMarker } from "@/lib/geo";
@@ -25,6 +43,23 @@ const kindLabel: Record<MapMarker["kind"], string> = {
   community: "Сообщество",
   event: "Событие",
 };
+
+/** How many interest chips fit before the compact "+N" summary. */
+const MAX_INTERESTS = 4;
+
+/**
+ * Joins optional context without ever producing a dangling separator
+ * ("Другое — в" / "Other ·"). Empty or punctuation-only parts are dropped.
+ */
+function joinCopy(parts: (string | null | undefined)[]): string {
+  const seen = new Set<string>();
+  return parts
+    .flatMap((part) => String(part ?? "").split(/\s+[—·]\s+/))
+    .map((part) => part.trim())
+    .filter((part) => /[\p{L}\p{N}]/u.test(part))
+    .filter((part) => !seen.has(part.toLowerCase()) && seen.add(part.toLowerCase()))
+    .join(" · ");
+}
 
 /** Opens the OS/maps route to a marker. Person pins are deliberately fuzzed. */
 function openRoute(marker: MapMarker) {
@@ -75,7 +110,6 @@ async function shareMarker(marker: MapMarker, t: TranslateFn, locale: Locale) {
   }
 }
 
-
 /** Quick-action bottom sheet — opens on any marker tap. */
 export function MarkerSheet({
   marker,
@@ -89,20 +123,32 @@ export function MarkerSheet({
   const { user } = useAuth();
   const { t, locale } = useI18n();
   const peerId = marker?.kind === "person" ? (marker.userId ?? null) : null;
+  const isSelf = marker?.kind === "person" && Boolean(peerId) && peerId === user?.id;
   const block = useBlockUser(user?.id);
   const report = useReportUser(user?.id);
+  const stopLive = useStopLive(user?.id);
 
   // Person markers carry a deliberately fuzzed position, so distance is approximate.
   const distance = marker
     ? `${marker.kind === "person" ? "~" : ""}${formatDistance(distanceMeters(origin, marker))}`
     : null;
   const remaining = formatRemaining(marker?.expiresAt);
+  const interests = marker?.interests ?? [];
+  const shownInterests = interests.slice(0, MAX_INTERESTS);
+  const hiddenInterests = Math.max(0, interests.length - shownInterests.length);
+
+  const promptReport = () => {
+    if (!peerId) return;
+    const reason = window.prompt(t("liveCard.reportPrompt"));
+    if (!reason?.trim()) return;
+    report.mutate({ peerId, reason }, { onSuccess: () => toast.success(t("liveCard.reported")) });
+  };
 
   return (
     <Drawer open={Boolean(marker)} onOpenChange={onOpenChange}>
       <DrawerContent className="glass mx-auto max-w-lg rounded-t-[2rem] border-border px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         {marker ? (
-          <div className="space-y-5 pt-2">
+          <div className="space-y-4 pt-2">
             <div className="flex items-center gap-3">
               <span
                 className={cn(
@@ -127,13 +173,18 @@ export function MarkerSheet({
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <DrawerTitle className="truncate text-base">{marker.title}</DrawerTitle>
+                  <DrawerTitle className="truncate text-base">
+                    {isSelf ? t("map.you") : marker.title}
+                  </DrawerTitle>
                   {marker.isDemo ? <DemoBadge /> : null}
                   {marker.pending ? <StatusBadge tone="warning">На проверке</StatusBadge> : null}
                 </div>
 
-                <p className="truncate text-sm text-muted-foreground">{marker.activity}</p>
-                <p className="truncate text-xs text-muted-foreground">{marker.intention}</p>
+                {joinCopy([marker.activity, marker.intention]) ? (
+                  <p className="truncate text-sm text-muted-foreground">
+                    {joinCopy([marker.activity, marker.intention])}
+                  </p>
+                ) : null}
               </div>
               <span
                 className={cn(
@@ -141,7 +192,11 @@ export function MarkerSheet({
                   marker.accent === "live" ? "bg-live/15 text-live" : "bg-social/15 text-social",
                 )}
               >
-                {kindLabel[marker.kind]}
+                {marker.kind === "person"
+                  ? isSelf
+                    ? t("liveCard.youLive")
+                    : t("liveCard.personLive")
+                  : kindLabel[marker.kind]}
               </span>
             </div>
 
@@ -173,12 +228,13 @@ export function MarkerSheet({
               </Link>
             ) : null}
 
-            {marker.bio ? <p className="text-sm text-muted-foreground">{marker.bio}</p> : null}
+            {marker.bio && !isSelf ? (
+              <p className="line-clamp-2 text-sm text-muted-foreground">{marker.bio}</p>
+            ) : null}
 
-
-            {marker.interests?.length ? (
+            {shownInterests.length ? (
               <div className="flex flex-wrap gap-1.5">
-                {marker.interests.slice(0, 6).map((id) => (
+                {shownInterests.map((id) => (
                   <span
                     key={id}
                     className="glass rounded-full px-2.5 py-1 text-[0.65rem] text-muted-foreground"
@@ -186,30 +242,95 @@ export function MarkerSheet({
                     {interestLabel(id)}
                   </span>
                 ))}
+                {hiddenInterests ? (
+                  <span className="glass rounded-full px-2.5 py-1 text-[0.65rem] text-muted-foreground">
+                    {t("liveCard.moreInterests", { count: hiddenInterests })}
+                  </span>
+                ) : null}
               </div>
             ) : null}
 
-            {marker.kind === "person" && peerId !== user?.id ? (
+            {/* Own live status: manage it, never "say hi" or moderate yourself. */}
+            {isSelf ? (
+              <div className="space-y-2">
+                <Button
+                  variant="live"
+                  className="w-full"
+                  onClick={() => {
+                    onOpenChange(false);
+                    openCreate("live");
+                  }}
+                >
+                  <Pencil className="size-4" aria-hidden /> {t("liveCard.editLive")}
+                </Button>
+                <div className="grid grid-cols-2 gap-2">
+                  <SheetAction
+                    icon={Share2}
+                    label={t("liveCard.share")}
+                    onClick={() => void shareMarker(marker, t, locale)}
+                  />
+                  <SheetAction
+                    icon={Square}
+                    label={t("liveCard.endLive")}
+                    disabled={stopLive.isPending}
+                    onClick={() => {
+                      if (!window.confirm(t("liveCard.endLiveConfirm"))) return;
+                      stopLive.mutate(undefined, { onSuccess: () => onOpenChange(false) });
+                    }}
+                  />
+                </div>
+              </div>
+            ) : null}
+
+            {marker.kind === "person" && !isSelf ? (
               <>
                 <InteractionActions
                   peerId={peerId}
                   peerName={marker.title}
                   liveStatusId={marker.id}
                   onNavigateAway={() => onOpenChange(false)}
-                  onReport={() => {
-                    if (!peerId) return;
-                    const reason = window.prompt("Что произошло? Опишите коротко");
-                    if (!reason?.trim()) return;
-                    report.mutate(
-                      { peerId, reason },
-                      { onSuccess: () => toast.success("Жалоба отправлена") },
-                    );
-                  }}
+                  onReport={promptReport}
                 />
-                <p className="text-[0.65rem] text-muted-foreground">
-                  Точные координаты не передаются. После взаимного привета вы выбираете активность —
-                  Live Social ведёт к встрече офлайн, а не к переписке.
-                </p>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void shareMarker(marker, t, locale)}
+                    className="glass flex h-11 flex-1 items-center justify-center gap-2 rounded-2xl text-xs text-muted-foreground transition-colors duration-300 hover:text-foreground"
+                  >
+                    <Share2 className="size-4" aria-hidden /> {t("liveCard.share")}
+                  </button>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <button
+                        type="button"
+                        aria-label={t("liveCard.moreActions")}
+                        className="glass grid size-11 shrink-0 place-items-center rounded-2xl text-muted-foreground transition-colors duration-300 hover:text-foreground"
+                      >
+                        <MoreHorizontal className="size-4" aria-hidden />
+                      </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="min-w-44">
+                      <DropdownMenuItem
+                        disabled={!peerId}
+                        onSelect={() =>
+                          peerId &&
+                          block.mutate(peerId, {
+                            onSuccess: () => {
+                              toast.success(t("liveCard.blocked"));
+                              onOpenChange(false);
+                            },
+                          })
+                        }
+                      >
+                        <ShieldBan className="size-4" aria-hidden /> {t("liveCard.block")}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem disabled={!peerId} onSelect={promptReport}>
+                        <Flag className="size-4" aria-hidden /> {t("liveCard.report")}
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+                <p className="text-[0.65rem] text-muted-foreground">{t("liveCard.privacyNote")}</p>
               </>
             ) : null}
 
@@ -225,52 +346,16 @@ export function MarkerSheet({
 
             {marker.kind === "community" ? <CommunityActions communityId={marker.id} /> : null}
 
-            {marker.kind === "person" ? (
-              <div className="grid grid-cols-3 gap-2">
-                <SheetAction
-                  icon={Share2}
-                  label="Поделиться"
-                  onClick={() => void shareMarker(marker, t, locale)}
-                />
-                <SheetAction
-                  icon={ShieldBan}
-                  label="Заблокировать"
-                  disabled={!peerId}
-                  onClick={() =>
-                    peerId &&
-                    block.mutate(peerId, {
-                      onSuccess: () => {
-                        toast.success("Пользователь заблокирован");
-                        onOpenChange(false);
-                      },
-                    })
-                  }
-                />
-                <SheetAction
-                  icon={Flag}
-                  label="Пожаловаться"
-                  disabled={!peerId}
-                  onClick={() => {
-                    if (!peerId) return;
-                    const reason = window.prompt("Что произошло? Опишите коротко");
-                    if (!reason?.trim()) return;
-                    report.mutate(
-                      { peerId, reason },
-                      { onSuccess: () => toast.success("Жалоба отправлена") },
-                    );
-                  }}
-                />
-              </div>
-            ) : (
+            {marker.kind !== "person" ? (
               <div className="grid grid-cols-2 gap-2">
                 <SheetAction
                   icon={Share2}
-                  label="Поделиться"
+                  label={t("liveCard.share")}
                   onClick={() => void shareMarker(marker, t, locale)}
                 />
                 <SheetAction icon={Compass} label="Маршрут" onClick={() => openRoute(marker)} />
               </div>
-            )}
+            ) : null}
           </div>
         ) : null}
       </DrawerContent>

@@ -162,7 +162,24 @@ export const en = {
     tryAnother: "Try another search or clear the query.",
     clearSearch: "Clear search",
     nothingFound: "Nothing found",
-
+  },
+  liveCard: {
+    youLive: "You're Live",
+    personLive: "Live now",
+    editLive: "Edit Live",
+    endLive: "End Live",
+    endLiveConfirm: "End your Live status now?",
+    share: "Share",
+    sayHi: "Say hi",
+    moreActions: "More actions",
+    block: "Block",
+    report: "Report",
+    reportPrompt: "What happened? Describe it briefly",
+    blocked: "User blocked",
+    reported: "Report sent",
+    moreInterests: "+{count}",
+    privacyNote:
+      "Exact coordinates are never shared. After a mutual hi you pick an activity — Live Social leads to meeting offline, not to chatting.",
   },
   eventTime: {
     endAfterStart: "End time must be after start time.",
@@ -173,7 +190,6 @@ export const en = {
     saveFailed: "Could not save the event. Please try again.",
   },
   share: {
-
     event: "Share",
     preparing: "Preparing…",
     copied: "Event link copied — paste it anywhere.",

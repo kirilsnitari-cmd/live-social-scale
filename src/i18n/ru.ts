@@ -165,7 +165,24 @@ export const ru: Translations<Dictionary> = {
     tryAnother: "Попробуйте другой запрос или очистите поиск.",
     clearSearch: "Очистить поиск",
     nothingFound: "Ничего не найдено",
-
+  },
+  liveCard: {
+    youLive: "Вы в эфире",
+    personLive: "Сейчас в эфире",
+    editLive: "Изменить эфир",
+    endLive: "Завершить эфир",
+    endLiveConfirm: "Завершить ваш Live-статус сейчас?",
+    share: "Поделиться",
+    sayHi: "Сказать привет",
+    moreActions: "Ещё действия",
+    block: "Заблокировать",
+    report: "Пожаловаться",
+    reportPrompt: "Что произошло? Опишите коротко",
+    blocked: "Пользователь заблокирован",
+    reported: "Жалоба отправлена",
+    moreInterests: "+{count}",
+    privacyNote:
+      "Точные координаты не передаются. После взаимного привета вы выбираете активность — Live Social ведёт к встрече офлайн, а не к переписке.",
   },
   eventTime: {
     endAfterStart: "Окончание должно быть позже начала.",
@@ -176,7 +193,6 @@ export const ru: Translations<Dictionary> = {
     saveFailed: "Не удалось сохранить событие. Попробуйте снова.",
   },
   share: {
-
     event: "Поделиться",
     preparing: "Готовим…",
     copied: "Ссылка на событие скопирована — вставьте её где угодно.",
