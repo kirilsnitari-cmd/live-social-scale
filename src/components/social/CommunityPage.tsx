@@ -319,7 +319,50 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
               secondary to the group's actual life above. */}
           {role ? <CommunityNotificationsSheet communityId={community.id} /> : null}
         </GlassCard>
+
+        {/* Danger zone: only the owner can delete, and the backend enforces it. */}
+        {can.deleteCommunity(role) ? (
+          <GlassCard className="border-destructive/30 mt-3 space-y-2">
+            <p className="text-destructive text-sm font-semibold">{t("communityDanger.zone")}</p>
+            <Button
+              variant="outline"
+              className="text-destructive border-destructive/40 w-full min-w-0"
+              disabled={remove.isPending}
+              onClick={() => setConfirmDelete(true)}
+            >
+              <Trash2 className="size-4 shrink-0" aria-hidden />
+              <span className="truncate">{t("communityDanger.delete")}</span>
+            </Button>
+          </GlassCard>
+        ) : null}
       </Section>
+
+      <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
+        <AlertDialogContent className="glass">
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {t("communityDanger.confirmTitle", { name: community.name })}
+            </AlertDialogTitle>
+            <AlertDialogDescription>{t("communityDanger.confirmBody")}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("communityDanger.cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() =>
+                remove.mutate(community.id, {
+                  onSuccess: () => {
+                    toast.success(t("communityDanger.deleted"));
+                    void navigate({ to: "/communities" });
+                  },
+                  onError: () => toast.error(t("communityDanger.failed")),
+                })
+              }
+            >
+              {t("communityDanger.delete")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <CommunityMembersSheet
         communityId={community.id}
