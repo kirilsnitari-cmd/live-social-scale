@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { interests as interestCatalog } from "@/config/interests";
 import { useAuth } from "@/hooks/useAuth";
+import { useI18n } from "@/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { resolveAvatar, uploadAvatar } from "@/lib/avatar";
 import { cn } from "@/lib/utils";
@@ -36,6 +37,7 @@ export const Route = createFileRoute("/_authenticated/onboarding")({
 
 function OnboardingPage() {
   const { user, profile } = useAuth();
+  const { t } = useI18n();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -75,7 +77,7 @@ function OnboardingPage() {
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["profile"] });
-      toast.success("Профиль готов — можно выходить в эфир");
+      toast.success(t("onboarding.saved"));
       navigate({ to: "/" });
     },
     onError: (error: Error) => toast.error(error.message),
