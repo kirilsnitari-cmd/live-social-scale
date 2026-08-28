@@ -36,6 +36,8 @@ export type EventDetails = {
 
   /** Community that hosts this event, `null` for a city event. */
   community: EventCommunity | null;
+  /** Community events: also shown on the city map / city discovery. */
+  show_in_city: boolean;
   host: { id: string; display_name: string | null; avatar: string | null } | null;
   going: number;
   interested: number;
@@ -61,7 +63,7 @@ export function useEvent(eventId: string | null | undefined, userId: string | nu
       const { data: event, error } = await supabase
         .from("events")
         .select(
-          "id, name, description, place, city, starts_at, ends_at, capacity, visibility, status, host_id, lat, lng, cover_url, community_id",
+          "id, name, description, place, city, starts_at, ends_at, capacity, visibility, status, host_id, lat, lng, cover_url, community_id, show_in_city",
         )
 
         .eq("id", eventId!)
@@ -104,6 +106,7 @@ export function useEvent(eventId: string | null | undefined, userId: string | nu
         community,
         // The community cover keeps a community event from looking unfinished.
         cover_src: eventCoverSrc(await resolveAvatar(event.cover_url), community),
+        show_in_city: event.show_in_city ?? true,
         host: decorate(event.host_id),
         going: going.length,
         interested: participants.filter((r) => r.status === "interested").length,
