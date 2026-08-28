@@ -465,8 +465,18 @@ export function LiveMap({
                 </button>
               ))
             ) : (
-              <p className="px-3 py-2 text-xs text-muted-foreground">{t("map.nothingFound")}</p>
+              /* A failed search is not an empty city — keep it small and local. */
+              <div className="space-y-2 px-3 py-2 text-left">
+                <p className="text-sm font-semibold">
+                  {t("map.noResultsFor", { query: query.trim() })}
+                </p>
+                <p className="text-xs text-muted-foreground">{t("map.tryAnother")}</p>
+                <Button variant="glass" size="sm" onClick={() => setQuery("")}>
+                  {t("map.clearSearch")}
+                </Button>
+              </div>
             )}
+
           </div>
         ) : null}
 
