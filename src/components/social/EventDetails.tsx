@@ -102,6 +102,16 @@ export function EventDetails({ eventId }: { eventId: string }) {
                 decoding="async"
                 className="h-32 w-full rounded-2xl object-cover"
               />
+              {data.community ? (
+                <Link
+                  to="/c/$slug"
+                  params={{ slug: data.community.slug }}
+                  className="hover:text-foreground flex items-center gap-2 text-xs text-muted-foreground"
+                >
+                  <Users className="text-social size-3.5" aria-hidden />
+                  <span className="truncate">Событие сообщества · {data.community.name}</span>
+                </Link>
+              ) : null}
               <div className="grid gap-1.5 text-xs text-muted-foreground">
                 <span className="flex items-center gap-2">
                   <CalendarDays className="text-social size-3.5" aria-hidden />
@@ -240,7 +250,12 @@ export function EventDetails({ eventId }: { eventId: string }) {
 
               {/* One compact secondary row: route, calendar, share — each once. */}
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                <Button variant="glass" size="sm" className="min-w-0" onClick={() => openRoute(data)}>
+                <Button
+                  variant="glass"
+                  size="sm"
+                  className="min-w-0"
+                  onClick={() => openRoute(data)}
+                >
                   <Navigation className="size-4" aria-hidden /> Маршрут
                 </Button>
                 <AddToCalendar

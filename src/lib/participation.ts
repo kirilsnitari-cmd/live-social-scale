@@ -10,6 +10,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
 import { resolveAvatar, resolveAvatars } from "@/lib/avatar";
+import { fetchEventCommunities, eventCoverSrc, type EventCommunity } from "@/lib/event-community";
 
 export type EventAttendance = "going" | "interested" | null;
 export type CommunityMembership = "member" | "pending" | null;
@@ -33,6 +34,8 @@ export type EventDetails = {
   /** Signed, renderable cover URL when the host uploaded one. */
   cover_src: string | null;
 
+  /** Community that hosts this event, `null` for a city event. */
+  community: EventCommunity | null;
   host: { id: string; display_name: string | null; avatar: string | null } | null;
   going: number;
   interested: number;
@@ -58,7 +61,7 @@ export function useEvent(eventId: string | null | undefined, userId: string | nu
       const { data: event, error } = await supabase
         .from("events")
         .select(
-          "id, name, description, place, city, starts_at, ends_at, capacity, visibility, status, host_id, lat, lng, cover_url",
+          "id, name, description, place, city, starts_at, ends_at, capacity, visibility, status, host_id, lat, lng, cover_url, community_id",
         )
 
         .eq("id", eventId!)
@@ -93,9 +96,14 @@ export function useEvent(eventId: string | null | undefined, userId: string | nu
 
       const mineRow = userId ? participants.find((r) => r.user_id === userId) : undefined;
 
+      const communities = await fetchEventCommunities([event.community_id]);
+      const community = event.community_id ? (communities.get(event.community_id) ?? null) : null;
+
       return {
         ...event,
-        cover_src: await resolveAvatar(event.cover_url),
+        community,
+        // The community cover keeps a community event from looking unfinished.
+        cover_src: eventCoverSrc(await resolveAvatar(event.cover_url), community),
         host: decorate(event.host_id),
         going: going.length,
         interested: participants.filter((r) => r.status === "interested").length,
@@ -356,7 +364,11 @@ export type CommunityMember = {
   avatar: string | null;
 };
 
-export const communityMembersKey = (id: string | null | undefined) => ["community", id ?? null, "members"];
+export const communityMembersKey = (id: string | null | undefined) => [
+  "community",
+  id ?? null,
+  "members",
+];
 
 const roleWeight: Record<CommunityMemberRole, number> = { owner: 0, admin: 1, member: 2 };
 

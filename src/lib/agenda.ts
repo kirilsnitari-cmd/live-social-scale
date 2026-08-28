@@ -12,6 +12,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { resolveAvatars } from "@/lib/avatar";
 import { requestPosition } from "@/lib/location-consent";
+import { fetchEventCommunities, eventCoverSrc, type EventCommunity } from "@/lib/event-community";
 
 export type AgendaPerson = { id: string; display_name: string | null; avatar: string | null };
 
@@ -37,6 +38,12 @@ export type AgendaEvent = {
   isHost: boolean;
   isFull: boolean;
   remaining: number | null;
+  /** Community that hosts this event, `null` for a city event. */
+  community: EventCommunity | null;
+  /** Stored cover path; use `cover_src` to render. */
+  cover_url: string | null;
+  /** Event cover, or the community cover as fallback. */
+  cover_src: string | null;
 };
 
 export type EventState = "today" | "upcoming" | "soon" | "live" | "finished" | "cancelled" | "full";
@@ -176,7 +183,7 @@ export function useAgenda(userId: string | null | undefined) {
       const { data: events, error: eventsError } = await supabase
         .from("events")
         .select(
-          "id, name, description, place, city, starts_at, ends_at, capacity, visibility, status, host_id, lat, lng",
+          "id, name, description, place, city, starts_at, ends_at, capacity, visibility, status, host_id, lat, lng, community_id, cover_url",
         )
         .in("id", ids);
       if (eventsError) throw eventsError;
@@ -202,6 +209,10 @@ export function useAgenda(userId: string | null | undefined) {
         .select("id, display_name, avatar_url")
         .in("id", profileIds);
       const avatars = await resolveAvatars((profiles ?? []).map((p) => p.avatar_url));
+      const [communities, covers] = await Promise.all([
+        fetchEventCommunities(events.map((e) => e.community_id)),
+        resolveAvatars(events.map((e) => e.cover_url)),
+      ]);
       const decorate = (id: string): AgendaPerson | null => {
         const p = (profiles ?? []).find((row) => row.id === id);
         if (!p) return null;
@@ -218,8 +229,16 @@ export function useAgenda(userId: string | null | undefined) {
           const forEvent = rows.filter((r) => r.event_id === event.id);
           const going = forEvent.filter((r) => r.status === "going");
           const isFull = event.capacity != null && going.length >= event.capacity;
+          const community = event.community_id
+            ? (communities.get(event.community_id) ?? null)
+            : null;
           return {
             ...event,
+            community,
+            cover_src: eventCoverSrc(
+              (event.cover_url ? covers.get(event.cover_url) : null) ?? null,
+              community,
+            ),
             host: decorate(event.host_id),
             going: going.length,
             interested: forEvent.filter((r) => r.status === "interested").length,
@@ -287,7 +306,6 @@ export function useDeviceLocation() {
 
   return position;
 }
-
 
 /** Public profile of another member — organiser or participant. */
 export function usePersonProfile(personId: string | null | undefined) {
