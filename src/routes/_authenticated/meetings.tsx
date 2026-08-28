@@ -209,7 +209,7 @@ function MeetingsPage() {
             {needsMyAnswer.map((c) => (
               <div key={c.id} className="relative">
                 <span className="bg-live/15 text-live absolute top-3 right-3 z-10 rounded-full px-2 py-0.5 text-[0.6rem] font-semibold tracking-wide uppercase">
-                  приглашение
+                  {t("labels.invitation")}
                 </span>
                 {renderConnection(c, true)}
               </div>
@@ -298,7 +298,7 @@ function MeetingsPage() {
         <Section title={t("meetings.k20")}>
           <details className="glass rounded-3xl px-4 py-3">
             <summary className="cursor-pointer text-sm text-muted-foreground">
-              Завершённое и отклонённое ({history.length + pastEvents.length})
+              {t("labels.historySummary", { count: history.length + pastEvents.length })}
             </summary>
             <div className="mt-3 space-y-2">
               {pastEvents.map((event) => (

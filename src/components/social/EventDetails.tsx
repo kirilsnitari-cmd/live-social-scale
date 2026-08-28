@@ -109,7 +109,9 @@ export function EventDetails({ eventId }: { eventId: string }) {
                   className="hover:text-foreground flex items-center gap-2 text-xs text-muted-foreground"
                 >
                   <Users className="text-social size-3.5" aria-hidden />
-                  <span className="truncate">Событие сообщества · {data.community.name}</span>
+                  <span className="truncate">
+                    {t("labels.communityEvent")} · {data.community.name}
+                  </span>
                 </Link>
               ) : null}
               <div className="grid gap-1.5 text-xs text-muted-foreground">
@@ -124,7 +126,7 @@ export function EventDetails({ eventId }: { eventId: string }) {
                 </span>
                 <span className="flex items-center gap-2">
                   <Users className="text-social size-3.5" aria-hidden />
-                  {data.going} идут
+                  {t("labels.goingCount", { count: data.going })}
                   {data.capacity ? t("eventActions.k6", { capacity: data.capacity! }) : ""}
                   {remaining != null ? t("eventDetails.k6", { remaining: remaining! }) : ""}
                 </span>

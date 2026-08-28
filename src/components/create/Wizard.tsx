@@ -73,7 +73,7 @@ export function Wizard({
         <div className="flex items-baseline justify-between gap-3">
           <p className="text-sm font-semibold">{step.label}</p>
           <p className="shrink-0 text-[0.65rem] tracking-wide text-muted-foreground uppercase">
-            Шаг {index + 1} из {steps.length}
+            {t("labels.wizardStep", { index: index + 1, total: steps.length })}
           </p>
         </div>
         {step.hint ? <p className="text-xs text-muted-foreground">{step.hint}</p> : null}

@@ -134,14 +134,14 @@ export function EventActions({
         </span>
         <span className="flex items-center gap-2">
           <Users className="size-3.5 text-social" aria-hidden />
-          {data.going} идут
+          {t("labels.goingCount", { count: data.going })}
           {data.capacity ? t("eventActions.k6", { capacity: data.capacity! }) : ""}
           {data.interested ? t("eventActions.k7", { count: data.interested }) : ""}
         </span>
         {data.host ? (
           <span className="flex items-center gap-2">
             <UserRound className="size-3.5 text-social" aria-hidden />
-            Организатор: {data.host.display_name ?? t("agendaEventCard.k4")}
+            {t("labels.hostLabel", { name: data.host.display_name ?? t("agendaEventCard.k4") })}
           </span>
         ) : null}
       </div>
@@ -259,7 +259,7 @@ export function EventActions({
 
       {data.capacity && !data.isFull ? (
         <p className="flex items-center gap-1.5 text-[0.65rem] text-muted-foreground">
-          <Clock className="size-3" aria-hidden /> Осталось мест: {data.capacity - data.going}
+          <Clock className="size-3" aria-hidden /> {t("labels.seatsLeft", { count: data.capacity - data.going })}
         </p>
       ) : null}
 

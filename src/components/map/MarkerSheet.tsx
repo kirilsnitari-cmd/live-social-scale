@@ -224,7 +224,7 @@ export function MarkerSheet({
               >
                 <Users className="text-social size-3.5 shrink-0" aria-hidden />
                 <span className="min-w-0 flex-1 truncate text-muted-foreground">
-                  Сообщество{" "}
+                  {t("labels.communityLabel")}{" "}
                   <span className="text-foreground font-medium">{marker.communityName}</span>
                 </span>
               </Link>

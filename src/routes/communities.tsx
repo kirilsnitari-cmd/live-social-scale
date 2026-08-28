@@ -126,7 +126,8 @@ function MyCommunityCard({ community }: { community: OverviewCommunity }) {
           <p className="text-social flex items-center gap-1.5 text-xs">
             <CalendarClock className="size-3.5 shrink-0" aria-hidden />
             <span className="truncate">
-              Дальше: {community.next.name} · {formatShareWhen(community.next.starts_at, locale)}
+              {t("labels.nextUp", { name: community.next.name })} ·{" "}
+              {formatShareWhen(community.next.starts_at, locale)}
             </span>
           </p>
         </CommunityLink>
@@ -414,7 +415,7 @@ function OverviewPage() {
                     </CommunityLink>
                     <div className="flex shrink-0 items-center gap-2">
                       <span className="bg-social/15 text-social rounded-full px-2.5 py-1 text-[0.65rem]">
-                        {community.member_count} чел.
+                        {t("labels.peopleCount", { count: community.member_count })}
                       </span>
                       <ShareCommunityButton community={community} withLabel={false} size="icon" />
                     </div>

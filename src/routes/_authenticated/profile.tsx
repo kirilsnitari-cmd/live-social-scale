@@ -280,7 +280,8 @@ function MyCommunities({ userId }: { userId?: string }) {
                 <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
               </p>
               <p className="truncate text-xs text-muted-foreground">
-                {community.category ?? t("createSheet.k6")} · {community.member_count} участников
+                {community.category ?? t("createSheet.k6")} ·{" "}
+                {t("labels.membersCount", { count: community.member_count })}
               </p>
             </Link>
             <span className="glass shrink-0 rounded-full px-2.5 py-1 text-[0.65rem] text-muted-foreground">
