@@ -1,10 +1,15 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { CalendarCheck, ChevronRight, EyeOff, LogOut, Pencil, ShieldCheck, Store, UserRound } from "lucide-react";
-import { toast } from "sonner";
+import {
+  ChevronRight,
+  Pencil,
+  Settings as SettingsIcon,
+  ShieldCheck,
+  Store,
+  UserRound,
+} from "lucide-react";
 
-import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/ui/status-badge";
 import {
@@ -22,15 +27,8 @@ import { EmptyState, GlassCard, Section } from "@/components/ui/section";
 import { openCreate } from "@/components/create/create-store";
 import { useAuth } from "@/hooks/useAuth";
 import { useI18n } from "@/i18n";
-import { useCity } from "@/lib/city";
-import { CityPicker } from "@/components/city/CityPicker";
-import { LanguageSwitcher } from "@/components/settings/LanguageSwitcher";
-import { InstallSection } from "@/components/settings/InstallApp";
 import { LiveStatusCard } from "@/components/settings/LiveStatusCard";
 
-import { parseMeetingLabel } from "@/config/meetingActivities";
-import { formatMeetingTime } from "@/lib/interaction";
-import { useInbox } from "@/lib/social";
 import { useMyCommunities, useMyEvents } from "@/lib/participation";
 
 export const Route = createFileRoute("/_authenticated/profile")({
@@ -49,52 +47,14 @@ export const Route = createFileRoute("/_authenticated/profile")({
 });
 
 function ProfilePage() {
-  const { user, profile, roles, isBusiness, signOut } = useAuth();
+  const { user, profile, roles, isBusiness } = useAuth();
   const { t } = useI18n();
-  const { city } = useCity();
-  const [cityPickerOpen, setCityPickerOpen] = useState(false);
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const [avatar, setAvatar] = useState<string | null>(null);
-  const inbox = useInbox(user?.id);
-  const meetings = (inbox.data?.connections ?? []).filter(
-    (c) => c.meeting_status === "completed" || c.meetings_completed > 0,
-  );
-  const meetingsTotal = meetings.reduce((sum, c) => sum + Math.max(c.meetings_completed, 1), 0);
 
   useEffect(() => {
     void resolveAvatar(profile?.avatar_url).then(setAvatar);
   }, [profile?.avatar_url]);
-
-  const privacy = useMutation({
-    mutationFn: async (hidden: boolean) => {
-      const { error } = await supabase
-        .from("profiles")
-        .update({ hide_from_map: hidden })
-        .eq("id", user!.id);
-      if (error) throw error;
-      return hidden;
-    },
-    // Optimistic: the switch flips instantly, the map query is refetched after.
-    onMutate: async (hidden) => {
-      await queryClient.cancelQueries({ queryKey: ["profile"] });
-      const previous = queryClient.getQueryData(["profile", user?.id]);
-      queryClient.setQueryData(["profile", user?.id], (old: unknown) =>
-        old && typeof old === "object" ? { ...old, hide_from_map: hidden } : old,
-      );
-      return { previous };
-    },
-    onSuccess: async (hidden) => {
-      await queryClient.invalidateQueries({ queryKey: ["profile"] });
-      await queryClient.invalidateQueries({ queryKey: ["map", "markers"] });
-      toast.success(hidden ? "Вы скрыты с карты" : "Вы снова видны на карте");
-    },
-    onError: (error: Error, _hidden, context) => {
-      if (context?.previous !== undefined)
-        queryClient.setQueryData(["profile", user?.id], context.previous);
-      toast.error(error.message);
-    },
-  });
 
   return (
     <AppShell title="Профиль" subtitle={profile?.display_name ?? user?.email ?? undefined}>
@@ -169,103 +129,6 @@ function ProfilePage() {
         <LiveStatusCard userId={user?.id} />
       </Section>
 
-      <Section title="Установить Live Social">
-        <InstallSection />
-      </Section>
-
-      <Section title="История встреч">
-
-        {meetings.length ? (
-          <div className="space-y-2">
-            <GlassCard className="flex items-center gap-3">
-              <span className="bg-live/15 text-live grid size-10 place-items-center rounded-2xl">
-                <CalendarCheck className="size-4" aria-hidden />
-              </span>
-              <p className="text-sm">
-                Встреч в реальной жизни: <span className="font-semibold">{meetingsTotal}</span>
-              </p>
-            </GlassCard>
-            {meetings.map((c) => {
-              const meeting = parseMeetingLabel(c.meeting_label);
-              const when = formatMeetingTime(c.meeting_at);
-              return (
-                <GlassCard key={c.id} className="flex items-center gap-3">
-                  <span
-                    className="bg-social/15 grid size-10 place-items-center rounded-2xl text-lg"
-                    aria-hidden
-                  >
-                    {meeting.activity?.emoji ?? "📍"}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">
-                      {meeting.title} с {c.peer?.display_name ?? "друг"}
-                    </p>
-                    <p className="truncate text-xs text-muted-foreground">
-                      {[meeting.place, when].filter(Boolean).join(" · ") || "Состоялась"}
-                    </p>
-                  </div>
-                </GlassCard>
-              );
-            })}
-          </div>
-        ) : (
-          <GlassCard>
-            <p className="text-sm text-muted-foreground">
-              Пока ни одной встречи. Скажите «Привет» на карте и предложите активность — здесь
-              появится, например, «☕ Кофе с Анной».
-            </p>
-          </GlassCard>
-        )}
-      </Section>
-
-      <Section title={t("common.language")}>
-        <GlassCard className="flex items-center justify-between gap-3">
-          <p className="text-sm text-muted-foreground">
-            {t("common.english")} · {t("common.russian")}
-          </p>
-          <LanguageSwitcher />
-        </GlassCard>
-      </Section>
-
-      <Section title={t("city.changeCity")}>
-        <GlassCard className="flex items-center justify-between gap-3">
-          <p className="min-w-0 text-sm">
-            <span className="block truncate font-medium">
-              {city?.name || t("city.unknownCity")}
-            </span>
-            <span className="block text-xs text-muted-foreground">{t("city.chooseCityBody")}</span>
-          </p>
-          <Button variant="glass" size="sm" onClick={() => setCityPickerOpen(true)}>
-            {t("city.changeCity")}
-          </Button>
-        </GlassCard>
-      </Section>
-      <CityPicker open={cityPickerOpen} onOpenChange={setCityPickerOpen} />
-
-      <Section title="Приватность">
-        <GlassCard className="space-y-3">
-          <label className="flex items-center justify-between gap-3 text-sm">
-            <span className="flex items-center gap-2">
-              <EyeOff className="size-4 text-social" aria-hidden /> Скрыть меня с карты
-            </span>
-            <Switch
-              checked={Boolean(profile?.hide_from_map)}
-              disabled={privacy.isPending}
-              onCheckedChange={(next) => privacy.mutate(next)}
-            />
-          </label>
-          <p className="text-xs text-muted-foreground">
-            Другие видят только приблизительную зону вашего чек-ина, точные координаты никогда не
-            передаются. С этим переключателем вы исчезаете с карты мгновенно.
-          </p>
-          {profile?.hide_from_map ? (
-            <p className="rounded-2xl border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs text-amber-300">
-              Вы скрыты: ваши Live-статусы видны только вам и не попадают в публичные запросы.
-            </p>
-          ) : null}
-        </GlassCard>
-      </Section>
-
       <Section title="Мои сообщества">
         <MyCommunities userId={user?.id} />
       </Section>
@@ -278,16 +141,15 @@ function ProfilePage() {
         <MyPlaces userId={user?.id} isBusiness={isBusiness} />
       </Section>
 
-      <Section title="Сессия">
-        <Button
-          variant="glass"
-          className="w-full"
-          onClick={async () => {
-            await signOut();
-            navigate({ to: "/auth", replace: true });
-          }}
-        >
-          <LogOut className="size-4" /> Выйти
+      {/* Every global utility lives in one destination now. */}
+      <Section title={t("settings.title")}>
+        <Button variant="glass" className="w-full justify-between" asChild>
+          <Link to="/settings">
+            <span className="flex items-center gap-2">
+              <SettingsIcon className="size-4" aria-hidden /> {t("settings.open")}
+            </span>
+            <ChevronRight className="size-4" aria-hidden />
+          </Link>
         </Button>
       </Section>
     </AppShell>

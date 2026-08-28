@@ -175,6 +175,27 @@ export const en = {
     openOn: "Open the community on Live Social:",
     privateNote: "This community is request-only — new members need approval.",
   },
+  settings: {
+    title: "Settings",
+    subtitle: "Account, privacy and app preferences",
+    open: "Open settings",
+    account: "Account",
+    editProfile: "Edit profile",
+    privacy: "Privacy",
+    hideFromMap: "Hide me from the map",
+    hideFromMapBody:
+      "Others only ever see the approximate area of your check-in — exact coordinates are never shared. This switch removes you from the map instantly.",
+    hiddenNote: "You are hidden: your live statuses are visible only to you.",
+    hiddenOn: "You are hidden from the map",
+    hiddenOff: "You are visible on the map again",
+    location: "City and location",
+    app: "App",
+    history: "Meeting history",
+    historyCount: "Real-life meetings: {count}",
+    historyEmpty:
+      "No meetings yet. Say hi on the map and suggest an activity — it will appear here.",
+    session: "Session",
+  },
   communityPage: {
     liveTitle: "Who is live now",
     liveNow: "{count} live right now",
@@ -192,6 +213,12 @@ export const en = {
     joinBody:
       "Sign in or create a free account to join, meet members and see what is happening nearby.",
     joinCta: "Join on Live Social",
+    closedLabel: "Private community",
+    requestTitle: "Request access",
+    requestAccess: "Request access",
+    requestSent: "Request sent",
+    requestBody:
+      "This community is private. Members-only activity, schedule and announcements stay hidden until the organiser approves you.",
     browse: "Browse communities",
     unavailableTitle: "This community is not available",
     unavailableBody:

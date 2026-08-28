@@ -16,6 +16,7 @@ export type PublicCommunityEvent = {
   city: string | null;
   starts_at: string;
   ends_at: string | null;
+  cover_url?: string | null;
   going: number;
 };
 
@@ -28,6 +29,8 @@ export type PublicCommunityCard = {
   city: string | null;
   cover_url: string | null;
   visibility: string;
+  /** True for closed/hidden communities: safe facts only, no internal activity. */
+  teaser?: boolean;
   member_count: number;
   owner_id: string;
   owner_name: string | null;

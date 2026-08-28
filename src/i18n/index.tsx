@@ -17,11 +17,18 @@ const dictionaries: Record<Locale, Translations<Dictionary>> = { en, ru };
 
 export const intlLocale: Record<Locale, string> = { en: "en-GB", ru: "ru-RU" };
 
+/**
+ * First run follows the browser locale (`ru*` → Russian, otherwise English).
+ * An explicit choice is stored and always wins afterwards.
+ */
 function detectLocale(): Locale {
   if (typeof window === "undefined") return "ru";
   const stored = window.localStorage.getItem(STORAGE_KEY);
   if (stored === "en" || stored === "ru") return stored;
-  return "ru";
+  const languages = window.navigator?.languages?.length
+    ? window.navigator.languages
+    : [window.navigator?.language ?? "ru"];
+  return languages.some((tag) => tag?.toLowerCase().startsWith("ru")) ? "ru" : "en";
 }
 
 /**
