@@ -18,6 +18,7 @@ import {
   type OwnedPlace,
 } from "@/components/business/VenueManagerSheet";
 import { interestLabel } from "@/config/interests";
+import { supabase } from "@/integrations/supabase/client";
 import { resolveAvatar } from "@/lib/avatar";
 
 import { AppShell } from "@/components/layout/AppShell";
