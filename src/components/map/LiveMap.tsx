@@ -571,15 +571,20 @@ export function LiveMap({
         </div>
       ) : null}
 
-      {/* Locate */}
+      {/* The only location control on the map. Neutral until we know where you are. */}
       <button
         type="button"
         aria-label={t("map.recenter")}
+        aria-pressed={Boolean(origin)}
         onClick={() => void recenter()}
         className="glass absolute right-3 bottom-40 grid size-11 place-items-center rounded-2xl transition-transform duration-200 active:scale-95"
       >
-        <Locate className="size-4 text-social" aria-hidden />
+        <Locate
+          className={cn("size-4", origin ? "text-social" : "text-muted-foreground")}
+          aria-hidden
+        />
       </button>
+
 
       <MarkerSheet
         marker={selected}
