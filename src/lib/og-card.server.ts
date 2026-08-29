@@ -88,7 +88,7 @@ function cardHtml({ title, lines, cover }: CardInput) {
 const ALPHABET =
   "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz" +
   "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя" +
-  "0123456789 ·—-–,.:!?()/@#&'\u2019\u201C\u201D";
+  "0123456789 ·…—-–,.:!?()/@#&'\u2019\u201C\u201D";
 
 async function loadFonts(text: string) {
   const weights = [400, 700] as const;
