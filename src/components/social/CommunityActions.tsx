@@ -31,6 +31,8 @@ import { CommunityMembersSheet } from "@/components/social/CommunityMembersSheet
 import { useAuth } from "@/hooks/useAuth";
 import {
   useCommunity,
+  useMyMembership,
+  type CommunityDetails,
   useJoinCommunity,
   useLeaveCommunity,
   useRespondCommunityRequest,
@@ -38,13 +40,28 @@ import {
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/i18n";
 import { categoryLabel } from "@/config/liveActivities";
+import { communityAccess, joinPolicyLabel } from "@/lib/community-visibility";
+
+export type CommunityTeaser = {
+  member_count: number;
+  category: string | null;
+  description: string | null;
+  join_policy: string;
+  discoverability?: string | null;
+};
 
 export function CommunityActions({
   communityId,
   compact,
   className,
+  teaser,
 }: {
   communityId: string;
+  /**
+   * Safe facts from a discovery list, used when the community row itself is not
+   * readable for this viewer (discoverable but closed community).
+   */
+  teaser?: CommunityTeaser;
   /** Compact mode is used inside list cards: CTA only, no meta block. */
   compact?: boolean;
   className?: string;
@@ -52,6 +69,7 @@ export function CommunityActions({
   const { t } = useI18n();
   const { user } = useAuth();
   const community = useCommunity(communityId, user?.id);
+  const myMembership = useMyMembership(communityId, teaser ? user?.id : null);
   const join = useJoinCommunity(communityId, user?.id);
   const leave = useLeaveCommunity(communityId, user?.id);
   const respond = useRespondCommunityRequest(communityId, user?.id);
@@ -60,10 +78,34 @@ export function CommunityActions({
 
   if (community.isLoading) return <Skeleton className="h-11 w-full rounded-2xl" />;
 
-  const data = community.data;
+  // Without a readable community row we still render the honest CTA from the
+  // teaser facts plus my own membership row.
+  const data: CommunityDetails | null =
+    community.data ??
+    (teaser
+      ? {
+          id: communityId,
+          name: "",
+          description: teaser.description,
+          category: teaser.category,
+          city: null,
+          visibility: teaser.join_policy === "open" ? "public" : "private",
+          discoverability: teaser.discoverability ?? "visible_in_city",
+          join_policy: teaser.join_policy,
+          member_count: teaser.member_count,
+          owner_id: "",
+          owner: null,
+          mine: myMembership.data ?? null,
+          myRole: null,
+          isOwner: false,
+          requests: [],
+        }
+      : null);
   if (!data) return null;
 
-  const isPrivate = data.visibility === "private";
+  const access = communityAccess(data);
+  const isPrivate = access.contentVisibility !== "public";
+  const inviteOnly = access.joinPolicy === "invite_only";
   // Owners and members already read their standing on the CTA below — repeating
   // it above would be the same sentence twice on one card.
   const status =
@@ -71,9 +113,7 @@ export function CommunityActions({
       ? null
       : data.mine === "pending"
         ? t("communityActions.k1")
-        : isPrivate
-          ? t("communityForm.k25")
-          : t("communityForm.k24");
+        : joinPolicyLabel[access.joinPolicy];
 
   return (
     <div className={cn("space-y-3", className)}>
@@ -96,7 +136,7 @@ export function CommunityActions({
           {isPrivate ? (
             <span className="flex items-center gap-2">
               <Lock className="size-3.5 text-social" aria-hidden />
-              {t("ui.k58")}
+              {joinPolicyLabel[access.joinPolicy]}
             </span>
           ) : null}
           {data.owner ? (
@@ -116,13 +156,13 @@ export function CommunityActions({
       {data.isOwner ? (
         <Button variant="glass" className="w-full" disabled>
           <Check className="size-4 text-social" />
-          {t("ui.k59")}
+          {t("access.ctaOwner")}
         </Button>
       ) : data.mine === "member" ? (
         <div className="flex gap-2">
           <Button variant="glass" className="flex-1" disabled>
             <Check className="size-4 text-social" />
-            {t("ui.k60")}
+            {t("access.ctaMember")}
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -140,7 +180,13 @@ export function CommunityActions({
       ) : data.mine === "pending" ? (
         <Button variant="glass" className="w-full" disabled>
           <Clock className="size-4" />
-          {t("ui.k62")}
+          {t("access.ctaRequested")}
+        </Button>
+      ) : inviteOnly ? (
+        // Never render a Join button the server would reject.
+        <Button variant="glass" className="w-full" disabled>
+          <Lock className="size-4" />
+          {t("access.ctaInviteRequired")}
         </Button>
       ) : (
         <Button
@@ -160,9 +206,9 @@ export function CommunityActions({
           <Users className="size-4" />
           {join.isPending
             ? t("communityActions.k8")
-            : isPrivate
-              ? t("communityActions.k9")
-              : t("communityActions.k10")}
+            : access.joinPolicy === "approval_required"
+              ? t("access.ctaRequest")
+              : t("access.ctaJoin")}
         </Button>
       )}
 

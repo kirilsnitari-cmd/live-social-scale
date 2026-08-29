@@ -194,6 +194,16 @@ export function communityShareUrl(community: Pick<ShareableCommunity, "id" | "sl
     : `${PUBLIC_SITE_URL}/community/${community.id}`;
 }
 
+/**
+ * Secure invitation URL — a credential, not a share link.
+ *
+ * The token is 256 random bits minted server-side; the community slug and id
+ * are never used as the secret. Opening `/c/<slug>` never grants membership.
+ */
+export function communityInviteUrl(token: string) {
+  return `${PUBLIC_SITE_URL}/invite/community/${encodeURIComponent(token)}`;
+}
+
 /** The exact text pushed into the native share sheet or the clipboard. */
 export function buildCommunityShareText(community: ShareableCommunity, t: TranslateFn) {
   const members = community.memberCount ?? community.member_count;
