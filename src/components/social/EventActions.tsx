@@ -47,11 +47,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/useAuth";
 import { useEvent, useSetAttendance } from "@/lib/participation";
 import { cn } from "@/lib/utils";
-import { useI18n } from "@/i18n";
+import { useI18n, systemIntlLocale } from "@/i18n";
 
 function formatWhen(iso: string) {
   const date = new Date(iso);
-  return new Intl.DateTimeFormat("ru-RU", {
+  return new Intl.DateTimeFormat(systemIntlLocale(), {
     weekday: "short",
     day: "numeric",
     month: "short",

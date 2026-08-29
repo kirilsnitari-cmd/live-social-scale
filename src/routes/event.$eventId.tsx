@@ -13,7 +13,7 @@ import { PublicEventView } from "@/components/social/PublicEventView";
 import { useAuth } from "@/hooks/useAuth";
 import { getPublicEvent } from "@/lib/event-share.functions";
 import { EVENT_OG_IMAGE, PUBLIC_SITE_URL } from "@/lib/share";
-import { useI18n, translate, getLocale } from "@/i18n";
+import { useI18n, translate, getLocale, systemIntlLocale } from "@/i18n";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -44,7 +44,7 @@ export const Route = createFileRoute("/event/$eventId")({
       };
     }
 
-    const when = new Intl.DateTimeFormat("ru-RU", {
+    const when = new Intl.DateTimeFormat(systemIntlLocale(), {
       day: "numeric",
       month: "long",
       hour: "2-digit",

@@ -11,6 +11,7 @@ import { StatusBadge, type StatusTone } from "@/components/ui/status-badge";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { categoryLabel } from "@/config/liveActivities";
+import { tSys } from "@/i18n";
 
 export type OwnedPlace = {
   id: string;
@@ -32,9 +33,11 @@ export function placeReviewState(place: Pick<OwnedPlace, "status">): {
   label: string;
   tone: StatusTone;
 } {
-  if (place.status === "approved") return { label: "Опубликовано", tone: "success" };
-  if (place.status === "rejected") return { label: "Требуются изменения", tone: "danger" };
-  return { label: "На проверке", tone: "warning" };
+  if (place.status === "approved")
+    return { label: tSys("sys.places.published"), tone: "success" };
+  if (place.status === "rejected")
+    return { label: tSys("sys.places.needsChanges"), tone: "danger" };
+  return { label: tSys("sys.places.inReview"), tone: "warning" };
 }
 
 /**

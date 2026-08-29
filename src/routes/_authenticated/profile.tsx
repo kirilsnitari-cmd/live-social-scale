@@ -26,7 +26,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, GlassCard, Section } from "@/components/ui/section";
 import { openCreate } from "@/components/create/create-store";
 import { useAuth } from "@/hooks/useAuth";
-import { useI18n, translate, getLocale } from "@/i18n";
+import { useI18n, translate, getLocale, systemIntlLocale } from "@/i18n";
 import { LiveStatusCard } from "@/components/settings/LiveStatusCard";
 
 import { useMyCommunities, useMyEvents } from "@/lib/participation";
@@ -340,7 +340,7 @@ function MyEvents({ userId }: { userId?: string }) {
               <p className="truncate text-sm font-semibold">{event.name}</p>
               <p className="truncate text-xs text-muted-foreground">
                 {[event.place, event.city].filter(Boolean).join(" · ")} ·{" "}
-                {new Date(event.starts_at).toLocaleString("ru-RU", {
+                {new Date(event.starts_at).toLocaleString(systemIntlLocale(), {
                   day: "numeric",
                   month: "short",
                   hour: "2-digit",
