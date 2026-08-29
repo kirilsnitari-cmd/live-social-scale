@@ -107,6 +107,16 @@ export const en = {
       unknown: "Something went wrong. Please try again.",
     },
   },
+  errors: {
+    permission: "You don't have permission to do that.",
+    network: "Something went wrong. Please try again.",
+    capacity: "This event is full.",
+    conflict: "That already exists.",
+    state: "This has already changed. Refresh and try again.",
+    notFound: "We couldn't find that any more.",
+    validation: "Please check the details and try again.",
+    unknown: "Something went wrong. Please try again.",
+  },
   city: {
     detecting: "Detecting your city…",
     changeCity: "Change city",
