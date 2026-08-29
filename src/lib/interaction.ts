@@ -128,6 +128,9 @@ export function resolveInteraction(input: {
         lng: connection.meeting_lng,
       }
     : null;
+  const hasExactPoint = Boolean(
+    connection && connection.meeting_lat != null && connection.meeting_lng != null,
+  );
 
   if (!connection) {
     if (pending?.direction === "outgoing") {
@@ -140,18 +143,28 @@ export function resolveInteraction(input: {
         tertiary: [],
         coordinationOpen: false,
         meeting: null,
+        pendingChange: null,
+        hasExactPoint: false,
       };
     }
     if (pending?.direction === "incoming") {
       const isJoin = pending.kind === "join";
       return {
         state: isJoin ? "join_request_pending" : "incoming_hi",
-        status: isJoin ? tSys("interaction.status.joinIncoming") : tSys("interaction.status.hiIncoming"),
-        primary: A("hi_back", isJoin ? tSys("interaction.action.accept") : tSys("interaction.action.hiBack"), "live"),
+        status: isJoin
+          ? tSys("interaction.status.joinIncoming")
+          : tSys("interaction.status.hiIncoming"),
+        primary: A(
+          "hi_back",
+          isJoin ? tSys("interaction.action.accept") : tSys("interaction.action.hiBack"),
+          "live",
+        ),
         secondary: A("view_profile", tSys("interaction.action.profile"), "social"),
         tertiary: [A("decline_request", tSys("interaction.action.decline"), "ghost")],
         coordinationOpen: false,
         meeting: null,
+        pendingChange: null,
+        hasExactPoint: false,
       };
     }
     return {
@@ -169,19 +182,65 @@ export function resolveInteraction(input: {
 
   const status = connection.meeting_status;
   const proposedByMe = connection.meeting_proposed_by === meId;
+  const pendingChange = connection.proposal_by
+    ? {
+        label: connection.proposal_label,
+        at: connection.proposal_at,
+        lat: connection.proposal_lat,
+        lng: connection.proposal_lng,
+        byMe: connection.proposal_by === meId,
+      }
+    : null;
+
+  // A change suggested against a confirmed meeting. Both participants have the
+  // same rights here: whoever did not suggest it decides.
+  if (status === "accepted" && pendingChange) {
+    if (pendingChange.byMe) {
+      return {
+        state: "meeting_change_awaiting",
+        status: tSys("interaction.status.changeAwaiting"),
+        primary: A("open_meeting", tSys("interaction.action.meetingCard"), "social"),
+        secondary: null,
+        tertiary: [
+          A("decline_change", tSys("interaction.action.withdrawChange"), "ghost"),
+          A("coordinate", tSys("interaction.action.coordinate"), "ghost"),
+        ],
+        coordinationOpen: true,
+        meeting,
+        pendingChange,
+        hasExactPoint,
+      };
+    }
+    return {
+      state: "meeting_change_proposed",
+      status: tSys("interaction.status.changeProposed"),
+      primary: A("accept_change", tSys("interaction.action.acceptChange"), "live"),
+      secondary: A("propose_change", tSys("interaction.action.suggestOther"), "social"),
+      tertiary: [
+        A("decline_change", tSys("interaction.action.keepCurrent"), "ghost"),
+        A("coordinate", tSys("interaction.action.coordinate"), "ghost"),
+      ],
+      coordinationOpen: true,
+      meeting,
+      pendingChange,
+      hasExactPoint,
+    };
+  }
 
   if (status === "proposed" && proposedByMe) {
     return {
       state: "meeting_awaiting_peer",
       status: tSys("interaction.status.awaitingPeer"),
       primary: A("open_meeting", tSys("interaction.action.meetingCard"), "social"),
-      secondary: null,
+      secondary: A("propose_change", tSys("interaction.action.editProposal"), "social"),
       tertiary: [
         A("cancel_meeting", tSys("interaction.action.cancelInvite"), "ghost"),
         A("coordinate", tSys("interaction.action.coordinate"), "ghost"),
       ],
       coordinationOpen: true,
       meeting,
+      pendingChange: null,
+      hasExactPoint,
     };
   }
 
@@ -190,28 +249,38 @@ export function resolveInteraction(input: {
       state: "meeting_proposed",
       status: tSys("interaction.status.proposed"),
       primary: A("accept_meeting", tSys("interaction.action.acceptInvite"), "live"),
-      secondary: A("open_meeting", tSys("interaction.action.details"), "social"),
+      secondary: A("propose_change", tSys("interaction.action.suggestOther"), "social"),
       tertiary: [
+        A("open_meeting", tSys("interaction.action.details"), "ghost"),
         A("coordinate", tSys("interaction.action.coordinate"), "ghost"),
         A("decline_meeting", tSys("interaction.action.decline"), "ghost"),
       ],
       coordinationOpen: true,
       meeting,
+      pendingChange: null,
+      hasExactPoint,
     };
   }
 
   if (status === "accepted") {
     return {
       state: "meeting_accepted",
-      status: tSys("interaction.status.accepted"),
-      primary: A("navigate", tSys("interaction.action.route"), "live"),
+      status: hasExactPoint
+        ? tSys("interaction.status.accepted")
+        : tSys("interaction.status.acceptedNoPoint"),
+      primary: hasExactPoint
+        ? A("navigate", tSys("interaction.action.route"), "live")
+        : A("propose_change", tSys("interaction.action.setExactPoint"), "live"),
       secondary: A("open_meeting", tSys("interaction.action.meetingCard"), "social"),
       tertiary: [
+        A("propose_change", tSys("interaction.action.changeTimePlace"), "ghost"),
         A("coordinate", tSys("interaction.action.coordinate"), "ghost"),
         A("mark_completed", tSys("interaction.action.markMet"), "ghost"),
       ],
       coordinationOpen: true,
       meeting,
+      pendingChange: null,
+      hasExactPoint,
     };
   }
 
@@ -228,6 +297,8 @@ export function resolveInteraction(input: {
         : [A("make_permanent", tSys("interaction.action.keepContact"), "ghost")],
       coordinationOpen: false,
       meeting,
+      pendingChange: null,
+      hasExactPoint,
     };
   }
 
@@ -242,8 +313,11 @@ export function resolveInteraction(input: {
     tertiary: [],
     coordinationOpen: false,
     meeting: status === "declined" ? null : meeting,
+    pendingChange: null,
+    hasExactPoint: status === "declined" ? false : hasExactPoint,
   };
 }
+
 
 export function formatMeetingTime(at: string | null | undefined): string | null {
   if (!at) return null;
