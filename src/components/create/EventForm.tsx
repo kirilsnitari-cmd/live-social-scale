@@ -213,6 +213,10 @@ export function EventForm({
     onSuccess: async (event) => {
       await queryClient.invalidateQueries({ queryKey: ["map", "markers"] });
       await queryClient.invalidateQueries({ queryKey: ["events"] });
+      // A community event also belongs to that community's schedule, Next up
+      // and community map — the creator must see it without a reload too.
+      await queryClient.invalidateQueries({ queryKey: ["community"] });
+      await queryClient.invalidateQueries({ queryKey: ["agenda"] });
       setPublishedId(event.id as string);
       setEditing(false);
     },

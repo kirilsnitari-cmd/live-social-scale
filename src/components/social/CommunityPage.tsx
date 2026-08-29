@@ -54,12 +54,16 @@ import type { PublicCommunityCard } from "@/lib/community-share.functions";
 import { openCreate } from "@/components/create/create-store";
 import { useCommunity, useCommunityMembers, useDeleteCommunity } from "@/lib/participation";
 import { can, communityRoleFor, communityRoleLabel } from "@/lib/permissions";
+import { useRealtimeCommunity } from "@/lib/realtime";
 import { formatShareWhen } from "@/lib/share";
 import { categoryLabel } from "@/config/liveActivities";
 
 export function CommunityPage({ community }: { community: PublicCommunityCard }) {
   const { t, locale } = useI18n();
   const { user } = useAuth();
+  // Keeps this open page current when *another* authorized user joins, is
+  // approved, leaves, or a host publishes/cancels a community event.
+  useRealtimeCommunity(community.id);
   const live = useCommunityLive(community.id);
   const liveMembers = live.data ?? [];
   const details = useCommunity(community.id, user?.id);

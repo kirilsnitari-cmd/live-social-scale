@@ -16,6 +16,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { useAuth } from "@/hooks/useAuth";
 import { useI18n } from "@/i18n";
 import { useCommunity, useJoinCommunity } from "@/lib/participation";
+import { useRealtimeCommunity } from "@/lib/realtime";
 import type { PublicCommunityCard } from "@/lib/community-share.functions";
 import { categoryLabel } from "@/config/liveActivities";
 
@@ -29,6 +30,11 @@ export function PublicCommunityView({
 }) {
   const { t } = useI18n();
   const isTeaser = Boolean(community?.teaser);
+  const { session } = useAuth();
+  // A signed-in visitor waiting for approval must flip to the member view the
+  // moment the owner approves them. Signed-out visitors open no socket, and the
+  // interactive CommunityPage owns this channel once it renders instead.
+  useRealtimeCommunity(session && community ? community.id : null);
 
   return (
     <div className="mx-auto w-full max-w-lg px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-16">
