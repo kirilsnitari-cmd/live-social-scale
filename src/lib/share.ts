@@ -173,6 +173,8 @@ export type ShareableCommunity = {
   category?: string | null;
   city?: string | null;
   visibility?: string | null;
+  /** Public member count, when the calling surface already knows it. */
+  memberCount?: number | null;
 };
 
 /**
@@ -188,13 +190,22 @@ export function communityShareUrl(community: Pick<ShareableCommunity, "id" | "sl
 
 /** The exact text pushed into the native share sheet or the clipboard. */
 export function buildCommunityShareText(community: ShareableCommunity, t: TranslateFn) {
-  const lines = [
-    t("shareCommunity.invite", { title: community.name }),
-    [community.category, community.city].filter(Boolean).join(" · "),
-  ].filter(Boolean);
+  const meta = [
+    community.category,
+    community.city,
+    typeof community.memberCount === "number"
+      ? t("shareCommunity.members", { count: String(community.memberCount) })
+      : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
-  return `${lines.join("\n")}\n\n${t("shareCommunity.openOn")}\n${communityShareUrl(community)}`;
+  // One invitation line, one compact meta line, one URL.
+  return [t("shareCommunity.joinLine", { title: community.name }), meta, communityShareUrl(community)]
+    .filter(Boolean)
+    .join("\n");
 }
+
 
 /** Shares a community. Never emits event-related messaging. */
 export async function shareCommunity(
