@@ -52,7 +52,6 @@ export function liveShareCardUrl(liveId: string, absolute = false) {
   return absolute ? `${PUBLIC_SITE_URL}${path}` : path;
 }
 
-
 /** Static branded Open Graph image (crawler-safe raster, versioned for cache busting).
     Uses the current homepage card so fallback previews never show a retired mark. */
 export const SITE_OG_IMAGE = `${PUBLIC_SITE_URL}/og/livesocial-home-en-v6.jpg`;
