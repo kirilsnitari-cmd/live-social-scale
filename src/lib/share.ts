@@ -217,9 +217,7 @@ export function buildCommunityShareText(community: ShareableCommunity, t: Transl
     .join(" · ");
 
   // One invitation line and one compact meta line — never the URL itself.
-  return [t("shareCommunity.joinLine", { title: community.name }), meta]
-    .filter(Boolean)
-    .join("\n");
+  return [t("shareCommunity.joinLine", { title: community.name }), meta].filter(Boolean).join("\n");
 }
 
 /** Shares a community. Never emits event-related messaging. */

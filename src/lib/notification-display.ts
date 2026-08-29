@@ -109,10 +109,16 @@ export function getNotificationDisplay(
   switch (item.kind) {
     case "meeting_proposed":
       if (!actor) return stored;
-      return { title: t("notify.meeting_proposed.title"), body: t("notify.meeting_proposed.body", { actor }) };
+      return {
+        title: t("notify.meeting_proposed.title"),
+        body: t("notify.meeting_proposed.body", { actor }),
+      };
     case "meeting_accepted":
       if (!actor) return stored;
-      return { title: t("notify.meeting_accepted.title"), body: t("notify.meeting_accepted.body", { actor }) };
+      return {
+        title: t("notify.meeting_accepted.title"),
+        body: t("notify.meeting_accepted.body", { actor }),
+      };
     case "meeting_declined":
       return { title: t("notify.meeting_declined.title"), body: t("notify.meeting_declined.body") };
     case "event_cancelled":

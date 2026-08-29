@@ -30,10 +30,7 @@ import {
   type NotificationKind,
   type NotificationPriority,
 } from "@/lib/notifications";
-import {
-  getNotificationDisplay,
-  useNotificationEntities,
-} from "@/lib/notification-display";
+import { getNotificationDisplay, useNotificationEntities } from "@/lib/notification-display";
 import { cn } from "@/lib/utils";
 import { useI18n, translate, getLocale, systemIntlLocale } from "@/i18n";
 
@@ -136,10 +133,7 @@ function NotificationRow({
         </span>
       </span>
       {unread ? (
-        <span
-          className="bg-live size-2 shrink-0 rounded-full"
-          aria-label={t("notifications.k7")}
-        />
+        <span className="bg-live size-2 shrink-0 rounded-full" aria-label={t("notifications.k7")} />
       ) : null}
     </button>
   );
