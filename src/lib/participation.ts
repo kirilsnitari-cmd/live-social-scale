@@ -189,6 +189,8 @@ export type CommunityDetails = {
   owner_id: string;
   owner: { id: string; display_name: string | null; avatar: string | null } | null;
   mine: CommunityMembership;
+  /** My raw membership role inside this community (owner/host/admin/member). */
+  myRole: string | null;
   isOwner: boolean;
   /** Pending join requests — only ever populated for the owner. */
   requests: { user_id: string; display_name: string | null; avatar: string | null }[];
