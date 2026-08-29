@@ -14,8 +14,6 @@ export const OG_CARD_VERSION = "3";
 const WIDTH = 1200;
 const HEIGHT = 630;
 /** Branded map/activity visual used whenever an entity has no usable cover. */
-const MAP_VISUAL = "https://livesocial.app/og/livesocial-share-v2.jpg";
-const BRAND_MARK =
   "https://livesocial.app/__l5e/assets-v1/52e05370-9a66-42c3-a167-569e175e4dcc/live-social-logo.png";
 
 export type CardInput = {
