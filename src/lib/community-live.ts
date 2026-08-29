@@ -95,7 +95,12 @@ export function useCommunityEvents(communityId: string | null | undefined) {
         .from("events")
         .select("id, name, place, city, starts_at, ends_at, capacity, lat, lng")
         .eq("community_id", communityId!)
-        .gt("ends_at", new Date().toISOString())
+        .eq("status", "active")
+        // Upcoming *or* currently running. `ends_at` is nullable, so a running
+        // event with no end time must stay visible instead of dropping out.
+        .or(
+          `ends_at.gt.${new Date().toISOString()},and(ends_at.is.null,starts_at.gt.${new Date().toISOString()})`,
+        )
         .order("starts_at", { ascending: true })
         .limit(10);
       if (error) throw error;
