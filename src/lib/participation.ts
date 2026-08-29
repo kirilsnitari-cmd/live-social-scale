@@ -467,7 +467,8 @@ export function useMyEvents(userId: string | null | undefined) {
   });
 }
 
-export type CommunityMemberRole = "owner" | "admin" | "member";
+/** The real stored role. `admin` is kept because existing rows may hold it. */
+export type CommunityMemberRole = "owner" | "host" | "admin" | "member";
 
 export type CommunityMember = {
   user_id: string;
@@ -482,10 +483,10 @@ export const communityMembersKey = (id: string | null | undefined) => [
   "members",
 ];
 
-const roleWeight: Record<CommunityMemberRole, number> = { owner: 0, admin: 1, member: 2 };
+const roleWeight: Record<CommunityMemberRole, number> = { owner: 0, host: 1, admin: 2, member: 3 };
 
 /**
- * Approved members of a community, owner first, then admins, then members.
+ * Approved members of a community: owner, then hosts/admins, then members.
  *
  * Only `status = 'member'` rows count, which is exactly what the
  * `member_count` trigger maintains — so the list length and every badge in the
@@ -523,7 +524,9 @@ export function useCommunityMembers(communityId: string | null | undefined, enab
         .map((row) => {
           const profile = (profiles ?? []).find((p) => p.id === row.user_id);
           const role = (
-            row.role === "owner" || row.role === "admin" ? row.role : "member"
+            row.role === "owner" || row.role === "host" || row.role === "admin"
+              ? row.role
+              : "member"
           ) as CommunityMemberRole;
           return {
             user_id: row.user_id,

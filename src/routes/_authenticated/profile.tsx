@@ -343,7 +343,11 @@ function MyCommunities({ userId }: { userId?: string }) {
                 ? t("profile.k17")
                 : row.role === "owner"
                   ? t("communityActions.k4")
-                  : t("communityActions.k11")}
+                  : row.role === "host"
+                    ? t("communityMembersSheet.k4")
+                    : row.role === "admin"
+                      ? t("communityMembersSheet.k3")
+                      : t("communityActions.k11")}
             </span>
           </GlassCard>
         );

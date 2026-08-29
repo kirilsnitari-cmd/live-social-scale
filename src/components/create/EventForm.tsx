@@ -565,9 +565,6 @@ export function EventForm({
               >
                 {t("eventForm.k53")}
               </Chip>
-              <Chip active={visibility === "invite"} onClick={() => setVisibility("invite")}>
-                {t("eventForm.k54")}
-              </Chip>
             </div>
           </Field>
           <Field label={t("eventForm.k45")} hint={t("eventForm.k46")}>
