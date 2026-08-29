@@ -37,8 +37,11 @@ export function eventShareCardUrl(eventId: string, absolute = false) {
   return absolute ? `${PUBLIC_SITE_URL}${path}` : path;
 }
 
-/** Static branded Open Graph image (crawler-safe raster). */
-export const EVENT_OG_IMAGE = `${PUBLIC_SITE_URL}/og/event-share.jpg`;
+/** Static branded Open Graph image (crawler-safe raster, versioned for cache busting). */
+export const SITE_OG_IMAGE = `${PUBLIC_SITE_URL}/og/livesocial-share-v2.jpg`;
+
+/** Events without their own cover fall back to the branded LiveSocial card. */
+export const EVENT_OG_IMAGE = SITE_OG_IMAGE;
 
 export function formatShareWhen(iso: string, locale: Locale) {
   const date = new Date(iso);
