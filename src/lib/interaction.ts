@@ -20,6 +20,8 @@ export type InteractionState =
   | "meeting_proposed"
   | "meeting_accepted"
   | "meeting_completed"
+  | "meeting_change_proposed"
+  | "meeting_change_awaiting"
   | "blocked";
 
 export type ActionId =
@@ -34,6 +36,9 @@ export type ActionId =
   | "cancel_meeting"
   | "accept_meeting"
   | "decline_meeting"
+  | "propose_change"
+  | "accept_change"
+  | "decline_change"
   | "navigate"
   | "meet_again"
   | "make_permanent"
@@ -71,6 +76,19 @@ export type InteractionResolution = {
     lat: number | null;
     lng: number | null;
   } | null;
+  /**
+   * A change to time and/or place suggested by one participant against a
+   * confirmed meeting. Both sides may suggest; only the other side decides.
+   */
+  pendingChange: {
+    label: string | null;
+    at: string | null;
+    lat: number | null;
+    lng: number | null;
+    byMe: boolean;
+  } | null;
+  /** True only when an exact agreed point exists — Directions needs this. */
+  hasExactPoint: boolean;
 };
 
 const A = (
@@ -97,6 +115,8 @@ export function resolveInteraction(input: {
       tertiary: [],
       coordinationOpen: false,
       meeting: null,
+      pendingChange: null,
+      hasExactPoint: false,
     };
   }
 
@@ -142,6 +162,8 @@ export function resolveInteraction(input: {
       tertiary: [],
       coordinationOpen: false,
       meeting: null,
+      pendingChange: null,
+      hasExactPoint: false,
     };
   }
 
