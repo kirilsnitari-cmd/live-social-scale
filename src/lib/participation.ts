@@ -11,6 +11,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { resolveAvatar, resolveAvatars } from "@/lib/avatar";
 import { fetchEventCommunities, eventCoverSrc, type EventCommunity } from "@/lib/event-community";
+import { tSys } from "@/i18n";
 
 export type EventAttendance = "going" | "interested" | null;
 export type CommunityMembership = "member" | "pending" | null;
@@ -132,7 +133,7 @@ export function useSetAttendance(
 
   return useMutation({
     mutationFn: async (next: EventAttendance) => {
-      if (!eventId || !userId) throw new Error("Войдите, чтобы участвовать");
+      if (!eventId || !userId) throw new Error(tSys("sys.errors.signInJoin"));
       if (next === null) {
         const { error } = await supabase
           .from("event_participants")
@@ -268,7 +269,7 @@ export function useJoinCommunity(
 
   return useMutation({
     mutationFn: async () => {
-      if (!communityId) throw new Error("Сообщество не найдено");
+      if (!communityId) throw new Error(tSys("sys.errors.communityNotFound"));
       const { data, error } = await supabase.rpc("join_community", { _community: communityId });
       if (error) throw error;
       return data as CommunityMembership;
@@ -290,7 +291,7 @@ export function useLeaveCommunity(
 
   return useMutation({
     mutationFn: async () => {
-      if (!communityId) throw new Error("Сообщество не найдено");
+      if (!communityId) throw new Error(tSys("sys.errors.communityNotFound"));
       const { error } = await supabase.rpc("leave_community", { _community: communityId });
       if (error) throw error;
     },
@@ -311,7 +312,7 @@ export function useRespondCommunityRequest(
 
   return useMutation({
     mutationFn: async ({ member, accept }: { member: string; accept: boolean }) => {
-      if (!communityId) throw new Error("Сообщество не найдено");
+      if (!communityId) throw new Error(tSys("sys.errors.communityNotFound"));
       const { error } = await supabase.rpc("respond_community_request", {
         _community: communityId,
         _user: member,

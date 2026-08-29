@@ -13,7 +13,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
-import { lazyLabels } from "@/i18n";
+import { lazyLabels, tSys } from "@/i18n";
 
 export type NotificationKind = Database["public"]["Enums"]["notification_kind"];
 export type NotificationPriority = Database["public"]["Enums"]["notification_priority"];
@@ -197,7 +197,7 @@ export function useSetCommunityPrefs(
 
   return useMutation({
     mutationFn: async (next: Partial<CommunityPrefs>) => {
-      if (!communityId || !userId) throw new Error("Войдите, чтобы настроить уведомления");
+      if (!communityId || !userId) throw new Error(tSys("sys.errors.signInNotifications"));
       const current = queryClient.getQueryData<CommunityPrefs>(key) ?? defaultCommunityPrefs;
       const { error } = await supabase
         .from("community_notification_prefs")

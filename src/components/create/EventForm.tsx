@@ -28,7 +28,7 @@ import { cn } from "@/lib/utils";
 import { useManagedCommunities } from "@/lib/community-live";
 import { requestPosition } from "@/lib/location-consent";
 import { uploadAvatar } from "@/lib/avatar";
-import { useI18n, type TranslateFn } from "@/i18n";
+import { useI18n, type TranslateFn, systemIntlLocale } from "@/i18n";
 import {
   DEFAULT_EVENT_DURATION_MS,
   endForNewStart,
@@ -38,7 +38,7 @@ import {
   validateEventTimes,
 } from "@/lib/event-time";
 
-const dateTimeFormat = new Intl.DateTimeFormat("ru-RU", {
+const dateTimeFormat = new Intl.DateTimeFormat(systemIntlLocale(), {
   dateStyle: "long",
   timeStyle: "short",
 });

@@ -114,7 +114,7 @@ function CoordinationPage() {
             </p>
             <p className="flex items-center gap-1 truncate text-xs text-muted-foreground">
               <Clock className="size-3" aria-hidden />
-              {when ?? t("coordinateConnectionid.k5")} · панель исчезнет после встречи
+              {when ?? t("coordinateConnectionid.k5")} · {t("sys.panelTemporary")}
             </p>
           </div>
         </div>

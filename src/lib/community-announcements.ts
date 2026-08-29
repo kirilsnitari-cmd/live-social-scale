@@ -9,6 +9,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
+import { tSys } from "@/i18n";
 
 export type Announcement = {
   id: string;
@@ -55,9 +56,9 @@ export function usePublishAnnouncement(
       audience?: "members" | "event_attendees";
       eventId?: string | null;
     }) => {
-      if (!communityId || !userId) throw new Error("Войдите, чтобы опубликовать анонс");
+      if (!communityId || !userId) throw new Error(tSys("sys.errors.signInAnnounce"));
       const title = input.title.trim();
-      if (!title) throw new Error("Добавьте заголовок анонса");
+      if (!title) throw new Error(tSys("sys.errors.announceTitle"));
       const { error } = await supabase.from("community_announcements").insert({
         community_id: communityId,
         author_id: userId,

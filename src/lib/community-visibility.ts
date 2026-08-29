@@ -1,3 +1,5 @@
+import { lazyLabels } from "@/i18n";
+
 /**
  * Community visibility, split into the three concepts the product needs.
  *
@@ -39,8 +41,8 @@ export function canSeeMemberActivity(input: {
   return input.isMember || communityVisibility(input.visibility).contentVisibility === "public";
 }
 
-export const joinPolicyLabel: Record<CommunityVisibilityModel["joinPolicy"], string> = {
-  open: "Открытое вступление",
-  request: "По заявке",
-  invite: "Только по приглашению",
-};
+export const joinPolicyLabel: Record<CommunityVisibilityModel["joinPolicy"], string> = lazyLabels({
+  open: "sys.joinPolicy.open",
+  request: "sys.joinPolicy.request",
+  invite: "sys.joinPolicy.invite",
+});

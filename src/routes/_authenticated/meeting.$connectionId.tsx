@@ -101,7 +101,7 @@ function MeetingPage() {
             </span>
             <span className="glass inline-flex items-center gap-2 rounded-2xl px-3 py-2">
               <CalendarCheck className="text-live size-3.5" aria-hidden />
-              Встреч: {connection?.meetings_completed ?? 0}
+              {t("sys.meetingsCount", { count: connection?.meetings_completed ?? 0 })}
             </span>
           </div>
 

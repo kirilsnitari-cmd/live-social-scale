@@ -34,7 +34,7 @@ import {
   type NotificationPriority,
 } from "@/lib/notifications";
 import { cn } from "@/lib/utils";
-import { useI18n, translate, getLocale } from "@/i18n";
+import { useI18n, translate, getLocale, systemIntlLocale } from "@/i18n";
 
 export const Route = createFileRoute("/_authenticated/notifications")({
   head: () => ({
@@ -79,7 +79,7 @@ function formatWhen(iso: string) {
     return translate(getLocale(), "notifications.k5", { min: Math.floor(diff / 60_000) });
   if (diff < 86_400_000)
     return translate(getLocale(), "notifications.k6", { hours: Math.floor(diff / 3_600_000) });
-  return new Intl.DateTimeFormat("ru-RU", {
+  return new Intl.DateTimeFormat(systemIntlLocale(), {
     day: "numeric",
     month: "short",
     hour: "2-digit",

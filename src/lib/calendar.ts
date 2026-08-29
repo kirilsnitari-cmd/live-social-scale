@@ -13,6 +13,7 @@
  */
 
 import { PUBLIC_SITE_URL } from "@/lib/share";
+import { tSys } from "@/i18n";
 
 export type CalendarPayload = {
   title: string;
@@ -55,7 +56,7 @@ function resolveRange(payload: CalendarPayload) {
 export function calendarDescription(payload: CalendarPayload) {
   return [
     payload.description?.trim() || null,
-    payload.communityName ? `Организатор: ${payload.communityName}` : null,
+    payload.communityName ? tSys("sys.organizerNamed", { name: payload.communityName }) : null,
     payload.url || null,
   ]
     .filter(Boolean)
@@ -124,7 +125,7 @@ export function buildIcs(payload: CalendarPayload, uid: string): string | null {
     "BEGIN:VALARM",
     "TRIGGER:-PT1H",
     "ACTION:DISPLAY",
-    "DESCRIPTION:Скоро начало",
+    `DESCRIPTION:${escapeIcs(tSys("sys.startingSoon"))}`,
     "END:VALARM",
     "END:VEVENT",
     "END:VCALENDAR",

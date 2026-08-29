@@ -9,6 +9,7 @@ import { useCallback, useSyncExternalStore } from "react";
 
 import { reverseGeocodeCity, type CitySuggestion } from "@/lib/geocode";
 import { requestPosition } from "@/lib/location-consent";
+import { tSys } from "@/i18n";
 
 export type ActiveCity = {
   name: string;
@@ -91,10 +92,9 @@ export async function detectCity(): Promise<ActiveCity | null> {
   }
   emit({ ...snapshot, status: "detecting" });
 
-  const position = await requestPosition(
-    "Live Social определит ваш город, чтобы показать активность рядом.",
-    { geo: { enableHighAccuracy: false, timeout: 10_000, maximumAge: 600_000 } },
-  );
+  const position = await requestPosition(tSys("sys.cityPrompt"), {
+    geo: { enableHighAccuracy: false, timeout: 10_000, maximumAge: 600_000 },
+  });
 
   if (!position) {
     emit({ ...snapshot, status: snapshot.city ? "ready" : "denied" });

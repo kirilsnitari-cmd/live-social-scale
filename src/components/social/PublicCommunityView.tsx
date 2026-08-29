@@ -17,6 +17,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useI18n } from "@/i18n";
 import { useCommunity, useJoinCommunity } from "@/lib/participation";
 import type { PublicCommunityCard } from "@/lib/community-share.functions";
+import { categoryLabel } from "@/config/liveActivities";
 
 export function PublicCommunityView({
   community,
@@ -76,7 +77,7 @@ export function PublicCommunityView({
             {community.category ? (
               <span className="flex items-center gap-2">
                 <Tag className="text-social size-4" aria-hidden />
-                {community.category}
+                {categoryLabel(community.category)}
               </span>
             ) : null}
             {community.city ? (

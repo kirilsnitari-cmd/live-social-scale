@@ -37,6 +37,7 @@ import {
 } from "@/lib/participation";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/i18n";
+import { categoryLabel } from "@/config/liveActivities";
 
 export function CommunityActions({
   communityId,
@@ -87,9 +88,9 @@ export function CommunityActions({
           >
             <Users className="size-3.5 text-social" aria-hidden />
             <span className="underline-offset-2 hover:underline">
-              {data.member_count} участников
+              {t("sys.membersCount", { count: data.member_count })}
             </span>
-            {data.category ? <span>· {data.category}</span> : null}
+            {data.category ? <span>· {categoryLabel(data.category)}</span> : null}
             <ChevronRight className="size-3.5" aria-hidden />
           </button>
           {isPrivate ? (
@@ -100,8 +101,10 @@ export function CommunityActions({
           ) : null}
           {data.owner ? (
             <span className="flex items-center gap-2">
-              <Check className="size-3.5 text-social" aria-hidden /> Организатор:{" "}
-              {data.owner.display_name ?? t("communityActions.k4")}
+              <Check className="size-3.5 text-social" aria-hidden />{" "}
+              {t("sys.organizerNamed", {
+                name: data.owner.display_name ?? t("communityActions.k4"),
+              })}
             </span>
           ) : null}
           {data.description ? (

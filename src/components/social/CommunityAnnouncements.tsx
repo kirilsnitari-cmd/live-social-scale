@@ -13,7 +13,7 @@ import { GlassCard, Section } from "@/components/ui/section";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/hooks/useAuth";
-import { useI18n } from "@/i18n";
+import { useI18n, systemIntlLocale } from "@/i18n";
 import {
   useAnnouncements,
   useDeleteAnnouncement,
@@ -23,7 +23,7 @@ import {
 function formatWhen(iso: string) {
   const date = new Date(iso);
   if (!Number.isFinite(date.getTime())) return "";
-  return new Intl.DateTimeFormat("ru-RU", {
+  return new Intl.DateTimeFormat(systemIntlLocale(), {
     day: "numeric",
     month: "short",
     hour: "2-digit",

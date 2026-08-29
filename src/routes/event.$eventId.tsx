@@ -13,7 +13,7 @@ import { PublicEventView } from "@/components/social/PublicEventView";
 import { useAuth } from "@/hooks/useAuth";
 import { getPublicEvent } from "@/lib/event-share.functions";
 import { EVENT_OG_IMAGE, PUBLIC_SITE_URL } from "@/lib/share";
-import { useI18n, translate, getLocale } from "@/i18n";
+import { useI18n, translate, getLocale, systemIntlLocale } from "@/i18n";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -44,7 +44,7 @@ export const Route = createFileRoute("/event/$eventId")({
       };
     }
 
-    const when = new Intl.DateTimeFormat("ru-RU", {
+    const when = new Intl.DateTimeFormat(systemIntlLocale(), {
       day: "numeric",
       month: "long",
       hour: "2-digit",
@@ -52,7 +52,11 @@ export const Route = createFileRoute("/event/$eventId")({
     }).format(new Date(event.starts_at));
     const where = [event.place, event.city].filter(Boolean).join(", ");
     const title = `${event.name} — Live Social`;
-    const description = [when, where, `${event.going} идут`]
+    const description = [
+      when,
+      where,
+      translate(getLocale(), "sys.goingCount", { count: event.going }),
+    ]
       .filter(Boolean)
       .join(" · ")
       .concat(translate(getLocale(), "eventEventid.k4"))

@@ -10,7 +10,7 @@ import { Wizard, type WizardStep } from "@/components/create/Wizard";
 import { Input } from "@/components/ui/input";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Textarea } from "@/components/ui/textarea";
-import { communityCategories } from "@/config/liveActivities";
+import { communityCategories, categoryLabel } from "@/config/liveActivities";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useCity } from "@/lib/city";
@@ -219,7 +219,7 @@ export function CommunityForm({ onDone }: { onDone: () => void }) {
           <div className="space-y-1">
             <p className="text-base font-semibold">{name.trim() || t("communityForm.k22")}</p>
             <p className="text-xs text-muted-foreground">
-              {category ?? t("communityForm.k23")}
+              {categoryLabel(category) || t("communityForm.k23")}
               {activeCity?.name ? ` · ${activeCity.name}` : ""}
             </p>
             {description.trim() ? (

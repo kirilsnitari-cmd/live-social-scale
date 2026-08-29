@@ -10,6 +10,8 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { resolveAvatars } from "@/lib/avatar";
 import type { MapMarker } from "@/lib/geo";
+import { tSys } from "@/i18n";
+import { categoryLabel } from "@/config/liveActivities";
 
 export const communityLiveKey = (communityId: string | null | undefined) => [
   "community",
@@ -53,8 +55,8 @@ export function useCommunityLive(communityId: string | null | undefined) {
         return {
           id: row.id,
           kind: "person" as const,
-          title: profile?.display_name ?? "Участник",
-          activity: row.category ?? activity ?? "Live-намерение",
+          title: profile?.display_name ?? tSys("sys.participant"),
+          activity: categoryLabel(row.category) || activity || tSys("sys.liveIntent"),
           intention: intention ?? row.intention ?? "",
           accent: "live" as const,
           image: (profile?.avatar_url ? avatars.get(profile.avatar_url) : null) ?? null,

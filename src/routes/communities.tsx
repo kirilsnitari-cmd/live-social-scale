@@ -42,6 +42,7 @@ import { useMyLiveStatus } from "@/lib/live-status";
 import { formatShareWhen } from "@/lib/share";
 import { cn } from "@/lib/utils";
 import { useI18n, translate, getLocale } from "@/i18n";
+import { categoryLabel } from "@/config/liveActivities";
 
 export const Route = createFileRoute("/communities")({
   head: () => ({
@@ -101,7 +102,7 @@ function MyCommunityCard({ community }: { community: OverviewCommunity }) {
               <Users className="size-3" aria-hidden />
               {community.member_count}
             </span>
-            {community.category ? <span>{community.category}</span> : null}
+            {community.category ? <span>{categoryLabel(community.category)}</span> : null}
             {community.city ? <span>{community.city}</span> : null}
           </p>
         </CommunityLink>
@@ -410,7 +411,9 @@ function OverviewPage() {
                         />
                       </p>
                       <p className="mt-1 text-xs text-muted-foreground">
-                        {community.description ?? community.category ?? t("communities.k27")}
+                        {community.description ??
+                          categoryLabel(community.category) ??
+                          t("communities.k27")}
                       </p>
                     </CommunityLink>
                     <div className="flex shrink-0 items-center gap-2">

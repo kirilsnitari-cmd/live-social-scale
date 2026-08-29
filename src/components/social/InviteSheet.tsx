@@ -79,7 +79,7 @@ export function InviteSheet({
         <DrawerHeader className="text-left">
           <DrawerTitle className="text-base">{t("inviteSheet.k8")}</DrawerTitle>
           <DrawerDescription className="text-xs">
-            Выберите активность — {peerName} получит приглашение, а не переписку.
+            {t("sys.inviteHint", { name: peerName })}
           </DrawerDescription>
         </DrawerHeader>
 

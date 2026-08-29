@@ -34,6 +34,7 @@ import { policy } from "@/lib/policy";
 import { useRealtimeMap } from "@/lib/realtime";
 
 import { cn } from "@/lib/utils";
+import { categoryLabel } from "@/config/liveActivities";
 
 const MapCanvas = lazy(() => import("@/components/map/MapCanvas"));
 
@@ -208,7 +209,7 @@ export function LiveMap({
           id: row.id,
           kind: "person" as const,
           title: profile?.display_name ?? t("liveMap.k1"),
-          activity: row.category ?? activity ?? t("liveMap.k2"),
+          activity: categoryLabel(row.category) || activity || t("liveMap.k2"),
           intention: intention ?? row.intention ?? "",
           accent: "live" as const,
           image: (profile?.avatar_url ? avatars.get(profile.avatar_url) : null) ?? null,
@@ -232,7 +233,7 @@ export function LiveMap({
       id: row.id,
       kind: "place" as const,
       title: row.name,
-      activity: row.category ?? t("eventForm.k32"),
+      activity: categoryLabel(row.category) || t("eventForm.k32"),
       intention: row.city ?? t("liveMap.k4"),
       accent: "social" as const,
       isMine: row.id === focusId,

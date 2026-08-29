@@ -43,6 +43,7 @@ import {
   type DemoAction,
 } from "@/lib/demo";
 import { cn } from "@/lib/utils";
+import { systemIntlLocale } from "@/i18n";
 
 const ACTION_GROUPS: { title: string; actions: DemoAction[] }[] = [
   { title: "Приветы", actions: ["send_hi", "hi_back", "accept", "decline", "ignore"] },
@@ -195,7 +196,7 @@ export function SimulatorPanel() {
                 <div className="glass space-y-2 rounded-2xl p-3">
                   <p className="text-[0.6rem] tracking-wide text-muted-foreground uppercase">
                     Результат проверки ·{" "}
-                    {new Date(diagnostics.data.checkedAt).toLocaleTimeString("ru-RU")}
+                    {new Date(diagnostics.data.checkedAt).toLocaleTimeString(systemIntlLocale())}
                   </p>
                   {diagnostics.data.checks.map((check) => (
                     <div key={check.id} className="flex items-start gap-2">
@@ -352,7 +353,7 @@ export function SimulatorPanel() {
                     className="glass rounded-xl px-2.5 py-1.5 font-mono text-[0.6rem] leading-relaxed text-muted-foreground"
                   >
                     <span className="text-social">
-                      {new Date(event.created_at).toLocaleTimeString("ru-RU")}
+                      {new Date(event.created_at).toLocaleTimeString(systemIntlLocale())}
                     </span>{" "}
                     · {event.actor} → {event.target_id?.slice(0, 8) ?? "—"} ·{" "}
                     <span className="text-foreground">{event.action}</span>

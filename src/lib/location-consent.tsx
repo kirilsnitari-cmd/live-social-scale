@@ -164,6 +164,7 @@ function usePendingPrompt() {
  * the first native browser permission dialog.
  */
 export function LocationConsentDialog() {
+  const { t } = useI18n();
   const prompt = usePendingPrompt();
 
   const answer = useCallback((allowed: boolean) => {
@@ -177,19 +178,16 @@ export function LocationConsentDialog() {
     <Drawer open={Boolean(prompt)} onOpenChange={(open) => !open && answer(false)}>
       <DrawerContent className="glass mx-auto max-w-lg rounded-t-[2rem] border-border px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <div className="space-y-4 pt-3">
-          <DrawerTitle className="text-lg">Показать, что вы рядом?</DrawerTitle>
+          <DrawerTitle className="text-lg">{t("sys.location.title")}</DrawerTitle>
           <p className="text-sm text-muted-foreground">
-            {prompt?.reason ??
-              "Live Social использует местоположение, чтобы связать вас с активностью рядом."}{" "}
-            Точное местоположение никогда не показывается публично — на карте видна только
-            приблизительная зона.
+            {prompt?.reason ?? t("sys.location.reason")} {t("sys.location.privacy")}
           </p>
           <div className="grid gap-2">
             <Button variant="live" size="lg" onClick={() => answer(true)}>
-              Разрешить местоположение
+              {t("sys.location.allow")}
             </Button>
             <Button variant="glass" size="lg" onClick={() => answer(false)}>
-              Не сейчас
+              {t("sys.location.later")}
             </Button>
           </div>
         </div>
