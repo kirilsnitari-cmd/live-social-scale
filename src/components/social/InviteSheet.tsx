@@ -242,10 +242,7 @@ export function InviteSheet({
             </div>
             <p className="text-[0.65rem] text-muted-foreground">
               {coords
-                ? t("inviteSheet.k12", {
-                    lat: coords.lat.toFixed(5),
-                    lng: coords.lng.toFixed(5),
-                  })
+                ? t("inviteSheet.k12", { label: label.trim() || t("ui.k15") })
                 : t("inviteSheet.k13")}
             </p>
           </div>

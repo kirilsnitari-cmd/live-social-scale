@@ -139,11 +139,7 @@ export function EventDetails({ eventId }: { eventId: string }) {
                 <StatusBadge tone={data.visibility === "public" ? "social" : "warning"}>
                   {data.visibility === "public" ? t("eventDetails.k7") : t("eventDetails.k8")}
                 </StatusBadge>
-                {data.lat != null && data.lng != null ? (
-                  <StatusBadge>
-                    {data.lat.toFixed(4)}, {data.lng.toFixed(4)}
-                  </StatusBadge>
-                ) : null}
+                {data.city ? <StatusBadge>{data.city}</StatusBadge> : null}
               </div>
             </GlassCard>
           </Section>

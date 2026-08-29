@@ -408,11 +408,7 @@ export function EventForm({
             label={t("eventForm.k34")}
             hint={
               coordsValid
-                ? t("eventForm.k35", {
-                    label: coordsLabel ?? t("eventForm.k55b"),
-                    lat: coords!.lat.toFixed(5),
-                    lng: coords!.lng.toFixed(5),
-                  })
+                ? t("eventForm.k35", { label: coordsLabel ?? place.trim() || t("eventForm.k55b") })
                 : t("eventForm.k36")
             }
           >
@@ -618,9 +614,7 @@ export function EventForm({
               {visibility === "public" ? t("eventForm.k53") : t("eventForm.k54")}
             </StatusBadge>
             <StatusBadge tone={coordsValid ? "success" : "danger"}>
-              {coordsValid
-                ? `${coords!.lat.toFixed(4)}, ${coords!.lng.toFixed(4)}`
-                : t("eventForm.k55")}
+              {coordsValid ? t("eventForm.k55c") : t("eventForm.k55")}
             </StatusBadge>
             {capacity ? (
               <StatusBadge>{t("eventForm.capacityBadge", { count: capacity })}</StatusBadge>
