@@ -13,7 +13,7 @@ import {
   Waves,
 } from "lucide-react";
 
-import { tSys } from "@/i18n";
+import { LOCALES, translate, tSys } from "@/i18n";
 
 export type LiveActivity = {
   id: string;

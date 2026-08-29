@@ -5,6 +5,7 @@ import { GlassCard } from "@/components/ui/section";
 import { openCreate } from "@/components/create/create-store";
 import { useMyLiveStatus, useStopLive } from "@/lib/live-status";
 import { useI18n, translate, getLocale } from "@/i18n";
+import { categoryLabel } from "@/config/liveActivities";
 
 function remaining(expiresAt: string): string {
   const min = Math.max(0, Math.round((new Date(expiresAt).getTime() - Date.now()) / 60_000));
@@ -37,7 +38,7 @@ export function LiveStatusCard({ userId }: { userId?: string }) {
     <GlassCard className="flex items-center justify-between gap-3">
       <p className="min-w-0 text-sm">
         <span className="text-live block truncate font-medium">
-          {status.data.category ?? t("goLiveForm.k5")}
+          {categoryLabel(status.data.category) || t("goLiveForm.k5")}
         </span>
         <span className="block truncate text-xs text-muted-foreground">
           {status.data.intention} · {remaining(status.data.expires_at)}

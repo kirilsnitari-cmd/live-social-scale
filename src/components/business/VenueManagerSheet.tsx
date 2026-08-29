@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { StatusBadge, type StatusTone } from "@/components/ui/status-badge";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
+import { categoryLabel } from "@/config/liveActivities";
 
 export type OwnedPlace = {
   id: string;
@@ -106,7 +107,7 @@ export function VenueManagerSheet({
               <div className="min-w-0">
                 <DrawerTitle className="truncate text-base">{place.name}</DrawerTitle>
                 <p className="truncate text-xs text-muted-foreground">
-                  {place.category ?? "Место"} · {place.address ?? place.city ?? "—"}
+                  {categoryLabel(place.category) || "—"} · {place.address ?? place.city ?? "—"}
                 </p>
               </div>
               <StatusBadge tone={state.tone}>{state.label}</StatusBadge>

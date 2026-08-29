@@ -55,6 +55,7 @@ import { openCreate } from "@/components/create/create-store";
 import { useCommunity, useCommunityMembers, useDeleteCommunity } from "@/lib/participation";
 import { can, communityRoleFor, communityRoleLabel } from "@/lib/permissions";
 import { formatShareWhen } from "@/lib/share";
+import { categoryLabel } from "@/config/liveActivities";
 
 export function CommunityPage({ community }: { community: PublicCommunityCard }) {
   const { t, locale } = useI18n();
@@ -117,7 +118,7 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
         {community.category ? (
           <span className="flex items-center gap-1.5">
             <Tag className="text-social size-3.5" aria-hidden />
-            {community.category}
+            {categoryLabel(community.category)}
           </span>
         ) : null}
         {community.city ? (

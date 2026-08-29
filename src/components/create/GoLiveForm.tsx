@@ -90,7 +90,7 @@ export function GoLiveForm({
         .insert({
           user_id: user!.id,
           intention,
-          category: activity!.label,
+          category: activity!.id,
           started_at: new Date().toISOString(),
           is_active: true,
           expires_at: new Date(
