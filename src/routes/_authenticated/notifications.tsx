@@ -211,7 +211,12 @@ function NotificationsPage() {
         <Section key={group.priority} title={priorityLabel[group.priority]}>
           <RowGroup>
             {group.items.map((item) => (
-              <NotificationRow key={item.id} item={item} onDelete={onDelete} />
+              <NotificationRow
+                key={item.id}
+                item={item}
+                display={getNotificationDisplay(item, entities.data, t, locale)}
+                onOpen={onOpen}
+              />
             ))}
           </RowGroup>
         </Section>
