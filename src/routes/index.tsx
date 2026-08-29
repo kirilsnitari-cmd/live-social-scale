@@ -4,6 +4,7 @@ import { SimulatorPanel } from "@/components/dev/SimulatorPanel";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { LiveMap } from "@/components/map/LiveMap";
 import { InstallBanner } from "@/components/settings/InstallApp";
+import { PUBLIC_SITE_URL, SITE_OG_IMAGE } from "@/lib/share";
 import { useI18n, translate, getLocale } from "@/i18n";
 
 export const Route = createFileRoute("/")({
