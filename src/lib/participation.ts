@@ -461,7 +461,6 @@ export function useMyEvents(userId: string | null | undefined) {
   });
 }
 
-
 export type CommunityMemberRole = "owner" | "admin" | "member";
 
 export type CommunityMember = {
