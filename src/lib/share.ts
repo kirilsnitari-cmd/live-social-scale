@@ -88,10 +88,17 @@ export function buildEventShareText(event: ShareableEvent, t: TranslateFn, local
     eventShareLocation(event),
   ].filter(Boolean);
 
-  return `${lines.join("\n")}\n\n${t("share.openOn")}\n${eventShareUrl(event.id)}`;
+/** The exact text pushed into the native share sheet or the clipboard. */
+export function buildEventShareText(event: ShareableEvent, t: TranslateFn, locale: Locale) {
+  void t;
+  const meta = [formatShareWhen(event.starts_at, locale), eventShareLocation(event)]
+    .filter(Boolean)
+    .join(" · ");
+
+  // Name, one compact meta line, one URL. Nothing else.
+  return [event.name, meta, eventShareUrl(event.id)].filter(Boolean).join("\n");
 }
 
-function isAbort(error: unknown) {
   return error instanceof Error && error.name === "AbortError";
 }
 
