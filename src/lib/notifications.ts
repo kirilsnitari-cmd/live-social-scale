@@ -28,6 +28,7 @@ export type AppNotification = {
   community_id: string | null;
   connection_id: string | null;
   actor_id: string | null;
+  dedupe_key: string | null;
   read_at: string | null;
   created_at: string;
 };
