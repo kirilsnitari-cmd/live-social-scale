@@ -65,6 +65,9 @@ export function EventForm({
   const [endsAt, setEndsAt] = useState("");
 
   const [capacity, setCapacity] = useState("");
+  // Invite-only events have no invitation model (no token/RPC gives an outsider
+  // access), so new events are public. The database enum and RLS stay
+  // backward-compatible for events created earlier with `invite`.
   const [visibility, setVisibility] = useState<"public" | "invite">("public");
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [coordsLabel, setCoordsLabel] = useState<string | null>(null);
@@ -158,7 +161,7 @@ export function EventForm({
   const valid =
     name.trim().length > 1 &&
     place.trim().length > 1 &&
-    (visibility === "public" || visibility === "invite") &&
+    visibility === "public" &&
     Boolean(startsAtDate) &&
     Boolean(endsAtDate) &&
     !timeError &&
@@ -550,7 +553,7 @@ export function EventForm({
       id: "access",
       label: t("eventForm.k40"),
       hint: t("eventForm.k41"),
-      valid: visibility === "public" || visibility === "invite",
+      valid: visibility === "public",
       content: (
         <FormCard>
           <Field
