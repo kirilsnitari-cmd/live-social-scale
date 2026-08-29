@@ -53,12 +53,23 @@ export type Connection = {
   meeting_status: MeetingStatus;
   meeting_at: string | null;
   meeting_proposed_by: string | null;
+  /**
+   * Pending change against an already confirmed meeting. Both participants may
+   * suggest one; the confirmed meeting above stays authoritative until the
+   * other side accepts.
+   */
+  proposal_label: string | null;
+  proposal_at: string | null;
+  proposal_lat: number | null;
+  proposal_lng: number | null;
+  proposal_by: string | null;
   meetings_completed: number;
   is_permanent: boolean;
   last_message_at: string | null;
   created_at: string;
   peer: PeerProfile | null;
 };
+
 
 export type ChatMessage = {
   id: string;
