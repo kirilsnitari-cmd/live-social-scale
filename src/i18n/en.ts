@@ -693,6 +693,10 @@ export const en = {
     k15: "Open the Chrome menu (⋮) and choose \"Install app\" or \"Add to Home screen\".",
   },
   interactionActions: {
+    k18: "Current plan kept",
+    k19: "Set the exact point first — Directions needs it",
+    k20: "You suggested",
+    k21: "New suggestion",
     k1: "Coordination appears once you have a meeting",
     k2: "LiveSocial leads to meeting offline — there's no ongoing chat here.",
     k3: "This is a demo pin",

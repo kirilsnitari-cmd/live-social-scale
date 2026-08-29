@@ -365,6 +365,33 @@ export function InteractionActions({
         </div>
       ) : null}
 
+      {resolution.pendingChange ? (
+        <div className="border-social/40 bg-social/10 flex items-start gap-2 rounded-2xl border px-3 py-2.5 text-xs">
+          <span className="text-base leading-none" aria-hidden>
+            {parseMeetingLabel(resolution.pendingChange.label).activity?.emoji ?? "📍"}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[0.65rem] text-muted-foreground">
+              {resolution.pendingChange.byMe
+                ? t("interactionActions.k20")
+                : t("interactionActions.k21")}
+            </span>
+            <span className="block truncate font-medium">
+              {parseMeetingLabel(resolution.pendingChange.label).title}
+              {parseMeetingLabel(resolution.pendingChange.label).place
+                ? ` · ${parseMeetingLabel(resolution.pendingChange.label).place}`
+                : ""}
+            </span>
+            {formatMeetingTime(resolution.pendingChange.at) ? (
+              <span className="inline-flex items-center gap-1 text-muted-foreground">
+                <Clock className="size-3" aria-hidden />
+                {formatMeetingTime(resolution.pendingChange.at)}
+              </span>
+            ) : null}
+          </span>
+        </div>
+      ) : null}
+
       <div className={cn("grid gap-2", row.length > 1 ? "grid-cols-2" : "grid-cols-1")}>
         {row.map(render)}
       </div>
