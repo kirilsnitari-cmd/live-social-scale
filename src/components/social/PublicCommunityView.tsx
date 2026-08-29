@@ -19,6 +19,7 @@ import { useCommunity, useJoinCommunity } from "@/lib/participation";
 import { useRealtimeCommunity } from "@/lib/realtime";
 import type { PublicCommunityCard } from "@/lib/community-share.functions";
 import { categoryLabel } from "@/config/liveActivities";
+import { communityAccess, type JoinPolicy } from "@/lib/community-visibility";
 
 export function PublicCommunityView({
   community,
@@ -30,6 +31,7 @@ export function PublicCommunityView({
 }) {
   const { t } = useI18n();
   const isTeaser = Boolean(community?.teaser);
+  const access = communityAccess(community ?? {});
   const { session } = useAuth();
   // A signed-in visitor waiting for approval must flip to the member view the
   // moment the owner approves them. Signed-out visitors open no socket, and the
@@ -121,7 +123,11 @@ export function PublicCommunityView({
               <p className="text-sm text-muted-foreground">
                 {isTeaser ? t("communityPage.requestBody") : t("communityPage.joinBody")}
               </p>
-              <AccessCta communityId={community.id} isTeaser={isTeaser} returnTo={returnTo} />
+              <AccessCta
+                communityId={community.id}
+                joinPolicy={access.joinPolicy}
+                returnTo={returnTo}
+              />
               <ShareCommunityButton community={community} className="w-full" />
             </GlassCard>
           </Section>
@@ -137,11 +143,11 @@ export function PublicCommunityView({
  */
 function AccessCta({
   communityId,
-  isTeaser,
+  joinPolicy,
   returnTo,
 }: {
   communityId: string;
-  isTeaser: boolean;
+  joinPolicy: JoinPolicy;
   returnTo: string;
 }) {
   const { t } = useI18n();
@@ -149,7 +155,18 @@ function AccessCta({
   const membership = useCommunity(session ? communityId : null, user?.id);
   const join = useJoinCommunity(communityId, user?.id);
 
-  const label = isTeaser ? t("communityPage.requestAccess") : t("communityPage.joinCta");
+  const label =
+    joinPolicy === "approval_required" ? t("access.ctaRequest") : t("access.ctaJoin");
+
+  // Invite-only: no self-join path exists, so no button that would fail.
+  if (joinPolicy === "invite_only") {
+    return (
+      <Button variant="glass" className="w-full" disabled>
+        <Lock className="size-4" aria-hidden />
+        {t("access.ctaInviteRequired")}
+      </Button>
+    );
+  }
 
   if (!session) {
     return (
@@ -164,7 +181,7 @@ function AccessCta({
   if (membership.data?.mine === "pending" || join.isSuccess) {
     return (
       <Button variant="glass" className="w-full" disabled>
-        {t("communityPage.requestSent")}
+        {t("access.ctaRequested")}
       </Button>
     );
   }
