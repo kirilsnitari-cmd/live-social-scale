@@ -132,7 +132,7 @@ export function InstallBanner() {
           </button>
         </div>
       </div>
-      <IOSInstructions open={sheetOpen} onOpenChange={setSheetOpen} />
+      <InstallInstructions open={sheetOpen} onOpenChange={setSheetOpen} ios={ios} />
     </>
   );
 }
