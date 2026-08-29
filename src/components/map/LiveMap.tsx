@@ -28,7 +28,8 @@ import { useI18n } from "@/i18n";
 import { useCity } from "@/lib/city";
 import { cityScope } from "@/lib/city-scope";
 import { eventEndsAtMs, eventPhase, useNowTick } from "@/lib/agenda";
-import { isWithinCityView, makeDemoMarkers, type MapMarker } from "@/lib/geo";
+import { cityBoundingBox, isWithinCityView, makeDemoMarkers, type MapMarker } from "@/lib/geo";
+import { CITY_DISCOVERY_OR, isActiveEvent, isCityDiscoverable, notEndedOrFilter } from "@/lib/event-scope";
 import { requestPosition } from "@/lib/location-consent";
 import { policy } from "@/lib/policy";
 import { useRealtimeMap } from "@/lib/realtime";
@@ -269,8 +270,10 @@ export function LiveMap({
 
     const happenings: MapMarker[] = (data.data?.events ?? [])
       .filter(hasCoords)
-      // Past events leave the active map automatically (rows are kept in history).
-      .filter((row) => eventPhase(row) !== "finished")
+      // Final client-side guard: cancelled/ended rows never render as active,
+      // and city discovery never renders private or community-only events even
+      // when the viewer is the host and RLS lets them read the row.
+      .filter((row) => isActiveEvent(row) && (communityId ? true : isCityDiscoverable(row)))
       .map((row) => {
         const phase = eventPhase(row);
         const community = embedded(row.community);

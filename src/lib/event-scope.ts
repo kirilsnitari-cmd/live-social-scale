@@ -43,6 +43,9 @@ export function notEndedOrFilter(now = Date.now()) {
   return `ends_at.gt.${nowIso},and(ends_at.is.null,starts_at.gt.${fallbackStartFloorIso(now)})`;
 }
 
+/** City-discovery `or` filter: personal events, or community events shared with the city. */
+export const CITY_DISCOVERY_OR = "community_id.is.null,show_in_city.is.true";
+
 /** Minimal shape of the query builders we chain on (avoids generic soup). */
 type Filterable<T> = {
   eq: (column: string, value: unknown) => T;
@@ -59,7 +62,7 @@ export function applyActiveEvents<T extends Filterable<T>>(query: T, now = Date.
  * community explicitly shares them with the city.
  */
 export function applyCityDiscovery<T extends Filterable<T>>(query: T): T {
-  return query.eq("visibility", "public").or("community_id.is.null,show_in_city.is.true");
+  return query.eq("visibility", "public").or(CITY_DISCOVERY_OR);
 }
 
 /** Client-side mirror of `applyActiveEvents` — the final guard before render. */
