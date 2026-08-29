@@ -243,7 +243,7 @@ function OverviewPage() {
     queryKey: ["communities", "public", scope?.canonical ?? null],
     queryFn: async (): Promise<DiscoverableCommunity[]> => {
       const { data, error } = await supabase.rpc("discover_communities", {
-        _cities: scope ? scope.aliases : null,
+        _cities: scope ? scope.aliases : undefined,
         _limit: 30,
       });
       if (error) throw error;
