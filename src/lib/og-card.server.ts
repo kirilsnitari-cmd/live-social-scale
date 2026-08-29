@@ -51,7 +51,16 @@ function cardHtml({ title, lines, cover }: CardInput) {
     )
     .join("");
 
-  const visual = `<img src="${escapeHtml(cover || MAP_VISUAL)}" width="430" height="470" style="width:430px;height:470px;object-fit:cover;border-radius:36px;" />`;
+  // Covers are cropped into this frame; without one we draw a branded
+  // map/activity motif so no card ever depends on external artwork.
+  const visual = cover
+    ? `<img src="${escapeHtml(cover)}" width="430" height="470" style="width:430px;height:470px;object-fit:cover;border-radius:36px;" />`
+    : `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;width:430px;height:470px;border-radius:36px;background:linear-gradient(140deg,#FFE4F3 0%,#EDE6FF 48%,#DCEBFF 100%);">
+         <div style="display:flex;align-items:center;justify-content:center;width:250px;height:250px;border-radius:125px;background:linear-gradient(135deg,#FF4FA3 0%,#8B5CF6 55%,#3FA9FF 100%);">
+           <img src="${BRAND_MARK}" width="130" height="130" style="width:130px;height:130px;" />
+         </div>
+         <div style="display:flex;margin-top:34px;font-size:28px;font-weight:700;color:#3B2C55;">livesocial.app</div>
+       </div>`;
 
   return `<div style="display:flex;width:${WIDTH}px;height:${HEIGHT}px;background:#F7F8FA;font-family:Inter;">
   <div style="display:flex;flex-direction:column;justify-content:space-between;width:690px;padding:64px;">
