@@ -279,6 +279,7 @@ export function useJoinCommunity(
     },
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: key });
+      void queryClient.invalidateQueries({ queryKey: ["community", communityId ?? null] });
       void queryClient.invalidateQueries({ queryKey: ["communities"] });
       void queryClient.invalidateQueries({ queryKey: ["map", "markers"] });
     },
@@ -300,6 +301,7 @@ export function useLeaveCommunity(
     },
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: key });
+      void queryClient.invalidateQueries({ queryKey: ["community", communityId ?? null] });
       void queryClient.invalidateQueries({ queryKey: ["communities"] });
     },
   });
@@ -325,6 +327,7 @@ export function useRespondCommunityRequest(
     },
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: key });
+      void queryClient.invalidateQueries({ queryKey: ["community", communityId ?? null] });
       void queryClient.invalidateQueries({ queryKey: ["communities"] });
     },
   });
