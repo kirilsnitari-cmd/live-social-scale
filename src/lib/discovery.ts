@@ -9,7 +9,8 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
-import { EVENT_FALLBACK_DURATION_MS, eventPhase, type EventPhase } from "@/lib/agenda";
+import { eventPhase, type EventPhase } from "@/lib/agenda";
+import { CITY_DISCOVERY_OR, isActiveEvent, notEndedOrFilter } from "@/lib/event-scope";
 import { cityOrFilter, type CityScope } from "@/lib/city-scope";
 import { resolveAvatars } from "@/lib/avatar";
 import { eventCoverSrc, fetchEventCommunities } from "@/lib/event-community";
@@ -44,16 +45,16 @@ export function useCityEvents(scope: CityScope | null) {
     queryKey: discoveryKey(scope),
     staleTime: 30_000,
     queryFn: async (): Promise<DiscoveryEvent[]> => {
-      const horizonStart = new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString();
       let query = supabase
         .from("events")
-        .select("id, name, place, city, starts_at, ends_at, community_id, cover_url")
+        .select("id, name, place, city, starts_at, ends_at, status, community_id, cover_url")
         .eq("visibility", "public")
         .eq("status", "active")
         // Community-only events stay inside their community and never reach
         // city discovery. Personal events are always city-wide.
-        .or("community_id.is.null,show_in_city.is.true")
-        .gte("starts_at", horizonStart)
+        .or(CITY_DISCOVERY_OR)
+        // Shared "has not ended yet" semantics, including rows with no `ends_at`.
+        .or(notEndedOrFilter())
         .order("starts_at", { ascending: true })
         .limit(60);
       const filter = cityOrFilter(scope);

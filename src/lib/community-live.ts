@@ -14,6 +14,7 @@ import {
   myCommunityChoicesKey,
   myManagedCommunitiesKey,
 } from "@/lib/community-keys";
+import { isActiveEvent, notEndedOrFilter } from "@/lib/event-scope";
 import type { MapMarker } from "@/lib/geo";
 import { tSys } from "@/i18n";
 import { categoryLabel } from "@/config/liveActivities";
@@ -98,18 +99,17 @@ export function useCommunityEvents(communityId: string | null | undefined) {
     queryFn: async (): Promise<CommunityEventRow[]> => {
       const { data, error } = await supabase
         .from("events")
-        .select("id, name, place, city, starts_at, ends_at, capacity, lat, lng")
+        .select("id, name, place, city, starts_at, ends_at, capacity, lat, lng, status")
         .eq("community_id", communityId!)
         .eq("status", "active")
-        // Upcoming *or* currently running. `ends_at` is nullable, so a running
-        // event with no end time must stay visible instead of dropping out.
-        .or(
-          `ends_at.gt.${new Date().toISOString()},and(ends_at.is.null,starts_at.gt.${new Date().toISOString()})`,
-        )
+        // Upcoming *or* currently running, using the shared fallback-duration
+        // semantics so a running event without `ends_at` never drops out.
+        .or(notEndedOrFilter())
         .order("starts_at", { ascending: true })
         .limit(10);
       if (error) throw error;
-      return (data ?? []) as CommunityEventRow[];
+      // Cancelled/ended rows are never part of the active schedule.
+      return ((data ?? []) as CommunityEventRow[]).filter((row) => isActiveEvent(row));
     },
   });
 }
@@ -209,11 +209,12 @@ export function useMyCommunitiesOverview(userId: string | null | undefined) {
       if (ids.length) {
         const { data: events } = await supabase
           .from("events")
-          .select("id, name, starts_at, place, community_id")
+          .select("id, name, starts_at, ends_at, status, place, community_id")
           .in("community_id", ids)
-          .gt("ends_at", new Date().toISOString())
+          .eq("status", "active")
+          .or(notEndedOrFilter())
           .order("starts_at", { ascending: true });
-        for (const event of events ?? []) {
+        for (const event of (events ?? []).filter((e) => isActiveEvent(e))) {
           const community = event.community_id ? rows.get(event.community_id) : null;
           if (community && !community.next) {
             community.next = {
