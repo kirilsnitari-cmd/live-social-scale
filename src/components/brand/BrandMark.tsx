@@ -41,7 +41,9 @@ export function BrandLockup({
   size?: "sm" | "lg";
 }) {
   return (
-    <span className={cn("inline-flex items-center", size === "lg" ? "gap-2.5" : "gap-2", className)}>
+    <span
+      className={cn("inline-flex items-center", size === "lg" ? "gap-2.5" : "gap-2", className)}
+    >
       <BrandMark className={size === "lg" ? "size-9" : "size-7"} alt="" />
       <span
         className={cn(

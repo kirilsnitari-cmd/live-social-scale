@@ -1,7 +1,14 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { ChevronRight, LogOut, MapPin, Pencil, Settings as SettingsIcon, UserRound } from "lucide-react";
+import {
+  ChevronRight,
+  LogOut,
+  MapPin,
+  Pencil,
+  Settings as SettingsIcon,
+  UserRound,
+} from "lucide-react";
 
 import {
   AlertDialog,
