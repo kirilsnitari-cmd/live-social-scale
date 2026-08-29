@@ -159,22 +159,37 @@ function SettingsPage() {
             title={t("shareApp.row")}
             description={t("shareApp.body")}
             action={
-              <Button
-                variant="glass"
-                size="sm"
-                disabled={sharing || referral.isLoading}
-                onClick={async () => {
-                  setSharing(true);
-                  try {
-                    await shareApp(referral.data ?? null, t);
-                  } finally {
-                    setSharing(false);
-                  }
-                }}
-              >
-                <Share2 className="size-4 shrink-0" />
-                <span className="truncate">{t("shareApp.action")}</span>
-              </Button>
+              referral.isError ? (
+                <Button
+                  variant="glass"
+                  size="sm"
+                  disabled={referral.isFetching}
+                  onClick={() => {
+                    toast.error(t("shareApp.codeFailed"));
+                    void referral.refetch();
+                  }}
+                >
+                  <Share2 className="size-4 shrink-0" />
+                  <span className="truncate">{t("shareApp.retry")}</span>
+                </Button>
+              ) : (
+                <Button
+                  variant="glass"
+                  size="sm"
+                  disabled={sharing || referral.isPending || !referral.data}
+                  onClick={async () => {
+                    setSharing(true);
+                    try {
+                      await shareApp(referral.data, t);
+                    } finally {
+                      setSharing(false);
+                    }
+                  }}
+                >
+                  <Share2 className="size-4 shrink-0" />
+                  <span className="truncate">{t("shareApp.action")}</span>
+                </Button>
+              )
             }
           />
         </RowGroup>
