@@ -93,8 +93,9 @@ export function buildEventShareText(event: ShareableEvent, t: TranslateFn, local
     .filter(Boolean)
     .join(" · ");
 
-  // Name, one compact meta line, one URL. Nothing else.
-  return [event.name, meta, eventShareUrl(event.id)].filter(Boolean).join("\n");
+  // Name and one compact meta line. The URL is passed separately to the share
+  // sheet (and copied on its own), so it must never appear inside the text.
+  return [event.name, meta].filter(Boolean).join("\n");
 }
 
 function isAbort(error: unknown) {
@@ -215,12 +216,8 @@ export function buildCommunityShareText(community: ShareableCommunity, t: Transl
     .filter(Boolean)
     .join(" · ");
 
-  // One invitation line, one compact meta line, one URL.
-  return [
-    t("shareCommunity.joinLine", { title: community.name }),
-    meta,
-    communityShareUrl(community),
-  ]
+  // One invitation line and one compact meta line — never the URL itself.
+  return [t("shareCommunity.joinLine", { title: community.name }), meta]
     .filter(Boolean)
     .join("\n");
 }
@@ -282,7 +279,8 @@ export function liveShareUrl(liveId: string) {
 export async function shareLive(live: ShareableLive, t: TranslateFn): Promise<ShareResult> {
   const url = liveShareUrl(live.id);
   const title = live.activity?.trim() || t("shareLive.title");
-  const text = [title, t("shareLive.now"), url].join("\n");
+  // Activity copy only — the URL is carried by the share sheet's `url` field.
+  const text = t("shareLive.now");
 
   if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
     try {
