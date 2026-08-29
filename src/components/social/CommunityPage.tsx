@@ -76,7 +76,9 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
   const role = communityRoleFor({
     userId: user?.id,
     ownerId: community.owner_id,
-    membershipRole: details.data?.mine === "member" ? "member" : null,
+    // Keep the real stored role (owner/host/admin/member) — collapsing it to
+    // "member" would hide host-authorized actions from actual hosts.
+    membershipRole: details.data?.myRole ?? null,
     membershipStatus: details.data?.mine ?? null,
   });
   const canPublish = can.createCommunityEvent(role);
