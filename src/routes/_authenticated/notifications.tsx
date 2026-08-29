@@ -6,7 +6,7 @@
  * push permission. Items are grouped by priority so a cancelled event or an
  * incoming meeting proposal can never be buried under passive discovery.
  */
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   AlertTriangle,
   Bell,
@@ -14,12 +14,9 @@ import {
   CalendarClock,
   CheckCheck,
   Megaphone,
-  Trash2,
   Users,
 } from "lucide-react";
-import { toast } from "sonner";
 
-import { userMessage } from "@/lib/errors";
 import { AppShell } from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
 import { EmptyState, RowGroup, Section } from "@/components/ui/section";
@@ -27,13 +24,16 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/useAuth";
 import {
   priorityLabel,
-  useDeleteNotification,
   useMarkNotificationsRead,
   useNotifications,
   type AppNotification,
   type NotificationKind,
   type NotificationPriority,
 } from "@/lib/notifications";
+import {
+  getNotificationDisplay,
+  useNotificationEntities,
+} from "@/lib/notification-display";
 import { cn } from "@/lib/utils";
 import { useI18n, translate, getLocale, systemIntlLocale } from "@/i18n";
 
@@ -182,13 +182,10 @@ function NotificationsPage() {
     .map((priority) => ({ priority, items: byPriority(priority) }))
     .filter((group) => group.items.length > 0);
 
-  const onDelete = (id: string) =>
-    remove.mutate(id, { onError: (error: Error) => toast.error(userMessage(error)) });
-
   return (
     <AppShell
       title={t("notificationBell.k2")}
-      subtitle={unread ? t("notifications.k9", { count: unread }) : t("notifications.k10")}
+      subtitle={unread ? t("notifications.k9", { count: unread }) : undefined}
       action={
         unread ? (
           <Button
