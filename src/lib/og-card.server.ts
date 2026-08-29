@@ -46,7 +46,7 @@ function cardHtml({ title, lines, cover }: CardInput) {
     .slice(0, 3)
     .map(
       (line) =>
-        `<div style="display:flex;font-size:32px;color:#4B4B5A;">${escapeHtml(clamp(line, 46))}</div>`,
+        `<div style="display:flex;font-size:32px;color:#4B4B5A;">${escapeHtml(clamp(line, 60))}</div>`,
     )
     .join("");
 
