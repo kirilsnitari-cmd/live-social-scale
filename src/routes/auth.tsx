@@ -362,26 +362,9 @@ function AuthPage() {
                       placeholder={t("auth.displayNamePlaceholder")}
                     />
                   </div>
-                  <div className="space-y-2">
-                    <Label>{t("auth.accountType")}</Label>
-                    <div className="grid grid-cols-2 gap-2">
-                      {(
-                        [
-                          { value: "user", label: t("auth.accountPerson") },
-                          { value: "business", label: t("auth.accountBusiness") },
-                        ] as const
-                      ).map((option) => (
-                        <Button
-                          key={option.value}
-                          type="button"
-                          variant={accountType === option.value ? "social" : "glass"}
-                          onClick={() => setAccountType(option.value as AccountType)}
-                        >
-                          {option.label}
-                        </Button>
-                      ))}
-                    </div>
-                  </div>
+                  {/* Friend Beta: business mode is not end-to-end ready, so sign-up
+                      always creates a person account. Business architecture and
+                      existing business accounts stay untouched. */}
                   <div className="space-y-2">
                     <Label htmlFor="email-up">{t("auth.email")}</Label>
                     <Input
