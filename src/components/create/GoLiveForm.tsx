@@ -62,7 +62,7 @@ export function GoLiveForm({
 
   // Location is never requested on mount: the native permission dialog is only
   // reached when the user explicitly taps t("goLiveForm.k1").
-  const useMyLocation = async () => {
+  const applyMyLocation = async () => {
     setGeoState("loading");
     const position = await requestPosition(t("goLiveForm.k2"));
     if (!position) {
@@ -76,7 +76,7 @@ export function GoLiveForm({
   /** A remembered denial is cleared so the browser can be asked one more time. */
   const retryLocation = async () => {
     clearLocationDenial();
-    await useMyLocation();
+    await applyMyLocation();
   };
 
   const goLive = useMutation({
@@ -260,7 +260,7 @@ export function GoLiveForm({
                 type="button"
                 variant="glass"
                 className="w-full"
-                onClick={() => void useMyLocation()}
+                onClick={() => void applyMyLocation()}
               >
                 <MapPin className="text-social size-4" aria-hidden />
                 {t("goLiveForm.k1")}
@@ -272,7 +272,7 @@ export function GoLiveForm({
                 type="button"
                 variant="glass"
                 disabled={geoState === "loading"}
-                onClick={() => void useMyLocation()}
+                onClick={() => void applyMyLocation()}
               >
                 <MapPin className="text-social size-4" aria-hidden />
                 {geoState === "loading" ? t("goLiveForm.k19") : t("goLiveForm.k1")}

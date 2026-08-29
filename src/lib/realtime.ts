@@ -103,3 +103,41 @@ export function useRealtimeCommunity(communityId: string | null | undefined) {
     };
   }, [communityId, queryClient, router]);
 }
+
+/**
+ * My own community memberships, live across accounts and devices.
+ *
+ * Community-scoped realtime only helps while a community page is open; Profile
+ * needs to react when *another* account approves, invites, promotes or removes
+ * me. This is the smallest safe subscription for that: one channel per user,
+ * `community_members` filtered to `user_id = me`, so no other member's row is
+ * ever streamed and RLS still applies. Only the canonical current-user
+ * community keys are invalidated — no app-wide cache reset, no polling.
+ */
+export function useRealtimeMyMemberships(userId: string | null | undefined) {
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    if (!userId) return;
+
+    const channel = supabase
+      .channel(`my-memberships-${userId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "community_members",
+          filter: `user_id=eq.${userId}`,
+        },
+        () => {
+          void queryClient.invalidateQueries({ queryKey: ["communities"] });
+        },
+      )
+      .subscribe();
+
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [userId, queryClient]);
+}
