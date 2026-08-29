@@ -328,6 +328,11 @@ export async function shareApp(
   code: string | null | undefined,
   t: TranslateFn,
 ): Promise<ShareResult> {
+  // A signed-in surface must never silently downgrade to the generic URL.
+  if (!code) {
+    toast.error(t("shareApp.codeFailed"));
+    return "error";
+  }
   const url = appShareUrl(code);
   const title = t("shareApp.title");
 

@@ -1064,6 +1064,7 @@ export type Database = {
       event_public_card: { Args: { _event_id: string }; Returns: Json }
       expire_connection_requests: { Args: never; Returns: undefined }
       generate_referral_code: { Args: never; Returns: string }
+      get_my_referral_code: { Args: never; Returns: string }
       join_community: { Args: { _community: string }; Returns: string }
       leave_community: { Args: { _community: string }; Returns: undefined }
       make_connection_permanent: {

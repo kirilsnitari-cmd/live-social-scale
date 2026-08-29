@@ -52,19 +52,22 @@ function SettingsPage() {
   const [cityPickerOpen, setCityPickerOpen] = useState(false);
   const [sharing, setSharing] = useState(false);
 
-  // Personal, stable invite code — the only referral surface in the app.
+  // Personal, stable invite code. Read through a security-definer RPC that
+  // only ever returns the caller's own code — profiles.referral_code is not
+  // part of the authenticated column whitelist and never will be.
   const referral = useQuery({
     queryKey: ["referral-code", user?.id],
     enabled: Boolean(user?.id),
     staleTime: Infinity,
+    retry: 1,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("referral_code")
-        .eq("id", user!.id)
-        .maybeSingle();
+      const { data, error } = await supabase.rpc("get_my_referral_code");
       if (error) throw error;
-      return (data as { referral_code: string | null } | null)?.referral_code ?? null;
+      const code = typeof data === "string" ? data.trim() : "";
+      // No code means the share link would silently degrade to the generic
+      // homepage URL — treat it as a failure instead.
+      if (!code) throw new Error("referral-code-missing");
+      return code;
     },
   });
   const privacy = useMutation({
@@ -156,22 +159,37 @@ function SettingsPage() {
             title={t("shareApp.row")}
             description={t("shareApp.body")}
             action={
-              <Button
-                variant="glass"
-                size="sm"
-                disabled={sharing || referral.isLoading}
-                onClick={async () => {
-                  setSharing(true);
-                  try {
-                    await shareApp(referral.data ?? null, t);
-                  } finally {
-                    setSharing(false);
-                  }
-                }}
-              >
-                <Share2 className="size-4 shrink-0" />
-                <span className="truncate">{t("shareApp.action")}</span>
-              </Button>
+              referral.isError ? (
+                <Button
+                  variant="glass"
+                  size="sm"
+                  disabled={referral.isFetching}
+                  onClick={() => {
+                    toast.error(t("shareApp.codeFailed"));
+                    void referral.refetch();
+                  }}
+                >
+                  <Share2 className="size-4 shrink-0" />
+                  <span className="truncate">{t("shareApp.retry")}</span>
+                </Button>
+              ) : (
+                <Button
+                  variant="glass"
+                  size="sm"
+                  disabled={sharing || referral.isPending || !referral.data}
+                  onClick={async () => {
+                    setSharing(true);
+                    try {
+                      await shareApp(referral.data, t);
+                    } finally {
+                      setSharing(false);
+                    }
+                  }}
+                >
+                  <Share2 className="size-4 shrink-0" />
+                  <span className="truncate">{t("shareApp.action")}</span>
+                </Button>
+              )
             }
           />
         </RowGroup>
