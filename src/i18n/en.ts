@@ -672,6 +672,8 @@ export const en = {
     k11: '"Add to Home Screen"',
     k12: 'Confirm "Add" — LiveSocial opens as an app.',
     k13: "Install LiveSocial — a full-screen map.",
+    k14: "Install LiveSocial",
+    k15: "Open the Chrome menu (⋮) and choose \"Install app\" or \"Add to Home screen\".",
   },
   interactionActions: {
     k1: "Coordination appears once you have a meeting",

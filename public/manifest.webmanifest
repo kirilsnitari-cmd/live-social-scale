@@ -1,6 +1,7 @@
 {
-  "name": "Live Social",
-  "short_name": "Live Social",
+  "name": "LiveSocial",
+  "short_name": "LiveSocial",
+
   "description": "Real-time social platform built around live intentions: discover nearby communities, places and activities on an interactive map.",
   "start_url": "/",
   "scope": "/",

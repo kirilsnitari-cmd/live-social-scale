@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Download, Share2, SquarePlus, X } from "lucide-react";
+import { Download, MoreVertical, Share2, SquarePlus, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { GlassCard } from "@/components/ui/section";
@@ -7,42 +7,55 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { usePWAInstall } from "@/hooks/usePWAInstall";
 import { useI18n } from "@/i18n";
 
-/** iOS has no install prompt — Safari requires the Share → Add to Home Screen path. */
-function IOSInstructions({
+/**
+ * Manual instructions, per platform:
+ * iOS has no install prompt (Safari Share → Add to Home Screen), Android Chrome
+ * only needs this when `beforeinstallprompt` never fired.
+ */
+function InstallInstructions({
   open,
   onOpenChange,
+  ios,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
+  ios: boolean;
 }) {
   const { t } = useI18n();
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="bottom" className="rounded-t-3xl">
         <SheetHeader>
-          <SheetTitle>{t("installApp.k9")}</SheetTitle>
+          <SheetTitle>{ios ? t("installApp.k9") : t("installApp.k14")}</SheetTitle>
         </SheetHeader>
-        <ol className="space-y-3 pt-2 text-sm text-muted-foreground">
-          <li className="flex items-start gap-3">
-            <Share2 className="text-social mt-0.5 size-4 shrink-0" aria-hidden />
-            <span>
-              {t("ui.k67")}
-              <span className="text-foreground font-medium">{t("installApp.k10")}</span>
-              {t("ui.k68")}
-            </span>
-          </li>
-          <li className="flex items-start gap-3">
-            <SquarePlus className="text-social mt-0.5 size-4 shrink-0" aria-hidden />
-            <span>
-              {t("ui.k69")}
-              <span className="text-foreground font-medium">{t("installApp.k11")}</span>.
-            </span>
-          </li>
-          <li className="flex items-start gap-3">
-            <Download className="text-social mt-0.5 size-4 shrink-0" aria-hidden />
-            <span>{t("installApp.k12")}</span>
-          </li>
-        </ol>
+        {ios ? (
+          <ol className="space-y-3 pt-2 text-sm text-muted-foreground">
+            <li className="flex items-start gap-3">
+              <Share2 className="text-social mt-0.5 size-4 shrink-0" aria-hidden />
+              <span>
+                {t("ui.k67")}
+                <span className="text-foreground font-medium">{t("installApp.k10")}</span>
+                {t("ui.k68")}
+              </span>
+            </li>
+            <li className="flex items-start gap-3">
+              <SquarePlus className="text-social mt-0.5 size-4 shrink-0" aria-hidden />
+              <span>
+                {t("ui.k69")}
+                <span className="text-foreground font-medium">{t("installApp.k11")}</span>.
+              </span>
+            </li>
+            <li className="flex items-start gap-3">
+              <Download className="text-social mt-0.5 size-4 shrink-0" aria-hidden />
+              <span>{t("installApp.k12")}</span>
+            </li>
+          </ol>
+        ) : (
+          <div className="flex items-start gap-3 pt-2 text-sm text-muted-foreground">
+            <MoreVertical className="text-social mt-0.5 size-4 shrink-0" aria-hidden />
+            <p>{t("installApp.k15")}</p>
+          </div>
+        )}
       </SheetContent>
     </Sheet>
   );
@@ -51,7 +64,7 @@ function IOSInstructions({
 /** Profile section: install Live Social as an app. */
 export function InstallSection() {
   const { t } = useI18n();
-  const { installed, ios, canPrompt, install } = usePWAInstall();
+  const { installed, ios, canPrompt, canInstall, install } = usePWAInstall();
   const [sheetOpen, setSheetOpen] = useState(false);
 
   return (
@@ -65,7 +78,7 @@ export function InstallSection() {
             {installed ? t("installApp.k3") : ios ? t("installApp.k4") : t("installApp.k5")}
           </span>
         </p>
-        {installed ? null : (
+        {installed || !canInstall ? null : (
           <Button
             variant="live"
             size="sm"
@@ -76,7 +89,7 @@ export function InstallSection() {
           </Button>
         )}
       </GlassCard>
-      <IOSInstructions open={sheetOpen} onOpenChange={setSheetOpen} />
+      <InstallInstructions open={sheetOpen} onOpenChange={setSheetOpen} ios={ios} />
     </>
   );
 }
@@ -117,7 +130,7 @@ export function InstallBanner() {
           </button>
         </div>
       </div>
-      <IOSInstructions open={sheetOpen} onOpenChange={setSheetOpen} />
+      <InstallInstructions open={sheetOpen} onOpenChange={setSheetOpen} ios={ios} />
     </>
   );
 }
