@@ -233,16 +233,18 @@ export function EventActions({
         </div>
       )}
 
-      {/* One compact secondary row — route, calendar and share appear once each. */}
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-        <Button variant="glass" size="sm" className="min-w-0" onClick={onNavigate}>
-          <Navigation className="size-4" />
-          {t("ui.k79")}
+      {/* One compact utility row, matching the Meetings event card: Directions ·
+          Calendar · Share stay side by side even at 360px, never stacked as
+          three dominant full-width buttons. */}
+      <div className="grid grid-cols-3 gap-1.5">
+        <Button variant="glass" size="sm" className="min-w-0 px-2 text-[0.7rem]" onClick={onNavigate}>
+          <Navigation className="size-4 shrink-0" />
+          <span className="truncate">{t("ui.k79")}</span>
         </Button>
         <AddToCalendar
           uid={data.id}
           size="sm"
-          className="min-w-0"
+          className="min-w-0 px-2 text-[0.7rem]"
           payload={{
             title: data.name,
             start: data.starts_at,
@@ -252,7 +254,7 @@ export function EventActions({
             url: eventCalendarUrl(data.id),
           }}
         />
-        <ShareEventButton event={data} className="min-w-0" />
+        <ShareEventButton event={data} className="min-w-0 px-2 text-[0.7rem]" />
       </div>
 
       {data.capacity && !data.isFull ? (
