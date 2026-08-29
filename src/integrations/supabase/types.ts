@@ -288,6 +288,11 @@ export type Database = {
           meeting_shared_by: string | null
           meeting_status: Database["public"]["Enums"]["meeting_status"]
           meetings_completed: number
+          proposal_at: string | null
+          proposal_by: string | null
+          proposal_label: string | null
+          proposal_lat: number | null
+          proposal_lng: number | null
           updated_at: string
           user_a: string
           user_b: string
@@ -307,6 +312,11 @@ export type Database = {
           meeting_shared_by?: string | null
           meeting_status?: Database["public"]["Enums"]["meeting_status"]
           meetings_completed?: number
+          proposal_at?: string | null
+          proposal_by?: string | null
+          proposal_label?: string | null
+          proposal_lat?: number | null
+          proposal_lng?: number | null
           updated_at?: string
           user_a: string
           user_b: string
@@ -326,6 +336,11 @@ export type Database = {
           meeting_shared_by?: string | null
           meeting_status?: Database["public"]["Enums"]["meeting_status"]
           meetings_completed?: number
+          proposal_at?: string | null
+          proposal_by?: string | null
+          proposal_label?: string | null
+          proposal_lat?: number | null
+          proposal_lng?: number | null
           updated_at?: string
           user_a?: string
           user_b?: string
@@ -1009,6 +1024,11 @@ export type Database = {
           meeting_shared_by: string | null
           meeting_status: Database["public"]["Enums"]["meeting_status"]
           meetings_completed: number
+          proposal_at: string | null
+          proposal_by: string | null
+          proposal_label: string | null
+          proposal_lat: number | null
+          proposal_lng: number | null
           updated_at: string
           user_a: string
           user_b: string
@@ -1043,6 +1063,11 @@ export type Database = {
           meeting_shared_by: string | null
           meeting_status: Database["public"]["Enums"]["meeting_status"]
           meetings_completed: number
+          proposal_at: string | null
+          proposal_by: string | null
+          proposal_label: string | null
+          proposal_lat: number | null
+          proposal_lng: number | null
           updated_at: string
           user_a: string
           user_b: string
@@ -1108,6 +1133,11 @@ export type Database = {
           meeting_shared_by: string | null
           meeting_status: Database["public"]["Enums"]["meeting_status"]
           meetings_completed: number
+          proposal_at: string | null
+          proposal_by: string | null
+          proposal_label: string | null
+          proposal_lat: number | null
+          proposal_lng: number | null
           updated_at: string
           user_a: string
           user_b: string
