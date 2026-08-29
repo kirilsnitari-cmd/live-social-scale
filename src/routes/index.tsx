@@ -4,7 +4,7 @@ import { SimulatorPanel } from "@/components/dev/SimulatorPanel";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { LiveMap } from "@/components/map/LiveMap";
 import { InstallBanner } from "@/components/settings/InstallApp";
-import { PUBLIC_SITE_URL, HOME_OG_IMAGE } from "@/lib/share";
+import { PUBLIC_SITE_URL, homeOgImage } from "@/lib/share";
 import { useI18n, translate, getLocale } from "@/i18n";
 
 export const Route = createFileRoute("/")({
@@ -19,30 +19,34 @@ export const Route = createFileRoute("/")({
     return out;
   },
 
-  head: () => ({
-    meta: [
-      { title: translate(getLocale(), "index.k1") },
-      {
-        name: "description",
-        content: translate(getLocale(), "index.k2"),
-      },
-      { property: "og:title", content: translate(getLocale(), "index.k1") },
-      {
-        property: "og:description",
-        content: translate(getLocale(), "index.k3"),
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: PUBLIC_SITE_URL + "/" },
-      { property: "og:image", content: HOME_OG_IMAGE },
-      { property: "og:image:width", content: "1200" },
-      { property: "og:image:height", content: "630" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: translate(getLocale(), "index.k1") },
-      { name: "twitter:description", content: translate(getLocale(), "index.k3") },
-      { name: "twitter:image", content: HOME_OG_IMAGE },
-    ],
-    links: [{ rel: "canonical", href: PUBLIC_SITE_URL + "/" }],
-  }),
+  head: () => {
+    // One card per language — never a mixed-language preview.
+    const ogImage = homeOgImage(getLocale());
+    return {
+      meta: [
+        { title: translate(getLocale(), "index.k1") },
+        {
+          name: "description",
+          content: translate(getLocale(), "index.k2"),
+        },
+        { property: "og:title", content: translate(getLocale(), "index.k1") },
+        {
+          property: "og:description",
+          content: translate(getLocale(), "index.k3"),
+        },
+        { property: "og:type", content: "website" },
+        { property: "og:url", content: PUBLIC_SITE_URL + "/" },
+        { property: "og:image", content: ogImage },
+        { property: "og:image:width", content: "1200" },
+        { property: "og:image:height", content: "630" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: translate(getLocale(), "index.k1") },
+        { name: "twitter:description", content: translate(getLocale(), "index.k3") },
+        { name: "twitter:image", content: ogImage },
+      ],
+      links: [{ rel: "canonical", href: PUBLIC_SITE_URL + "/" }],
+    };
+  },
   component: MapHome,
 });
 

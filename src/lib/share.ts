@@ -49,8 +49,16 @@ export function communityShareCardUrl(key: string, absolute = false) {
 /** Static branded Open Graph image (crawler-safe raster, versioned for cache busting). */
 export const SITE_OG_IMAGE = `${PUBLIC_SITE_URL}/og/livesocial-share-v2.jpg`;
 
-/** Dedicated premium homepage/root share card. */
-export const HOME_OG_IMAGE = `${PUBLIC_SITE_URL}/og/livesocial-home-v3.jpg`;
+/** Localized premium homepage/root share cards (same composition, one language each). */
+export const HOME_OG_IMAGE_BY_LOCALE: Record<Locale, string> = {
+  ru: `${PUBLIC_SITE_URL}/og/livesocial-home-ru-v4.jpg`,
+  en: `${PUBLIC_SITE_URL}/og/livesocial-home-en-v4.jpg`,
+};
+
+/** Root share card for the active locale — never a mixed-language card. */
+export function homeOgImage(locale: Locale) {
+  return HOME_OG_IMAGE_BY_LOCALE[locale] ?? HOME_OG_IMAGE_BY_LOCALE.en;
+}
 
 /** Events without their own cover fall back to the branded LiveSocial card. */
 export const EVENT_OG_IMAGE = SITE_OG_IMAGE;
@@ -73,13 +81,13 @@ export function eventShareLocation(event: ShareableEvent) {
 
 /** The exact text pushed into the native share sheet or the clipboard. */
 export function buildEventShareText(event: ShareableEvent, t: TranslateFn, locale: Locale) {
-  const lines = [
-    t("share.invite", { title: event.name }),
-    formatShareWhen(event.starts_at, locale),
-    eventShareLocation(event),
-  ].filter(Boolean);
+  void t;
+  const meta = [formatShareWhen(event.starts_at, locale), eventShareLocation(event)]
+    .filter(Boolean)
+    .join(" · ");
 
-  return `${lines.join("\n")}\n\n${t("share.openOn")}\n${eventShareUrl(event.id)}`;
+  // Name, one compact meta line, one URL. Nothing else.
+  return [event.name, meta, eventShareUrl(event.id)].filter(Boolean).join("\n");
 }
 
 function isAbort(error: unknown) {
@@ -163,6 +171,9 @@ export type ShareableCommunity = {
   category?: string | null;
   city?: string | null;
   visibility?: string | null;
+  /** Public member count, in either shape the surfaces already use. */
+  memberCount?: number | null;
+  member_count?: number | null;
 };
 
 /**
@@ -178,12 +189,23 @@ export function communityShareUrl(community: Pick<ShareableCommunity, "id" | "sl
 
 /** The exact text pushed into the native share sheet or the clipboard. */
 export function buildCommunityShareText(community: ShareableCommunity, t: TranslateFn) {
-  const lines = [
-    t("shareCommunity.invite", { title: community.name }),
-    [community.category, community.city].filter(Boolean).join(" · "),
-  ].filter(Boolean);
+  const members = community.memberCount ?? community.member_count;
+  const meta = [
+    community.category,
+    community.city,
+    typeof members === "number" ? t("shareCommunity.members", { count: String(members) }) : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
-  return `${lines.join("\n")}\n\n${t("shareCommunity.openOn")}\n${communityShareUrl(community)}`;
+  // One invitation line, one compact meta line, one URL.
+  return [
+    t("shareCommunity.joinLine", { title: community.name }),
+    meta,
+    communityShareUrl(community),
+  ]
+    .filter(Boolean)
+    .join("\n");
 }
 
 /** Shares a community. Never emits event-related messaging. */
@@ -221,6 +243,49 @@ export async function shareCommunity(
     return "copied";
   } catch {
     toast.error(t("shareCommunity.failed"));
+    return "error";
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Live statuses — immediate, privacy-first: activity + one URL only.  *
+ * ------------------------------------------------------------------ */
+
+export type ShareableLive = { id: string; activity?: string | null };
+
+/** Public deep link to a live status on the map. */
+export function liveShareUrl(liveId: string) {
+  return `${PUBLIC_SITE_URL}/?live=${encodeURIComponent(liveId)}`;
+}
+
+/**
+ * Shares a live status. Only the activity label ever leaves the app — never
+ * coordinates or profile fields.
+ */
+export async function shareLive(live: ShareableLive, t: TranslateFn): Promise<ShareResult> {
+  const url = liveShareUrl(live.id);
+  const title = live.activity?.trim() || t("shareLive.title");
+  const text = [title, t("shareLive.now"), url].join("\n");
+
+  if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+    try {
+      await navigator.share({ title, text, url });
+      return "shared";
+    } catch (error) {
+      if (isAbort(error)) return "cancelled";
+    }
+  }
+
+  try {
+    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(url);
+    } else if (!legacyCopy(url)) {
+      throw new Error("clipboard unavailable");
+    }
+    toast.success(t("shareLive.copied"));
+    return "copied";
+  } catch {
+    toast.error(t("shareLive.failed"));
     return "error";
   }
 }

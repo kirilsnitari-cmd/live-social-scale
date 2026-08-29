@@ -256,7 +256,15 @@ export const en = {
     openOn: "Open the event on LiveSocial:",
     privateNote: "This event is invite-only — the link works only for invited people.",
   },
+  shareLive: {
+    title: "Live status",
+    now: "Live now on LiveSocial",
+    copied: "Live link copied — paste it anywhere.",
+    failed: "Could not share this live status. Try again.",
+  },
   shareCommunity: {
+    joinLine: "Join {title} on LiveSocial",
+    members: "{count} members",
     action: "Share",
     copied: "Community link copied — paste it anywhere.",
     failed: "Could not share this community. Try again.",
