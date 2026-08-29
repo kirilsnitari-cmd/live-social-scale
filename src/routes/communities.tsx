@@ -437,7 +437,17 @@ function OverviewPage() {
                       <ShareCommunityButton community={community} withLabel={false} size="icon" />
                     </div>
                   </div>
-                  <CommunityActions communityId={community.id} compact />
+                  <CommunityActions
+                    communityId={community.id}
+                    compact
+                    teaser={{
+                      member_count: community.member_count,
+                      category: community.category,
+                      description: community.description,
+                      join_policy: community.join_policy,
+                      discoverability: community.discoverability,
+                    }}
+                  />
                 </GlassCard>
               ))}
 

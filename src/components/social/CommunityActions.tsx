@@ -31,6 +31,8 @@ import { CommunityMembersSheet } from "@/components/social/CommunityMembersSheet
 import { useAuth } from "@/hooks/useAuth";
 import {
   useCommunity,
+  useMyMembership,
+  type CommunityDetails,
   useJoinCommunity,
   useLeaveCommunity,
   useRespondCommunityRequest,
@@ -40,12 +42,26 @@ import { useI18n } from "@/i18n";
 import { categoryLabel } from "@/config/liveActivities";
 import { communityAccess, joinPolicyLabel } from "@/lib/community-visibility";
 
+export type CommunityTeaser = {
+  member_count: number;
+  category: string | null;
+  description: string | null;
+  join_policy: string;
+  discoverability?: string | null;
+};
+
 export function CommunityActions({
   communityId,
   compact,
   className,
+  teaser,
 }: {
   communityId: string;
+  /**
+   * Safe facts from a discovery list, used when the community row itself is not
+   * readable for this viewer (discoverable but closed community).
+   */
+  teaser?: CommunityTeaser;
   /** Compact mode is used inside list cards: CTA only, no meta block. */
   compact?: boolean;
   className?: string;
@@ -53,6 +69,7 @@ export function CommunityActions({
   const { t } = useI18n();
   const { user } = useAuth();
   const community = useCommunity(communityId, user?.id);
+  const myMembership = useMyMembership(communityId, teaser ? user?.id : null);
   const join = useJoinCommunity(communityId, user?.id);
   const leave = useLeaveCommunity(communityId, user?.id);
   const respond = useRespondCommunityRequest(communityId, user?.id);
@@ -61,7 +78,29 @@ export function CommunityActions({
 
   if (community.isLoading) return <Skeleton className="h-11 w-full rounded-2xl" />;
 
-  const data = community.data;
+  // Without a readable community row we still render the honest CTA from the
+  // teaser facts plus my own membership row.
+  const data: CommunityDetails | null =
+    community.data ??
+    (teaser
+      ? {
+          id: communityId,
+          name: "",
+          description: teaser.description,
+          category: teaser.category,
+          city: null,
+          visibility: teaser.join_policy === "open" ? "public" : "private",
+          discoverability: teaser.discoverability ?? "visible_in_city",
+          join_policy: teaser.join_policy,
+          member_count: teaser.member_count,
+          owner_id: "",
+          owner: null,
+          mine: myMembership.data ?? null,
+          myRole: null,
+          isOwner: false,
+          requests: [],
+        }
+      : null);
   if (!data) return null;
 
   const access = communityAccess(data);

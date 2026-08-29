@@ -269,6 +269,34 @@ export function useCommunity(
 }
 
 /**
+ * My own membership row, readable even when the community row itself is not.
+ *
+ * A discoverable-but-closed community (visible in city + approval/invite) is
+ * hidden from outsiders by RLS, yet its discovery card still has to render one
+ * honest relationship CTA. `community_members` rows scoped to `auth.uid()` are
+ * always readable, so this is the safe half of the picture.
+ */
+export function useMyMembership(
+  communityId: string | null | undefined,
+  userId: string | null | undefined,
+) {
+  return useQuery({
+    queryKey: ["community", communityId ?? null, "mine", userId ?? null],
+    enabled: Boolean(communityId && userId),
+    queryFn: async (): Promise<CommunityMembership> => {
+      const { data, error } = await supabase
+        .from("community_members")
+        .select("status")
+        .eq("community_id", communityId!)
+        .eq("user_id", userId!)
+        .maybeSingle();
+      if (error) throw error;
+      return (data?.status as CommunityMembership) ?? null;
+    },
+  });
+}
+
+/**
  * Join, or request to join — the database decides which from `join_policy`, and
  * refuses outright for an invite-only community.
  */
