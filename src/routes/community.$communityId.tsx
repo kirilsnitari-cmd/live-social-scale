@@ -34,7 +34,7 @@ export const Route = createFileRoute("/community/$communityId")({
         content: translate(getLocale(), "communityCommunityid.k2"),
       },
       { name: "robots", content: "noindex" },
-      { property: "og:title", content: "Live Social" },
+      { property: "og:title", content: "LiveSocial" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

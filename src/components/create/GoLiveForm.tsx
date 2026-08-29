@@ -4,6 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { Check, MapPin, Radio } from "lucide-react";
 import { toast } from "sonner";
 
+import { userMessage } from "@/lib/errors";
 import { Chip, Field, FormCard } from "@/components/create/primitives";
 import { SuccessPanel } from "@/components/create/SuccessPanel";
 import { Button } from "@/components/ui/button";
@@ -112,7 +113,7 @@ export function GoLiveForm({
       await queryClient.invalidateQueries({ queryKey: ["live", "mine"] });
       setPublishedId(id);
     },
-    onError: (error: Error) => toast.error(error.message),
+    onError: (error: Error) => toast.error(userMessage(error)),
   });
 
   if (publishedId) {

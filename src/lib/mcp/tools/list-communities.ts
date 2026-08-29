@@ -5,7 +5,7 @@ import { supabaseForUser } from "../supabase";
 export default defineTool({
   name: "list_communities",
   title: "List communities",
-  description: "List Live Social communities visible to the signed-in user, optionally by city.",
+  description: "List LiveSocial communities visible to the signed-in user, optionally by city.",
   inputSchema: {
     city: z.string().trim().min(1).optional().describe("Filter by city name."),
     limit: z.number().int().min(1).max(50).default(20),

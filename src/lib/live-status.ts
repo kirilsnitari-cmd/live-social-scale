@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { toast } from "sonner";
 
+import { userMessage } from "@/lib/errors";
 import { supabase } from "@/integrations/supabase/client";
 import { tSys } from "@/i18n";
 
@@ -82,7 +83,7 @@ export function useStopLive(userId: string | undefined) {
       await queryClient.invalidateQueries({ queryKey: ["map", "markers"] });
       toast.success(tSys("sys.liveStopped"));
     },
-    onError: (error: Error) => toast.error(error.message),
+    onError: (error: Error) => toast.error(userMessage(error)),
   });
 }
 

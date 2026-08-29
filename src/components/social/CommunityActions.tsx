@@ -9,6 +9,7 @@ import { useState } from "react";
 import { Check, ChevronRight, Clock, Lock, MoreHorizontal, Users } from "lucide-react";
 import { toast } from "sonner";
 
+import { userMessage } from "@/lib/errors";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -199,7 +200,7 @@ export function CommunityActions({
                 toast.success(
                   result === "pending" ? t("communityActions.k6") : t("communityActions.k7"),
                 ),
-              onError: (error: Error) => toast.error(error.message),
+              onError: (error: Error) => toast.error(userMessage(error)),
             })
           }
         >
@@ -282,7 +283,7 @@ export function CommunityActions({
               onClick={() =>
                 leave.mutate(undefined, {
                   onSuccess: () => toast.success(t("communityActions.k14")),
-                  onError: (error: Error) => toast.error(error.message),
+                  onError: (error: Error) => toast.error(userMessage(error)),
                 })
               }
             >

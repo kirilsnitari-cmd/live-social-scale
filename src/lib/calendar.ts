@@ -23,7 +23,7 @@ export type CalendarPayload = {
   /** Venue name / address — human readable, never raw device coordinates. */
   location?: string | null;
   description?: string | null;
-  /** Canonical Live Social link included in the calendar description. */
+  /** Canonical LiveSocial link included in the calendar description. */
   url?: string | null;
   /** Community attribution, e.g. "Hustlers" → "Организатор: Hustlers". */
   communityName?: string | null;
@@ -110,7 +110,7 @@ export function buildIcs(payload: CalendarPayload, uid: string): string | null {
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Live Social//Calendar//RU",
+    "PRODID:-//LiveSocial//Calendar//RU",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     "BEGIN:VEVENT",

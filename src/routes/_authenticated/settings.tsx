@@ -8,6 +8,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { LogOut, Pencil, Share2 } from "lucide-react";
 import { toast } from "sonner";
 
+import { userMessage } from "@/lib/errors";
 import { AppShell } from "@/components/layout/AppShell";
 import { CityPicker } from "@/components/city/CityPicker";
 import { InstallSection } from "@/components/settings/InstallApp";
@@ -91,7 +92,7 @@ function SettingsPage() {
     onError: (error: Error, _hidden, context) => {
       if (context?.previous !== undefined)
         queryClient.setQueryData(["profile", user?.id], context.previous);
-      toast.error(error.message);
+      toast.error(userMessage(error));
     },
   });
 

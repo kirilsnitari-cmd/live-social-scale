@@ -61,7 +61,7 @@ function InstallInstructions({
   );
 }
 
-/** Profile section: install Live Social as an app. */
+/** Profile section: install LiveSocial as an app. */
 export function InstallSection() {
   const { t } = useI18n();
   const { installed, ios, canPrompt, canInstall, install } = usePWAInstall();

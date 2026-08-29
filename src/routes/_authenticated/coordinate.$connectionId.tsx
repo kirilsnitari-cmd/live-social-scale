@@ -11,6 +11,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, CalendarCheck, Clock, Send, X } from "lucide-react";
 import { toast } from "sonner";
 
+import { userMessage } from "@/lib/errors";
 import { DemoBadge } from "@/components/dev/DemoBadge";
 import { Button } from "@/components/ui/button";
 import { GlassCard } from "@/components/ui/section";
@@ -71,7 +72,7 @@ function CoordinationPage() {
 
   const push = (body: string) => {
     if (!user) return;
-    send.mutate({ body, senderId: user.id }, { onError: (e: Error) => toast.error(e.message) });
+    send.mutate({ body, senderId: user.id }, { onError: (e: Error) => toast.error(userMessage(e)) });
   };
 
   if (connection && !active) {
@@ -210,7 +211,7 @@ function CoordinationPage() {
                   toast.success(t("coordinateConnectionid.k7"));
                   void navigate({ to: "/meetings" });
                 },
-                onError: (e: Error) => toast.error(e.message),
+                onError: (e: Error) => toast.error(userMessage(e)),
               },
             );
           }}

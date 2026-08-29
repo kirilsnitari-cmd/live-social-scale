@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Camera, Check, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
+import { userMessage } from "@/lib/errors";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -81,7 +82,7 @@ function OnboardingPage() {
       toast.success(t("onboarding.saved"));
       navigate({ to: "/" });
     },
-    onError: (error: Error) => toast.error(error.message),
+    onError: (error: Error) => toast.error(userMessage(error)),
   });
 
   const valid = displayName.trim().length >= 2 && picked.length > 0;

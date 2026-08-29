@@ -9,6 +9,7 @@
 import { SlidersHorizontal } from "lucide-react";
 import { toast } from "sonner";
 
+import { userMessage } from "@/lib/errors";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -89,7 +90,7 @@ export function CommunityNotificationsSheet({ communityId }: { communityId: stri
                 checked={current[row.key]}
                 onCheckedChange={(checked) =>
                   setPrefs.mutate({ [row.key]: checked } as Partial<CommunityPrefs>, {
-                    onError: (error: Error) => toast.error(error.message),
+                    onError: (error: Error) => toast.error(userMessage(error)),
                   })
                 }
               />

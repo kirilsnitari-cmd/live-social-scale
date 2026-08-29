@@ -4,6 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { ImagePlus, Users } from "lucide-react";
 import { toast } from "sonner";
 
+import { userMessage } from "@/lib/errors";
 import { Chip, Field, FormCard } from "@/components/create/primitives";
 import { AccessChoices } from "@/components/social/CommunityAccessSheet";
 import {
@@ -70,7 +71,7 @@ export function CommunityForm({ onDone }: { onDone: () => void }) {
       await queryClient.invalidateQueries({ queryKey: ["communities"] });
       setPublished({ id: community.id as string, slug: (community.slug as string) ?? null });
     },
-    onError: (error: Error) => toast.error(error.message),
+    onError: (error: Error) => toast.error(userMessage(error)),
   });
 
   if (published) {

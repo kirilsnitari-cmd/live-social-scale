@@ -1,5 +1,5 @@
 /**
- * Meetings — the only relationship surface in Live Social.
+ * Meetings — the only relationship surface in LiveSocial.
  *
  * The screen is ordered by distance to an in-person meeting:
  * confirmed meetings first, then invitations awaiting an answer, then
@@ -11,6 +11,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { CalendarCheck, Hand, Map as MapIcon, ShieldBan, Users } from "lucide-react";
 import { toast } from "sonner";
 
+import { userMessage } from "@/lib/errors";
 import { AppShell } from "@/components/layout/AppShell";
 import { InteractionActions } from "@/components/social/InteractionActions";
 import { AgendaEventCard } from "@/components/social/AgendaEventCard";
@@ -154,7 +155,7 @@ function MeetingsPage() {
                 ? t("interactionActions.k8")
                 : t("interactionActions.k9"),
           ),
-        onError: (error: Error) => toast.error(error.message),
+        onError: (error: Error) => toast.error(userMessage(error)),
       },
     );
 

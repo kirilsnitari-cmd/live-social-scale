@@ -10,6 +10,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { ImagePlus, Settings2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
+import { userMessage } from "@/lib/errors";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -128,7 +129,7 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
       toast.success(t("eventManageSheet.k3"));
       setOpen(false);
     },
-    onError: (error: Error) => toast.error(error.message),
+    onError: (error: Error) => toast.error(userMessage(error)),
   });
 
   const remove = useMutation({
@@ -142,7 +143,7 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
       setOpen(false);
       navigate({ to: "/meetings" });
     },
-    onError: (error: Error) => toast.error(error.message),
+    onError: (error: Error) => toast.error(userMessage(error)),
   });
 
   return (

@@ -10,6 +10,7 @@ import { useEffect, useMemo, useState } from "react";
 import { LocateFixed, MapPin } from "lucide-react";
 import { toast } from "sonner";
 
+import { userMessage } from "@/lib/errors";
 import { Button } from "@/components/ui/button";
 import {
   Drawer,
@@ -112,7 +113,7 @@ export function InviteSheet({
       setCoords({ lat: result.lat, lng: result.lng });
       toast.success(result.label);
     } catch (error) {
-      toast.error((error as Error).message);
+      toast.error(userMessage(error));
     } finally {
       setResolving(false);
     }
@@ -241,10 +242,7 @@ export function InviteSheet({
             </div>
             <p className="text-[0.65rem] text-muted-foreground">
               {coords
-                ? t("inviteSheet.k12", {
-                    lat: coords.lat.toFixed(5),
-                    lng: coords.lng.toFixed(5),
-                  })
+                ? t("inviteSheet.k12", { label: place.trim() || t("ui.k15") })
                 : t("inviteSheet.k13")}
             </p>
           </div>

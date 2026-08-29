@@ -25,16 +25,16 @@ export const Route = createFileRoute("/auth")({
   validateSearch: searchSchema,
   head: () => ({
     meta: [
-      { title: "Sign in to Live Social" },
+      { title: "Sign in to LiveSocial" },
       {
         name: "description",
         content:
-          "Sign in to Live Social to share live intentions, join communities and discover what is happening around you.",
+          "Sign in to LiveSocial to share live intentions, join communities and discover what is happening around you.",
       },
-      { property: "og:title", content: "Sign in to Live Social" },
+      { property: "og:title", content: "Sign in to LiveSocial" },
       {
         property: "og:description",
-        content: "Live intentions instead of followers. Join Live Social.",
+        content: "Live intentions instead of followers. Join LiveSocial.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -362,26 +362,9 @@ function AuthPage() {
                       placeholder={t("auth.displayNamePlaceholder")}
                     />
                   </div>
-                  <div className="space-y-2">
-                    <Label>{t("auth.accountType")}</Label>
-                    <div className="grid grid-cols-2 gap-2">
-                      {(
-                        [
-                          { value: "user", label: t("auth.accountPerson") },
-                          { value: "business", label: t("auth.accountBusiness") },
-                        ] as const
-                      ).map((option) => (
-                        <Button
-                          key={option.value}
-                          type="button"
-                          variant={accountType === option.value ? "social" : "glass"}
-                          onClick={() => setAccountType(option.value as AccountType)}
-                        >
-                          {option.label}
-                        </Button>
-                      ))}
-                    </div>
-                  </div>
+                  {/* Friend Beta: business mode is not end-to-end ready, so sign-up
+                      always creates a person account. Business architecture and
+                      existing business accounts stay untouched. */}
                   <div className="space-y-2">
                     <Label htmlFor="email-up">{t("auth.email")}</Label>
                     <Input

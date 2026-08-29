@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { userMessage } from "@/lib/errors";
 import { AppShell } from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
 import { EmptyState, RowGroup, Section } from "@/components/ui/section";
@@ -188,7 +189,7 @@ function NotificationsPage() {
     .filter((group) => group.items.length > 0);
 
   const onDelete = (id: string) =>
-    remove.mutate(id, { onError: (error: Error) => toast.error(error.message) });
+    remove.mutate(id, { onError: (error: Error) => toast.error(userMessage(error)) });
 
   return (
     <AppShell
