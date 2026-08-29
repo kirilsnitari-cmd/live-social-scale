@@ -137,8 +137,17 @@ function RootComponent() {
     registerServiceWorker();
   }, []);
 
+  // Referral attribution: remember `?ref=` before auth, attach it after sign-in.
+  useEffect(() => {
+    captureReferralFromUrl();
+    void supabase.auth.getSession().then(({ data }) => {
+      if (data.session) void claimStoredReferral();
+    });
+  }, []);
+
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_IN") void claimStoredReferral();
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       router.invalidate();
       if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
@@ -146,6 +155,7 @@ function RootComponent() {
     });
     return () => data.subscription.unsubscribe();
   }, [queryClient, router]);
+
 
   return (
     <QueryClientProvider client={queryClient}>
