@@ -47,6 +47,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useEvent, useSetAttendance } from "@/lib/participation";
 import { cn } from "@/lib/utils";
 import { useI18n, systemIntlLocale } from "@/i18n";
+import { userMessage } from "@/lib/errors";
 
 function formatWhen(iso: string) {
   const date = new Date(iso);
@@ -96,7 +97,7 @@ export function EventActions({
   const set = (next: Parameters<typeof attendance.mutate>[0], message: string) =>
     attendance.mutate(next, {
       onSuccess: () => toast.success(message),
-      onError: (error: Error) => toast.error(error.message),
+      onError: (error: Error) => toast.error(userMessage(error)),
     });
 
   const status = data.isHost

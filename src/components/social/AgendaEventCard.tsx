@@ -39,6 +39,7 @@ import {
 import { distanceMeters, formatDistance } from "@/lib/geo";
 import { useSetAttendance } from "@/lib/participation";
 import { useI18n } from "@/i18n";
+import { userMessage } from "@/lib/errors";
 
 export function openRoute(event: Pick<AgendaEvent, "lat" | "lng" | "place" | "city">) {
   const query =
@@ -264,7 +265,7 @@ export function AgendaEventCard({
               onClick={() =>
                 attendance.mutate(null, {
                   onSuccess: () => toast.success(t("agendaEventCard.k8")),
-                  onError: (error: Error) => toast.error(error.message),
+                  onError: (error: Error) => toast.error(userMessage(error)),
                 })
               }
             >

@@ -21,6 +21,7 @@ import { formatMeetingTime } from "@/lib/interaction";
 import { useChat, useInbox, useRespondMeeting } from "@/lib/social";
 import { cn } from "@/lib/utils";
 import { useI18n, translate, getLocale } from "@/i18n";
+import { userMessage } from "@/lib/errors";
 
 export const Route = createFileRoute("/_authenticated/coordinate/$connectionId")({
   head: () => ({
@@ -71,7 +72,7 @@ function CoordinationPage() {
 
   const push = (body: string) => {
     if (!user) return;
-    send.mutate({ body, senderId: user.id }, { onError: (e: Error) => toast.error(e.message) });
+    send.mutate({ body, senderId: user.id }, { onError: (e: Error) => toast.error(userMessage(e)) });
   };
 
   if (connection && !active) {
@@ -210,7 +211,7 @@ function CoordinationPage() {
                   toast.success(t("coordinateConnectionid.k7"));
                   void navigate({ to: "/meetings" });
                 },
-                onError: (e: Error) => toast.error(e.message),
+                onError: (e: Error) => toast.error(userMessage(e)),
               },
             );
           }}

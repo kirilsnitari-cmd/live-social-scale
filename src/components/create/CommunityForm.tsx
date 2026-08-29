@@ -23,6 +23,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useCity } from "@/lib/city";
 import { uploadAvatar } from "@/lib/avatar";
 import { useI18n } from "@/i18n";
+import { userMessage } from "@/lib/errors";
 
 /** Guided creation of a community people can discover and join. */
 export function CommunityForm({ onDone }: { onDone: () => void }) {
@@ -70,7 +71,7 @@ export function CommunityForm({ onDone }: { onDone: () => void }) {
       await queryClient.invalidateQueries({ queryKey: ["communities"] });
       setPublished({ id: community.id as string, slug: (community.slug as string) ?? null });
     },
-    onError: (error: Error) => toast.error(error.message),
+    onError: (error: Error) => toast.error(userMessage(error)),
   });
 
   if (published) {

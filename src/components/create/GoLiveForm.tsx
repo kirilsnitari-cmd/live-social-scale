@@ -22,6 +22,7 @@ import { deactivateMyStatuses } from "@/lib/live-status";
 import { clearLocationDenial, requestPosition } from "@/lib/location-consent";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/i18n";
+import { userMessage } from "@/lib/errors";
 
 /**
  * Step 1 of the "+" flow: publish a live intention on the map.
@@ -112,7 +113,7 @@ export function GoLiveForm({
       await queryClient.invalidateQueries({ queryKey: ["live", "mine"] });
       setPublishedId(id);
     },
-    onError: (error: Error) => toast.error(error.message),
+    onError: (error: Error) => toast.error(userMessage(error)),
   });
 
   if (publishedId) {

@@ -32,6 +32,7 @@ import { distanceMeters, formatDistance } from "@/lib/geo";
 import { useEvent, useSetAttendance } from "@/lib/participation";
 import { eventShareCardUrl } from "@/lib/share";
 import { useI18n } from "@/i18n";
+import { userMessage } from "@/lib/errors";
 
 export function EventDetails({ eventId }: { eventId: string }) {
   const { t } = useI18n();
@@ -54,7 +55,7 @@ export function EventDetails({ eventId }: { eventId: string }) {
   const set = (next: Parameters<typeof attendance.mutate>[0], message: string) =>
     attendance.mutate(next, {
       onSuccess: () => toast.success(message),
-      onError: (error: Error) => toast.error(error.message),
+      onError: (error: Error) => toast.error(userMessage(error)),
     });
 
   return (

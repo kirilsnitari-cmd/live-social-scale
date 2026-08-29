@@ -41,6 +41,7 @@ import { cn } from "@/lib/utils";
 import { useI18n } from "@/i18n";
 import { categoryLabel } from "@/config/liveActivities";
 import { communityAccess, joinPolicyLabel } from "@/lib/community-visibility";
+import { userMessage } from "@/lib/errors";
 
 export type CommunityTeaser = {
   member_count: number;
@@ -199,7 +200,7 @@ export function CommunityActions({
                 toast.success(
                   result === "pending" ? t("communityActions.k6") : t("communityActions.k7"),
                 ),
-              onError: (error: Error) => toast.error(error.message),
+              onError: (error: Error) => toast.error(userMessage(error)),
             })
           }
         >
@@ -282,7 +283,7 @@ export function CommunityActions({
               onClick={() =>
                 leave.mutate(undefined, {
                   onSuccess: () => toast.success(t("communityActions.k14")),
-                  onError: (error: Error) => toast.error(error.message),
+                  onError: (error: Error) => toast.error(userMessage(error)),
                 })
               }
             >

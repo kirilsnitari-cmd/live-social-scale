@@ -4,6 +4,7 @@ import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { tSys } from "@/i18n";
+import { userMessage } from "@/lib/errors";
 
 /**
  * Single source of truth for the caller's own live check-in.
@@ -82,7 +83,7 @@ export function useStopLive(userId: string | undefined) {
       await queryClient.invalidateQueries({ queryKey: ["map", "markers"] });
       toast.success(tSys("sys.liveStopped"));
     },
-    onError: (error: Error) => toast.error(error.message),
+    onError: (error: Error) => toast.error(userMessage(error)),
   });
 }
 

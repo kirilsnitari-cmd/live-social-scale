@@ -39,6 +39,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { eventKey, type EventDetails } from "@/lib/participation";
 import { useI18n } from "@/i18n";
 import {
+import { userMessage } from "@/lib/errors";
   endForNewStart,
   friendlyEventError,
   localInputToISO,
@@ -128,7 +129,7 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
       toast.success(t("eventManageSheet.k3"));
       setOpen(false);
     },
-    onError: (error: Error) => toast.error(error.message),
+    onError: (error: Error) => toast.error(userMessage(error)),
   });
 
   const remove = useMutation({
@@ -142,7 +143,7 @@ export function EventManageSheet({ event }: { event: EventDetails }) {
       setOpen(false);
       navigate({ to: "/meetings" });
     },
-    onError: (error: Error) => toast.error(error.message),
+    onError: (error: Error) => toast.error(userMessage(error)),
   });
 
   return (

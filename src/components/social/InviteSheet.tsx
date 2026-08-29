@@ -27,6 +27,7 @@ import { geocodeAddress } from "@/lib/geocode";
 import { requestPosition } from "@/lib/location-consent";
 import { cn } from "@/lib/utils";
 import { useI18n, type TranslateFn } from "@/i18n";
+import { userMessage } from "@/lib/errors";
 
 type TimeOption = { id: string; label: string; minutes: number | null };
 
@@ -112,7 +113,7 @@ export function InviteSheet({
       setCoords({ lat: result.lat, lng: result.lng });
       toast.success(result.label);
     } catch (error) {
-      toast.error((error as Error).message);
+      toast.error(userMessage(error));
     } finally {
       setResolving(false);
     }

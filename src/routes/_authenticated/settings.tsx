@@ -20,6 +20,7 @@ import { useI18n, translate, getLocale } from "@/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { useCity } from "@/lib/city";
 import { shareApp } from "@/lib/share";
+import { userMessage } from "@/lib/errors";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({
@@ -91,7 +92,7 @@ function SettingsPage() {
     onError: (error: Error, _hidden, context) => {
       if (context?.previous !== undefined)
         queryClient.setQueryData(["profile", user?.id], context.previous);
-      toast.error(error.message);
+      toast.error(userMessage(error));
     },
   });
 

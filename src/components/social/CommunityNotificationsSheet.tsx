@@ -22,6 +22,7 @@ import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/hooks/useAuth";
 import { useI18n, type TranslateFn } from "@/i18n";
 import {
+import { userMessage } from "@/lib/errors";
   defaultCommunityPrefs,
   useCommunityPrefs,
   useSetCommunityPrefs,
@@ -89,7 +90,7 @@ export function CommunityNotificationsSheet({ communityId }: { communityId: stri
                 checked={current[row.key]}
                 onCheckedChange={(checked) =>
                   setPrefs.mutate({ [row.key]: checked } as Partial<CommunityPrefs>, {
-                    onError: (error: Error) => toast.error(error.message),
+                    onError: (error: Error) => toast.error(userMessage(error)),
                   })
                 }
               />

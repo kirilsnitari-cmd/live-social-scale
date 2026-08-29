@@ -15,6 +15,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useCity } from "@/lib/city";
 import { requestPosition } from "@/lib/location-consent";
 import { useI18n } from "@/i18n";
+import { userMessage } from "@/lib/errors";
 
 type BusinessMode = "menu" | "venue" | "offer" | "promo";
 
@@ -151,7 +152,7 @@ function VenueForm({ onDone, onBack }: { onDone: () => void; onBack: () => void 
       setCoords({ lat: result.lat, lng: result.lng });
       setCoordsLabel(result.label);
     },
-    onError: (error: Error) => toast.error(error.message),
+    onError: (error: Error) => toast.error(userMessage(error)),
   });
 
   const create = useMutation({
@@ -180,7 +181,7 @@ function VenueForm({ onDone, onBack }: { onDone: () => void; onBack: () => void 
       onDone();
       navigate({ to: "/", search: { live: place.id } });
     },
-    onError: (error: Error) => toast.error(error.message),
+    onError: (error: Error) => toast.error(userMessage(error)),
   });
 
   return (
@@ -308,7 +309,7 @@ function OfferForm({
       await queryClient.invalidateQueries({ queryKey: ["offers"] });
       onDone();
     },
-    onError: (error: Error) => toast.error(error.message),
+    onError: (error: Error) => toast.error(userMessage(error)),
   });
 
   return (

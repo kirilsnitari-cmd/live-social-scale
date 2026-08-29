@@ -31,6 +31,7 @@ import {
   useRealtimeAgenda,
 } from "@/lib/agenda";
 import {
+import { userMessage } from "@/lib/errors";
   requestKindLabel,
   useBlockUser,
   useInbox,
@@ -154,7 +155,7 @@ function MeetingsPage() {
                 ? t("interactionActions.k8")
                 : t("interactionActions.k9"),
           ),
-        onError: (error: Error) => toast.error(error.message),
+        onError: (error: Error) => toast.error(userMessage(error)),
       },
     );
 

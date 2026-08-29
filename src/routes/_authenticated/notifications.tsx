@@ -35,6 +35,7 @@ import {
 } from "@/lib/notifications";
 import { cn } from "@/lib/utils";
 import { useI18n, translate, getLocale, systemIntlLocale } from "@/i18n";
+import { userMessage } from "@/lib/errors";
 
 export const Route = createFileRoute("/_authenticated/notifications")({
   head: () => ({
@@ -188,7 +189,7 @@ function NotificationsPage() {
     .filter((group) => group.items.length > 0);
 
   const onDelete = (id: string) =>
-    remove.mutate(id, { onError: (error: Error) => toast.error(error.message) });
+    remove.mutate(id, { onError: (error: Error) => toast.error(userMessage(error)) });
 
   return (
     <AppShell

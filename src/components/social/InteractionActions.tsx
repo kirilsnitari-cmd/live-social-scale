@@ -44,6 +44,7 @@ import {
 } from "@/lib/social";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/i18n";
+import { userMessage } from "@/lib/errors";
 
 const icons: Partial<Record<ActionDescriptor["id"], LucideIcon>> = {
   say_hi: Hand,
@@ -141,7 +142,7 @@ export function InteractionActions({
     unblock.isPending;
 
   const meetingTime = formatMeetingTime(resolution.meeting?.at);
-  const fail = (error: Error) => toast.error(error.message);
+  const fail = (error: Error) => toast.error(userMessage(error));
 
   const openCoordination = () => {
     if (!connection) return;

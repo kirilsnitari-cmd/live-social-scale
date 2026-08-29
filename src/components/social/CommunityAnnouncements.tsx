@@ -15,6 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/hooks/useAuth";
 import { useI18n, systemIntlLocale } from "@/i18n";
 import {
+import { userMessage } from "@/lib/errors";
   useAnnouncements,
   useDeleteAnnouncement,
   usePublishAnnouncement,
@@ -71,7 +72,7 @@ export function CommunityAnnouncements({
                 onClick={() =>
                   remove.mutate(item.id, {
                     onSuccess: () => toast.success(t("communityAnnouncements.k4")),
-                    onError: (error: Error) => toast.error(error.message),
+                    onError: (error: Error) => toast.error(userMessage(error)),
                   })
                 }
                 className="inline-flex items-center gap-1 text-[0.65rem] text-muted-foreground hover:text-destructive"
@@ -118,7 +119,7 @@ export function CommunityAnnouncements({
                           setBody("");
                           setComposerOpen(false);
                         },
-                        onError: (error: Error) => toast.error(error.message),
+                        onError: (error: Error) => toast.error(userMessage(error)),
                       },
                     )
                   }

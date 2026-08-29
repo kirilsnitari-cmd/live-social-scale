@@ -30,6 +30,7 @@ import { requestPosition } from "@/lib/location-consent";
 import { uploadAvatar } from "@/lib/avatar";
 import { useI18n, type TranslateFn, systemIntlLocale } from "@/i18n";
 import {
+import { userMessage } from "@/lib/errors";
   DEFAULT_EVENT_DURATION_MS,
   endForNewStart,
   parseLocalDateTime,
@@ -143,7 +144,7 @@ export function EventForm({
       setCoords({ lat: result.lat, lng: result.lng });
       setCoordsLabel(result.label);
     },
-    onError: (error: Error) => toast.error(error.message),
+    onError: (error: Error) => toast.error(userMessage(error)),
   });
 
   const applyCurrentLocation = async () => {

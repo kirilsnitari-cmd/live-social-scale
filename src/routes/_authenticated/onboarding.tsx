@@ -14,6 +14,7 @@ import { useI18n, translate, getLocale } from "@/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { resolveAvatar, uploadAvatar } from "@/lib/avatar";
 import { cn } from "@/lib/utils";
+import { userMessage } from "@/lib/errors";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
   head: () => ({
@@ -81,7 +82,7 @@ function OnboardingPage() {
       toast.success(t("onboarding.saved"));
       navigate({ to: "/" });
     },
-    onError: (error: Error) => toast.error(error.message),
+    onError: (error: Error) => toast.error(userMessage(error)),
   });
 
   const valid = displayName.trim().length >= 2 && picked.length > 0;

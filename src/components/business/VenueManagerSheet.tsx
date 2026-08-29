@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { categoryLabel } from "@/config/liveActivities";
 import { tSys } from "@/i18n";
+import { userMessage } from "@/lib/errors";
 
 export type OwnedPlace = {
   id: string;
@@ -97,7 +98,7 @@ export function VenueManagerSheet({
       await queryClient.invalidateQueries({ queryKey: ["map", "markers"] });
       onOpenChange(false);
     },
-    onError: (error: Error) => toast.error(error.message),
+    onError: (error: Error) => toast.error(userMessage(error)),
   });
 
   return (
