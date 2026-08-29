@@ -42,7 +42,9 @@ export type Database = {
           cover_url: string | null
           created_at: string
           description: string | null
+          discoverability: Database["public"]["Enums"]["community_discoverability"]
           id: string
+          join_policy: Database["public"]["Enums"]["community_join_policy"]
           lat: number | null
           lng: number | null
           member_count: number
@@ -58,7 +60,9 @@ export type Database = {
           cover_url?: string | null
           created_at?: string
           description?: string | null
+          discoverability?: Database["public"]["Enums"]["community_discoverability"]
           id?: string
+          join_policy?: Database["public"]["Enums"]["community_join_policy"]
           lat?: number | null
           lng?: number | null
           member_count?: number
@@ -74,7 +78,9 @@ export type Database = {
           cover_url?: string | null
           created_at?: string
           description?: string | null
+          discoverability?: Database["public"]["Enums"]["community_discoverability"]
           id?: string
+          join_policy?: Database["public"]["Enums"]["community_join_policy"]
           lat?: number | null
           lng?: number | null
           member_count?: number
@@ -133,6 +139,47 @@ export type Database = {
             columns: ["event_id"]
             isOneToOne: false
             referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      community_invites: {
+        Row: {
+          community_id: string
+          created_at: string
+          created_by: string
+          expires_at: string | null
+          id: string
+          revoked_at: string | null
+          token: string
+          updated_at: string
+        }
+        Insert: {
+          community_id: string
+          created_at?: string
+          created_by: string
+          expires_at?: string | null
+          id?: string
+          revoked_at?: string | null
+          token: string
+          updated_at?: string
+        }
+        Update: {
+          community_id?: string
+          created_at?: string
+          created_by?: string
+          expires_at?: string | null
+          id?: string
+          revoked_at?: string | null
+          token?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_invites_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
             referencedColumns: ["id"]
           },
         ]
@@ -989,6 +1036,14 @@ export type Database = {
     }
     Functions: {
       claim_referral: { Args: { _code: string }; Returns: boolean }
+      community_invite_accept: { Args: { _token: string }; Returns: Json }
+      community_invite_create: { Args: { _community: string }; Returns: Json }
+      community_invite_get: { Args: { _community: string }; Returns: Json }
+      community_invite_peek: { Args: { _token: string }; Returns: Json }
+      community_invite_revoke: {
+        Args: { _community: string }
+        Returns: undefined
+      }
       community_public_card: { Args: { _community_id: string }; Returns: Json }
       community_public_page: { Args: { _key: string }; Returns: Json }
       community_slugify: { Args: { _text: string }; Returns: string }
@@ -1001,6 +1056,10 @@ export type Database = {
       demo_set_enabled: { Args: { _enabled: boolean }; Returns: boolean }
       demo_state: { Args: { _demo: string; _owner: string }; Returns: string }
       demo_tick: { Args: never; Returns: Json }
+      discover_communities: {
+        Args: { _cities?: string[]; _limit?: number }
+        Returns: Json
+      }
       dispatch_event_reminders: { Args: never; Returns: number }
       event_public_card: { Args: { _event_id: string }; Returns: Json }
       expire_connection_requests: { Args: never; Returns: undefined }
@@ -1189,6 +1248,8 @@ export type Database = {
     Enums: {
       account_type: "user" | "business"
       app_role: "user" | "business" | "admin"
+      community_discoverability: "visible_in_city" | "only_by_link"
+      community_join_policy: "open" | "approval_required" | "invite_only"
       community_visibility: "public" | "private"
       event_status: "active" | "cancelled"
       event_visibility: "public" | "invite"
@@ -1349,6 +1410,8 @@ export const Constants = {
     Enums: {
       account_type: ["user", "business"],
       app_role: ["user", "business", "admin"],
+      community_discoverability: ["visible_in_city", "only_by_link"],
+      community_join_policy: ["open", "approval_required", "invite_only"],
       community_visibility: ["public", "private"],
       event_status: ["active", "cancelled"],
       event_visibility: ["public", "invite"],
