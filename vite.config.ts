@@ -20,9 +20,10 @@ export default defineConfig({
       filename: "sw.js",
       devOptions: { enabled: false },
       manifest: false,
+      outDir: "dist/client",
       workbox: {
         // Only same-origin hashed build assets get precached.
-        globDirectory: ".output/public",
+        globDirectory: "dist/client",
         globPatterns: ["assets/**/*.{js,css,woff2}"],
         navigateFallback: null,
         cleanupOutdatedCaches: true,
