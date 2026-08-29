@@ -543,13 +543,13 @@ export const en = {
   },
   coordinateConnectionid: {
     k1: "Meeting coordination — LiveSocial",
-    k2: 'A temporary coordination panel: quick "I\'m here" and "Running late" signals, plus cancelling the meeting.',
-    k3: "The panel only lives until the meeting ends — LiveSocial has no chat.",
+    k2: 'Send quick "I\'m here" or "Running late" signals, or cancel the meeting.',
+    k3: "Coordination stays open until the meeting ends — LiveSocial has no chat.",
     k4: "Back to the meeting card",
     k5: "No time set",
     k6: "A short logistics note",
     k7: "Meeting cancelled",
-    k8: "Coordination panel closed",
+    k8: "Coordination closed",
   },
   createSheet: {
     k1: "I'm free right now — put me on the map",
