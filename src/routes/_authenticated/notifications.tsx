@@ -105,7 +105,7 @@ function NotificationRow({
       type="button"
       onClick={() => onOpen(item)}
       className={cn(
-        "flex w-full items-center gap-3 px-4 py-3 text-left",
+        "flex w-full items-center gap-3 px-4 py-2.5 text-left",
         unread && "bg-social/[0.03]",
         critical && unread && "bg-live/[0.04]",
       )}
@@ -128,7 +128,7 @@ function NotificationRow({
             {display.body}
           </span>
         ) : null}
-        <span className="mt-0.5 block text-[0.65rem] text-muted-foreground">
+        <span className="block text-[0.65rem] leading-4 text-muted-foreground">
           {formatWhen(item.created_at)}
         </span>
       </span>
