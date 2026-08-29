@@ -45,12 +45,12 @@ function detectPlatform(): Platform {
 export function usePWAInstall() {
   const [promptEvent, setPromptEvent] = useState<BeforeInstallPromptEvent | null>(null);
   const [installed, setInstalled] = useState(false);
-  const [ios, setIos] = useState(false);
+  const [platform, setPlatform] = useState<Platform>("desktop");
   const [bannerDismissed, setBannerDismissed] = useState(true);
 
   useEffect(() => {
     setInstalled(isStandalone());
-    setIos(isIOS());
+    setPlatform(detectPlatform());
     setBannerDismissed(window.localStorage.getItem(BANNER_KEY) === "1");
 
     const onPrompt = (event: Event) => {
@@ -74,6 +74,7 @@ export function usePWAInstall() {
     await promptEvent.prompt();
     const { outcome } = await promptEvent.userChoice;
     if (outcome === "accepted") setInstalled(true);
+    // Chrome only allows one prompt per captured event.
     setPromptEvent(null);
     return outcome;
   }, [promptEvent]);
@@ -83,14 +84,21 @@ export function usePWAInstall() {
     setBannerDismissed(true);
   }, []);
 
+  const ios = platform === "ios";
+  const android = platform === "android";
+  const canPrompt = Boolean(promptEvent);
+
   return {
     installed,
+    platform,
     ios,
-    canPrompt: Boolean(promptEvent),
-    /** iOS never fires the prompt event, so we show instructions instead. */
-    canInstall: Boolean(promptEvent) || (ios && !installed),
+    android,
+    canPrompt,
+    /** iOS never fires the prompt event; Android/desktop get manual fallbacks. */
+    canInstall: !installed && (canPrompt || ios || android),
     bannerDismissed,
     install,
     dismissBanner,
   };
 }
+
