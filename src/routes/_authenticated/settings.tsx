@@ -80,63 +80,55 @@ function SettingsPage() {
   return (
     <AppShell title={t("settings.title")} subtitle={t("settings.subtitle")}>
       <Section title={t("settings.account")}>
-        <GlassCard className="space-y-3">
-          <p className="truncate text-sm font-medium">
-            {profile?.display_name ?? user?.email ?? "—"}
-          </p>
-          <Button
-            variant="glass"
-            className="w-full"
-            onClick={() => navigate({ to: "/onboarding" })}
-          >
-            <Pencil className="size-4" /> {t("settings.editProfile")}
-          </Button>
-        </GlassCard>
-      </Section>
-
-      <Section title={t("settings.privacy")}>
-        <GlassCard className="space-y-3">
-          <label className="flex items-center justify-between gap-3 text-sm">
-            <span className="flex items-center gap-2">
-              <EyeOff className="text-social size-4" aria-hidden /> {t("settings.hideFromMap")}
-            </span>
-            <Switch
-              checked={Boolean(profile?.hide_from_map)}
-              disabled={privacy.isPending}
-              onCheckedChange={(next) => privacy.mutate(next)}
-            />
-          </label>
-          <p className="text-xs text-muted-foreground">{t("settings.hideFromMapBody")}</p>
-          {profile?.hide_from_map ? (
-            <p className="rounded-2xl border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs text-amber-700">
-              {t("settings.hiddenNote")}
-            </p>
-          ) : null}
-        </GlassCard>
-      </Section>
-
-      <Section title={t("settings.location")}>
-        <GlassCard className="flex items-center justify-between gap-3">
-          <p className="min-w-0 text-sm">
-            <span className="block truncate font-medium">
-              {city?.name || t("city.unknownCity")}
-            </span>
-            <span className="block text-xs text-muted-foreground">{t("city.chooseCityBody")}</span>
-          </p>
-          <Button variant="glass" size="sm" onClick={() => setCityPickerOpen(true)}>
-            {t("city.changeCity")}
-          </Button>
-        </GlassCard>
+        <RowGroup>
+          <UtilityRow
+            title={profile?.display_name ?? user?.email ?? "—"}
+            description={t("settings.editProfile")}
+            action={
+              <Button variant="glass" size="sm" onClick={() => navigate({ to: "/onboarding" })}>
+                <Pencil className="size-4" /> {t("settings.editProfile")}
+              </Button>
+            }
+          />
+          <UtilityRow
+            title={city?.name || t("city.unknownCity")}
+            description={t("city.chooseCityBody")}
+            action={
+              <Button variant="glass" size="sm" onClick={() => setCityPickerOpen(true)}>
+                {t("city.changeCity")}
+              </Button>
+            }
+          />
+          <UtilityRow
+            title={t("common.language")}
+            description={`${t("common.english")} · ${t("common.russian")}`}
+            action={<LanguageSwitcher />}
+          />
+        </RowGroup>
       </Section>
       <CityPicker open={cityPickerOpen} onOpenChange={setCityPickerOpen} />
 
-      <Section title={t("common.language")}>
-        <GlassCard className="flex items-center justify-between gap-3">
-          <p className="text-sm text-muted-foreground">
-            {t("common.english")} · {t("common.russian")}
-          </p>
-          <LanguageSwitcher />
-        </GlassCard>
+      <Section title={t("settings.privacy")}>
+        <RowGroup>
+          <UtilityRow
+            title={t("settings.hideFromMap")}
+            description={t("settings.hideFromMapBody")}
+            action={
+              <Switch
+                checked={Boolean(profile?.hide_from_map)}
+                disabled={privacy.isPending}
+                onCheckedChange={(next) => privacy.mutate(next)}
+                aria-label={t("settings.hideFromMap")}
+              />
+            }
+          >
+            {profile?.hide_from_map ? (
+              <p className="rounded-xl border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-xs text-amber-700">
+                {t("settings.hiddenNote")}
+              </p>
+            ) : null}
+          </UtilityRow>
+        </RowGroup>
       </Section>
 
       <Section title={t("settings.app")}>
