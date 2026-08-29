@@ -41,6 +41,7 @@ import { useI18n, translate, getLocale, systemIntlLocale } from "@/i18n";
 import { LiveStatusCard } from "@/components/settings/LiveStatusCard";
 
 import { useMyCommunities, useMyEvents } from "@/lib/participation";
+import { useRealtimeMyMemberships } from "@/lib/realtime";
 import { categoryLabel } from "@/config/liveActivities";
 
 export const Route = createFileRoute("/_authenticated/profile")({
@@ -64,6 +65,10 @@ function ProfilePage() {
   const navigate = useNavigate();
   const [avatar, setAvatar] = useState<string | null>(null);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
+
+  // Cross-account membership changes (approval, invite, removal, role) land on
+  // this screen without a manual refresh.
+  useRealtimeMyMemberships(user?.id);
 
   useEffect(() => {
     void resolveAvatar(profile?.avatar_url).then(setAvatar);
