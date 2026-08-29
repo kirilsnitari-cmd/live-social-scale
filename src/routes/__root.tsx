@@ -78,7 +78,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         name: "viewport",
         content: "width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1",
       },
-      { title: "Live Social" },
+      { title: "LiveSocial" },
       {
         name: "description",
         content: translate(getLocale(), "root.k1"),
@@ -86,7 +86,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "theme-color", content: "#FFFFFF" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
-      { name: "apple-mobile-web-app-title", content: "Live Social" },
+      { name: "apple-mobile-web-app-title", content: "LiveSocial" },
       { property: "og:site_name", content: "LiveSocial" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

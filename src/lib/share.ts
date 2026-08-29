@@ -31,9 +31,18 @@ export function eventShareUrl(eventId: string) {
   return `${PUBLIC_SITE_URL}/event/${eventId}`;
 }
 
+/** Bumped when the card design changes, so crawlers re-fetch instead of reusing cache. */
+export const OG_CARD_VERSION = "3";
+
 /** Branded share card for link previews and in-app covers. */
 export function eventShareCardUrl(eventId: string, absolute = false) {
-  const path = `/api/public/event-card/${eventId}`;
+  const path = `/api/public/event-card/${eventId}?v=${OG_CARD_VERSION}`;
+  return absolute ? `${PUBLIC_SITE_URL}${path}` : path;
+}
+
+/** Branded share card for a community — never the raw community cover. */
+export function communityShareCardUrl(key: string, absolute = false) {
+  const path = `/api/public/community-card/${encodeURIComponent(key)}?v=${OG_CARD_VERSION}`;
   return absolute ? `${PUBLIC_SITE_URL}${path}` : path;
 }
 

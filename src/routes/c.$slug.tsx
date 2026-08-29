@@ -12,7 +12,7 @@ import { PublicCommunityView } from "@/components/social/PublicCommunityView";
 import { useAuth } from "@/hooks/useAuth";
 import { getPublicCommunity } from "@/lib/community-share.functions";
 import { useCommunity } from "@/lib/participation";
-import { PUBLIC_SITE_URL, SITE_OG_IMAGE } from "@/lib/share";
+import { PUBLIC_SITE_URL, SITE_OG_IMAGE, communityShareCardUrl } from "@/lib/share";
 import { useI18n, translate, getLocale } from "@/i18n";
 
 export const Route = createFileRoute("/c/$slug")({
@@ -44,7 +44,7 @@ export const Route = createFileRoute("/c/$slug")({
       };
     }
 
-    const title = `${community.name} — Live Social`;
+    const title = `${community.name} — LiveSocial`;
     const description = [
       community.category,
       community.city,
@@ -52,12 +52,9 @@ export const Route = createFileRoute("/c/$slug")({
     ]
       .filter(Boolean)
       .join(" · ")
-      .concat(translate(getLocale(), "cSlug.k4"))
       .slice(0, 158);
-    const image =
-      community.cover_src && /^https:\/\//.test(community.cover_src)
-        ? community.cover_src
-        : SITE_OG_IMAGE;
+    // Never the raw cover: always the branded card, which crops the cover inside.
+    const image = communityShareCardUrl(params.slug, true);
 
     return {
       meta: [
@@ -71,6 +68,8 @@ export const Route = createFileRoute("/c/$slug")({
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: description },
         { property: "og:image", content: image },
+        { property: "og:image:width", content: "1200" },
+        { property: "og:image:height", content: "630" },
         { name: "twitter:image", content: image },
       ],
       links: [{ rel: "canonical", href: url }],

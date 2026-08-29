@@ -12,8 +12,8 @@ import { EventDetails } from "@/components/social/EventDetails";
 import { PublicEventView } from "@/components/social/PublicEventView";
 import { useAuth } from "@/hooks/useAuth";
 import { getPublicEvent } from "@/lib/event-share.functions";
-import { EVENT_OG_IMAGE, PUBLIC_SITE_URL } from "@/lib/share";
-import { useI18n, translate, getLocale, systemIntlLocale } from "@/i18n";
+import { EVENT_OG_IMAGE, PUBLIC_SITE_URL, eventShareCardUrl } from "@/lib/share";
+import { useI18n, translate, getLocale, intlLocale } from "@/i18n";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -47,14 +47,14 @@ export const Route = createFileRoute("/event/$eventId")({
       };
     }
 
-    const when = new Intl.DateTimeFormat(systemIntlLocale(), {
+    const when = new Intl.DateTimeFormat(intlLocale[getLocale()], {
       day: "numeric",
       month: "long",
       hour: "2-digit",
       minute: "2-digit",
     }).format(new Date(event.starts_at));
     const where = [event.place, event.city].filter(Boolean).join(", ");
-    const title = `${event.name} — Live Social`;
+    const title = `${event.name} — LiveSocial`;
     const description = [
       when,
       where,
@@ -62,8 +62,8 @@ export const Route = createFileRoute("/event/$eventId")({
     ]
       .filter(Boolean)
       .join(" · ")
-      .concat(translate(getLocale(), "eventEventid.k4"))
       .slice(0, 158);
+    const cardImage = eventShareCardUrl(params.eventId, true);
 
     return {
       meta: [
@@ -73,11 +73,13 @@ export const Route = createFileRoute("/event/$eventId")({
         { property: "og:description", content: description },
         { property: "og:type", content: "article" },
         { property: "og:url", content: url },
-        { property: "og:image", content: EVENT_OG_IMAGE },
+        { property: "og:image", content: cardImage },
+        { property: "og:image:width", content: "1200" },
+        { property: "og:image:height", content: "630" },
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: description },
-        { name: "twitter:image", content: EVENT_OG_IMAGE },
+        { name: "twitter:image", content: cardImage },
       ],
       links: [{ rel: "canonical", href: url }],
       scripts: [
@@ -90,17 +92,17 @@ export const Route = createFileRoute("/event/$eventId")({
             startDate: event.starts_at,
             description: event.description ?? description,
             url,
-            image: EVENT_OG_IMAGE,
+            image: cardImage,
             eventStatus: "https://schema.org/EventScheduled",
             eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
             location: {
               "@type": "Place",
-              name: event.place ?? event.city ?? "Live Social",
+              name: event.place ?? event.city ?? "LiveSocial",
               address: where,
             },
             organizer: event.host_name
               ? { "@type": "Person", name: event.host_name }
-              : { "@type": "Organization", name: "Live Social" },
+              : { "@type": "Organization", name: "LiveSocial" },
           }),
         },
       ],
