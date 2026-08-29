@@ -28,12 +28,28 @@ export function BrandMark({ className, glow, alt = "Live Social" }: BrandMarkPro
   );
 }
 
-export function BrandLockup({ className }: { className?: string }) {
+/**
+ * Canonical lockup: the existing colourful mark plus a graphite "LiveSocial"
+ * wordmark. The word itself never carries a gradient or a glow — the symbol is
+ * the only coloured element, which is what makes the pairing read as a brand.
+ */
+export function BrandLockup({
+  className,
+  size = "sm",
+}: {
+  className?: string;
+  size?: "sm" | "lg";
+}) {
   return (
-    <span className={cn("inline-flex items-center gap-2", className)}>
-      <BrandMark className="size-7" alt="" />
-      <span className="font-display text-base font-semibold tracking-tight">
-        <span className="text-gradient-live">Live</span> Social
+    <span className={cn("inline-flex items-center", size === "lg" ? "gap-2.5" : "gap-2", className)}>
+      <BrandMark className={size === "lg" ? "size-9" : "size-7"} alt="" />
+      <span
+        className={cn(
+          "font-display text-foreground leading-none font-semibold tracking-tight",
+          size === "lg" ? "text-2xl" : "text-base",
+        )}
+      >
+        LiveSocial
       </span>
     </span>
   );
