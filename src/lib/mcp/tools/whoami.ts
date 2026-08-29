@@ -4,7 +4,7 @@ import { supabaseForUser } from "../supabase";
 export default defineTool({
   name: "whoami",
   title: "Who am I",
-  description: "Return the signed-in Live Social profile (name, city, account type, interests).",
+  description: "Return the signed-in LiveSocial profile (name, city, account type, interests).",
   inputSchema: {},
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async (_input, ctx) => {

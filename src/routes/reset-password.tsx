@@ -13,15 +13,15 @@ import { authErrorMessage } from "@/lib/auth-errors";
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
     meta: [
-      { title: "Set a new password · Live Social" },
+      { title: "Set a new password · LiveSocial" },
       {
         name: "description",
-        content: "Choose a new password for your Live Social account and get back to the map.",
+        content: "Choose a new password for your LiveSocial account and get back to the map.",
       },
-      { property: "og:title", content: "Set a new password · Live Social" },
+      { property: "og:title", content: "Set a new password · LiveSocial" },
       {
         property: "og:description",
-        content: "Complete your password reset and return to Live Social.",
+        content: "Complete your password reset and return to LiveSocial.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

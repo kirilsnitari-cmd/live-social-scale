@@ -6,7 +6,7 @@ export default defineTool({
   name: "list_events",
   title: "List events",
   description:
-    "List upcoming or live Live Social events visible to the signed-in user, optionally filtered by city.",
+    "List upcoming or live LiveSocial events visible to the signed-in user, optionally filtered by city.",
   inputSchema: {
     city: z.string().trim().min(1).optional().describe("Filter by city name, e.g. Limassol."),
     limit: z.number().int().min(1).max(50).default(20).describe("Maximum number of events."),

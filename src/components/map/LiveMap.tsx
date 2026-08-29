@@ -76,7 +76,7 @@ function embedded(value: unknown): CommunityRef {
 
 /**
  * The heart of the product: a real Mapbox canvas centred on the user's active
- * city (detected or manually chosen — never hardcoded) with the Live Social
+ * city (detected or manually chosen — never hardcoded) with the LiveSocial
  * glass UI floating on top.
  *
  * There is exactly one map implementation. Passing `communityId` switches it

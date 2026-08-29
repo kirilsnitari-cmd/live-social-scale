@@ -6,7 +6,7 @@ export default defineTool({
   name: "create_event",
   title: "Create event",
   description:
-    "Create a Live Social event hosted by the signed-in user. Requires a venue name, exact coordinates and start/end times in ISO 8601 (UTC).",
+    "Create a LiveSocial event hosted by the signed-in user. Requires a venue name, exact coordinates and start/end times in ISO 8601 (UTC).",
   inputSchema: {
     name: z.string().trim().min(2).describe("Event title."),
     place: z.string().trim().min(2).describe("Venue name or address."),

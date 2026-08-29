@@ -1,5 +1,5 @@
 /**
- * Meetings — the only relationship surface in Live Social.
+ * Meetings — the only relationship surface in LiveSocial.
  *
  * The screen is ordered by distance to an in-person meeting:
  * confirmed meetings first, then invitations awaiting an answer, then

@@ -5,7 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Live Social — design system.
+ * LiveSocial — design system.
  * Light-first consumer UI: white surfaces, subtle borders, soft shadows and a
  * pink → violet → blue accent system reserved for LIVE states, primary CTAs and
  * selected controls. All colors are oklch tokens; never hardcode in components.
@@ -278,7 +278,7 @@
   animation: pulse-ring 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
-/* ---- Mapbox canvas + Live Social markers ---- */
+/* ---- Mapbox canvas + LiveSocial markers ---- */
 .mapboxgl-canvas {
   /* Light basemap reads washed out on phones; a touch of contrast keeps
      streets legible while markers stay the visual priority. */

@@ -25,16 +25,16 @@ export const Route = createFileRoute("/auth")({
   validateSearch: searchSchema,
   head: () => ({
     meta: [
-      { title: "Sign in to Live Social" },
+      { title: "Sign in to LiveSocial" },
       {
         name: "description",
         content:
-          "Sign in to Live Social to share live intentions, join communities and discover what is happening around you.",
+          "Sign in to LiveSocial to share live intentions, join communities and discover what is happening around you.",
       },
-      { property: "og:title", content: "Sign in to Live Social" },
+      { property: "og:title", content: "Sign in to LiveSocial" },
       {
         property: "og:description",
-        content: "Live intentions instead of followers. Join Live Social.",
+        content: "Live intentions instead of followers. Join LiveSocial.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

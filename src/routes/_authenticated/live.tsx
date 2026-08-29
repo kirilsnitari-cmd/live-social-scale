@@ -14,12 +14,12 @@ import { useI18n, translate, getLocale } from "@/i18n";
 export const Route = createFileRoute("/_authenticated/live")({
   head: () => ({
     meta: [
-      { title: "Go Live — Live Social" },
+      { title: "Go Live — LiveSocial" },
       {
         name: "description",
         content: translate(getLocale(), "live.k1"),
       },
-      { property: "og:title", content: "Go Live — Live Social" },
+      { property: "og:title", content: "Go Live — LiveSocial" },
       {
         property: "og:description",
         content: translate(getLocale(), "live.k2"),

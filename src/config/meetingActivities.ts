@@ -1,7 +1,7 @@
 /**
  * Activity catalog for the meeting flow.
  *
- * Live Social optimises for real-life meetings: after a mutual Hi the next
+ * LiveSocial optimises for real-life meetings: after a mutual Hi the next
  * step is never "open a chat" but "pick what we do together". The chosen
  * activity is encoded into the meeting label so every surface — invitation,
  * meeting card, history — can render it back.

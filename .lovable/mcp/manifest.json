@@ -13,13 +13,13 @@
     "server": {
       "name": "live-social-foundation",
       "version": "0.1.0",
-      "title": "Live Social Foundation"
+      "title": "LiveSocial Foundation"
     },
     "tools": [
       {
         "name": "whoami",
         "title": "Who am I",
-        "description": "Return the signed-in Live Social profile (name, city, account type, interests).",
+        "description": "Return the signed-in LiveSocial profile (name, city, account type, interests).",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
@@ -35,7 +35,7 @@
       {
         "name": "list_events",
         "title": "List events",
-        "description": "List upcoming or live Live Social events visible to the signed-in user, optionally filtered by city.",
+        "description": "List upcoming or live LiveSocial events visible to the signed-in user, optionally filtered by city.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
@@ -64,7 +64,7 @@
       {
         "name": "list_communities",
         "title": "List communities",
-        "description": "List Live Social communities visible to the signed-in user, optionally by city.",
+        "description": "List LiveSocial communities visible to the signed-in user, optionally by city.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
@@ -114,7 +114,7 @@
       {
         "name": "create_event",
         "title": "Create event",
-        "description": "Create a Live Social event hosted by the signed-in user. Requires a venue name, exact coordinates and start/end times in ISO 8601 (UTC).",
+        "description": "Create a LiveSocial event hosted by the signed-in user. Requires a venue name, exact coordinates and start/end times in ISO 8601 (UTC).",
         "annotations": {
           "readOnlyHint": false,
           "destructiveHint": false,

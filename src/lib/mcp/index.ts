@@ -12,10 +12,10 @@ const projectRef = import.meta.env["VITE_SUPABASE_PROJECT_ID"] ?? "project-ref-u
 
 export default defineMcp({
   name: "live-social-foundation",
-  title: "Live Social Foundation",
+  title: "LiveSocial Foundation",
   version: "0.1.0",
   instructions:
-    "Tools for Live Social — a map of live intentions for meeting people offline. Use `whoami` for the signed-in profile, `list_events` / `list_communities` to explore what is happening in a city, `my_agenda` for the user's own meetings, and `create_event` to publish a new event (needs venue coordinates and ISO 8601 UTC start/end times).",
+    "Tools for LiveSocial — a map of live intentions for meeting people offline. Use `whoami` for the signed-in profile, `list_events` / `list_communities` to explore what is happening in a city, `my_agenda` for the user's own meetings, and `create_event` to publish a new event (needs venue coordinates and ISO 8601 UTC start/end times).",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated",
