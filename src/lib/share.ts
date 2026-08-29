@@ -32,7 +32,7 @@ export function eventShareUrl(eventId: string) {
 }
 
 /** Bumped when the card design changes, so crawlers re-fetch instead of reusing cache. */
-export const OG_CARD_VERSION = "3";
+export const OG_CARD_VERSION = "4";
 
 /** Branded share card for link previews and in-app covers. */
 export function eventShareCardUrl(eventId: string, absolute = false) {
@@ -45,6 +45,13 @@ export function communityShareCardUrl(key: string, absolute = false) {
   const path = `/api/public/community-card/${encodeURIComponent(key)}?v=${OG_CARD_VERSION}`;
   return absolute ? `${PUBLIC_SITE_URL}${path}` : path;
 }
+
+/** Branded "Live now" share card — activity only, never identity or location. */
+export function liveShareCardUrl(liveId: string, absolute = false) {
+  const path = `/api/public/live-card/${encodeURIComponent(liveId)}?v=${OG_CARD_VERSION}`;
+  return absolute ? `${PUBLIC_SITE_URL}${path}` : path;
+}
+
 
 /** Static branded Open Graph image (crawler-safe raster, versioned for cache busting). */
 export const SITE_OG_IMAGE = `${PUBLIC_SITE_URL}/og/livesocial-share-v2.jpg`;

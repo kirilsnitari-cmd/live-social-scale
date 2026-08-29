@@ -27,9 +27,12 @@ export const Route = createFileRoute("/api/public/event-card/$eventId")({
     handlers: {
       GET: async ({ params }) => {
         const parsed = paramsSchema.safeParse(params);
+        const headline: [string, string] = ["Присоединяйся", "к событию."];
         const generic = {
-          title: "LiveSocial",
+          title: "События рядом",
           lines: ["Люди, события и сообщества рядом — прямо сейчас"],
+          variant: "event" as const,
+          headline,
         };
         if (!parsed.success) {
           const card = await renderOgCard(generic);
@@ -52,6 +55,8 @@ export const Route = createFileRoute("/api/public/event-card/$eventId")({
         const input = event
           ? {
               title: event.name,
+              variant: "event" as const,
+              headline,
               lines: [
                 new Intl.DateTimeFormat("ru-RU", {
                   day: "numeric",
@@ -64,6 +69,7 @@ export const Route = createFileRoute("/api/public/event-card/$eventId")({
               ].filter(Boolean),
             }
           : generic;
+
 
         const card = await renderOgCard(input);
         return card ?? staticFallback();

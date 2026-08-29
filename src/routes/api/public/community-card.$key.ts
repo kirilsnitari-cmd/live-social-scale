@@ -25,9 +25,12 @@ export const Route = createFileRoute("/api/public/community-card/$key")({
   server: {
     handlers: {
       GET: async ({ params }) => {
+        const headline: [string, string] = ["Присоединяйся", "к сообществу."];
         const generic = {
-          title: "LiveSocial",
+          title: "Сообщества рядом",
           lines: ["Люди, события и сообщества рядом — прямо сейчас"],
+          variant: "community" as const,
+          headline,
         };
         const parsed = paramsSchema.safeParse(params);
         if (!parsed.success) {
@@ -64,6 +67,8 @@ export const Route = createFileRoute("/api/public/community-card/$key")({
         const input = community
           ? {
               title: community.name,
+              variant: "community" as const,
+              headline,
               lines: [
                 [community.category, community.city].filter(Boolean).join(" · "),
                 `${community.member_count} участников`,
@@ -71,6 +76,7 @@ export const Route = createFileRoute("/api/public/community-card/$key")({
               cover,
             }
           : generic;
+
 
         const card = await renderOgCard(input);
         return card ?? staticFallback();
