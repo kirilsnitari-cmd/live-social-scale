@@ -408,7 +408,7 @@ export function EventForm({
             label={t("eventForm.k34")}
             hint={
               coordsValid
-                ? t("eventForm.k35", { label: coordsLabel ?? place.trim() || t("eventForm.k55b") })
+                ? t("eventForm.k35", { label: coordsLabel ?? (place.trim() || t("eventForm.k55b")) })
                 : t("eventForm.k36")
             }
           >
