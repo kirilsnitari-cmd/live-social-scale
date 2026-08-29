@@ -33,6 +33,8 @@ import { CommunityAnnouncements } from "@/components/social/CommunityAnnouncemen
 import { CommunityNotificationsSheet } from "@/components/social/CommunityNotificationsSheet";
 import { CommunityMembersSheet } from "@/components/social/CommunityMembersSheet";
 import { CommunityQRSheet } from "@/components/social/CommunityQRSheet";
+import { CommunityAccessSheet } from "@/components/social/CommunityAccessSheet";
+import { CommunityInviteSheet } from "@/components/social/CommunityInviteSheet";
 import { ShareCommunityButton } from "@/components/social/ShareCommunityButton";
 import {
   AlertDialog,
@@ -57,6 +59,7 @@ import { can, communityRoleFor, communityRoleLabel } from "@/lib/permissions";
 import { useRealtimeCommunity } from "@/lib/realtime";
 import { formatShareWhen } from "@/lib/share";
 import { categoryLabel } from "@/config/liveActivities";
+import { discoverabilityOf, joinPolicyOf } from "@/lib/community-visibility";
 
 export function CommunityPage({ community }: { community: PublicCommunityCard }) {
   const { t, locale } = useI18n();
@@ -371,6 +374,21 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
           {/* Membership settings and the destructive "leave" live at the bottom:
               secondary to the group's actual life above. */}
           {role ? <CommunityNotificationsSheet communityId={community.id} /> : null}
+          {/* Two distinct concepts, side by side and never conflated: the header
+              Share/QR hand out the public page, while "Invite people" mints a
+              secure credential that can actually grant membership. */}
+          {canPublish ? (
+            <CommunityInviteSheet communityId={community.id} communityName={community.name} />
+          ) : null}
+          {can.editCommunity(role) ? (
+            <CommunityAccessSheet
+              communityId={community.id}
+              discoverability={discoverabilityOf(
+                details.data?.discoverability ?? community.discoverability,
+              )}
+              joinPolicy={joinPolicyOf(details.data?.join_policy ?? community.join_policy)}
+            />
+          ) : null}
         </GlassCard>
 
         {/* Danger zone: only the owner can delete, and the backend enforces it. */}
