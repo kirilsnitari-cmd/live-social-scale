@@ -1,0 +1,1 @@
+REVOKE ALL ON FUNCTION public.claim_referral(text) FROM anon;
