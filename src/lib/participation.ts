@@ -250,6 +250,7 @@ export function useCommunity(
         ...community,
         owner: decorate(community.owner_id),
         mine: (mineRow?.status as CommunityMembership) ?? null,
+        myRole: mineRow?.role ?? null,
         isOwner,
         requests: pending.map((r) => ({
           user_id: r.user_id,
