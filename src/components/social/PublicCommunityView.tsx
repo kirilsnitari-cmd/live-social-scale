@@ -155,8 +155,7 @@ function AccessCta({
   const membership = useCommunity(session ? communityId : null, user?.id);
   const join = useJoinCommunity(communityId, user?.id);
 
-  const label =
-    joinPolicy === "approval_required" ? t("access.ctaRequest") : t("access.ctaJoin");
+  const label = joinPolicy === "approval_required" ? t("access.ctaRequest") : t("access.ctaJoin");
 
   // Invite-only: no self-join path exists, so no button that would fail.
   if (joinPolicy === "invite_only") {

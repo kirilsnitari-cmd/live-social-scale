@@ -72,12 +72,7 @@ export function CommunityAccessSheet({
           <DrawerDescription>{t("access.title")}</DrawerDescription>
         </DrawerHeader>
         <div className="space-y-4 pb-2">
-          <AccessChoices
-            find={find}
-            join={join}
-            onFind={setFind}
-            onJoin={setJoin}
-          />
+          <AccessChoices find={find} join={join} onFind={setFind} onJoin={setJoin} />
           <Button
             variant="social"
             className="w-full"
