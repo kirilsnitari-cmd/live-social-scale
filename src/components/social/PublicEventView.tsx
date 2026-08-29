@@ -28,7 +28,7 @@ export function PublicEventView({
   return (
     <div className="mx-auto w-full max-w-lg px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-16">
       <header className="mb-4 flex items-center justify-between gap-3">
-        <Link to="/" aria-label="Live Social">
+        <Link to="/" aria-label="LiveSocial">
           <BrandLockup />
         </Link>
         {event ? <ShareEventButton event={event} withLabel={false} /> : null}

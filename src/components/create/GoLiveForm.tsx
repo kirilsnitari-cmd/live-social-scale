@@ -128,7 +128,7 @@ export function GoLiveForm({
               })
             : t("goLiveForm.k7", { activity: activity?.label ?? "", duration: duration.label })
         }
-        shareTitle="Live Social"
+        shareTitle="LiveSocial"
         shareText={
           meetup
             ? t("goLiveForm.k8", { activity: activity?.label ?? "", duration: duration.label })

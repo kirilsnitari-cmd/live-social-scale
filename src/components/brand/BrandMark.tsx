@@ -9,7 +9,7 @@ type BrandMarkProps = {
 };
 
 /** Official Live Social brand icon — the pink-to-blue signal pin. */
-export function BrandMark({ className, glow, alt = "Live Social" }: BrandMarkProps) {
+export function BrandMark({ className, glow, alt = "LiveSocial" }: BrandMarkProps) {
   return (
     <span className={cn("relative inline-flex shrink-0 items-center justify-center", className)}>
       {glow ? (

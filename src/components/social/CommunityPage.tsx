@@ -89,7 +89,7 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
   return (
     <div className="mx-auto w-full max-w-lg px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-28">
       <header className="mb-4 flex items-center justify-between gap-3">
-        <Link to="/" aria-label="Live Social">
+        <Link to="/" aria-label="LiveSocial">
           <BrandLockup />
         </Link>
         <div className="flex items-center gap-2">
