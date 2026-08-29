@@ -432,6 +432,7 @@ export type MyEventParticipation = {
     place: string;
     city: string | null;
     starts_at: string;
+    ends_at: string | null;
     status: string;
   } | null;
 };
@@ -450,13 +451,17 @@ export function useMyEvents(userId: string | null | undefined) {
     queryFn: async (): Promise<MyEventParticipation[]> => {
       const { data, error } = await supabase
         .from("event_participants")
-        .select("status, event:events!inner(id, name, place, city, starts_at, status)")
+        .select("status, event:events!inner(id, name, place, city, starts_at, ends_at, status)")
         .eq("user_id", userId!)
         .eq("event.status", "active")
-        .gte("event.starts_at", new Date().toISOString())
+        // Shared active-discovery semantics: a running event stays in the list
+        // until its effective end (fallback duration when `ends_at` is null).
+        .or(notEndedOrFilter(), { referencedTable: "events" })
         .order("starts_at", { ascending: true, referencedTable: "events" });
       if (error) throw error;
-      return (data ?? []) as MyEventParticipation[];
+      return ((data ?? []) as MyEventParticipation[]).filter((row) =>
+        row.event ? isActiveEvent(row.event) : false,
+      );
     },
   });
 }

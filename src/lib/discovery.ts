@@ -13,6 +13,8 @@ import { eventPhase, type EventPhase } from "@/lib/agenda";
 import { CITY_DISCOVERY_OR, isActiveEvent, notEndedOrFilter } from "@/lib/event-scope";
 import { cityOrFilter, type CityScope } from "@/lib/city-scope";
 import { resolveAvatars } from "@/lib/avatar";
+import { cityBoundingBox, isWithinCityView } from "@/lib/geo";
+import { policy } from "@/lib/policy";
 import { eventCoverSrc, fetchEventCommunities } from "@/lib/event-community";
 
 export type DiscoveryEvent = {
@@ -96,31 +98,55 @@ export function useCityEvents(scope: CityScope | null) {
           going: going.get(row.id) ?? 0,
           phase: eventPhase(row),
         }))
-        .filter((event) => {
-          const ends = event.ends_at
-            ? new Date(event.ends_at).getTime()
-            : new Date(event.starts_at).getTime() + EVENT_FALLBACK_DURATION_MS;
-          return ends > now;
-        });
+        .filter((event) => isActiveEvent(event, now));
     },
   });
 }
 
-/** How many people are live in this city world right now (count only). */
-export function useCityLiveCount(scope: CityScope | null) {
+/**
+ * How many people are live in this city world right now (count only).
+ *
+ * Scoped to the active city: the count must describe the city the user is
+ * looking at, not every Live row RLS happens to expose. Scoping uses the
+ * approximate coordinates only — exact positions are never read here.
+ */
+export function useCityLiveCount(scope: CityScope | null, center?: { lat: number; lng: number }) {
   return useQuery({
-    queryKey: ["discovery", "live-count", scope?.canonical ?? null],
+    queryKey: [
+      "discovery",
+      "live-count",
+      scope?.canonical ?? null,
+      center ? Math.round(center.lat * 100) / 100 : null,
+      center ? Math.round(center.lng * 100) / 100 : null,
+    ],
     staleTime: 30_000,
     queryFn: async () => {
-      const { data, error } = await supabase
+      const box = center ? cityBoundingBox(center, policy.map.cityRadiusM) : null;
+      let query = supabase
         .from("live_statuses")
         .select("id, approx_lat, approx_lng")
         .eq("is_active", true)
-        .gt("expires_at", new Date().toISOString())
-        .limit(200);
+        .gt("expires_at", new Date().toISOString());
+      // Bounding box before the limit, so a busy city is never truncated away.
+      if (box)
+        query = query
+          .gte("approx_lat", box.minLat)
+          .lte("approx_lat", box.maxLat)
+          .gte("approx_lng", box.minLng)
+          .lte("approx_lng", box.maxLng);
+      const { data, error } = await query.limit(200);
       if (error) throw error;
       // Only statuses with a usable approximate point can be "out there" on the map.
-      return (data ?? []).filter((row) => row.approx_lat != null && row.approx_lng != null).length;
+      const rows = (data ?? []).filter((row) => row.approx_lat != null && row.approx_lng != null);
+      if (!center) return rows.length;
+      // Exact circular city check mirrors the map's own scoping.
+      return rows.filter((row) =>
+        isWithinCityView(
+          { lat: row.approx_lat as number, lng: row.approx_lng as number },
+          center,
+          policy.map.cityRadiusM,
+        ),
+      ).length;
     },
   });
 }

@@ -213,7 +213,7 @@ function OverviewPage() {
   const { user } = useAuth();
   // One global active city drives this list, exactly like the map — but a
   // suburb and its city are the same discovery world.
-  const { city } = useCity();
+  const { city, center } = useCity();
   const scope = cityScope(city?.name);
   const scopeLabel = cityScopeLabel(scope);
   const [tab, setTab] = useState<"me" | "city">(user ? "me" : "city");
@@ -232,7 +232,7 @@ function OverviewPage() {
 
   const myLive = useMyLiveStatus(user?.id);
   const agenda = useAgenda(user?.id);
-  const liveCount = useCityLiveCount(scope);
+  const liveCount = useCityLiveCount(scope, city ? center : undefined);
   const cityEvents = useCityEvents(scope);
   const buckets = bucketEvents(cityEvents.data ?? []);
 
