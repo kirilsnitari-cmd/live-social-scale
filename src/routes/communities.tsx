@@ -30,7 +30,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { eventState, useAgenda, useNowTick } from "@/lib/agenda";
 import { useCity } from "@/lib/city";
-import { cityOrFilter, cityScope, cityScopeLabel } from "@/lib/city-scope";
+import { cityScope, cityScopeLabel } from "@/lib/city-scope";
 import { type OverviewCommunity, useMyCommunitiesOverview } from "@/lib/community-live";
 import {
   bucketEvents,
@@ -84,6 +84,19 @@ function CommunityLink({
     </Link>
   );
 }
+
+/** Safe teaser row returned by `discover_communities`. */
+type DiscoverableCommunity = {
+  id: string;
+  slug: string | null;
+  name: string;
+  description: string | null;
+  category: string | null;
+  city: string | null;
+  member_count: number;
+  join_policy: string;
+  discoverability: string;
+};
 
 function MyCommunityCard({ community }: { community: OverviewCommunity }) {
   const { locale, t } = useI18n();
@@ -223,20 +236,18 @@ function OverviewPage() {
   const cityEvents = useCityEvents(scope);
   const buckets = bucketEvents(cityEvents.data ?? []);
 
+  // Discovery reads a definer RPC that only ever returns communities marked
+  // "visible in city", with safe teaser fields. A link-only community never
+  // appears here, whatever its join policy is.
   const communities = useQuery({
     queryKey: ["communities", "public", scope?.canonical ?? null],
-    queryFn: async () => {
-      let query = supabase
-        .from("communities")
-        .select("id, name, slug, description, category, city, member_count, visibility")
-        .eq("visibility", "public")
-        .order("member_count", { ascending: false })
-        .limit(30);
-      const filter = cityOrFilter(scope);
-      if (filter) query = query.or(filter);
-      const { data, error } = await query;
+    queryFn: async (): Promise<DiscoverableCommunity[]> => {
+      const { data, error } = await supabase.rpc("discover_communities", {
+        _cities: scope ? scope.aliases : null,
+        _limit: 30,
+      });
       if (error) throw error;
-      return data;
+      return (data as unknown as DiscoverableCommunity[]) ?? [];
     },
   });
 
