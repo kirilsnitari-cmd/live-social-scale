@@ -237,7 +237,12 @@ export function EventActions({
           Calendar · Share stay side by side even at 360px, never stacked as
           three dominant full-width buttons. */}
       <div className="grid grid-cols-3 gap-1.5">
-        <Button variant="glass" size="sm" className="min-w-0 px-2 text-[0.7rem]" onClick={onNavigate}>
+        <Button
+          variant="glass"
+          size="sm"
+          className="min-w-0 px-2 text-[0.7rem]"
+          onClick={onNavigate}
+        >
           <Navigation className="size-4 shrink-0" />
           <span className="truncate">{t("ui.k79")}</span>
         </Button>
