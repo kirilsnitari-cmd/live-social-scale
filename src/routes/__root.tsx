@@ -13,6 +13,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { LocationConsentDialog } from "@/lib/location-consent";
+import { registerServiceWorker } from "@/lib/pwa";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n, translate, getLocale } from "@/i18n";
 
