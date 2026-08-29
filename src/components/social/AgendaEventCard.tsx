@@ -207,17 +207,24 @@ export function AgendaEventCard({
             {t("ui.k53")}
           </Link>
         </Button>
-        {/* Secondary actions keep one stable slot each, so the calendar pill can
-            switch to its "added" state without pushing neighbours around. */}
-        <div className="grid grid-cols-2 gap-2">
-          <Button variant="glass" size="sm" className="min-w-0" onClick={() => openRoute(event)}>
-            <Navigation className="size-4 shrink-0" aria-hidden />
+        {/* One compact utility row: Directions · Calendar · Share. Each keeps a
+            stable slot so the calendar pill can switch to its "added" state
+            without pushing its neighbours around. */}
+        <div className="grid grid-cols-3 gap-1.5">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-9 min-w-0 px-2 text-xs text-muted-foreground"
+            onClick={() => openRoute(event)}
+          >
+            <Navigation className="size-3.5 shrink-0" aria-hidden />
             <span className="truncate">{t("markerSheet.k6")}</span>
           </Button>
           <AddToCalendar
             uid={event.id}
             size="sm"
-            className="min-w-0"
+            variant="ghost"
+            className="h-9 min-w-0 px-2 text-xs text-muted-foreground"
             payload={{
               title: event.name,
               start: event.starts_at,
@@ -226,19 +233,21 @@ export function AgendaEventCard({
               url: eventCalendarUrl(event.id),
             }}
           />
-          <ShareEventButton event={event} className="min-w-0" />
-          {event.isHost ? null : (
-            <Button
-              variant="glass"
-              size="sm"
-              className="min-w-0"
-              onClick={() => setConfirmLeave(true)}
-            >
-              <LogOut className="size-4 shrink-0" aria-hidden />
-              <span className="truncate">{t("agendaEventCard.k10")}</span>
-            </Button>
-          )}
+          <ShareEventButton
+            event={event}
+            className="h-9 min-w-0 px-2 text-xs text-muted-foreground"
+          />
         </div>
+        {event.isHost ? null : (
+          <button
+            type="button"
+            onClick={() => setConfirmLeave(true)}
+            className="hover:text-foreground mx-auto flex items-center gap-1.5 text-[0.7rem] text-muted-foreground transition-colors"
+          >
+            <LogOut className="size-3.5" aria-hidden />
+            {t("agendaEventCard.k10")}
+          </button>
+        )}
       </div>
 
       <AlertDialog open={confirmLeave} onOpenChange={setConfirmLeave}>
