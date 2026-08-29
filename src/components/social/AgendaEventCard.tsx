@@ -205,7 +205,8 @@ export function AgendaEventCard({
       <div className="space-y-2">
         <Button variant="live" className="w-full" asChild>
           <Link to="/event/$eventId" params={{ eventId: event.id }}>
-            {t("ui.k53")}
+            {/* Role-aware: hosts manage, everyone else views. */}
+            {event.isHost ? t("ui.k53m") : t("ui.k53")}
           </Link>
         </Button>
         {/* One compact utility row: Directions · Calendar · Share. Each keeps a
