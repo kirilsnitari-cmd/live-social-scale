@@ -75,7 +75,7 @@ function ResetPasswordPage() {
 
   return (
     <div className="mx-auto flex min-h-[100dvh] w-full max-w-md flex-col justify-center px-5 py-10">
-      <BrandMark className="mx-auto size-14" glow alt="" />
+      <BrandMark className="mx-auto size-12" alt="" />
       <div className="glass mt-8 space-y-4 rounded-3xl p-5">
         <KeyRound className="size-8 text-live" aria-hidden />
         <h1 className="text-xl font-semibold">{t("auth.resetTitle")}</h1>

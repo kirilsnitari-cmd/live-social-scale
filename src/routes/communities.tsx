@@ -107,15 +107,18 @@ function MyCommunityCard({ community }: { community: OverviewCommunity }) {
           </p>
         </CommunityLink>
         <div className="flex shrink-0 items-center gap-2">
+          {/* Ownership is metadata — activity below is the headline. */}
           {manages ? (
-            <StatusBadge tone="warning">
+            <span className="flex items-center gap-1 text-[0.65rem] text-muted-foreground">
               <Crown className="size-3" aria-hidden />
               {community.relation === "owner"
                 ? translate(getLocale(), "communityActions.k4")
                 : translate(getLocale(), "communityMembersSheet.k2")}
-            </StatusBadge>
+            </span>
           ) : community.relation === "pending" ? (
-            <StatusBadge>{translate(getLocale(), "profile.k17")}</StatusBadge>
+            <span className="text-[0.65rem] text-muted-foreground">
+              {translate(getLocale(), "profile.k17")}
+            </span>
           ) : null}
           <ShareCommunityButton community={community} withLabel={false} size="icon" />
         </div>
@@ -159,7 +162,7 @@ function DiscoveryEventCard({ event, accent }: { event: DiscoveryEvent; accent?:
                 alt=""
                 loading="lazy"
                 decoding="async"
-                className="size-10 shrink-0 rounded-xl object-cover"
+                className="size-12 shrink-0 rounded-xl object-cover"
               />
             ) : null}
             <span className="truncate">{event.name}</span>
@@ -183,9 +186,9 @@ function DiscoveryEventCard({ event, accent }: { event: DiscoveryEvent; accent?:
           </p>
         ) : null}
         {event.going ? (
-          <StatusBadge tone="social">
+          <p className="text-xs text-muted-foreground">
             {t("communityPage.going", { count: event.going })}
-          </StatusBadge>
+          </p>
         ) : null}
       </GlassCard>
     </Link>
