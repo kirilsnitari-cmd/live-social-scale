@@ -226,7 +226,7 @@ function VenueForm({ onDone, onBack }: { onDone: () => void; onBack: () => void 
           label="Точка на карте"
           hint={
             coords
-              ? `${coordsLabel ?? "Координаты"} · ${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)}`
+              ? (coordsLabel ?? "Точка на карте выбрана")
               : "Без координат место не появится на карте"
           }
         >
