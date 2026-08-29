@@ -1,0 +1,1 @@
+REVOKE ALL ON FUNCTION public.generate_referral_code() FROM anon, authenticated;
