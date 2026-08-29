@@ -9,6 +9,7 @@
 import { SlidersHorizontal } from "lucide-react";
 import { toast } from "sonner";
 
+import { userMessage } from "@/lib/errors";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -22,7 +23,6 @@ import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/hooks/useAuth";
 import { useI18n, type TranslateFn } from "@/i18n";
 import {
-import { userMessage } from "@/lib/errors";
   defaultCommunityPrefs,
   useCommunityPrefs,
   useSetCommunityPrefs,

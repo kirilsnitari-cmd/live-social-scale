@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Camera, Check, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
+import { userMessage } from "@/lib/errors";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,7 +15,6 @@ import { useI18n, translate, getLocale } from "@/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { resolveAvatar, uploadAvatar } from "@/lib/avatar";
 import { cn } from "@/lib/utils";
-import { userMessage } from "@/lib/errors";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
   head: () => ({

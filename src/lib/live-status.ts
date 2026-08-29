@@ -2,9 +2,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { toast } from "sonner";
 
+import { userMessage } from "@/lib/errors";
 import { supabase } from "@/integrations/supabase/client";
 import { tSys } from "@/i18n";
-import { userMessage } from "@/lib/errors";
 
 /**
  * Single source of truth for the caller's own live check-in.

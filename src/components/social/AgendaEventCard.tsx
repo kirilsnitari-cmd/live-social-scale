@@ -10,6 +10,7 @@ import { Link } from "@tanstack/react-router";
 import { CalendarDays, LogOut, MapPin, Navigation, Users } from "lucide-react";
 import { toast } from "sonner";
 
+import { userMessage } from "@/lib/errors";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -39,7 +40,6 @@ import {
 import { distanceMeters, formatDistance } from "@/lib/geo";
 import { useSetAttendance } from "@/lib/participation";
 import { useI18n } from "@/i18n";
-import { userMessage } from "@/lib/errors";
 
 export function openRoute(event: Pick<AgendaEvent, "lat" | "lng" | "place" | "city">) {
   const query =

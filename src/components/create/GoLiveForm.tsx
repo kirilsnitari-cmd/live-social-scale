@@ -4,6 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { Check, MapPin, Radio } from "lucide-react";
 import { toast } from "sonner";
 
+import { userMessage } from "@/lib/errors";
 import { Chip, Field, FormCard } from "@/components/create/primitives";
 import { SuccessPanel } from "@/components/create/SuccessPanel";
 import { Button } from "@/components/ui/button";
@@ -22,7 +23,6 @@ import { deactivateMyStatuses } from "@/lib/live-status";
 import { clearLocationDenial, requestPosition } from "@/lib/location-consent";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/i18n";
-import { userMessage } from "@/lib/errors";
 
 /**
  * Step 1 of the "+" flow: publish a live intention on the map.

@@ -11,6 +11,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, CalendarCheck, Clock, Send, X } from "lucide-react";
 import { toast } from "sonner";
 
+import { userMessage } from "@/lib/errors";
 import { DemoBadge } from "@/components/dev/DemoBadge";
 import { Button } from "@/components/ui/button";
 import { GlassCard } from "@/components/ui/section";
@@ -21,7 +22,6 @@ import { formatMeetingTime } from "@/lib/interaction";
 import { useChat, useInbox, useRespondMeeting } from "@/lib/social";
 import { cn } from "@/lib/utils";
 import { useI18n, translate, getLocale } from "@/i18n";
-import { userMessage } from "@/lib/errors";
 
 export const Route = createFileRoute("/_authenticated/coordinate/$connectionId")({
   head: () => ({

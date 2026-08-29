@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { userMessage } from "@/lib/errors";
 import { Chip, Field, FormCard } from "@/components/create/primitives";
 import { EventSuccessPanel } from "@/components/create/EventSuccessPanel";
 import { Wizard, type WizardStep } from "@/components/create/Wizard";
@@ -30,7 +31,6 @@ import { requestPosition } from "@/lib/location-consent";
 import { uploadAvatar } from "@/lib/avatar";
 import { useI18n, type TranslateFn, systemIntlLocale } from "@/i18n";
 import {
-import { userMessage } from "@/lib/errors";
   DEFAULT_EVENT_DURATION_MS,
   endForNewStart,
   parseLocalDateTime,

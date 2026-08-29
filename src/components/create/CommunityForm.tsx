@@ -4,6 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { ImagePlus, Users } from "lucide-react";
 import { toast } from "sonner";
 
+import { userMessage } from "@/lib/errors";
 import { Chip, Field, FormCard } from "@/components/create/primitives";
 import { AccessChoices } from "@/components/social/CommunityAccessSheet";
 import {
@@ -23,7 +24,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useCity } from "@/lib/city";
 import { uploadAvatar } from "@/lib/avatar";
 import { useI18n } from "@/i18n";
-import { userMessage } from "@/lib/errors";
 
 /** Guided creation of a community people can discover and join. */
 export function CommunityForm({ onDone }: { onDone: () => void }) {

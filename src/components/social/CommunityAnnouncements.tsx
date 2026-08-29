@@ -8,6 +8,7 @@ import { useState } from "react";
 import { Megaphone, Send, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
+import { userMessage } from "@/lib/errors";
 import { Button } from "@/components/ui/button";
 import { GlassCard, Section } from "@/components/ui/section";
 import { Input } from "@/components/ui/input";
@@ -15,7 +16,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/hooks/useAuth";
 import { useI18n, systemIntlLocale } from "@/i18n";
 import {
-import { userMessage } from "@/lib/errors";
   useAnnouncements,
   useDeleteAnnouncement,
   usePublishAnnouncement,

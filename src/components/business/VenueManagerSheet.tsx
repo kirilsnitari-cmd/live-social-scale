@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Clock3, Globe, ImagePlus, Phone, Save } from "lucide-react";
 import { toast } from "sonner";
 
+import { userMessage } from "@/lib/errors";
 import { Field, FormCard } from "@/components/create/primitives";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
@@ -12,7 +13,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { categoryLabel } from "@/config/liveActivities";
 import { tSys } from "@/i18n";
-import { userMessage } from "@/lib/errors";
 
 export type OwnedPlace = {
   id: string;

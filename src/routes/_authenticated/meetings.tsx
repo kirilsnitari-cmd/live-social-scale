@@ -11,6 +11,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { CalendarCheck, Hand, Map as MapIcon, ShieldBan, Users } from "lucide-react";
 import { toast } from "sonner";
 
+import { userMessage } from "@/lib/errors";
 import { AppShell } from "@/components/layout/AppShell";
 import { InteractionActions } from "@/components/social/InteractionActions";
 import { AgendaEventCard } from "@/components/social/AgendaEventCard";
@@ -31,7 +32,6 @@ import {
   useRealtimeAgenda,
 } from "@/lib/agenda";
 import {
-import { userMessage } from "@/lib/errors";
   requestKindLabel,
   useBlockUser,
   useInbox,

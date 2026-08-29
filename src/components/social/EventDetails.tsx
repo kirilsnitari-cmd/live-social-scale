@@ -9,6 +9,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft, CalendarDays, LogOut, MapPin, Navigation, Star, Users } from "lucide-react";
 import { toast } from "sonner";
 
+import { userMessage } from "@/lib/errors";
 import { openRoute } from "@/components/social/AgendaEventCard";
 import { ShareEventButton } from "@/components/social/ShareEventButton";
 import { EventManageSheet } from "@/components/social/EventManageSheet";
@@ -32,7 +33,6 @@ import { distanceMeters, formatDistance } from "@/lib/geo";
 import { useEvent, useSetAttendance } from "@/lib/participation";
 import { eventShareCardUrl } from "@/lib/share";
 import { useI18n } from "@/i18n";
-import { userMessage } from "@/lib/errors";
 
 export function EventDetails({ eventId }: { eventId: string }) {
   const { t } = useI18n();

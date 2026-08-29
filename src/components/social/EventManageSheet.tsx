@@ -10,6 +10,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { ImagePlus, Settings2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
+import { userMessage } from "@/lib/errors";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -39,7 +40,6 @@ import { useAuth } from "@/hooks/useAuth";
 import { eventKey, type EventDetails } from "@/lib/participation";
 import { useI18n } from "@/i18n";
 import {
-import { userMessage } from "@/lib/errors";
   endForNewStart,
   friendlyEventError,
   localInputToISO,

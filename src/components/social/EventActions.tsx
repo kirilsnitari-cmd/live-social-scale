@@ -8,6 +8,7 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 
+import { userMessage } from "@/lib/errors";
 import {
   CalendarDays,
   Check,
@@ -47,7 +48,6 @@ import { useAuth } from "@/hooks/useAuth";
 import { useEvent, useSetAttendance } from "@/lib/participation";
 import { cn } from "@/lib/utils";
 import { useI18n, systemIntlLocale } from "@/i18n";
-import { userMessage } from "@/lib/errors";
 
 function formatWhen(iso: string) {
   const date = new Date(iso);

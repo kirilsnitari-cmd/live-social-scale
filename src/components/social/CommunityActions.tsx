@@ -9,6 +9,7 @@ import { useState } from "react";
 import { Check, ChevronRight, Clock, Lock, MoreHorizontal, Users } from "lucide-react";
 import { toast } from "sonner";
 
+import { userMessage } from "@/lib/errors";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -41,7 +42,6 @@ import { cn } from "@/lib/utils";
 import { useI18n } from "@/i18n";
 import { categoryLabel } from "@/config/liveActivities";
 import { communityAccess, joinPolicyLabel } from "@/lib/community-visibility";
-import { userMessage } from "@/lib/errors";
 
 export type CommunityTeaser = {
   member_count: number;

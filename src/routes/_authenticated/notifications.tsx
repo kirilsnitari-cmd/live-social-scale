@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { userMessage } from "@/lib/errors";
 import { AppShell } from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
 import { EmptyState, RowGroup, Section } from "@/components/ui/section";
@@ -35,7 +36,6 @@ import {
 } from "@/lib/notifications";
 import { cn } from "@/lib/utils";
 import { useI18n, translate, getLocale, systemIntlLocale } from "@/i18n";
-import { userMessage } from "@/lib/errors";
 
 export const Route = createFileRoute("/_authenticated/notifications")({
   head: () => ({

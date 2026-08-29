@@ -4,6 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { BadgePercent, ChevronRight, LocateFixed, MapPin, Store, Ticket } from "lucide-react";
 import { toast } from "sonner";
 
+import { userMessage } from "@/lib/errors";
 import { Chip, Field, FormCard } from "@/components/create/primitives";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,7 +16,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useCity } from "@/lib/city";
 import { requestPosition } from "@/lib/location-consent";
 import { useI18n } from "@/i18n";
-import { userMessage } from "@/lib/errors";
 
 type BusinessMode = "menu" | "venue" | "offer" | "promo";
 
