@@ -125,33 +125,57 @@ export function LiveMap({
 
     queryFn: async () => {
       const nowIso = new Date().toISOString();
+      // Geographic prefilter: when a city is known, the database narrows rows to
+      // the city box BEFORE the limit, so unrelated global activity can never
+      // fill the budget and make a busy city look quiet. Without a city the
+      // world view stays fully browsable.
+      const box = city && !communityId ? cityBoundingBox(center, policy.map.cityRadiusM) : null;
+      const inBox = <T extends { gte: (c: string, v: unknown) => T; lte: (c: string, v: unknown) => T }>(
+        query: T,
+        latColumn: string,
+        lngColumn: string,
+      ): T =>
+        box
+          ? query
+              .gte(latColumn, box.minLat)
+              .lte(latColumn, box.maxLat)
+              .gte(lngColumn, box.minLng)
+              .lte(lngColumn, box.maxLng)
+          : query;
+
       let liveQuery = supabase
         .from("live_statuses")
         .select(
           "id, user_id, intention, category, expires_at, approx_lat, approx_lng, is_demo, community_id, community:communities(id, name, slug)",
         )
         .eq("is_active", true)
-        .gt("expires_at", nowIso)
+        .gt("expires_at", nowIso);
+      // Approximate coordinates only — exact positions never reach the client.
+      liveQuery = inBox(liveQuery, "approx_lat", "approx_lng")
         .order("created_at", { ascending: false })
         .limit(policy.map.liveLimit);
 
-      let eventQuery = supabase
-        .from("events")
-        // Active events only: published, not finished yet (ends_at in the future).
-        .select(
-          "id, name, place, city, starts_at, ends_at, capacity, lat, lng, host_id, community_id, community:communities(id, name, slug)",
-        )
-        .gt("ends_at", nowIso)
-        .order("starts_at", { ascending: true })
-        .limit(policy.map.eventLimit);
+      // Active discovery only: status = active and not ended yet (shared
+      // fallback-duration semantics for rows without `ends_at`).
+      let eventQuery = applyActiveEvents(
+        supabase
+          .from("events")
+          .select(
+            "id, name, place, city, starts_at, ends_at, capacity, lat, lng, host_id, community_id, visibility, status, show_in_city, community:communities(id, name, slug)",
+          ),
+      );
 
       if (communityId) {
         liveQuery = liveQuery.eq("community_id", communityId);
         eventQuery = eventQuery.eq("community_id", communityId);
       } else {
-        // Community-only events belong to the community map, not the city map.
-        eventQuery = eventQuery.or("community_id.is.null,show_in_city.is.true");
+        // City discovery: public only, and community events only when shared
+        // with the city. Being the host does not turn a private or
+        // community-only event into city discovery.
+        eventQuery = applyCityDiscovery(eventQuery);
+        eventQuery = inBox(eventQuery, "lat", "lng");
       }
+      eventQuery = eventQuery.order("starts_at", { ascending: true }).limit(policy.map.eventLimit);
 
       // Communities are not map entities: most have no permanent address, so a
       // community layer would be a map of head offices, not of activity. They
@@ -162,11 +186,14 @@ export function LiveMap({
         // managed by their owner elsewhere and never appear here.
         communityId
           ? Promise.resolve({ data: [] as never[] })
-          : supabase
-              .from("places")
-              .select("id, name, category, city, lat, lng, status")
-              .eq("status", "approved")
-              .limit(policy.map.placeLimit),
+          : inBox(
+              supabase
+                .from("places")
+                .select("id, name, category, city, lat, lng, status")
+                .eq("status", "approved"),
+              "lat",
+              "lng",
+            ).limit(policy.map.placeLimit),
         eventQuery,
       ]);
 
