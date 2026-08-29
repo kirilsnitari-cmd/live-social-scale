@@ -73,9 +73,11 @@ export function isActiveEvent(row: EventActivityRow, now = Date.now()): boolean 
 }
 
 /** Client-side mirror of `applyCityDiscovery`. */
-export function isCityDiscoverable(
-  row: { visibility?: string | null; community_id?: string | null; show_in_city?: boolean | null },
-): boolean {
+export function isCityDiscoverable(row: {
+  visibility?: string | null;
+  community_id?: string | null;
+  show_in_city?: boolean | null;
+}): boolean {
   if ((row.visibility ?? "public") !== "public") return false;
   if (row.community_id == null) return true;
   return row.show_in_city === true;

@@ -29,7 +29,12 @@ import { useCity } from "@/lib/city";
 import { cityScope } from "@/lib/city-scope";
 import { eventEndsAtMs, eventPhase, useNowTick } from "@/lib/agenda";
 import { cityBoundingBox, isWithinCityView, makeDemoMarkers, type MapMarker } from "@/lib/geo";
-import { CITY_DISCOVERY_OR, isActiveEvent, isCityDiscoverable, notEndedOrFilter } from "@/lib/event-scope";
+import {
+  CITY_DISCOVERY_OR,
+  isActiveEvent,
+  isCityDiscoverable,
+  notEndedOrFilter,
+} from "@/lib/event-scope";
 import { requestPosition } from "@/lib/location-consent";
 import { policy } from "@/lib/policy";
 import { useRealtimeMap } from "@/lib/realtime";

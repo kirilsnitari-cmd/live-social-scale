@@ -254,7 +254,6 @@ export function EventActions({
         <ShareEventButton event={data} className="min-w-0" />
       </div>
 
-
       {data.capacity && !data.isFull ? (
         <p className="flex items-center gap-1.5 text-[0.65rem] text-muted-foreground">
           <Clock className="size-3" aria-hidden />{" "}
