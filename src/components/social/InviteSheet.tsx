@@ -118,7 +118,7 @@ export function InviteSheet({
     }
   };
 
-  const useHere = async () => {
+  const setPointHere = async () => {
     setResolving(true);
     const position = await requestPosition(t("inviteSheet.k11"));
     setResolving(false);
@@ -233,7 +233,7 @@ export function InviteSheet({
                 variant="glass"
                 size="sm"
                 disabled={resolving}
-                onClick={() => void useHere()}
+                onClick={() => void setPointHere()}
               >
                 <LocateFixed className="size-4" aria-hidden />
                 {t("ui.k15")}
