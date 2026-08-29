@@ -9,6 +9,11 @@ import { useQuery } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
 import { resolveAvatars } from "@/lib/avatar";
+import {
+  myCommunitiesOverviewKey,
+  myCommunityChoicesKey,
+  myManagedCommunitiesKey,
+} from "@/lib/community-keys";
 import type { MapMarker } from "@/lib/geo";
 import { tSys } from "@/i18n";
 import { categoryLabel } from "@/config/liveActivities";
