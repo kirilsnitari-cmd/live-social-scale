@@ -54,12 +54,12 @@ export function liveShareCardUrl(liveId: string, absolute = false) {
 
 /** Static branded Open Graph image (crawler-safe raster, versioned for cache busting).
     Uses the current homepage card so fallback previews never show a retired mark. */
-export const SITE_OG_IMAGE = `${PUBLIC_SITE_URL}/og/livesocial-home-en-v7.jpg`;
+export const SITE_OG_IMAGE = `${PUBLIC_SITE_URL}/og/livesocial-home-en-v8.jpg`;
 
 /** Localized premium homepage/root share cards (same composition, one language each). */
 export const HOME_OG_IMAGE_BY_LOCALE: Record<Locale, string> = {
-  ru: `${PUBLIC_SITE_URL}/og/livesocial-home-ru-v7.jpg`,
-  en: `${PUBLIC_SITE_URL}/og/livesocial-home-en-v7.jpg`,
+  ru: `${PUBLIC_SITE_URL}/og/livesocial-home-ru-v8.jpg`,
+  en: `${PUBLIC_SITE_URL}/og/livesocial-home-en-v8.jpg`,
 };
 
 /** Root share card for the active locale — never a mixed-language card. */
