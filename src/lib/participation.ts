@@ -9,6 +9,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
+import { isActiveEvent, notEndedOrFilter } from "@/lib/event-scope";
 import { resolveAvatar, resolveAvatars } from "@/lib/avatar";
 import { fetchEventCommunities, eventCoverSrc, type EventCommunity } from "@/lib/event-community";
 import { myCommunityMembershipsKey, myEventsKey } from "@/lib/community-keys";
@@ -432,6 +433,7 @@ export type MyEventParticipation = {
     place: string;
     city: string | null;
     starts_at: string;
+    ends_at: string | null;
     status: string;
   } | null;
 };
@@ -450,18 +452,23 @@ export function useMyEvents(userId: string | null | undefined) {
     queryFn: async (): Promise<MyEventParticipation[]> => {
       const { data, error } = await supabase
         .from("event_participants")
-        .select("status, event:events!inner(id, name, place, city, starts_at, status)")
+        .select("status, event:events!inner(id, name, place, city, starts_at, ends_at, status)")
         .eq("user_id", userId!)
         .eq("event.status", "active")
-        .gte("event.starts_at", new Date().toISOString())
+        // Shared active-discovery semantics: a running event stays in the list
+        // until its effective end (fallback duration when `ends_at` is null).
+        .or(notEndedOrFilter(), { referencedTable: "events" })
         .order("starts_at", { ascending: true, referencedTable: "events" });
       if (error) throw error;
-      return (data ?? []) as MyEventParticipation[];
+      return ((data ?? []) as MyEventParticipation[]).filter((row) =>
+        row.event ? isActiveEvent(row.event) : false,
+      );
     },
   });
 }
 
-export type CommunityMemberRole = "owner" | "admin" | "member";
+/** The real stored role. `admin` is kept because existing rows may hold it. */
+export type CommunityMemberRole = "owner" | "host" | "admin" | "member";
 
 export type CommunityMember = {
   user_id: string;
@@ -476,10 +483,10 @@ export const communityMembersKey = (id: string | null | undefined) => [
   "members",
 ];
 
-const roleWeight: Record<CommunityMemberRole, number> = { owner: 0, admin: 1, member: 2 };
+const roleWeight: Record<CommunityMemberRole, number> = { owner: 0, host: 1, admin: 2, member: 3 };
 
 /**
- * Approved members of a community, owner first, then admins, then members.
+ * Approved members of a community: owner, then hosts/admins, then members.
  *
  * Only `status = 'member'` rows count, which is exactly what the
  * `member_count` trigger maintains — so the list length and every badge in the
@@ -517,7 +524,9 @@ export function useCommunityMembers(communityId: string | null | undefined, enab
         .map((row) => {
           const profile = (profiles ?? []).find((p) => p.id === row.user_id);
           const role = (
-            row.role === "owner" || row.role === "admin" ? row.role : "member"
+            row.role === "owner" || row.role === "host" || row.role === "admin"
+              ? row.role
+              : "member"
           ) as CommunityMemberRole;
           return {
             user_id: row.user_id,

@@ -22,7 +22,6 @@ import {
 import { toast } from "sonner";
 
 import { AddToCalendar } from "@/components/social/AddToCalendar";
-import { EnableRemindersCard } from "@/components/social/EnableRemindersCard";
 import { ShareEventButton } from "@/components/social/ShareEventButton";
 import { eventCalendarUrl } from "@/lib/calendar";
 import { Button } from "@/components/ui/button";
@@ -254,8 +253,6 @@ export function EventActions({
         />
         <ShareEventButton event={data} className="min-w-0" />
       </div>
-
-      {going || data.isHost ? <EnableRemindersCard /> : null}
 
       {data.capacity && !data.isFull ? (
         <p className="flex items-center gap-1.5 text-[0.65rem] text-muted-foreground">

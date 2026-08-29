@@ -508,6 +508,7 @@ export const en = {
     k1: "X members",
     k2: "Organiser",
     k3: "Admin",
+    k4: "Host",
     k5: "{count} members",
     k6: "Loading the list…",
   },
