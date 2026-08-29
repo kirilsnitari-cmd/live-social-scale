@@ -171,8 +171,9 @@ export type ShareableCommunity = {
   category?: string | null;
   city?: string | null;
   visibility?: string | null;
-  /** Public member count, when the calling surface already knows it. */
+  /** Public member count, in either shape the surfaces already use. */
   memberCount?: number | null;
+  member_count?: number | null;
 };
 
 /**
@@ -188,12 +189,11 @@ export function communityShareUrl(community: Pick<ShareableCommunity, "id" | "sl
 
 /** The exact text pushed into the native share sheet or the clipboard. */
 export function buildCommunityShareText(community: ShareableCommunity, t: TranslateFn) {
+  const members = community.memberCount ?? community.member_count;
   const meta = [
     community.category,
     community.city,
-    typeof community.memberCount === "number"
-      ? t("shareCommunity.members", { count: String(community.memberCount) })
-      : "",
+    typeof members === "number" ? t("shareCommunity.members", { count: String(members) }) : "",
   ]
     .filter(Boolean)
     .join(" · ");
