@@ -53,6 +53,16 @@ export type Connection = {
   meeting_status: MeetingStatus;
   meeting_at: string | null;
   meeting_proposed_by: string | null;
+  /**
+   * Pending change against an already confirmed meeting. Both participants may
+   * suggest one; the confirmed meeting above stays authoritative until the
+   * other side accepts.
+   */
+  proposal_label: string | null;
+  proposal_at: string | null;
+  proposal_lat: number | null;
+  proposal_lng: number | null;
+  proposal_by: string | null;
   meetings_completed: number;
   is_permanent: boolean;
   last_message_at: string | null;
@@ -110,7 +120,7 @@ export function useInbox(userId: string | null | undefined) {
         supabase
           .from("connections")
           .select(
-            "id, user_a, user_b, meeting_label, meeting_lat, meeting_lng, meeting_shared_by, meeting_status, meeting_at, meeting_proposed_by, meetings_completed, is_permanent, last_message_at, created_at",
+            "id, user_a, user_b, meeting_label, meeting_lat, meeting_lng, meeting_shared_by, meeting_status, meeting_at, meeting_proposed_by, proposal_label, proposal_at, proposal_lat, proposal_lng, proposal_by, meetings_completed, is_permanent, last_message_at, created_at",
           )
           .order("created_at", { ascending: false })
           .limit(60),
@@ -156,7 +166,9 @@ export function usePendingCount(userId: string | null | undefined) {
   const data = inbox.data;
   if (!data) return 0;
   const proposals = data.connections.filter(
-    (c) => c.meeting_status === "proposed" && c.meeting_proposed_by !== userId,
+    (c) =>
+      (c.meeting_status === "proposed" && c.meeting_proposed_by !== userId) ||
+      (c.proposal_by != null && c.proposal_by !== userId),
   ).length;
   return data.incoming.length + proposals;
 }

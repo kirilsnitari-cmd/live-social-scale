@@ -52,6 +52,7 @@ function MeetingPage() {
       ? connection.user_b
       : connection.user_a
     : null;
+  const hasExactPoint = connection?.meeting_lat != null && connection?.meeting_lng != null;
   const coordinationOpen = connection
     ? connection.meeting_status === "proposed" || connection.meeting_status === "accepted"
     : false;
@@ -105,25 +106,28 @@ function MeetingPage() {
             </span>
           </div>
 
+          {/* Directions is offered only with an exact agreed point: a text place
+              can resolve to a same-named venue in another district. */}
           {connection?.meeting_status === "accepted" ? (
-            <Button
-              variant="live"
-              className="w-full"
-              onClick={() => {
-                const query =
-                  connection.meeting_lat != null && connection.meeting_lng != null
-                    ? `${connection.meeting_lat},${connection.meeting_lng}`
-                    : (meeting.place ?? meeting.title);
-                window.open(
-                  `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(query)}`,
-                  "_blank",
-                  "noopener,noreferrer",
-                );
-              }}
-            >
-              <Navigation className="size-4" aria-hidden />
-              {t("ui.k48")}
-            </Button>
+            hasExactPoint ? (
+              <Button
+                variant="live"
+                className="w-full"
+                onClick={() => {
+                  const query = `${connection.meeting_lat},${connection.meeting_lng}`;
+                  window.open(
+                    `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(query)}`,
+                    "_blank",
+                    "noopener,noreferrer",
+                  );
+                }}
+              >
+                <Navigation className="size-4" aria-hidden />
+                {t("ui.k48")}
+              </Button>
+            ) : (
+              <p className="text-[0.68rem] text-muted-foreground">{t("interactionActions.k19")}</p>
+            )
           ) : null}
 
           {/* Only confirmed meetings can go to a calendar — a proposal is not a plan.

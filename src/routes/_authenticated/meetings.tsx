@@ -102,11 +102,21 @@ function MeetingsPage() {
   };
 
   const happeningNow = connections.filter(isNow);
-  const upcoming = connections.filter((c) => c.meeting_status === "accepted" && !isNow(c));
-  // A proposal is only actionable for the invited side — the proposer waits.
-  const needsMyAnswer = connections.filter(
-    (c) => c.meeting_status === "proposed" && c.meeting_proposed_by !== user?.id,
+  // A confirmed meeting with a change waiting for *my* answer is actionable,
+  // so it must not sit quietly in Upcoming.
+  const awaitsMyChangeAnswer = (c: Connection) =>
+    Boolean(c.proposal_by) && c.proposal_by !== user?.id;
+  const upcoming = connections.filter(
+    (c) => c.meeting_status === "accepted" && !isNow(c) && !awaitsMyChangeAnswer(c),
   );
+  // A proposal is only actionable for the invited side — the proposer waits.
+  // The same rule applies to a suggested change of time or place.
+  const needsMyAnswer = connections.filter(
+    (c) =>
+      (c.meeting_status === "proposed" && c.meeting_proposed_by !== user?.id) ||
+      (c.meeting_status === "accepted" && awaitsMyChangeAnswer(c)),
+  );
+
   // Declined proposals belong to history — never to an actionable section.
   const history = connections.filter(
     (c) => c.meeting_status === "completed" || c.meeting_status === "declined",
