@@ -28,6 +28,7 @@ export type AppNotification = {
   community_id: string | null;
   connection_id: string | null;
   actor_id: string | null;
+  dedupe_key: string | null;
   read_at: string | null;
   created_at: string;
 };
@@ -59,7 +60,7 @@ export function useNotifications(userId: string | null | undefined) {
       const { data, error } = await supabase
         .from("notifications")
         .select(
-          "id, kind, priority, title, body, event_id, community_id, connection_id, actor_id, read_at, created_at",
+          "id, kind, priority, title, body, event_id, community_id, connection_id, actor_id, dedupe_key, read_at, created_at",
         )
         .order("created_at", { ascending: false })
         .limit(80);

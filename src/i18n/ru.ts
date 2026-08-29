@@ -869,6 +869,30 @@ export const ru: Translations<Dictionary> = {
     k12: "Пока тихо",
     k13: "Здесь появятся приглашения на встречи, изменения событий, напоминания и анонсы ваших сообществ.",
   },
+  notify: {
+    newPlace: "новое место",
+    meeting_proposed: { title: "Приглашение на встречу", body: "{actor} предлагает встретиться." },
+    meeting_accepted: { title: "Встреча подтверждена", body: "{actor} согласился встретиться." },
+    meeting_declined: {
+      title: "Встреча отклонена",
+      body: "Приглашение на встречу отклонено.",
+    },
+    event_cancelled: { title: "Событие отменено", body: "Организатор отменил «{event}»." },
+    event_time_changed: { title: "Время изменилось", body: "«{event}» начнётся {when}." },
+    event_location_changed: { title: "Место изменилось", body: "«{event}» пройдёт: {place}." },
+    event_reminder: {
+      day: "Событие завтра",
+      hour: "Событие через час",
+      start: "Событие начинается",
+      default: "Напоминание о событии",
+    },
+    community_request_approved: {
+      title: "Заявка принята",
+      body: "Теперь вы участник «{community}».",
+    },
+    community_event_created: { title: "Новое событие в «{community}»" },
+    community_announcement: { title: "Анонс в «{community}»" },
+  },
   personPersonid: {
     k1: "Профиль участника — LiveSocial",
     k2: "Кто этот человек: интересы, сообщества и события, которые он проводит в LiveSocial.",
@@ -1237,7 +1261,7 @@ export const ru: Translations<Dictionary> = {
     priority: {
       critical: "Важное",
       reminder: "Напоминания",
-      discovery: "Сообщества",
+      discovery: "Обновления",
     },
     role: {
       owner: "Владелец",

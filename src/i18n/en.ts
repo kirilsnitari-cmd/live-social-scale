@@ -865,6 +865,30 @@ export const en = {
     k12: "All quiet",
     k13: "Meeting invitations, event changes, reminders and announcements from your communities will appear here.",
   },
+  notify: {
+    newPlace: "a new place",
+    meeting_proposed: { title: "Meeting invitation", body: "{actor} wants to meet." },
+    meeting_accepted: { title: "Meeting confirmed", body: "{actor} accepted the meeting." },
+    meeting_declined: {
+      title: "Meeting declined",
+      body: "The meeting invitation was declined.",
+    },
+    event_cancelled: { title: "Event cancelled", body: "{event} was cancelled by the host." },
+    event_time_changed: { title: "Time changed", body: "{event} now starts {when}." },
+    event_location_changed: { title: "Location changed", body: "{event} is now at {place}." },
+    event_reminder: {
+      day: "Event tomorrow",
+      hour: "Event in an hour",
+      start: "Event starting",
+      default: "Event reminder",
+    },
+    community_request_approved: {
+      title: "Request approved",
+      body: "You're now a member of {community}.",
+    },
+    community_event_created: { title: "New event in {community}" },
+    community_announcement: { title: "Announcement in {community}" },
+  },
   personPersonid: {
     k1: "Member profile — LiveSocial",
     k2: "Who this person is: interests, communities and the events they host on LiveSocial.",
@@ -1233,7 +1257,7 @@ export const en = {
     priority: {
       critical: "Important",
       reminder: "Reminders",
-      discovery: "Communities",
+      discovery: "Updates",
     },
     role: {
       owner: "Owner",
