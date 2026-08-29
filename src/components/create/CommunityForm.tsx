@@ -4,7 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { ImagePlus, Users } from "lucide-react";
 import { toast } from "sonner";
 
-import { FormCard } from "@/components/create/primitives";
+import { Chip, Field, FormCard } from "@/components/create/primitives";
 import { AccessChoices } from "@/components/social/CommunityAccessSheet";
 import {
   discoverabilityLabel,
