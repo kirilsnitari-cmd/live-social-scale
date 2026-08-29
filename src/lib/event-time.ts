@@ -92,7 +92,8 @@ export function validateEventTimes(startValue: string, endValue: string): EventT
  * message stays in the console for developers.
  */
 export function friendlyEventError(message: string, fallback: string, timeMessage: string) {
-  console.error("[event mutation]", message);
+  // Technical details stay out of production output.
+  if (import.meta.env.DEV) console.error("[event mutation]", message);
   if (/events_ends_after_start|check constraint|violates/i.test(message)) return timeMessage;
   return fallback;
 }
