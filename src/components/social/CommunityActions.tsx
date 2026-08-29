@@ -38,6 +38,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/i18n";
 import { categoryLabel } from "@/config/liveActivities";
+import { communityAccess, joinPolicyLabel } from "@/lib/community-visibility";
 
 export function CommunityActions({
   communityId,
@@ -63,7 +64,9 @@ export function CommunityActions({
   const data = community.data;
   if (!data) return null;
 
-  const isPrivate = data.visibility === "private";
+  const access = communityAccess(data);
+  const isPrivate = access.contentVisibility !== "public";
+  const inviteOnly = access.joinPolicy === "invite_only";
   // Owners and members already read their standing on the CTA below — repeating
   // it above would be the same sentence twice on one card.
   const status =
@@ -71,9 +74,7 @@ export function CommunityActions({
       ? null
       : data.mine === "pending"
         ? t("communityActions.k1")
-        : isPrivate
-          ? t("communityForm.k25")
-          : t("communityForm.k24");
+        : joinPolicyLabel[access.joinPolicy];
 
   return (
     <div className={cn("space-y-3", className)}>
@@ -96,7 +97,7 @@ export function CommunityActions({
           {isPrivate ? (
             <span className="flex items-center gap-2">
               <Lock className="size-3.5 text-social" aria-hidden />
-              {t("ui.k58")}
+              {joinPolicyLabel[access.joinPolicy]}
             </span>
           ) : null}
           {data.owner ? (
@@ -116,13 +117,13 @@ export function CommunityActions({
       {data.isOwner ? (
         <Button variant="glass" className="w-full" disabled>
           <Check className="size-4 text-social" />
-          {t("ui.k59")}
+          {t("access.ctaOwner")}
         </Button>
       ) : data.mine === "member" ? (
         <div className="flex gap-2">
           <Button variant="glass" className="flex-1" disabled>
             <Check className="size-4 text-social" />
-            {t("ui.k60")}
+            {t("access.ctaMember")}
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -140,7 +141,13 @@ export function CommunityActions({
       ) : data.mine === "pending" ? (
         <Button variant="glass" className="w-full" disabled>
           <Clock className="size-4" />
-          {t("ui.k62")}
+          {t("access.ctaRequested")}
+        </Button>
+      ) : inviteOnly ? (
+        // Never render a Join button the server would reject.
+        <Button variant="glass" className="w-full" disabled>
+          <Lock className="size-4" />
+          {t("access.ctaInviteRequired")}
         </Button>
       ) : (
         <Button
@@ -160,9 +167,9 @@ export function CommunityActions({
           <Users className="size-4" />
           {join.isPending
             ? t("communityActions.k8")
-            : isPrivate
-              ? t("communityActions.k9")
-              : t("communityActions.k10")}
+            : access.joinPolicy === "approval_required"
+              ? t("access.ctaRequest")
+              : t("access.ctaJoin")}
         </Button>
       )}
 
