@@ -1,14 +1,18 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { ChevronRight, LogOut, MapPin, Pencil, Settings as SettingsIcon, UserRound } from "lucide-react";
+
 import {
-  ChevronRight,
-  Pencil,
-  Settings as SettingsIcon,
-  ShieldCheck,
-  Store,
-  UserRound,
-} from "lucide-react";
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -48,10 +52,11 @@ export const Route = createFileRoute("/_authenticated/profile")({
 });
 
 function ProfilePage() {
-  const { user, profile, roles, isBusiness } = useAuth();
+  const { user, profile, isBusiness, signOut } = useAuth();
   const { t } = useI18n();
   const navigate = useNavigate();
   const [avatar, setAvatar] = useState<string | null>(null);
+  const [confirmSignOut, setConfirmSignOut] = useState(false);
 
   useEffect(() => {
     void resolveAvatar(profile?.avatar_url).then(setAvatar);
@@ -194,7 +199,7 @@ function ViewAll({ to }: { to: "/communities" | "/meetings" }) {
 }
 
 /** Owner-side list of registered venues, including the ones awaiting moderation. */
-function MyPlaces({ userId, isBusiness }: { userId?: string; isBusiness: boolean }) {
+function MyPlaces({ userId }: { userId?: string }) {
   const { t } = useI18n();
   const [managed, setManaged] = useState<OwnedPlace | null>(null);
 
