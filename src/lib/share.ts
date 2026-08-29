@@ -51,8 +51,8 @@ export const SITE_OG_IMAGE = `${PUBLIC_SITE_URL}/og/livesocial-share-v2.jpg`;
 
 /** Localized premium homepage/root share cards (same composition, one language each). */
 export const HOME_OG_IMAGE_BY_LOCALE: Record<Locale, string> = {
-  ru: `${PUBLIC_SITE_URL}/og/livesocial-home-ru-v4.jpg`,
-  en: `${PUBLIC_SITE_URL}/og/livesocial-home-en-v4.jpg`,
+  ru: `${PUBLIC_SITE_URL}/og/livesocial-home-ru-v5.jpg`,
+  en: `${PUBLIC_SITE_URL}/og/livesocial-home-en-v5.jpg`,
 };
 
 /** Root share card for the active locale — never a mixed-language card. */
