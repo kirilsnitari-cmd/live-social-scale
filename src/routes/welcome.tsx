@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { ArrowRight, MapPin, Radio, ShieldCheck, Sparkles, Store, Users } from "lucide-react";
 
-import { BrandMark } from "@/components/brand/BrandMark";
+import { BrandLockup } from "@/components/brand/BrandMark";
 import { DemoMap } from "@/components/welcome/DemoMap";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/useAuth";
@@ -59,12 +59,7 @@ function WelcomePage() {
   return (
     <div className="mx-auto flex min-h-[100dvh] w-full max-w-lg flex-col px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
       <header className="flex items-center justify-between">
-        <span className="inline-flex items-center gap-2">
-          <BrandMark className="size-9" glow alt="" />
-          <span className="font-display text-lg font-semibold tracking-tight">
-            <span className="text-gradient-live">Live</span> Social
-          </span>
-        </span>
+        <BrandLockup size="lg" />
         <Link to="/auth" className="text-xs font-medium text-muted-foreground">
           {t("ui.k1")}
         </Link>
@@ -86,20 +81,20 @@ function WelcomePage() {
         <p className="mt-2 text-center text-[0.7rem] text-muted-foreground">{t("ui.k6")}</p>
       </div>
 
-      <section className="mt-6 grid gap-3">
+      {/* Concise highlight rows — a consumer app, not a feature-card landing page. */}
+      <section className="mt-6 divide-y divide-border">
         {highlights(t).map((item) => (
-          <div key={item.title} className="glass flex items-start gap-3 rounded-3xl p-4">
-            <span
-              className={`grid size-10 shrink-0 place-items-center rounded-2xl ${
-                item.accent === "live" ? "bg-live/15 text-live" : "bg-social/15 text-social"
+          <div key={item.title} className="flex items-start gap-3 py-3">
+            <item.icon
+              className={`mt-0.5 size-4 shrink-0 ${
+                item.accent === "live" ? "text-live" : "text-social"
               }`}
-            >
-              <item.icon className="size-4.5" aria-hidden />
-            </span>
-            <div>
-              <p className="text-sm font-semibold">{item.title}</p>
-              <p className="mt-0.5 text-xs text-muted-foreground">{item.text}</p>
-            </div>
+              aria-hidden
+            />
+            <p className="text-sm">
+              <span className="font-semibold">{item.title}</span>
+              <span className="text-muted-foreground"> — {item.text}</span>
+            </p>
           </div>
         ))}
       </section>

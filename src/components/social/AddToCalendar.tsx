@@ -39,7 +39,7 @@ export function AddToCalendar({
   /** Stable id (event or meeting) — also the ICS UID and the "added" marker. */
   uid: string;
   className?: string;
-  variant?: "glass" | "social" | "live" | "outline";
+  variant?: "glass" | "social" | "live" | "outline" | "ghost";
   size?: "sm" | "lg" | "icon";
   label?: string;
 }) {

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 
-import { BrandMark } from "@/components/brand/BrandMark";
+import { BrandLockup } from "@/components/brand/BrandMark";
 import { LanguageSwitcher } from "@/components/settings/LanguageSwitcher";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -202,18 +202,17 @@ function AuthPage() {
   return (
     <div className="mx-auto flex min-h-[100dvh] w-full max-w-lg flex-col justify-between px-5 pt-[max(2rem,env(safe-area-inset-top))] pb-8">
       <header className="pt-6">
-        <div className="flex items-start justify-between">
-          <BrandMark className="size-16" glow alt="" />
+        <div className="flex items-center justify-between">
+          <BrandLockup size="lg" />
           <LanguageSwitcher />
         </div>
         <span className="glass mt-5 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs text-muted-foreground">
           <Sparkles className="size-3.5 text-live" aria-hidden />
           {t("common.tagline")}
         </span>
-        <h1 className="mt-4 text-4xl leading-tight font-bold">
-          <span className="text-gradient-live">Live</span> Social
+        <h1 className="mt-3 text-2xl leading-tight font-bold tracking-tight">
+          {t("auth.heroSubtitle")}
         </h1>
-        <p className="mt-3 text-sm text-muted-foreground">{t("auth.heroSubtitle")}</p>
         <div className="mt-5 flex gap-2 text-xs text-muted-foreground">
           <span className="glass inline-flex items-center gap-1.5 rounded-full px-3 py-1.5">
             <Radio className="size-3.5 text-live" aria-hidden /> {t("auth.chipLive")}
