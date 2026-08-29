@@ -297,9 +297,12 @@ function MyCommunities({ userId }: { userId?: string }) {
     );
   }
 
+  // Compact by design: a few, then "View all" in the discovery surface.
+  const shown = communities.data.slice(0, 4);
+
   return (
     <div className="space-y-2">
-      {communities.data.map((row) => {
+      {shown.map((row) => {
         const community = row.community as {
           id: string;
           name: string;
@@ -333,6 +336,7 @@ function MyCommunities({ userId }: { userId?: string }) {
           </GlassCard>
         );
       })}
+      {communities.data.length > shown.length ? <ViewAll to="/communities" /> : null}
     </div>
   );
 }
@@ -361,9 +365,11 @@ function MyEvents({ userId }: { userId?: string }) {
     );
   }
 
+  const shown = events.data.slice(0, 3);
+
   return (
     <div className="space-y-2">
-      {events.data.map((row) => {
+      {shown.map((row) => {
         const event = row.event as {
           id: string;
           name: string;
@@ -392,6 +398,7 @@ function MyEvents({ userId }: { userId?: string }) {
           </GlassCard>
         );
       })}
+      {events.data.length > shown.length ? <ViewAll to="/meetings" /> : null}
     </div>
   );
 }
