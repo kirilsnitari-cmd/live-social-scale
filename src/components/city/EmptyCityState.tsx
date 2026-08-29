@@ -14,14 +14,19 @@ export function EmptyCityState({ cityName, compact }: { cityName?: string; compa
   const city = cityName?.trim();
 
   return (
-    <div className="glass space-y-3 rounded-3xl p-5 text-center">
-      <p className="text-base font-semibold">
+    <div className="glass space-y-1.5 rounded-2xl px-4 py-3 text-center">
+      <p className="text-sm font-semibold">
         {city ? t("city.quietTitle", { city }) : t("city.emptyListTitle")}
       </p>
-      <p className="text-sm text-muted-foreground">{t("city.quietBody")}</p>
+      <p className="text-xs text-muted-foreground">{t("city.quietBody")}</p>
       {compact ? null : (
-        <Button variant="glass" size="sm" className="gap-2" onClick={() => openCreate("menu")}>
-          <Plus className="size-4" aria-hidden />
+        <Button
+          variant="ghost"
+          size="sm"
+          className="text-primary h-8 gap-1.5 px-2 text-xs"
+          onClick={() => openCreate("menu")}
+        >
+          <Plus className="size-3.5" aria-hidden />
           {t("city.createFirst")}
         </Button>
       )}
