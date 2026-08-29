@@ -48,6 +48,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { GlassCard, Section } from "@/components/ui/section";
+import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useAuth } from "@/hooks/useAuth";
 import { useI18n } from "@/i18n";
@@ -247,6 +248,8 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
                 {t("communityPage.liveNow", { count: liveMembers.length })}
               </span>
             </div>
+          ) : live.isLoading ? (
+            <Skeleton className="h-9 w-40 rounded-full" />
           ) : (
             <p className="text-sm text-muted-foreground">{t("communityPage.noLive")}</p>
           )}
@@ -305,7 +308,10 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
               </GlassCard>
             </Link>
           ))}
-          {!schedule.length ? (
+          {!schedule.length && scheduleQuery.isLoading ? (
+            <Skeleton className="h-24 w-full rounded-3xl" />
+          ) : null}
+          {!schedule.length && !scheduleQuery.isLoading ? (
             <GlassCard>
               <p className="text-sm text-muted-foreground">{t("communityPage.noEvents")}</p>
             </GlassCard>
@@ -350,6 +356,8 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
                 </span>
               ))}
             </div>
+          ) : members.isLoading ? (
+            <Skeleton className="h-9 w-40 rounded-full" />
           ) : (
             <p className="text-sm text-muted-foreground">{t("ui.k43")}</p>
           )}
