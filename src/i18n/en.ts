@@ -1190,6 +1190,55 @@ export const en = {
       proposeMeeting: "Suggest a meetup",
     },
   },
+  sys: {
+    membersCount: "{count} members",
+    organizer: "Host",
+    organizerNamed: "Host: {name}",
+    participant: "Member",
+    liveIntent: "Live intent",
+    goLiveIn: "Go live in “{name}”",
+    inviteHint: "Pick an activity — {name} gets an invitation, not a chat.",
+    goingCount: "{count} going",
+    meetingsCount: "Meetups: {count}",
+    panelTemporary: "the panel disappears after the meetup",
+    startingSoon: "Starting soon",
+    liveStopped: "Live status stopped",
+    cityPrompt: "Live Social uses your location to show activity nearby.",
+    joinPolicy: {
+      open: "Open to join",
+      request: "By request",
+      invite: "Invite only",
+    },
+    location: {
+      title: "Show that you're nearby?",
+      reason: "Live Social uses your location to connect you with activity nearby.",
+      privacy:
+        "Your exact location is never shown publicly — the map only shows an approximate area.",
+      allow: "Allow location",
+      later: "Not now",
+    },
+    errors: {
+      signInAnnounce: "Sign in to post an announcement",
+      announceTitle: "Add an announcement title",
+      signInNotifications: "Sign in to manage notifications",
+      signInJoin: "Sign in to join",
+      communityNotFound: "Community not found",
+    },
+    places: {
+      title: "Places",
+      metaTitle: "Places & businesses — Live Social",
+      metaDescription:
+        "Verified Live Social places: cafés, studios and spaces open to the local audience.",
+      ogDescription: "Verified local places open to a live audience nearby.",
+      subtitleCity: "Businesses & venues · {city}",
+      subtitle: "Businesses & venues nearby",
+      verified: "Verified places",
+      verifiedBadge: "Verified",
+      place: "Place",
+      nearby: "Nearby",
+      openToGuests: "Open to guests",
+    },
+  },
 } as const;
 
 export type Dictionary = typeof en;

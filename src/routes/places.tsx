@@ -9,21 +9,21 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { supabase } from "@/integrations/supabase/client";
 import { useCity } from "@/lib/city";
-import { useI18n } from "@/i18n";
+import { useI18n, translate, getLocale } from "@/i18n";
+import { categoryLabel } from "@/config/liveActivities";
 
 export const Route = createFileRoute("/places")({
   head: () => ({
     meta: [
-      { title: "Места и бизнесы — Live Social" },
+      { title: translate(getLocale(), "sys.places.metaTitle") },
       {
         name: "description",
-        content:
-          "Подтверждённые места Live Social: кафе, студии и пространства, которые открыты для локальной аудитории.",
+        content: translate(getLocale(), "sys.places.metaDescription"),
       },
-      { property: "og:title", content: "Места и бизнесы — Live Social" },
+      { property: "og:title", content: translate(getLocale(), "sys.places.metaTitle") },
       {
         property: "og:description",
-        content: "Подтверждённые локальные места, открытые для живой аудитории рядом.",
+        content: translate(getLocale(), "sys.places.ogDescription"),
       },
     ],
   }),
@@ -53,10 +53,12 @@ function PlacesPage() {
 
   return (
     <AppShell
-      title="Места"
-      subtitle={cityName ? `Бизнесы и площадки · ${cityName}` : "Бизнесы и площадки рядом"}
+      title={t("sys.places.title")}
+      subtitle={
+        cityName ? t("sys.places.subtitleCity", { city: cityName }) : t("sys.places.subtitle")
+      }
     >
-      <Section title="Подтверждённые места">
+      <Section title={t("sys.places.verified")}>
         <div className="grid gap-3">
           {places.isLoading
             ? [0, 1, 2].map((i) => <Skeleton key={i} className="h-24 rounded-3xl" />)
@@ -68,13 +70,17 @@ function PlacesPage() {
                 <div className="min-w-0">
                   <p className="flex items-center gap-1.5 text-sm font-semibold">
                     {place.name}
-                    <BadgeCheck className="size-3.5 text-social" aria-label="Подтверждено" />
+                    <BadgeCheck
+                      className="size-3.5 text-social"
+                      aria-label={t("sys.places.verifiedBadge")}
+                    />
                   </p>
                   <p className="mt-1 truncate text-xs text-muted-foreground">
-                    {place.category ?? "Место"} · {place.address ?? place.city ?? "Рядом"}
+                    {categoryLabel(place.category) || t("sys.places.place")} ·{" "}
+                    {place.address ?? place.city ?? t("sys.places.nearby")}
                   </p>
                 </div>
-                <StatusBadge tone="success">Открыто для гостей</StatusBadge>
+                <StatusBadge tone="success">{t("sys.places.openToGuests")}</StatusBadge>
               </div>
 
               {place.photos?.length ? (

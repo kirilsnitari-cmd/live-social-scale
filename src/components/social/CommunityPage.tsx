@@ -228,7 +228,7 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
               }
             >
               <Radio className="size-4" aria-hidden />
-              Выйти Live в «{community.name}»
+              {t("sys.goLiveIn", { name: community.name })}
             </Button>
           ) : null}
         </GlassCard>

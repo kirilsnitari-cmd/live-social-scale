@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
+import { tSys } from "@/i18n";
 
 /**
  * Single source of truth for the caller's own live check-in.
@@ -79,7 +80,7 @@ export function useStopLive(userId: string | undefined) {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: MY_LIVE_KEY });
       await queryClient.invalidateQueries({ queryKey: ["map", "markers"] });
-      toast.success("Live-статус остановлен");
+      toast.success(tSys("sys.liveStopped"));
     },
     onError: (error: Error) => toast.error(error.message),
   });

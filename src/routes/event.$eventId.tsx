@@ -52,7 +52,11 @@ export const Route = createFileRoute("/event/$eventId")({
     }).format(new Date(event.starts_at));
     const where = [event.place, event.city].filter(Boolean).join(", ");
     const title = `${event.name} — Live Social`;
-    const description = [when, where, `${event.going} идут`]
+    const description = [
+      when,
+      where,
+      translate(getLocale(), "sys.goingCount", { count: event.going }),
+    ]
       .filter(Boolean)
       .join(" · ")
       .concat(translate(getLocale(), "eventEventid.k4"))
