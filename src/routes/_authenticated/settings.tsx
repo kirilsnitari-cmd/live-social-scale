@@ -5,7 +5,7 @@
 import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { EyeOff, LogOut, Pencil } from "lucide-react";
+import { LogOut, Pencil } from "lucide-react";
 import { toast } from "sonner";
 
 import { AppShell } from "@/components/layout/AppShell";
@@ -13,7 +13,7 @@ import { CityPicker } from "@/components/city/CityPicker";
 import { InstallSection } from "@/components/settings/InstallApp";
 import { LanguageSwitcher } from "@/components/settings/LanguageSwitcher";
 import { Button } from "@/components/ui/button";
-import { GlassCard, Section } from "@/components/ui/section";
+import { RowGroup, Section, UtilityRow } from "@/components/ui/section";
 import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/hooks/useAuth";
 import { useI18n, translate, getLocale } from "@/i18n";

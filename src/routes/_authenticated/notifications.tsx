@@ -21,7 +21,7 @@ import { toast } from "sonner";
 
 import { AppShell } from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
-import { EmptyState, GlassCard, Section } from "@/components/ui/section";
+import { EmptyState, RowGroup, Section } from "@/components/ui/section";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/useAuth";
 import {
@@ -103,13 +103,16 @@ function NotificationRow({
       <span
         className={cn(
           "grid size-9 shrink-0 place-items-center rounded-2xl",
-          critical ? "bg-live/15 text-live" : "bg-social/15 text-social",
+          critical ? "bg-live/12 text-live" : "bg-muted text-muted-foreground",
+          !item.read_at && !critical && "bg-social/12 text-social",
         )}
       >
         <Icon className="size-4" aria-hidden />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold">{item.title}</p>
+        <p className={cn("text-sm", item.read_at ? "font-medium" : "font-semibold")}>
+          {item.title}
+        </p>
         {item.body ? <p className="mt-0.5 text-xs text-muted-foreground">{item.body}</p> : null}
         <p className="mt-1 text-[0.65rem] text-muted-foreground">{formatWhen(item.created_at)}</p>
       </div>
@@ -123,7 +126,13 @@ function NotificationRow({
   );
 
   return (
-    <GlassCard className={cn("space-y-2", critical && !item.read_at && "border-live/30")}>
+    <div
+      className={cn(
+        "space-y-2 px-4 py-3.5",
+        !item.read_at && "bg-social/[0.03]",
+        critical && !item.read_at && "bg-live/[0.04]",
+      )}
+    >
       {item.event_id ? (
         <Link to="/event/$eventId" params={{ eventId: item.event_id }} className="block">
           {body}
@@ -155,7 +164,7 @@ function NotificationRow({
         <Trash2 className="size-3" aria-hidden />
         {t("ui.k41")}
       </button>
-    </GlassCard>
+    </div>
   );
 }
 
@@ -201,18 +210,18 @@ function NotificationsPage() {
       {notifications.isLoading ? (
         <div className="mt-2 space-y-2">
           {Array.from({ length: 3 }).map((_, index) => (
-            <Skeleton key={index} className="h-20 w-full rounded-3xl" />
+            <Skeleton key={index} className="h-20 w-full rounded-2xl" />
           ))}
         </div>
       ) : null}
 
       {groups.map((group) => (
         <Section key={group.priority} title={priorityLabel[group.priority]}>
-          <div className="space-y-2">
+          <RowGroup>
             {group.items.map((item) => (
               <NotificationRow key={item.id} item={item} onDelete={onDelete} />
             ))}
-          </div>
+          </RowGroup>
         </Section>
       ))}
 
