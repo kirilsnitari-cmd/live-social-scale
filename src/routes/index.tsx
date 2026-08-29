@@ -4,7 +4,9 @@ import { SimulatorPanel } from "@/components/dev/SimulatorPanel";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { LiveMap } from "@/components/map/LiveMap";
 import { InstallBanner } from "@/components/settings/InstallApp";
-import { PUBLIC_SITE_URL, homeOgImage } from "@/lib/share";
+import { PUBLIC_SITE_URL, homeOgImage, liveShareCardUrl } from "@/lib/share";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const Route = createFileRoute("/")({
   validateSearch: (
@@ -20,12 +22,23 @@ export const Route = createFileRoute("/")({
     return out;
   },
 
-  head: () => {
+  // Only the live deep link changes the share preview; everything else keeps
+  // the brand card, so `?ref=` links preview identically to the root URL.
+  loaderDeps: ({ search }) => ({ live: search.live }),
+  loader: ({ deps }) => ({ live: deps.live && UUID.test(deps.live) ? deps.live : null }),
+
+  head: ({ loaderData }) => {
     // Crawler-facing metadata is deliberately English and locale-independent:
     // the public preview must never depend on a visitor's browser language.
-    const ogImage = homeOgImage("en");
-    const title = "LiveSocial — Map of Real-Life Intentions";
-    const description = "People, events and communities nearby — happening now.";
+    const live = loaderData?.live ?? null;
+    const ogImage = live ? liveShareCardUrl(live, true) : homeOgImage("en");
+    const title = live
+      ? "Live now on LiveSocial"
+      : "LiveSocial — Map of Real-Life Intentions";
+    const description = live
+      ? "Someone is live nearby right now — real people, real place, real time."
+      : "People, events and communities nearby — happening now.";
+    const url = live ? `${PUBLIC_SITE_URL}/?live=${live}` : `${PUBLIC_SITE_URL}/`;
     return {
       meta: [
         { title },
@@ -40,7 +53,7 @@ export const Route = createFileRoute("/")({
         },
         { property: "og:site_name", content: "LiveSocial" },
         { property: "og:type", content: "website" },
-        { property: "og:url", content: PUBLIC_SITE_URL + "/" },
+        { property: "og:url", content: url },
         { property: "og:image", content: ogImage },
         { property: "og:image:width", content: "1200" },
         { property: "og:image:height", content: "630" },
@@ -49,9 +62,10 @@ export const Route = createFileRoute("/")({
         { name: "twitter:description", content: description },
         { name: "twitter:image", content: ogImage },
       ],
-      links: [{ rel: "canonical", href: PUBLIC_SITE_URL + "/" }],
+      links: [{ rel: "canonical", href: url }],
     };
   },
+
   component: MapHome,
 });
 
