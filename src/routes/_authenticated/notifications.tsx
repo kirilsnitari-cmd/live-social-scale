@@ -88,96 +88,90 @@ function formatWhen(iso: string) {
   }).format(date);
 }
 
+/** One compact, fully tappable row: mark read, then deep-link. */
 function NotificationRow({
   item,
-  onDelete,
+  display,
+  onOpen,
 }: {
   item: AppNotification;
-  onDelete: (id: string) => void;
+  display: { title: string; body: string | null };
+  onOpen: (item: AppNotification) => void;
 }) {
   const { t } = useI18n();
   const Icon = kindIcon[item.kind] ?? Bell;
   const critical = item.priority === "critical";
+  const unread = !item.read_at;
 
-  const body = (
-    <div className="flex items-start gap-3">
+  return (
+    <button
+      type="button"
+      onClick={() => onOpen(item)}
+      className={cn(
+        "flex w-full items-center gap-3 px-4 py-3 text-left",
+        unread && "bg-social/[0.03]",
+        critical && unread && "bg-live/[0.04]",
+      )}
+    >
       <span
         className={cn(
           "grid size-9 shrink-0 place-items-center rounded-2xl",
           critical ? "bg-live/12 text-live" : "bg-muted text-muted-foreground",
-          !item.read_at && !critical && "bg-social/12 text-social",
+          unread && !critical && "bg-social/12 text-social",
         )}
       >
         <Icon className="size-4" aria-hidden />
       </span>
-      <div className="min-w-0 flex-1">
-        <p className={cn("text-sm", item.read_at ? "font-medium" : "font-semibold")}>
-          {item.title}
-        </p>
-        {item.body ? <p className="mt-0.5 text-xs text-muted-foreground">{item.body}</p> : null}
-        <p className="mt-1 text-[0.65rem] text-muted-foreground">{formatWhen(item.created_at)}</p>
-      </div>
-      {!item.read_at ? (
+      <span className="min-w-0 flex-1">
+        <span className={cn("block truncate text-sm", unread ? "font-semibold" : "font-medium")}>
+          {display.title}
+        </span>
+        {display.body ? (
+          <span className="mt-0.5 line-clamp-2 block text-xs text-muted-foreground">
+            {display.body}
+          </span>
+        ) : null}
+        <span className="mt-0.5 block text-[0.65rem] text-muted-foreground">
+          {formatWhen(item.created_at)}
+        </span>
+      </span>
+      {unread ? (
         <span
-          className="bg-live mt-1.5 size-2 shrink-0 rounded-full"
+          className="bg-live size-2 shrink-0 rounded-full"
           aria-label={t("notifications.k7")}
         />
       ) : null}
-    </div>
-  );
-
-  return (
-    <div
-      className={cn(
-        "space-y-2 px-4 py-3.5",
-        !item.read_at && "bg-social/[0.03]",
-        critical && !item.read_at && "bg-live/[0.04]",
-      )}
-    >
-      {item.event_id ? (
-        <Link to="/event/$eventId" params={{ eventId: item.event_id }} className="block">
-          {body}
-        </Link>
-      ) : item.connection_id ? (
-        <Link
-          to="/meeting/$connectionId"
-          params={{ connectionId: item.connection_id }}
-          className="block"
-        >
-          {body}
-        </Link>
-      ) : item.community_id ? (
-        <Link
-          to="/community/$communityId"
-          params={{ communityId: item.community_id }}
-          className="block"
-        >
-          {body}
-        </Link>
-      ) : (
-        body
-      )}
-      <button
-        type="button"
-        onClick={() => onDelete(item.id)}
-        className="inline-flex items-center gap-1 text-[0.65rem] text-muted-foreground hover:text-destructive"
-      >
-        <Trash2 className="size-3" aria-hidden />
-        {t("ui.k41")}
-      </button>
-    </div>
+    </button>
   );
 }
 
 function NotificationsPage() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const notifications = useNotifications(user?.id);
   const markRead = useMarkNotificationsRead(user?.id);
-  const remove = useDeleteNotification(user?.id);
 
   const items = notifications.data ?? [];
+  const entities = useNotificationEntities(items);
   const unread = items.filter((n) => !n.read_at).length;
+
+  const onOpen = (item: AppNotification) => {
+    if (!item.read_at) markRead.mutate([item.id]);
+    if (item.event_id) {
+      void navigate({ to: "/event/$eventId", params: { eventId: item.event_id } });
+    } else if (item.connection_id) {
+      void navigate({
+        to: "/meeting/$connectionId",
+        params: { connectionId: item.connection_id },
+      });
+    } else if (item.community_id) {
+      void navigate({
+        to: "/community/$communityId",
+        params: { communityId: item.community_id },
+      });
+    }
+  };
 
   const byPriority = (priority: NotificationPriority) =>
     items.filter((item) => item.priority === priority);
