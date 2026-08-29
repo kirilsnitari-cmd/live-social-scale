@@ -32,18 +32,15 @@ export const Route = createFileRoute("/")({
     // the public preview must never depend on a visitor's browser language.
     const live = loaderData?.live ?? null;
     const ogImage = live ? liveShareCardUrl(live, true) : homeOgImage("en");
-    const title = live
-      ? "Live now on LiveSocial"
-      : "LiveSocial — Map of Real-Life Intentions";
+    const title = live ? "Live now on LiveSocial" : "LiveSocial — Map of Real-Life Intentions";
     const description = live
       ? "Someone is live nearby right now — real people, real place, real time."
       : "People, events and communities nearby — happening now.";
     const url = live ? `${PUBLIC_SITE_URL}/?live=${live}` : `${PUBLIC_SITE_URL}/`;
     // Some crawlers (Telegram, WhatsApp) need the explicit secure_url/type pair
     // to fetch and cache the card, so every image tag is emitted server-side.
-    const imageType = ogImage.endsWith(".jpg") || ogImage.endsWith(".jpeg")
-      ? "image/jpeg"
-      : "image/png";
+    const imageType =
+      ogImage.endsWith(".jpg") || ogImage.endsWith(".jpeg") ? "image/jpeg" : "image/png";
     return {
       meta: [
         { title },
