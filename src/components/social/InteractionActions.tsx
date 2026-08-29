@@ -293,12 +293,12 @@ export function InteractionActions({
       <Button
         key={action.id}
         variant={action.tone === "ghost" ? "outline" : action.tone}
-        className="w-full"
+        className="min-w-0 w-full whitespace-nowrap"
         disabled={busy || action.disabled}
         onClick={() => run(action.id)}
       >
-        {Icon ? <Icon className="size-4" aria-hidden /> : null}
-        {action.label}
+        {Icon ? <Icon className="size-4 shrink-0" aria-hidden /> : null}
+        <span className="truncate">{action.label}</span>
       </Button>
     );
   };

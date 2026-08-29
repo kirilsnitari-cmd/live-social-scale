@@ -1187,7 +1187,7 @@ export const ru: Translations<Dictionary> = {
       meetingCard: "Карточка встречи",
       cancelInvite: "Отозвать приглашение",
       coordinate: "Координация",
-      acceptInvite: "Принять приглашение",
+      acceptInvite: "Принять",
       details: "Детали",
       route: "Маршрут",
       markMet: "Мы встретились",
