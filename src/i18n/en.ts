@@ -719,6 +719,10 @@ export const en = {
     k5: "Meeting time",
     k6: "Place — for example, {hint}",
     k8: "🎉 You both want to meet",
+    k10: "Couldn't find that place — try a more precise address",
+    k11: "to set the meeting point where you are",
+    k12: "Exact point set: {lat}, {lng}",
+    k13: "Set an exact point so Directions can't pick the wrong venue",
   },
   live: {
     k1: "Tell people what you're up to right now and appear on the city's live map.",
