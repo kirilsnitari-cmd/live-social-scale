@@ -56,9 +56,12 @@ export async function claimStoredReferral() {
   const code = getStoredReferral();
   if (!code) return;
   try {
-    await supabase.rpc("claim_referral", { _code: code });
+    // Supabase reports database failures through `error`, not by throwing —
+    // clearing the code on an error would lose the attribution for good.
+    const { error } = await supabase.rpc("claim_referral", { _code: code });
+    if (error) return; // keep the code stored so a later attempt can succeed
   } catch {
-    return; // keep the code stored so a later attempt can succeed
+    return;
   }
   clearStoredReferral();
 }
