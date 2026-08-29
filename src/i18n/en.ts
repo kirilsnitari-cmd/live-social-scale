@@ -256,6 +256,15 @@ export const en = {
     openOn: "Open the event on LiveSocial:",
     privateNote: "This event is invite-only — the link works only for invited people.",
   },
+  shareApp: {
+    row: "Invite friends",
+    body: "Share LiveSocial with a personal invite link.",
+    action: "Share LiveSocial",
+    title: "LiveSocial",
+    text: "People, events and communities nearby — happening now. Join me on LiveSocial:",
+    copied: "Invite link copied — paste it anywhere.",
+    failed: "Could not share the invite link. Try again.",
+  },
   shareLive: {
     title: "Live status",
     now: "Live now on LiveSocial",
