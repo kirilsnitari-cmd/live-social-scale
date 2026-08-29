@@ -4,6 +4,7 @@ import { SimulatorPanel } from "@/components/dev/SimulatorPanel";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { LiveMap } from "@/components/map/LiveMap";
 import { InstallBanner } from "@/components/settings/InstallApp";
+import { PUBLIC_SITE_URL, SITE_OG_IMAGE } from "@/lib/share";
 import { useI18n, translate, getLocale } from "@/i18n";
 
 export const Route = createFileRoute("/")({
@@ -30,7 +31,15 @@ export const Route = createFileRoute("/")({
         property: "og:description",
         content: translate(getLocale(), "index.k3"),
       },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: PUBLIC_SITE_URL + "/" },
+      { property: "og:image", content: SITE_OG_IMAGE },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: translate(getLocale(), "index.k1") },
+      { name: "twitter:description", content: translate(getLocale(), "index.k3") },
+      { name: "twitter:image", content: SITE_OG_IMAGE },
     ],
+    links: [{ rel: "canonical", href: PUBLIC_SITE_URL + "/" }],
   }),
   component: MapHome,
 });

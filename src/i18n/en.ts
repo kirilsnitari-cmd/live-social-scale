@@ -654,9 +654,9 @@ export const en = {
     k22: "Go Live without the map",
   },
   index: {
-    k1: "Live Social — the live-intent map",
+    k1: "LiveSocial — see what's happening nearby",
     k2: "The Live Social live map: people, communities, places and events happening near you right now.",
-    k3: "Discover people, communities, places and events nearby on the live map.",
+    k3: "People, events and communities around you — right now.",
   },
   installApp: {
     k1: "App installed",
