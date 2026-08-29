@@ -872,6 +872,9 @@ export type Database = {
           last_lat: number | null
           last_lng: number | null
           onboarding_completed: boolean
+          referral_code: string
+          referred_at: string | null
+          referred_by: string | null
           updated_at: string
           username: string | null
         }
@@ -889,6 +892,9 @@ export type Database = {
           last_lat?: number | null
           last_lng?: number | null
           onboarding_completed?: boolean
+          referral_code?: string
+          referred_at?: string | null
+          referred_by?: string | null
           updated_at?: string
           username?: string | null
         }
@@ -906,6 +912,9 @@ export type Database = {
           last_lat?: number | null
           last_lng?: number | null
           onboarding_completed?: boolean
+          referral_code?: string
+          referred_at?: string | null
+          referred_by?: string | null
           updated_at?: string
           username?: string | null
         }
@@ -964,6 +973,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_referral: { Args: { _code: string }; Returns: boolean }
       community_public_card: { Args: { _community_id: string }; Returns: Json }
       community_public_page: { Args: { _key: string }; Returns: Json }
       community_slugify: { Args: { _text: string }; Returns: string }
@@ -979,6 +989,7 @@ export type Database = {
       dispatch_event_reminders: { Args: never; Returns: number }
       event_public_card: { Args: { _event_id: string }; Returns: Json }
       expire_connection_requests: { Args: never; Returns: undefined }
+      generate_referral_code: { Args: never; Returns: string }
       join_community: { Args: { _community: string }; Returns: string }
       leave_community: { Args: { _community: string }; Returns: undefined }
       make_connection_permanent: {
