@@ -286,7 +286,7 @@ export function GoLiveForm({
       </FormCard>
 
       <Button
-        variant="live"
+        variant="gradient"
         size="lg"
         className="w-full"
         // The location choice is deliberate: allow it, or knowingly skip the map.

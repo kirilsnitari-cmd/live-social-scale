@@ -26,7 +26,7 @@ export function LiveStatusCard({ userId }: { userId?: string }) {
           <span className="block font-medium">{t("liveStatusCard.k4")}</span>
           <span className="block text-xs text-muted-foreground">{t("ui.k91")}</span>
         </p>
-        <Button variant="live" size="sm" onClick={() => openCreate("live")}>
+        <Button variant="gradient" size="sm" onClick={() => openCreate("live")}>
           <Radio className="size-4" aria-hidden />
           {t("ui.k92")}
         </Button>
