@@ -390,7 +390,7 @@ export function MarkerSheet({
             aria-label={t("liveCard.reportTitle")}
           />
           <AlertDialogFooter>
-            <AlertDialogCancel>{t("ui.cancel")}</AlertDialogCancel>
+            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               disabled={!reportReason.trim() || report.isPending}
               onClick={submitReport}
@@ -408,7 +408,7 @@ export function MarkerSheet({
             <AlertDialogDescription>{t("liveCard.endLiveBody")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>{t("ui.cancel")}</AlertDialogCancel>
+            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               disabled={stopLive.isPending}
               onClick={() => {
