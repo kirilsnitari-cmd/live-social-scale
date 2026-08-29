@@ -130,6 +130,9 @@ export function MarkerSheet({
   const block = useBlockUser(user?.id);
   const report = useReportUser(user?.id);
   const stopLive = useStopLive(user?.id);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportReason, setReportReason] = useState("");
+  const [endLiveOpen, setEndLiveOpen] = useState(false);
 
   // Person markers carry a deliberately fuzzed position, so distance is approximate.
   const distance = marker
@@ -331,7 +334,7 @@ export function MarkerSheet({
                       >
                         <ShieldBan className="size-4" aria-hidden /> {t("liveCard.block")}
                       </DropdownMenuItem>
-                      <DropdownMenuItem disabled={!peerId} onSelect={promptReport}>
+                      <DropdownMenuItem disabled={!peerId} onSelect={() => setReportOpen(true)}>
                         <Flag className="size-4" aria-hidden /> {t("liveCard.report")}
                       </DropdownMenuItem>
                     </DropdownMenuContent>
@@ -372,6 +375,52 @@ export function MarkerSheet({
           </div>
         ) : null}
       </DrawerContent>
+
+      <AlertDialog open={reportOpen} onOpenChange={setReportOpen}>
+        <AlertDialogContent className="glass max-w-sm rounded-3xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("liveCard.reportTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("liveCard.reportPrompt")}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <Textarea
+            value={reportReason}
+            onChange={(event) => setReportReason(event.target.value)}
+            maxLength={280}
+            rows={3}
+            aria-label={t("liveCard.reportTitle")}
+          />
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("ui.cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={!reportReason.trim() || report.isPending}
+              onClick={submitReport}
+            >
+              {t("liveCard.reportSend")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={endLiveOpen} onOpenChange={setEndLiveOpen}>
+        <AlertDialogContent className="glass max-w-sm rounded-3xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("liveCard.endLiveTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("liveCard.endLiveBody")}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("ui.cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={stopLive.isPending}
+              onClick={() => {
+                setEndLiveOpen(false);
+                stopLive.mutate(undefined, { onSuccess: () => onOpenChange(false) });
+              }}
+            >
+              {t("liveCard.endLive")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Drawer>
   );
 }
