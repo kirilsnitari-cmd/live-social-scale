@@ -807,6 +807,9 @@ export const en = {
     k22: "Going",
     k24: "Browse communities",
     k25: "Open the map",
+    k26: "View all",
+    k27: "Sign out?",
+    k28: "You can sign back in at any time.",
   },
   root: {
     k1: "Live Social is a live-intent platform: find communities, places and activities near you on an interactive map.",
