@@ -49,7 +49,7 @@ import { GlassCard, Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useAuth } from "@/hooks/useAuth";
 import { useI18n } from "@/i18n";
-import { useCommunityLive } from "@/lib/community-live";
+import { useCommunityEvents, useCommunityLive } from "@/lib/community-live";
 import type { PublicCommunityCard } from "@/lib/community-share.functions";
 import { openCreate } from "@/components/create/create-store";
 import { useCommunity, useCommunityMembers, useDeleteCommunity } from "@/lib/participation";
@@ -88,7 +88,35 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
   const canPublish = can.createCommunityEvent(role);
   const canGoLive = can.goLiveInCommunity(role);
 
-  const [nextUp, ...laterEvents] = community.upcoming;
+  // The loader card comes from the *public* community payload, which returns an
+  // empty schedule and a teaser for private communities. A member must see the
+  // real schedule, so the authorized RLS-scoped query is the source of truth
+  // here and the public card is only the server-rendered fallback. This is also
+  // what makes a newly published community event appear over realtime.
+  const scheduleQuery = useCommunityEvents(community.id);
+  const goingByEvent = new Map(community.upcoming.map((event) => [event.id, event.going]));
+  const schedule = scheduleQuery.data?.length
+    ? scheduleQuery.data.map((event) => ({
+        id: event.id,
+        name: event.name,
+        place: event.place,
+        city: event.city,
+        starts_at: event.starts_at,
+        going: goingByEvent.get(event.id) ?? null,
+      }))
+    : community.upcoming.map((event) => ({
+        id: event.id,
+        name: event.name,
+        place: event.place,
+        city: event.city,
+        starts_at: event.starts_at,
+        going: event.going as number | null,
+      }));
+  // Same reason: the live member count for a private community only arrives
+  // through the authorized detail query.
+  const memberCount = details.data?.member_count ?? community.member_count;
+
+  const [nextUp, ...laterEvents] = schedule;
 
   return (
     <div className="mx-auto w-full max-w-lg px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-28">
@@ -119,7 +147,7 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
         <span className="flex items-center gap-1.5">
           <Users className="text-social size-3.5" aria-hidden />
-          {t("communityPage.members", { count: community.member_count })}
+          {t("communityPage.members", { count: memberCount })}
         </span>
         {community.category ? (
           <span className="flex items-center gap-1.5">
@@ -177,9 +205,11 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
                   {[nextUp.place, nextUp.city].filter(Boolean).join(" · ")}
                 </p>
               ) : null}
-              <StatusBadge tone="social">
-                {t("communityPage.going", { count: nextUp.going })}
-              </StatusBadge>
+              {nextUp.going !== null ? (
+                <StatusBadge tone="social">
+                  {t("communityPage.going", { count: nextUp.going })}
+                </StatusBadge>
+              ) : null}
             </GlassCard>
           </Link>
         </Section>
@@ -264,13 +294,15 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
                     {[event.place, event.city].filter(Boolean).join(" · ")}
                   </p>
                 ) : null}
-                <StatusBadge tone="social">
-                  {t("communityPage.going", { count: event.going })}
-                </StatusBadge>
+                {event.going !== null ? (
+                  <StatusBadge tone="social">
+                    {t("communityPage.going", { count: event.going })}
+                  </StatusBadge>
+                ) : null}
               </GlassCard>
             </Link>
           ))}
-          {!community.upcoming.length ? (
+          {!schedule.length ? (
             <GlassCard>
               <p className="text-sm text-muted-foreground">{t("communityPage.noEvents")}</p>
             </GlassCard>
