@@ -17,13 +17,26 @@ function isStandalone(): boolean {
   );
 }
 
-function isIOS(): boolean {
-  if (typeof navigator === "undefined") return false;
-  return (
-    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
-  );
+type Platform = "ios" | "android" | "desktop";
+
+/**
+ * UA-based platform split. Touch support alone never implies iOS — Android
+ * phones are touch devices too, and iPadOS reports itself as Macintosh.
+ */
+function detectPlatform(): Platform {
+  if (typeof navigator === "undefined") return "desktop";
+  const ua = navigator.userAgent;
+  if (/Android/i.test(ua)) return "android";
+  if (/iPad|iPhone|iPod/.test(ua)) return "ios";
+  // iPadOS 13+ desktop-mode: Macintosh UA + real touch points, and never Android.
+  const iPadOS =
+    /Macintosh/.test(ua) &&
+    typeof navigator.maxTouchPoints === "number" &&
+    navigator.maxTouchPoints > 1;
+  if (iPadOS) return "ios";
+  return "desktop";
 }
+
 
 /**
  * Manifest-only installability: Android/Chromium gets the native prompt,
