@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   Compass,
@@ -15,6 +16,17 @@ import { interestLabel } from "@/config/interests";
 
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Textarea } from "@/components/ui/textarea";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -128,11 +140,14 @@ export function MarkerSheet({
   const shownInterests = interests.slice(0, MAX_INTERESTS);
   const hiddenInterests = Math.max(0, interests.length - shownInterests.length);
 
-  const promptReport = () => {
-    if (!peerId) return;
-    const reason = window.prompt(t("liveCard.reportPrompt"));
-    if (!reason?.trim()) return;
+  // Native browser dialogs look like a prototype and cannot be localized or
+  // styled, so reporting and ending Live both use the design-system dialog.
+  const submitReport = () => {
+    const reason = reportReason.trim();
+    if (!peerId || !reason) return;
     report.mutate({ peerId, reason }, { onSuccess: () => toast.success(t("liveCard.reported")) });
+    setReportReason("");
+    setReportOpen(false);
   };
 
   return (
@@ -267,8 +282,7 @@ export function MarkerSheet({
                     label={t("liveCard.endLive")}
                     disabled={stopLive.isPending}
                     onClick={() => {
-                      if (!window.confirm(t("liveCard.endLiveConfirm"))) return;
-                      stopLive.mutate(undefined, { onSuccess: () => onOpenChange(false) });
+                      setEndLiveOpen(true);
                     }}
                   />
                 </div>
@@ -282,7 +296,7 @@ export function MarkerSheet({
                   peerName={marker.title}
                   liveStatusId={marker.id}
                   onNavigateAway={() => onOpenChange(false)}
-                  onReport={promptReport}
+                  onReport={() => setReportOpen(true)}
                 />
                 <div className="flex items-center gap-2">
                   <button
