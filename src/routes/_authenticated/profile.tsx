@@ -62,73 +62,59 @@ function ProfilePage() {
       title={t("personPersonid.k5")}
       subtitle={profile?.display_name ?? user?.email ?? undefined}
     >
-      <Section title={t("profile.k5")}>
-        <GlassCard className="space-y-4">
-          <div className="flex items-center gap-3">
-            <span className="bg-gradient-live glow-live flex size-12 items-center justify-center overflow-hidden rounded-2xl">
-              {avatar ? (
-                <img
-                  loading="lazy"
-                  decoding="async"
-                  src={avatar}
-                  alt=""
-                  className="size-full object-cover"
-                />
-              ) : (
-                <UserRound className="size-5 text-live-foreground" aria-hidden />
-              )}
-            </span>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold">
-                {profile?.display_name ?? t("profile.k6")}
+      {/* Person first: who you are, not which database role you hold. */}
+      <GlassCard className="mt-1 space-y-3">
+        <div className="flex items-center gap-3">
+          <span className="bg-gradient-live flex size-14 items-center justify-center overflow-hidden rounded-2xl">
+            {avatar ? (
+              <img
+                loading="lazy"
+                decoding="async"
+                src={avatar}
+                alt=""
+                className="size-full object-cover"
+              />
+            ) : (
+              <UserRound className="size-6 text-live-foreground" aria-hidden />
+            )}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-base font-semibold">
+              {profile?.display_name ?? t("profile.k6")}
+            </p>
+            {profile?.city ? (
+              <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-muted-foreground">
+                <MapPin className="size-3 shrink-0" aria-hidden />
+                {profile.city}
               </p>
-              <p className="truncate text-xs text-muted-foreground">{user?.email}</p>
-            </div>
+            ) : null}
           </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-9 shrink-0 px-2 text-xs text-muted-foreground"
+            onClick={() => navigate({ to: "/onboarding" })}
+          >
+            <Pencil className="size-3.5" aria-hidden />
+            {t("ui.k28")}
+          </Button>
+        </div>
 
-          <div className="flex flex-wrap gap-2">
-            {roles.map((role) => (
+        {profile?.bio ? <p className="text-sm text-muted-foreground">{profile.bio}</p> : null}
+
+        {profile?.interests?.length ? (
+          <div className="flex flex-wrap gap-1.5">
+            {profile.interests.map((id) => (
               <span
-                key={role}
-                className="glass inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[0.7rem]"
+                key={id}
+                className="glass rounded-full px-2.5 py-1 text-[0.65rem] text-muted-foreground"
               >
-                {role === "admin" ? (
-                  <ShieldCheck className="size-3.5 text-live" aria-hidden />
-                ) : role === "business" ? (
-                  <Store className="size-3.5 text-social" aria-hidden />
-                ) : (
-                  <UserRound className="size-3.5 text-social" aria-hidden />
-                )}
-                {role}
+                {interestLabel(id)}
               </span>
             ))}
           </div>
-
-          {profile?.bio ? <p className="text-sm text-muted-foreground">{profile.bio}</p> : null}
-
-          {profile?.interests?.length ? (
-            <div className="flex flex-wrap gap-1.5">
-              {profile.interests.map((id) => (
-                <span
-                  key={id}
-                  className="glass rounded-full px-2.5 py-1 text-[0.65rem] text-muted-foreground"
-                >
-                  {interestLabel(id)}
-                </span>
-              ))}
-            </div>
-          ) : null}
-
-          <Button
-            variant="glass"
-            className="w-full"
-            onClick={() => navigate({ to: "/onboarding" })}
-          >
-            <Pencil className="size-4" />
-            {t("ui.k28")}
-          </Button>
-        </GlassCard>
-      </Section>
+        ) : null}
+      </GlassCard>
 
       <Section title={t("profile.k7")}>
         <LiveStatusCard userId={user?.id} />
@@ -142,22 +128,68 @@ function ProfilePage() {
         <MyEvents userId={user?.id} />
       </Section>
 
-      <Section title={t("profile.k10")}>
-        <MyPlaces userId={user?.id} isBusiness={isBusiness} />
+      {/* Venue inventory is a business capability — never shown to a person. */}
+      {isBusiness ? (
+        <Section title={t("profile.k10")}>
+          <MyPlaces userId={user?.id} />
+        </Section>
+      ) : null}
+
+      {/* Every global utility lives in one destination — but signing out stays
+          one tap away from the person's own screen. */}
+      <Section title={t("settings.title")}>
+        <div className="space-y-2">
+          <Button variant="glass" className="w-full justify-between" asChild>
+            <Link to="/settings">
+              <span className="flex items-center gap-2">
+                <SettingsIcon className="size-4" aria-hidden /> {t("settings.open")}
+              </span>
+              <ChevronRight className="size-4" aria-hidden />
+            </Link>
+          </Button>
+          <Button
+            variant="ghost"
+            className="w-full text-xs text-muted-foreground"
+            onClick={() => setConfirmSignOut(true)}
+          >
+            <LogOut className="size-4" aria-hidden /> {t("auth.signOut")}
+          </Button>
+        </div>
       </Section>
 
-      {/* Every global utility lives in one destination now. */}
-      <Section title={t("settings.title")}>
-        <Button variant="glass" className="w-full justify-between" asChild>
-          <Link to="/settings">
-            <span className="flex items-center gap-2">
-              <SettingsIcon className="size-4" aria-hidden /> {t("settings.open")}
-            </span>
-            <ChevronRight className="size-4" aria-hidden />
-          </Link>
-        </Button>
-      </Section>
+      <AlertDialog open={confirmSignOut} onOpenChange={setConfirmSignOut}>
+        <AlertDialogContent className="glass">
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("profile.k27")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("profile.k28")}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={async () => {
+                await signOut();
+                navigate({ to: "/auth", replace: true });
+              }}
+            >
+              {t("auth.signOut")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </AppShell>
+  );
+}
+
+/** Compact collection footer: "View all" instead of an endless inventory. */
+function ViewAll({ to }: { to: "/communities" | "/meetings" }) {
+  const { t } = useI18n();
+  return (
+    <Button variant="ghost" size="sm" className="text-primary h-8 w-full text-xs" asChild>
+      <Link to={to}>
+        {t("profile.k26")}
+        <ChevronRight className="size-3.5" aria-hidden />
+      </Link>
+    </Button>
   );
 }
 
