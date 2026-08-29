@@ -121,7 +121,7 @@ export function useInbox(userId: string | null | undefined) {
         supabase
           .from("connections")
           .select(
-            "id, user_a, user_b, meeting_label, meeting_lat, meeting_lng, meeting_shared_by, meeting_status, meeting_at, meeting_proposed_by, meetings_completed, is_permanent, last_message_at, created_at",
+            "id, user_a, user_b, meeting_label, meeting_lat, meeting_lng, meeting_shared_by, meeting_status, meeting_at, meeting_proposed_by, proposal_label, proposal_at, proposal_lat, proposal_lng, proposal_by, meetings_completed, is_permanent, last_message_at, created_at",
           )
           .order("created_at", { ascending: false })
           .limit(60),
@@ -167,7 +167,9 @@ export function usePendingCount(userId: string | null | undefined) {
   const data = inbox.data;
   if (!data) return 0;
   const proposals = data.connections.filter(
-    (c) => c.meeting_status === "proposed" && c.meeting_proposed_by !== userId,
+    (c) =>
+      (c.meeting_status === "proposed" && c.meeting_proposed_by !== userId) ||
+      (c.proposal_by != null && c.proposal_by !== userId),
   ).length;
   return data.incoming.length + proposals;
 }
