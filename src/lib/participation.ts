@@ -11,6 +11,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { resolveAvatar, resolveAvatars } from "@/lib/avatar";
 import { fetchEventCommunities, eventCoverSrc, type EventCommunity } from "@/lib/event-community";
+import { myCommunityMembershipsKey, myEventsKey } from "@/lib/community-keys";
 import { tSys } from "@/i18n";
 
 export type EventAttendance = "going" | "interested" | null;

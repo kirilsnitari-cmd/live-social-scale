@@ -111,10 +111,10 @@ export function useCommunityEvents(communityId: string | null | undefined) {
 
 export type MyCommunity = { id: string; name: string; category: string | null };
 
-/** Communities the signed-in user can publish a live status into. */
+/** Communities the signed-in user can publish a live status into (picker). */
 export function useMyCommunities(userId: string | null | undefined) {
   return useQuery({
-    queryKey: ["communities", "mine", userId ?? null],
+    queryKey: myCommunityChoicesKey(userId),
     enabled: Boolean(userId),
     staleTime: 60_000,
     queryFn: async (): Promise<MyCommunity[]> => {
@@ -164,7 +164,7 @@ export type OverviewCommunity = {
  */
 export function useMyCommunitiesOverview(userId: string | null | undefined) {
   return useQuery({
-    queryKey: ["communities", "overview", userId ?? null],
+    queryKey: myCommunitiesOverviewKey(userId),
     enabled: Boolean(userId),
     staleTime: 30_000,
     queryFn: async (): Promise<{ managing: OverviewCommunity[]; joined: OverviewCommunity[] }> => {
@@ -233,7 +233,7 @@ export function useMyCommunitiesOverview(userId: string | null | undefined) {
 /** Communities the signed-in user may publish an official event into. */
 export function useManagedCommunities(userId: string | null | undefined) {
   return useQuery({
-    queryKey: ["communities", "managed", userId ?? null],
+    queryKey: myManagedCommunitiesKey(userId),
     enabled: Boolean(userId),
     staleTime: 60_000,
     queryFn: async (): Promise<{ id: string; name: string; slug: string | null }[]> => {
