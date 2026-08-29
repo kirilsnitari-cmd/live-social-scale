@@ -4,8 +4,8 @@
  */
 import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { LogOut, Pencil } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { LogOut, Pencil, Share2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { AppShell } from "@/components/layout/AppShell";
@@ -19,6 +19,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useI18n, translate, getLocale } from "@/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { useCity } from "@/lib/city";
+import { shareApp } from "@/lib/share";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({
@@ -48,6 +49,23 @@ function SettingsPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [cityPickerOpen, setCityPickerOpen] = useState(false);
+  const [sharing, setSharing] = useState(false);
+
+  // Personal, stable invite code — the only referral surface in the app.
+  const referral = useQuery({
+    queryKey: ["referral-code", user?.id],
+    enabled: Boolean(user?.id),
+    staleTime: Infinity,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("referral_code")
+        .eq("id", user!.id)
+        .maybeSingle();
+      if (error) throw error;
+      return (data as { referral_code: string | null } | null)?.referral_code ?? null;
+    },
+  });
   const privacy = useMutation({
     mutationFn: async (hidden: boolean) => {
       const { error } = await supabase
@@ -132,6 +150,30 @@ function SettingsPage() {
       </Section>
 
       <Section title={t("settings.app")}>
+        <RowGroup>
+          <UtilityRow
+            title={t("shareApp.row")}
+            description={t("shareApp.body")}
+            action={
+              <Button
+                variant="glass"
+                size="sm"
+                disabled={sharing || referral.isLoading}
+                onClick={async () => {
+                  setSharing(true);
+                  try {
+                    await shareApp(referral.data ?? null, t);
+                  } finally {
+                    setSharing(false);
+                  }
+                }}
+              >
+                <Share2 className="size-4 shrink-0" />
+                <span className="truncate">{t("shareApp.action")}</span>
+              </Button>
+            }
+          />
+        </RowGroup>
         <InstallSection />
       </Section>
 

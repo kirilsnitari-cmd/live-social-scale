@@ -289,3 +289,44 @@ export async function shareLive(live: ShareableLive, t: TranslateFn): Promise<Sh
     return "error";
   }
 }
+
+/* ------------------------------------------------------------------ *
+ * The app itself — personal invite links (referral attribution only). *
+ * ------------------------------------------------------------------ */
+
+/** Personal invite link to LiveSocial. `code` is the profile's stable referral code. */
+export function appShareUrl(code?: string | null) {
+  return code ? `${PUBLIC_SITE_URL}/?ref=${encodeURIComponent(code)}` : `${PUBLIC_SITE_URL}/`;
+}
+
+/** Shares LiveSocial itself. Native sheet first, clipboard fallback, cancel is a no-op. */
+export async function shareApp(
+  code: string | null | undefined,
+  t: TranslateFn,
+): Promise<ShareResult> {
+  const url = appShareUrl(code);
+  const title = t("shareApp.title");
+  const text = [t("shareApp.text"), url].join("\n");
+
+  if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+    try {
+      await navigator.share({ title, text, url });
+      return "shared";
+    } catch (error) {
+      if (isAbort(error)) return "cancelled";
+    }
+  }
+
+  try {
+    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(url);
+    } else if (!legacyCopy(url)) {
+      throw new Error("clipboard unavailable");
+    }
+    toast.success(t("shareApp.copied"));
+    return "copied";
+  } catch {
+    toast.error(t("shareApp.failed"));
+    return "error";
+  }
+}

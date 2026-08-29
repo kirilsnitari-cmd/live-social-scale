@@ -259,6 +259,15 @@ export const ru: Translations<Dictionary> = {
     openOn: "Откройте событие в LiveSocial:",
     privateNote: "Событие по приглашению — ссылка работает только для приглашённых.",
   },
+  shareApp: {
+    row: "Пригласить друзей",
+    body: "Поделитесь LiveSocial по личной ссылке-приглашению.",
+    action: "Поделиться LiveSocial",
+    title: "LiveSocial",
+    text: "Люди, события и сообщества рядом — прямо сейчас. Присоединяйтесь ко мне в LiveSocial:",
+    copied: "Ссылка-приглашение скопирована — вставьте её где угодно.",
+    failed: "Не удалось поделиться ссылкой. Попробуйте снова.",
+  },
   shareLive: {
     title: "Live-статус",
     now: "Сейчас в LiveSocial",
