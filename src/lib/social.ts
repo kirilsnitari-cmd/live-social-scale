@@ -70,7 +70,6 @@ export type Connection = {
   peer: PeerProfile | null;
 };
 
-
 export type ChatMessage = {
   id: string;
   connection_id: string;

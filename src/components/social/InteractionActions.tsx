@@ -235,9 +235,7 @@ export function InteractionActions({
           {
             onSuccess: () =>
               toast.success(
-                id === "accept_change"
-                  ? t("interactionActions.k10")
-                  : t("interactionActions.k18"),
+                id === "accept_change" ? t("interactionActions.k10") : t("interactionActions.k18"),
               ),
             onError: fail,
           },

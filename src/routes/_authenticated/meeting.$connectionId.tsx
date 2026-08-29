@@ -126,9 +126,7 @@ function MeetingPage() {
                 {t("ui.k48")}
               </Button>
             ) : (
-              <p className="text-[0.68rem] text-muted-foreground">
-                {t("interactionActions.k19")}
-              </p>
+              <p className="text-[0.68rem] text-muted-foreground">{t("interactionActions.k19")}</p>
             )
           ) : null}
 

@@ -318,7 +318,6 @@ export function resolveInteraction(input: {
   };
 }
 
-
 export function formatMeetingTime(at: string | null | undefined): string | null {
   if (!at) return null;
   const date = new Date(at);

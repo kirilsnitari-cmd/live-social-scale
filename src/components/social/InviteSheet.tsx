@@ -18,7 +18,11 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "@/components/ui/drawer";
-import { buildMeetingLabel, meetingActivities, parseMeetingLabel } from "@/config/meetingActivities";
+import {
+  buildMeetingLabel,
+  meetingActivities,
+  parseMeetingLabel,
+} from "@/config/meetingActivities";
 import { geocodeAddress } from "@/lib/geocode";
 import { requestPosition } from "@/lib/location-consent";
 import { cn } from "@/lib/utils";
