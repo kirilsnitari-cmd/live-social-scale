@@ -33,6 +33,7 @@ import { Route as AuthenticatedMeetingConnectionIdRouteImport } from './routes/_
 import { Route as AuthenticatedCoordinateConnectionIdRouteImport } from './routes/_authenticated/coordinate.$connectionId'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
+import { Route as ApiPublicLiveCardLiveIdRouteImport } from './routes/api/public/live-card.$liveId'
 import { Route as ApiPublicEventCardEventIdRouteImport } from './routes/api/public/event-card.$eventId'
 import { Route as ApiPublicCommunityCardKeyRouteImport } from './routes/api/public/community-card.$key'
 
@@ -162,6 +163,11 @@ const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
   path: '/.lovable/oauth/consent',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicLiveCardLiveIdRoute = ApiPublicLiveCardLiveIdRouteImport.update({
+  id: '/api/public/live-card/$liveId',
+  path: '/api/public/live-card/$liveId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicEventCardEventIdRoute =
   ApiPublicEventCardEventIdRouteImport.update({
     id: '/api/public/event-card/$eventId',
@@ -201,6 +207,7 @@ export interface FileRoutesByFullPath {
   '/person/$personId': typeof AuthenticatedPersonPersonIdRoute
   '/api/public/community-card/$key': typeof ApiPublicCommunityCardKeyRoute
   '/api/public/event-card/$eventId': typeof ApiPublicEventCardEventIdRoute
+  '/api/public/live-card/$liveId': typeof ApiPublicLiveCardLiveIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -228,6 +235,7 @@ export interface FileRoutesByTo {
   '/person/$personId': typeof AuthenticatedPersonPersonIdRoute
   '/api/public/community-card/$key': typeof ApiPublicCommunityCardKeyRoute
   '/api/public/event-card/$eventId': typeof ApiPublicEventCardEventIdRoute
+  '/api/public/live-card/$liveId': typeof ApiPublicLiveCardLiveIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -257,6 +265,7 @@ export interface FileRoutesById {
   '/_authenticated/person/$personId': typeof AuthenticatedPersonPersonIdRoute
   '/api/public/community-card/$key': typeof ApiPublicCommunityCardKeyRoute
   '/api/public/event-card/$eventId': typeof ApiPublicEventCardEventIdRoute
+  '/api/public/live-card/$liveId': typeof ApiPublicLiveCardLiveIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -286,6 +295,7 @@ export interface FileRouteTypes {
     | '/person/$personId'
     | '/api/public/community-card/$key'
     | '/api/public/event-card/$eventId'
+    | '/api/public/live-card/$liveId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -313,6 +323,7 @@ export interface FileRouteTypes {
     | '/person/$personId'
     | '/api/public/community-card/$key'
     | '/api/public/event-card/$eventId'
+    | '/api/public/live-card/$liveId'
   id:
     | '__root__'
     | '/'
@@ -341,6 +352,7 @@ export interface FileRouteTypes {
     | '/_authenticated/person/$personId'
     | '/api/public/community-card/$key'
     | '/api/public/event-card/$eventId'
+    | '/api/public/live-card/$liveId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -361,6 +373,7 @@ export interface RootRouteChildren {
   Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
   ApiPublicCommunityCardKeyRoute: typeof ApiPublicCommunityCardKeyRoute
   ApiPublicEventCardEventIdRoute: typeof ApiPublicEventCardEventIdRoute
+  ApiPublicLiveCardLiveIdRoute: typeof ApiPublicLiveCardLiveIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -533,6 +546,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DotlovableOauthConsentRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/live-card/$liveId': {
+      id: '/api/public/live-card/$liveId'
+      path: '/api/public/live-card/$liveId'
+      fullPath: '/api/public/live-card/$liveId'
+      preLoaderRoute: typeof ApiPublicLiveCardLiveIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/event-card/$eventId': {
       id: '/api/public/event-card/$eventId'
       path: '/api/public/event-card/$eventId'
@@ -597,6 +617,7 @@ const rootRouteChildren: RootRouteChildren = {
   Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
   ApiPublicCommunityCardKeyRoute: ApiPublicCommunityCardKeyRoute,
   ApiPublicEventCardEventIdRoute: ApiPublicEventCardEventIdRoute,
+  ApiPublicLiveCardLiveIdRoute: ApiPublicLiveCardLiveIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
