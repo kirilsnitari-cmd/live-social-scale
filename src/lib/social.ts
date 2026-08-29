@@ -147,11 +147,18 @@ export function useInbox(userId: string | null | undefined) {
   });
 }
 
-/** Live badge count for the bottom navigation. */
+/** Action-required badge for the bottom navigation: incoming requests
+ *  plus incoming meetup proposals — the same sources as Meetings →
+ *  Requires Action. It clears only when the user resolves the item. */
 export function usePendingCount(userId: string | null | undefined) {
   const inbox = useInbox(userId);
   useRealtimeInbox(userId);
-  return inbox.data?.incoming.length ?? 0;
+  const data = inbox.data;
+  if (!data) return 0;
+  const proposals = data.connections.filter(
+    (c) => c.meeting_status === "proposed" && c.meeting_proposed_by !== userId,
+  ).length;
+  return data.incoming.length + proposals;
 }
 
 /** Keeps the inbox fresh without polling. */
