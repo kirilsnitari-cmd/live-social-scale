@@ -235,6 +235,8 @@ export function AgendaEventCard({
           />
           <ShareEventButton
             event={event}
+            variant="ghost"
+            size="sm"
             className="h-9 min-w-0 px-2 text-xs text-muted-foreground"
           />
         </div>
