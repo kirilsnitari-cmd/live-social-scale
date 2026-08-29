@@ -31,7 +31,7 @@ import { openCreate } from "@/components/create/create-store";
 import { useAuth } from "@/hooks/useAuth";
 import { useI18n, type Locale, type TranslateFn } from "@/i18n";
 import { useStopLive } from "@/lib/live-status";
-import { shareCommunity, shareEvent } from "@/lib/share";
+import { shareCommunity, shareEvent, shareLive } from "@/lib/share";
 import { useBlockUser, useReportUser } from "@/lib/social";
 import { formatDistance, formatRemaining, type MapMarker } from "@/lib/geo";
 import { distanceMeters } from "@/lib/geo";
@@ -97,17 +97,8 @@ async function shareMarker(marker: MapMarker, t: TranslateFn, locale: Locale) {
     return;
   }
 
-  const url = `${window.location.origin}/?live=${marker.id}`;
-  try {
-    if (navigator.share) {
-      await navigator.share({ title: marker.title, url });
-      return;
-    }
-    await navigator.clipboard.writeText(url);
-    toast.success(t("share.copied"));
-  } catch {
-    toast.error(t("share.failed"));
-  }
+  // Live: activity + canonical public link only, never coordinates.
+  await shareLive({ id: marker.id, activity: marker.intention ?? marker.title }, t);
 }
 
 /** Quick-action bottom sheet — opens on any marker tap. */

@@ -63,7 +63,6 @@ export function homeOgImage(locale: Locale) {
 /** Events without their own cover fall back to the branded LiveSocial card. */
 export const EVENT_OG_IMAGE = SITE_OG_IMAGE;
 
-
 export function formatShareWhen(iso: string, locale: Locale) {
   const date = new Date(iso);
   if (!Number.isFinite(date.getTime())) return "";
@@ -94,7 +93,6 @@ export function buildEventShareText(event: ShareableEvent, t: TranslateFn, local
 function isAbort(error: unknown) {
   return error instanceof Error && error.name === "AbortError";
 }
-
 
 /** Legacy clipboard path for browsers without the async clipboard API. */
 function legacyCopy(text: string) {
@@ -201,11 +199,14 @@ export function buildCommunityShareText(community: ShareableCommunity, t: Transl
     .join(" · ");
 
   // One invitation line, one compact meta line, one URL.
-  return [t("shareCommunity.joinLine", { title: community.name }), meta, communityShareUrl(community)]
+  return [
+    t("shareCommunity.joinLine", { title: community.name }),
+    meta,
+    communityShareUrl(community),
+  ]
     .filter(Boolean)
     .join("\n");
 }
-
 
 /** Shares a community. Never emits event-related messaging. */
 export async function shareCommunity(
@@ -261,10 +262,7 @@ export function liveShareUrl(liveId: string) {
  * Shares a live status. Only the activity label ever leaves the app — never
  * coordinates or profile fields.
  */
-export async function shareLive(
-  live: ShareableLive,
-  t: TranslateFn,
-): Promise<ShareResult> {
+export async function shareLive(live: ShareableLive, t: TranslateFn): Promise<ShareResult> {
   const url = liveShareUrl(live.id);
   const title = live.activity?.trim() || t("shareLive.title");
   const text = [title, t("shareLive.now"), url].join("\n");
