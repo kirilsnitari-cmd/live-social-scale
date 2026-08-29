@@ -245,3 +245,49 @@ export async function shareCommunity(
     return "error";
   }
 }
+
+/* ------------------------------------------------------------------ *
+ * Live statuses — immediate, privacy-first: activity + one URL only.  *
+ * ------------------------------------------------------------------ */
+
+export type ShareableLive = { id: string; activity?: string | null };
+
+/** Public deep link to a live status on the map. */
+export function liveShareUrl(liveId: string) {
+  return `${PUBLIC_SITE_URL}/?live=${encodeURIComponent(liveId)}`;
+}
+
+/**
+ * Shares a live status. Only the activity label ever leaves the app — never
+ * coordinates or profile fields.
+ */
+export async function shareLive(
+  live: ShareableLive,
+  t: TranslateFn,
+): Promise<ShareResult> {
+  const url = liveShareUrl(live.id);
+  const title = live.activity?.trim() || t("shareLive.title");
+  const text = [title, t("shareLive.now"), url].join("\n");
+
+  if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+    try {
+      await navigator.share({ title, text, url });
+      return "shared";
+    } catch (error) {
+      if (isAbort(error)) return "cancelled";
+    }
+  }
+
+  try {
+    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(url);
+    } else if (!legacyCopy(url)) {
+      throw new Error("clipboard unavailable");
+    }
+    toast.success(t("shareLive.copied"));
+    return "copied";
+  } catch {
+    toast.error(t("shareLive.failed"));
+    return "error";
+  }
+}
