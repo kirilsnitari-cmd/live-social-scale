@@ -65,7 +65,7 @@ function InstallInstructions({
 /** Profile section: install Live Social as an app. */
 export function InstallSection() {
   const { t } = useI18n();
-  const { installed, ios, canPrompt, install } = usePWAInstall();
+  const { installed, ios, canPrompt, canInstall, install } = usePWAInstall();
   const [sheetOpen, setSheetOpen] = useState(false);
 
   return (
@@ -79,7 +79,7 @@ export function InstallSection() {
             {installed ? t("installApp.k3") : ios ? t("installApp.k4") : t("installApp.k5")}
           </span>
         </p>
-        {installed ? null : (
+        {installed || !canInstall ? null : (
           <Button
             variant="live"
             size="sm"
@@ -90,10 +90,11 @@ export function InstallSection() {
           </Button>
         )}
       </GlassCard>
-      <IOSInstructions open={sheetOpen} onOpenChange={setSheetOpen} />
+      <InstallInstructions open={sheetOpen} onOpenChange={setSheetOpen} ios={ios} />
     </>
   );
 }
+
 
 /** One-time banner shown above the tab bar until installed or dismissed. */
 export function InstallBanner() {
