@@ -127,7 +127,7 @@ function VenueForm({ onDone, onBack }: { onDone: () => void; onBack: () => void 
   const [coordsLabel, setCoordsLabel] = useState<string | null>(null);
   const [locating, setLocating] = useState(false);
 
-  const useCurrentLocation = async () => {
+  const applyCurrentLocation = async () => {
     setLocating(true);
     const position = await requestPosition(
       "Чтобы поставить точку на карте, нужно ваше текущее местоположение.",
@@ -244,7 +244,7 @@ function VenueForm({ onDone, onBack }: { onDone: () => void; onBack: () => void 
               variant="glass"
               size="sm"
               disabled={locating}
-              onClick={() => void useCurrentLocation()}
+              onClick={() => void applyCurrentLocation()}
             >
               <LocateFixed className="size-4" aria-hidden /> Я здесь
             </Button>

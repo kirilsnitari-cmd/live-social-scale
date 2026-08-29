@@ -143,7 +143,7 @@ export function EventForm({
     onError: (error: Error) => toast.error(error.message),
   });
 
-  const useCurrentLocation = async () => {
+  const applyCurrentLocation = async () => {
     setLocating(true);
     const position = await requestPosition(t("eventForm.k7"));
     setLocating(false);
@@ -428,7 +428,7 @@ export function EventForm({
                 variant="glass"
                 size="sm"
                 disabled={locating}
-                onClick={() => void useCurrentLocation()}
+                onClick={() => void applyCurrentLocation()}
               >
                 <LocateFixed className="size-4" aria-hidden />
                 {t("ui.k15")}
