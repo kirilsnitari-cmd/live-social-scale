@@ -321,6 +321,8 @@ export const en = {
     text: "People, events and communities nearby — happening now. Join me on LiveSocial:",
     copied: "Invite link copied — paste it anywhere.",
     failed: "Could not share the invite link. Try again.",
+    codeFailed: "Could not load your personal invite link. Tap to retry.",
+    retry: "Retry",
   },
   shareLive: {
     title: "Live status",
