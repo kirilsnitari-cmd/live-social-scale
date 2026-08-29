@@ -1187,6 +1187,9 @@ export const en = {
       completedCount: "Meetups so far: {count}",
       declined: "Meetup declined — suggest another activity",
       mutual: "🎉 Mutual — suggest a meetup",
+      acceptedNoPoint: "Meetup confirmed — exact point not set yet",
+      changeProposed: "A new time or place is suggested",
+      changeAwaiting: "Your change is waiting for confirmation",
     },
     action: {
       unblock: "Unblock",
@@ -1210,6 +1213,13 @@ export const en = {
       history: "Meetup history",
       keepContact: "Keep in contacts",
       proposeMeeting: "Suggest a meetup",
+      suggestOther: "Suggest another",
+      editProposal: "Change invitation",
+      changeTimePlace: "Change time or place",
+      acceptChange: "Accept change",
+      keepCurrent: "Keep current plan",
+      withdrawChange: "Withdraw change",
+      setExactPoint: "Set exact point",
     },
   },
   sys: {

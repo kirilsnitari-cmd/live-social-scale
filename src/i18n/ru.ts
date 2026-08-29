@@ -1191,6 +1191,9 @@ export const ru: Translations<Dictionary> = {
       completedCount: "Встреч состоялось: {count}",
       declined: "Встреча отклонена — предложите другую активность",
       mutual: "🎉 Взаимно — предложите встречу",
+      acceptedNoPoint: "Встреча подтверждена — точка ещё не задана",
+      changeProposed: "Предложены другое время или место",
+      changeAwaiting: "Ваше изменение ждёт подтверждения",
     },
     action: {
       unblock: "Разблокировать",
@@ -1214,6 +1217,13 @@ export const ru: Translations<Dictionary> = {
       history: "История встреч",
       keepContact: "Оставить в контактах",
       proposeMeeting: "Предложить встречу",
+      suggestOther: "Предложить другое",
+      editProposal: "Изменить приглашение",
+      changeTimePlace: "Изменить время или место",
+      acceptChange: "Принять изменение",
+      keepCurrent: "Оставить как есть",
+      withdrawChange: "Отменить изменение",
+      setExactPoint: "Указать точное место",
     },
   },
   sys: {
