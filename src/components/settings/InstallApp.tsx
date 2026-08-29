@@ -61,7 +61,6 @@ function InstallInstructions({
   );
 }
 
-
 /** Profile section: install Live Social as an app. */
 export function InstallSection() {
   const { t } = useI18n();
@@ -94,7 +93,6 @@ export function InstallSection() {
     </>
   );
 }
-
 
 /** One-time banner shown above the tab bar until installed or dismissed. */
 export function InstallBanner() {

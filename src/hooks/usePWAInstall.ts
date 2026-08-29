@@ -37,7 +37,6 @@ function detectPlatform(): Platform {
   return "desktop";
 }
 
-
 /**
  * Manifest-only installability: Android/Chromium gets the native prompt,
  * iOS gets step-by-step "Add to Home Screen" instructions.
@@ -101,4 +100,3 @@ export function usePWAInstall() {
     dismissBanner,
   };
 }
-
