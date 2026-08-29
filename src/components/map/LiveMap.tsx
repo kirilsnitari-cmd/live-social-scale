@@ -130,18 +130,6 @@ export function LiveMap({
       // fill the budget and make a busy city look quiet. Without a city the
       // world view stays fully browsable.
       const box = city && !communityId ? cityBoundingBox(center, policy.map.cityRadiusM) : null;
-      const inBox = <T extends { gte: (c: string, v: unknown) => T; lte: (c: string, v: unknown) => T }>(
-        query: T,
-        latColumn: string,
-        lngColumn: string,
-      ): T =>
-        box
-          ? query
-              .gte(latColumn, box.minLat)
-              .lte(latColumn, box.maxLat)
-              .gte(lngColumn, box.minLng)
-              .lte(lngColumn, box.maxLng)
-          : query;
 
       let liveQuery = supabase
         .from("live_statuses")
@@ -151,19 +139,27 @@ export function LiveMap({
         .eq("is_active", true)
         .gt("expires_at", nowIso);
       // Approximate coordinates only — exact positions never reach the client.
-      liveQuery = inBox(liveQuery, "approx_lat", "approx_lng")
-        .order("created_at", { ascending: false })
-        .limit(policy.map.liveLimit);
+      if (box)
+        liveQuery = liveQuery
+          .gte("approx_lat", box.minLat)
+          .lte("approx_lat", box.maxLat)
+          .gte("approx_lng", box.minLng)
+          .lte("approx_lng", box.maxLng);
 
       // Active discovery only: status = active and not ended yet (shared
       // fallback-duration semantics for rows without `ends_at`).
-      let eventQuery = applyActiveEvents(
-        supabase
-          .from("events")
-          .select(
-            "id, name, place, city, starts_at, ends_at, capacity, lat, lng, host_id, community_id, visibility, status, show_in_city, community:communities(id, name, slug)",
-          ),
-      );
+      let eventQuery = supabase
+        .from("events")
+        .select(
+          "id, name, place, city, starts_at, ends_at, capacity, lat, lng, host_id, community_id, visibility, status, show_in_city, community:communities(id, name, slug)",
+        )
+        .eq("status", "active")
+        .or(notEndedOrFilter());
+
+      let placeQuery = supabase
+        .from("places")
+        .select("id, name, category, city, lat, lng, status")
+        .eq("status", "approved");
 
       if (communityId) {
         liveQuery = liveQuery.eq("community_id", communityId);
@@ -172,29 +168,32 @@ export function LiveMap({
         // City discovery: public only, and community events only when shared
         // with the city. Being the host does not turn a private or
         // community-only event into city discovery.
-        eventQuery = applyCityDiscovery(eventQuery);
-        eventQuery = inBox(eventQuery, "lat", "lng");
+        eventQuery = eventQuery.eq("visibility", "public").or(CITY_DISCOVERY_OR);
+        if (box) {
+          eventQuery = eventQuery
+            .gte("lat", box.minLat)
+            .lte("lat", box.maxLat)
+            .gte("lng", box.minLng)
+            .lte("lng", box.maxLng);
+          placeQuery = placeQuery
+            .gte("lat", box.minLat)
+            .lte("lat", box.maxLat)
+            .gte("lng", box.minLng)
+            .lte("lng", box.maxLng);
+        }
       }
-      eventQuery = eventQuery.order("starts_at", { ascending: true }).limit(policy.map.eventLimit);
 
       // Communities are not map entities: most have no permanent address, so a
       // community layer would be a map of head offices, not of activity. They
       // reach the map only as attribution on their events and live intents.
       const [statuses, places, events] = await Promise.all([
-        liveQuery,
+        liveQuery.order("created_at", { ascending: false }).limit(policy.map.liveLimit),
         // Consumer map: approved venues only. Pending/rejected places are
         // managed by their owner elsewhere and never appear here.
         communityId
           ? Promise.resolve({ data: [] as never[] })
-          : inBox(
-              supabase
-                .from("places")
-                .select("id, name, category, city, lat, lng, status")
-                .eq("status", "approved"),
-              "lat",
-              "lng",
-            ).limit(policy.map.placeLimit),
-        eventQuery,
+          : placeQuery.limit(policy.map.placeLimit),
+        eventQuery.order("starts_at", { ascending: true }).limit(policy.map.eventLimit),
       ]);
 
       const authorIds = [...new Set((statuses.data ?? []).map((r) => r.user_id))];
