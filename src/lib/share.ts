@@ -82,14 +82,6 @@ export function eventShareLocation(event: ShareableEvent) {
 
 /** The exact text pushed into the native share sheet or the clipboard. */
 export function buildEventShareText(event: ShareableEvent, t: TranslateFn, locale: Locale) {
-  const lines = [
-    t("share.invite", { title: event.name }),
-    formatShareWhen(event.starts_at, locale),
-    eventShareLocation(event),
-  ].filter(Boolean);
-
-/** The exact text pushed into the native share sheet or the clipboard. */
-export function buildEventShareText(event: ShareableEvent, t: TranslateFn, locale: Locale) {
   void t;
   const meta = [formatShareWhen(event.starts_at, locale), eventShareLocation(event)]
     .filter(Boolean)
@@ -99,8 +91,10 @@ export function buildEventShareText(event: ShareableEvent, t: TranslateFn, local
   return [event.name, meta, eventShareUrl(event.id)].filter(Boolean).join("\n");
 }
 
+function isAbort(error: unknown) {
   return error instanceof Error && error.name === "AbortError";
 }
+
 
 /** Legacy clipboard path for browsers without the async clipboard API. */
 function legacyCopy(text: string) {
