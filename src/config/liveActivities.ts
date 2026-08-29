@@ -114,9 +114,38 @@ export const placeCategories = [
   category("placeCategory", "other", "Другое"),
 ];
 
-/** Localized display text for a persisted category value (any legacy string). */
+/**
+ * Localized display text for a persisted category value.
+ *
+ * Rows written by older builds stored the *translated* text (RU today, EN for
+ * anyone who created content while English was selected), so legacy values are
+ * matched against every locale before falling back to the raw string. User
+ * content (free-text categories) is returned untouched.
+ */
 export function categoryLabel(value: string | null | undefined): string {
   if (!value) return "";
-  const match = [...communityCategories, ...placeCategories].find((c) => c.value === value);
-  return match ? match.label : value;
+  const needle = value.trim().toLowerCase();
+
+  const catalogMatch = [...communityCategories, ...placeCategories].find(
+    (c) =>
+      c.value.toLowerCase() === needle ||
+      c.id === needle ||
+      LOCALES.some(
+        (locale) =>
+          translate(
+            locale,
+            `catalog.${communityCategories.includes(c) ? "communityCategory" : "placeCategory"}.${c.id}`,
+          ).toLowerCase() === needle,
+      ),
+  );
+  if (catalogMatch) return catalogMatch.label;
+
+  const liveMatch = liveActivities.find(
+    (a) =>
+      a.id === needle ||
+      LOCALES.some((locale) => translate(locale, `catalog.live.${a.id}`).toLowerCase() === needle),
+  );
+  if (liveMatch) return liveMatch.label;
+
+  return value;
 }
