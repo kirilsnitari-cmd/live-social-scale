@@ -49,6 +49,9 @@ export function communityShareCardUrl(key: string, absolute = false) {
 /** Static branded Open Graph image (crawler-safe raster, versioned for cache busting). */
 export const SITE_OG_IMAGE = `${PUBLIC_SITE_URL}/og/livesocial-share-v2.jpg`;
 
+/** Dedicated premium homepage/root share card. */
+export const HOME_OG_IMAGE = `${PUBLIC_SITE_URL}/og/livesocial-home-v3.jpg`;
+
 /** Events without their own cover fall back to the branded LiveSocial card. */
 export const EVENT_OG_IMAGE = SITE_OG_IMAGE;
 
