@@ -12,7 +12,7 @@ import { PublicCommunityView } from "@/components/social/PublicCommunityView";
 import { useAuth } from "@/hooks/useAuth";
 import { getPublicCommunity } from "@/lib/community-share.functions";
 import { useCommunity } from "@/lib/participation";
-import { PUBLIC_SITE_URL } from "@/lib/share";
+import { PUBLIC_SITE_URL, SITE_OG_IMAGE } from "@/lib/share";
 import { useI18n, translate, getLocale } from "@/i18n";
 
 export const Route = createFileRoute("/c/$slug")({
@@ -33,9 +33,12 @@ export const Route = createFileRoute("/c/$slug")({
             content: translate(getLocale(), "cSlug.k2"),
           },
           { name: "robots", content: "noindex" },
-          { property: "og:title", content: "Live Social" },
+          { property: "og:title", content: "LiveSocial" },
           { property: "og:type", content: "website" },
+          { property: "og:url", content: url },
+          { property: "og:image", content: SITE_OG_IMAGE },
           { name: "twitter:card", content: "summary_large_image" },
+          { name: "twitter:image", content: SITE_OG_IMAGE },
         ],
         links: [{ rel: "canonical", href: url }],
       };
@@ -52,7 +55,9 @@ export const Route = createFileRoute("/c/$slug")({
       .concat(translate(getLocale(), "cSlug.k4"))
       .slice(0, 158);
     const image =
-      community.cover_src && /^https:\/\//.test(community.cover_src) ? community.cover_src : null;
+      community.cover_src && /^https:\/\//.test(community.cover_src)
+        ? community.cover_src
+        : SITE_OG_IMAGE;
 
     return {
       meta: [
@@ -65,12 +70,8 @@ export const Route = createFileRoute("/c/$slug")({
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: description },
-        ...(image
-          ? [
-              { property: "og:image", content: image },
-              { name: "twitter:image", content: image },
-            ]
-          : []),
+        { property: "og:image", content: image },
+        { name: "twitter:image", content: image },
       ],
       links: [{ rel: "canonical", href: url }],
       scripts: [

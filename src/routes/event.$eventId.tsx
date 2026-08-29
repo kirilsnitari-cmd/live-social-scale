@@ -36,9 +36,12 @@ export const Route = createFileRoute("/event/$eventId")({
             content: translate(getLocale(), "eventEventid.k2"),
           },
           { name: "robots", content: "noindex" },
-          { property: "og:title", content: "Live Social" },
+          { property: "og:title", content: "LiveSocial" },
           { property: "og:type", content: "website" },
+          { property: "og:url", content: url },
+          { property: "og:image", content: EVENT_OG_IMAGE },
           { name: "twitter:card", content: "summary_large_image" },
+          { name: "twitter:image", content: EVENT_OG_IMAGE },
         ],
         links: [{ rel: "canonical", href: url }],
       };
