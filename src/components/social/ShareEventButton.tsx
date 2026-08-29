@@ -45,13 +45,13 @@ export function ShareEventButton({
       type="button"
       variant={variant}
       size={withLabel ? size : (size ?? "icon")}
-      className={cn(className)}
+      className={cn("min-w-0 max-w-full", className)}
       disabled={busy || !event}
       aria-label={t("share.event")}
       onClick={() => void onShare()}
     >
-      <Share2 className="size-4" aria-hidden />
-      {withLabel ? label : null}
+      <Share2 className="size-4 shrink-0" aria-hidden />
+      {withLabel ? <span className="truncate">{label}</span> : null}
     </Button>
   );
 }
