@@ -54,6 +54,8 @@ const icons: Partial<Record<ActionDescriptor["id"], LucideIcon>> = {
   coordinate: MessageCircle,
   navigate: Navigation,
   accept_meeting: Check,
+  accept_change: Check,
+  propose_change: MapPin,
   meet_again: Repeat2,
   make_permanent: Star,
   mark_completed: Check,
@@ -83,6 +85,7 @@ export function InteractionActions({
   const { t } = useI18n();
   const navigate = useNavigate();
   const [inviteOpen, setInviteOpen] = useState(false);
+  const [editingPlan, setEditingPlan] = useState(false);
   const { user } = useAuth();
   const connection = useConnectionWith(user?.id, peerId);
   const pending = usePendingWith(user?.id, peerId);
@@ -217,9 +220,30 @@ export function InteractionActions({
         return;
       case "propose_meeting":
       case "meet_again":
+      case "propose_change":
         if (!connection) return;
+        // Both participants use the very same sheet: a counter-proposal is an
+        // edit of the current plan, never a separate one-sided flow.
+        setEditingPlan(id === "propose_change");
         setInviteOpen(true);
         return;
+      case "accept_change":
+      case "decline_change": {
+        if (!connection) return;
+        respondMeeting.mutate(
+          { connectionId: connection.id, status: id === "accept_change" ? "accepted" : "declined" },
+          {
+            onSuccess: () =>
+              toast.success(
+                id === "accept_change"
+                  ? t("interactionActions.k10")
+                  : t("interactionActions.k18"),
+              ),
+            onError: fail,
+          },
+        );
+        return;
+      }
       case "coordinate":
         openCoordination();
         return;
@@ -260,7 +284,15 @@ export function InteractionActions({
       case "navigate": {
         const m = resolution.meeting;
         if (!m) return;
-        const query = m.lat != null && m.lng != null ? `${m.lat},${m.lng}` : (m.label ?? "");
+        // Directions only ever uses the exact agreed point. A text place could
+        // resolve to a same-named venue in another district.
+        if (m.lat == null || m.lng == null) {
+          toast.info(t("interactionActions.k19"));
+          setEditingPlan(true);
+          setInviteOpen(true);
+          return;
+        }
+        const query = `${m.lat},${m.lng}`;
         window.open(
           `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(query)}`,
           "_blank",
@@ -359,9 +391,18 @@ export function InteractionActions({
           onOpenChange={setInviteOpen}
           peerName={peerName ?? t("interactionActions.k16")}
           busy={proposeMeeting.isPending}
-          onSubmit={({ label, at }) => {
+          current={
+            editingPlan
+              ? {
+                  label: resolution.pendingChange?.label ?? resolution.meeting?.label ?? null,
+                  lat: resolution.pendingChange?.lat ?? resolution.meeting?.lat ?? null,
+                  lng: resolution.pendingChange?.lng ?? resolution.meeting?.lng ?? null,
+                }
+              : null
+          }
+          onSubmit={({ label, at, lat, lng }) => {
             proposeMeeting.mutate(
-              { connectionId: connection.id, label, at },
+              { connectionId: connection.id, label, at, lat, lng },
               {
                 onSuccess: () => {
                   setInviteOpen(false);
