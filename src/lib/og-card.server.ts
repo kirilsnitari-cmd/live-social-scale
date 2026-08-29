@@ -85,12 +85,17 @@ function cardHtml({ title, lines, cover }: CardInput) {
 }
 
 /** Subsets Inter to exactly the glyphs used — keeps Cyrillic working and small. */
+const ALPHABET =
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz" +
+  "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя" +
+  "0123456789 ·—-–,.:!?()/@#&'\u2019\u201C\u201D";
+
 async function loadFonts(text: string) {
   const weights = [400, 700] as const;
   const fonts = await Promise.all(
     weights.map(async (weight) => {
       const css = await fetch(
-        `https://fonts.googleapis.com/css2?family=Inter:wght@${weight}&text=${encodeURIComponent(text)}`,
+        `https://fonts.googleapis.com/css2?family=Inter:wght@${weight}&text=${encodeURIComponent(ALPHABET + text)}`,
         { headers: { "User-Agent": "Mozilla/5.0" } },
       ).then((r) => r.text());
       const url = /src:\s*url\(([^)]+)\)/.exec(css)?.[1];
