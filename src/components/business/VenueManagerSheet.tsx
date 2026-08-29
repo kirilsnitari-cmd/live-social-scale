@@ -33,8 +33,7 @@ export function placeReviewState(place: Pick<OwnedPlace, "status">): {
   label: string;
   tone: StatusTone;
 } {
-  if (place.status === "approved")
-    return { label: tSys("sys.places.published"), tone: "success" };
+  if (place.status === "approved") return { label: tSys("sys.places.published"), tone: "success" };
   if (place.status === "rejected")
     return { label: tSys("sys.places.needsChanges"), tone: "danger" };
   return { label: tSys("sys.places.inReview"), tone: "warning" };

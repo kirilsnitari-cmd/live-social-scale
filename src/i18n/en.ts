@@ -1237,6 +1237,9 @@ export const en = {
       place: "Place",
       nearby: "Nearby",
       openToGuests: "Open to guests",
+      published: "Published",
+      needsChanges: "Changes required",
+      inReview: "In review",
     },
   },
 } as const;

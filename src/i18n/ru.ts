@@ -1241,6 +1241,9 @@ export const ru: Translations<Dictionary> = {
       place: "Место",
       nearby: "Рядом",
       openToGuests: "Открыто для гостей",
+      published: "Опубликовано",
+      needsChanges: "Требуются изменения",
+      inReview: "На проверке",
     },
   },
 };

@@ -220,7 +220,8 @@ function MyPlaces({ userId, isBusiness }: { userId?: string; isBusiness: boolean
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold">{place.name}</p>
               <p className="mt-1 truncate text-xs text-muted-foreground">
-                {categoryLabel(place.category) || t("eventForm.k32")} · {place.address ?? place.city ?? "—"}
+                {categoryLabel(place.category) || t("eventForm.k32")} ·{" "}
+                {place.address ?? place.city ?? "—"}
               </p>
               {place.status === "rejected" && place.review_note ? (
                 <p className="text-destructive mt-1 line-clamp-2 text-xs">{place.review_note}</p>

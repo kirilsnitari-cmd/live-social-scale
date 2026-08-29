@@ -411,7 +411,9 @@ function OverviewPage() {
                         />
                       </p>
                       <p className="mt-1 text-xs text-muted-foreground">
-                        {community.description ?? categoryLabel(community.category) ?? t("communities.k27")}
+                        {community.description ??
+                          categoryLabel(community.category) ??
+                          t("communities.k27")}
                       </p>
                     </CommunityLink>
                     <div className="flex shrink-0 items-center gap-2">
