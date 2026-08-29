@@ -13,6 +13,8 @@ export const OG_CARD_VERSION = "3";
 
 const WIDTH = 1200;
 const HEIGHT = 630;
+/** Branded map/activity visual used whenever an entity has no usable cover. */
+const MAP_VISUAL = "https://livesocial.app/og/livesocial-share-v2.jpg";
 const BRAND_MARK =
   "https://livesocial.app/__l5e/assets-v1/52e05370-9a66-42c3-a167-569e175e4dcc/live-social-logo.png";
 
@@ -49,11 +51,7 @@ function cardHtml({ title, lines, cover }: CardInput) {
     )
     .join("");
 
-  const visual = cover
-    ? `<img src="${escapeHtml(cover)}" width="430" height="470" style="width:430px;height:470px;object-fit:cover;border-radius:36px;" />`
-    : `<div style="display:flex;flex-direction:column;justify-content:flex-end;width:430px;height:470px;border-radius:36px;background:linear-gradient(140deg,#FFE4F3 0%,#EDE6FF 50%,#DCEBFF 100%);padding:36px;">
-         <div style="display:flex;width:150px;height:150px;border-radius:75px;background:linear-gradient(135deg,#FF4FA3,#8B5CF6);opacity:0.85;"></div>
-       </div>`;
+  const visual = `<img src="${escapeHtml(cover || MAP_VISUAL)}" width="430" height="470" style="width:430px;height:470px;object-fit:cover;border-radius:36px;" />`;
 
   return `<div style="display:flex;width:${WIDTH}px;height:${HEIGHT}px;background:#F7F8FA;font-family:Inter;">
   <div style="display:flex;flex-direction:column;justify-content:space-between;width:690px;padding:64px;">

@@ -27,7 +27,7 @@ export const Route = createFileRoute("/api/public/community-card/$key")({
       GET: async ({ params }) => {
         const generic = {
           title: "LiveSocial",
-          lines: ["Люди, события и сообщества рядом", "livesocial.app"],
+          lines: ["Люди, события и сообщества рядом — прямо сейчас"],
         };
         const parsed = paramsSchema.safeParse(params);
         if (!parsed.success) {

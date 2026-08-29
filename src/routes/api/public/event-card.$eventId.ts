@@ -29,7 +29,7 @@ export const Route = createFileRoute("/api/public/event-card/$eventId")({
         const parsed = paramsSchema.safeParse(params);
         const generic = {
           title: "LiveSocial",
-          lines: ["Люди, события и сообщества рядом", "livesocial.app"],
+          lines: ["Люди, события и сообщества рядом — прямо сейчас"],
         };
         if (!parsed.success) {
           const card = await renderOgCard(generic);
