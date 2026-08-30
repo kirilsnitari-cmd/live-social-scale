@@ -115,7 +115,6 @@ export function EventForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [managed.isSuccess, managed.data, communityId]);
 
-
   // Approved venues the user already owns are the fastest way to pick a point.
   const venues = useQuery({
     queryKey: ["places", "mine", "coords", user?.id],
@@ -451,7 +450,9 @@ export function EventForm({
             label={t("eventForm.k34")}
             hint={
               coordsValid
-                ? t("eventForm.k35", { label: coordsLabel ?? (place.trim() || t("eventForm.k55b")) })
+                ? t("eventForm.k35", {
+                    label: coordsLabel ?? (place.trim() || t("eventForm.k55b")),
+                  })
                 : t("eventForm.k36")
             }
           >
