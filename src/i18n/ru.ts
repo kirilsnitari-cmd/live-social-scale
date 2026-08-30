@@ -646,6 +646,7 @@ export const ru: Translations<Dictionary> = {
     k4: ". Присоединяйтесь в LiveSocial.",
   },
   eventForm: {
+    noCommunityPermission: "У вас нет прав создавать события в этом сообществе.",
     capacityBadge: "до {count} чел.",
     k1: "Некорректная дата и время",
     k2: "Это время уже прошло — выберите будущее",
