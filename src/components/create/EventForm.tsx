@@ -201,10 +201,15 @@ export function EventForm({
     mutationFn: async () => {
       if (!valid || !startsAtDate || !endsAtDate || !coords) throw new Error(t("eventForm.k10"));
       // Last client-side stop before the write; the database is still the truth.
-      if (communityId && !canPublishToCommunity)
+      if (scopeDenied || (communityId && !canPublishToCommunity))
         throw new Error(t("eventForm.noCommunityPermission"));
       // Covers reuse the same private storage bucket as community covers.
       const coverPath = cover ? await uploadAvatar(user!.id, cover) : null;
+      // Final derived scope: a community event carries exactly the distribution
+      // the authorised person selected; a personal event is city-wide.
+      const scope = communityId
+        ? { community_id: communityId, show_in_city: showInCity === true }
+        : { community_id: null, show_in_city: true };
       const payload = {
         name: name.trim(),
         description: description.trim() || null,
@@ -218,9 +223,8 @@ export function EventForm({
         city: activeCity?.name || null,
         lat: coords.lat,
         lng: coords.lng,
-        community_id: communityId,
-        // Distribution: community-only events never reach city discovery.
-        show_in_city: communityId ? showInCity : true,
+        ...scope,
+
         ...(coverPath ? { cover_url: coverPath } : {}),
       };
 
