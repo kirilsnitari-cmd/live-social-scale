@@ -19,6 +19,11 @@ import { buildPushPayload } from "@block65/webcrypto-web-push";
 
 type Locale = "ru" | "en";
 
+/** Loose builder shape: this route deliberately touches service-only tables. */
+type QueryBuilder = {
+  [method: string]: (...args: unknown[]) => QueryBuilder & PromiseLike<{ data: unknown }>;
+};
+
 type OutboxRow = { id: number; notification_id: string };
 
 type NotificationRow = {
@@ -128,9 +133,7 @@ export const Route = createFileRoute("/api/public/push-dispatch")({
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         // Loosely typed on purpose: this route touches service-only tables.
-        const admin = supabaseAdmin as unknown as {
-          from: (table: string) => Record<string, (...args: unknown[]) => never>;
-        };
+        const admin = supabaseAdmin as unknown as { from: (table: string) => QueryBuilder };
 
         const pending = await admin
           .from("push_outbox")
