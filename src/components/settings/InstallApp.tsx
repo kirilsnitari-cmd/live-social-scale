@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { GlassCard } from "@/components/ui/section";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { usePWAInstall } from "@/hooks/usePWAInstall";
+import { useSocialActivityActive } from "@/lib/bottom-overlay";
 import { useI18n } from "@/i18n";
 
 /**
@@ -100,8 +101,10 @@ export function InstallBanner() {
   const { installed, ios, canPrompt, canInstall, bannerDismissed, install, dismissBanner } =
     usePWAInstall();
   const [sheetOpen, setSheetOpen] = useState(false);
+  // An actionable social card owns the bottom slot: install promotion waits.
+  const socialActivityActive = useSocialActivityActive();
 
-  if (installed || bannerDismissed || !canInstall) return null;
+  if (installed || bannerDismissed || !canInstall || socialActivityActive) return null;
 
   return (
     <>
