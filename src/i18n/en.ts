@@ -642,6 +642,7 @@ export const en = {
     k4: ". Join on LiveSocial.",
   },
   eventForm: {
+    noCommunityPermission: "You don't have permission to create events for this community.",
     capacityBadge: "up to {count} people",
     k1: "Invalid date and time",
     k2: "That time has already passed — pick a future one",

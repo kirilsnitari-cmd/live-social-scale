@@ -90,10 +90,26 @@ export function validateEventTimes(startValue: string, endValue: string): EventT
 /**
  * Turns a database rejection into something a person can act on. The technical
  * message stays in the console for developers.
+ *
+ * A community authorization rejection (RLS / `can_manage_community` trigger) is
+ * a *known* outcome, not an unknown failure, so it never falls back to the
+ * generic "try again" copy.
  */
-export function friendlyEventError(message: string, fallback: string, timeMessage: string) {
+export function friendlyEventError(
+  message: string,
+  fallback: string,
+  timeMessage: string,
+  permissionMessage?: string,
+) {
   // Technical details stay out of production output.
   if (import.meta.env.DEV) console.error("[event mutation]", message);
+  if (
+    permissionMessage &&
+    /row-level security|violates row|42501|can_manage_community|not authori[sz]ed|permission denied|only.*(owner|host|admin)/i.test(
+      message,
+    )
+  )
+    return permissionMessage;
   if (/events_ends_after_start|check constraint|violates/i.test(message)) return timeMessage;
   return fallback;
 }

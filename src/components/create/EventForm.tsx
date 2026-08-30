@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import {
@@ -87,6 +87,24 @@ export function EventForm({
   const managed = useManagedCommunities(user?.id);
   const managedList = managed.data ?? [];
   const selectedCommunity = managedList.find((c) => c.id === communityId) ?? null;
+  const canPublishToCommunity = !communityId || Boolean(selectedCommunity);
+
+  /**
+   * Preset guard. A community context can arrive from a deep link or from a
+   * stale membership, and only owner/host/admin may publish an official
+   * community event. Instead of letting the person finish six steps and fail at
+   * publish, the unauthorized attribution is dropped as soon as the managed
+   * list is known and the event continues as a personal one.
+   */
+  useEffect(() => {
+    if (!managed.isSuccess || !communityId) return;
+    if (managedList.some((c) => c.id === communityId)) return;
+    setCommunityId(null);
+    setShowInCity(true);
+    toast.error(t("eventForm.noCommunityPermission"));
+    // Only the resolved managed list matters here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [managed.isSuccess, managed.data, communityId]);
 
   // Approved venues the user already owns are the fastest way to pick a point.
   const venues = useQuery({
@@ -172,6 +190,9 @@ export function EventForm({
   const create = useMutation({
     mutationFn: async () => {
       if (!valid || !startsAtDate || !endsAtDate || !coords) throw new Error(t("eventForm.k10"));
+      // Last client-side stop before the write; the database is still the truth.
+      if (communityId && !canPublishToCommunity)
+        throw new Error(t("eventForm.noCommunityPermission"));
       // Covers reuse the same private storage bucket as community covers.
       const coverPath = cover ? await uploadAvatar(user!.id, cover) : null;
       const payload = {
@@ -226,7 +247,14 @@ export function EventForm({
     },
     // Constraint violations become human copy; the raw text stays in the console.
     onError: (error: Error) =>
-      toast.error(friendlyEventError(error.message, t("eventForm.k11"), t("eventForm.k12"))),
+      toast.error(
+        friendlyEventError(
+          error.message,
+          t("eventForm.k11"),
+          t("eventForm.k12"),
+          t("eventForm.noCommunityPermission"),
+        ),
+      ),
   });
 
   if (publishedId && !editing) {
