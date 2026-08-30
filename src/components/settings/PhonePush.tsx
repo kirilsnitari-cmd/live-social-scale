@@ -7,7 +7,7 @@ import { GlassCard } from "@/components/ui/section";
 import { getLocale, useI18n } from "@/i18n";
 import {
   createPushSubscription,
-  currentPushSubscription,
+  pushSubscriptionPayload,
   pushCapability,
   removePushSubscription,
   type PhonePushStatus,
