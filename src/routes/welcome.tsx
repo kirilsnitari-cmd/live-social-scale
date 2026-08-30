@@ -1,4 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { z } from "zod";
+
+import { safePath } from "@/lib/safe-path";
 import { useEffect } from "react";
 import { ArrowRight, MapPin, Radio, ShieldCheck, Sparkles, Store, Users } from "lucide-react";
 
@@ -9,6 +12,7 @@ import { useSession } from "@/hooks/useAuth";
 import { useI18n, type TranslateFn, translate, getLocale } from "@/i18n";
 
 export const Route = createFileRoute("/welcome")({
+  validateSearch: z.object({ redirect: z.string().optional() }),
   head: () => ({
     meta: [
       { title: translate(getLocale(), "welcome.k1") },
@@ -51,16 +55,22 @@ function WelcomePage() {
   const { t } = useI18n();
   const navigate = useNavigate();
   const { session, loading } = useSession();
+  const { redirect } = Route.useSearch();
+  const target = safePath(redirect);
 
   useEffect(() => {
-    if (!loading && session) navigate({ to: "/" });
-  }, [loading, session, navigate]);
+    if (!loading && session) navigate({ to: target });
+  }, [loading, session, navigate, target]);
 
   return (
     <div className="mx-auto flex min-h-[100dvh] w-full max-w-lg flex-col px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
       <header className="flex items-center justify-between">
         <BrandLockup size="lg" />
-        <Link to="/auth" className="text-xs font-medium text-muted-foreground">
+        <Link
+          to="/auth"
+          search={{ redirect: target }}
+          className="text-xs font-medium text-muted-foreground"
+        >
           {t("ui.k1")}
         </Link>
       </header>
@@ -101,7 +111,7 @@ function WelcomePage() {
 
       <div className="mt-7 flex flex-col gap-3">
         <Button variant="live" size="lg" className="w-full" asChild>
-          <Link to="/auth">
+          <Link to="/auth" search={{ redirect: target }}>
             {t("ui.k7")}
             <ArrowRight className="size-4" />
           </Link>
