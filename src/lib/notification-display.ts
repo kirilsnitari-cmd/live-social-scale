@@ -107,6 +107,12 @@ export function getNotificationDisplay(
   const community = item.community_id ? data.communities[item.community_id] : undefined;
 
   switch (item.kind) {
+    case "connection_hi":
+      if (!actor) return stored;
+      return {
+        title: t("notify.connection_hi.title"),
+        body: t("notify.connection_hi.body", { actor }),
+      };
     case "meeting_proposed":
       if (!actor) return stored;
       return {
