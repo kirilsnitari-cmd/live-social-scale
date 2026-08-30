@@ -879,8 +879,21 @@ export const en = {
     k12: "All quiet",
     k13: "Meeting invitations, event changes, reminders and announcements from your communities will appear here.",
   },
+  phonePush: {
+    title: "Phone notifications",
+    on: "This device will ring for Hi, meetings and event changes.",
+    off: "Get a phone alert for Hi, meetings and event changes.",
+    blocked: "Notifications are blocked for LiveSocial in your browser settings.",
+    needsInstall: "On iPhone, add LiveSocial to your Home Screen first, then turn this on.",
+    unavailable: "Phone notifications aren't available right now.",
+    turnOn: "Turn on",
+    turnOff: "Turn off",
+    enabledToast: "Phone notifications are on",
+    blockedToast: "Notifications are blocked in browser settings",
+  },
   notify: {
     newPlace: "a new place",
+    connection_hi: { title: "Hi", body: "{actor} says Hi." },
     meeting_proposed: { title: "Meeting invitation", body: "{actor} wants to meet." },
     meeting_accepted: { title: "Meeting confirmed", body: "{actor} accepted the meeting." },
     meeting_declined: {
