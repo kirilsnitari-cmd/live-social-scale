@@ -76,8 +76,15 @@ export function EventForm({
   // Community attribution. Only communities the user may publish into are
   // offered — the database trigger enforces the same rule server-side.
   const [communityId, setCommunityId] = useState<string | null>(presetCommunityId);
-  // Community events default to "community only"; personal events are city-wide.
-  const [showInCity, setShowInCity] = useState(!presetCommunityId);
+  /**
+   * Distribution always starts closed: an official community event is
+   * "community only" until an authorised owner/host/admin says otherwise, and a
+   * personal event is city-wide by definition (see the payload below). Starting
+   * at `false` also means no stale value can leak between flows.
+   */
+  const [showInCity, setShowInCity] = useState(false);
+  /** Set when an unauthorised community context was dropped — blocks publish. */
+  const [scopeDenied, setScopeDenied] = useState(false);
   const [cover, setCover] = useState<File | null>(null);
   const [coverPreview, setCoverPreview] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -91,20 +98,23 @@ export function EventForm({
 
   /**
    * Preset guard. A community context can arrive from a deep link or from a
-   * stale membership, and only owner/host/admin may publish an official
-   * community event. Instead of letting the person finish six steps and fail at
-   * publish, the unauthorized attribution is dropped as soon as the managed
-   * list is known and the event continues as a personal one.
+   * stale role, and only owner/host/admin may publish an official community
+   * event (the database policy enforces the same rule). The unauthorised
+   * attribution is dropped immediately instead of failing at publish — and the
+   * event is never silently converted into a city-wide one: the scope step
+   * stays blocked until the person explicitly picks a scope again.
    */
   useEffect(() => {
     if (!managed.isSuccess || !communityId) return;
     if (managedList.some((c) => c.id === communityId)) return;
     setCommunityId(null);
-    setShowInCity(true);
+    setShowInCity(false);
+    setScopeDenied(true);
     toast.error(t("eventForm.noCommunityPermission"));
     // Only the resolved managed list matters here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [managed.isSuccess, managed.data, communityId]);
+
 
   // Approved venues the user already owns are the fastest way to pick a point.
   const venues = useQuery({
