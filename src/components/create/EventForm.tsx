@@ -87,6 +87,24 @@ export function EventForm({
   const managed = useManagedCommunities(user?.id);
   const managedList = managed.data ?? [];
   const selectedCommunity = managedList.find((c) => c.id === communityId) ?? null;
+  const canPublishToCommunity = !communityId || Boolean(selectedCommunity);
+
+  /**
+   * Preset guard. A community context can arrive from a deep link or from a
+   * stale membership, and only owner/host/admin may publish an official
+   * community event. Instead of letting the person finish six steps and fail at
+   * publish, the unauthorized attribution is dropped as soon as the managed
+   * list is known and the event continues as a personal one.
+   */
+  useEffect(() => {
+    if (!managed.isSuccess || !communityId) return;
+    if (managedList.some((c) => c.id === communityId)) return;
+    setCommunityId(null);
+    setShowInCity(true);
+    toast.error(t("eventForm.noCommunityPermission"));
+    // Only the resolved managed list matters here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [managed.isSuccess, managed.data, communityId]);
 
   // Approved venues the user already owns are the fastest way to pick a point.
   const venues = useQuery({
