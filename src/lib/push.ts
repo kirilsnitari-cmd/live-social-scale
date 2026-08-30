@@ -55,3 +55,103 @@ export async function requestPushPermission(): Promise<PushState> {
     return "denied";
   }
 }
+
+/* ------------------------------------------------------------------ *
+ * Real Web Push subscriptions (additional delivery channel only).
+ *
+ * In-app `notifications` stay the source of truth: enabling or disabling a
+ * device changes nothing except whether the phone also rings.
+ * ------------------------------------------------------------------ */
+
+export type PhonePushStatus =
+  | "unsupported" // browser has no Web Push at all
+  | "needs-install" // iOS/iPadOS Safari: only works from the Home Screen app
+  | "blocked" // permission denied in browser settings
+  | "enabled"
+  | "disabled";
+
+function isStandalone() {
+  if (typeof window === "undefined") return false;
+  return (
+    window.matchMedia?.("(display-mode: standalone)").matches === true ||
+    (window.navigator as { standalone?: boolean }).standalone === true
+  );
+}
+
+function isIosLike() {
+  if (typeof navigator === "undefined") return false;
+  const ua = navigator.userAgent;
+  const iPadOsDesktop = /Macintosh/.test(ua) && (navigator.maxTouchPoints ?? 0) > 1;
+  return /iPad|iPhone|iPod/.test(ua) || iPadOsDesktop;
+}
+
+export function pushCapability(): "ok" | "unsupported" | "needs-install" {
+  if (typeof window === "undefined") return "unsupported";
+  const hasApi =
+    "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  if (!hasApi) return isIosLike() && !isStandalone() ? "needs-install" : "unsupported";
+  if (isIosLike() && !isStandalone()) return "needs-install";
+  return "ok";
+}
+
+/** base64url VAPID key → the Uint8Array the PushManager expects. */
+function decodeVapidKey(key: string): Uint8Array {
+  const padded = key.replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(padded + "=".repeat((4 - (padded.length % 4)) % 4));
+  const out = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i += 1) out[i] = raw.charCodeAt(i);
+  return out;
+}
+
+function encodeKey(buffer: ArrayBuffer | null): string {
+  if (!buffer) return "";
+  let binary = "";
+  const bytes = new Uint8Array(buffer);
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+export async function currentPushSubscription(): Promise<PushSubscription | null> {
+  if (pushCapability() !== "ok") return null;
+  const registration = await navigator.serviceWorker.getRegistration();
+  if (!registration) return null;
+  return registration.pushManager.getSubscription();
+}
+
+/** Creates (or reuses) the device subscription. Must be called from a tap. */
+export async function createPushSubscription(vapidPublicKey: string) {
+  markPushAsked();
+  const permission = await Notification.requestPermission();
+  if (permission !== "granted") return { status: permission === "denied" ? "blocked" : "disabled" } as const;
+
+  const registration = await navigator.serviceWorker.ready;
+  const existing = await registration.pushManager.getSubscription();
+  const subscription =
+    existing ??
+    (await registration.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: decodeVapidKey(vapidPublicKey),
+    }));
+
+  return {
+    status: "enabled" as const,
+    payload: {
+      endpoint: subscription.endpoint,
+      p256dh: encodeKey(subscription.getKey("p256dh")),
+      auth: encodeKey(subscription.getKey("auth")),
+    },
+  };
+}
+
+/** Removes the browser subscription and returns its endpoint for server cleanup. */
+export async function removePushSubscription(): Promise<string | null> {
+  const subscription = await currentPushSubscription();
+  if (!subscription) return null;
+  const endpoint = subscription.endpoint;
+  try {
+    await subscription.unsubscribe();
+  } catch {
+    // Server-side removal below is what stops delivery.
+  }
+  return endpoint;
+}
