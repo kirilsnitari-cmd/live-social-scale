@@ -16,6 +16,7 @@ import { BrandMark } from "@/components/brand/BrandMark";
 import { NotificationBell } from "@/components/layout/NotificationBell";
 import { Button } from "@/components/ui/button";
 
+import { MapActivityPeek } from "@/components/map/MapActivityPeek";
 import { MarkerSheet } from "@/components/map/MarkerSheet";
 import type { MapApi } from "@/components/map/MapCanvas";
 import { useAuth } from "@/hooks/useAuth";
@@ -626,6 +627,9 @@ export function LiveMap({
           aria-hidden
         />
       </button>
+
+      {/* Live/meeting activity surfaces here while the map is the visible screen. */}
+      <MapActivityPeek />
 
       <MarkerSheet
         marker={selected}

@@ -141,3 +141,30 @@ export function useRealtimeMyMemberships(userId: string | null | undefined) {
     };
   }, [userId, queryClient]);
 }
+
+/**
+ * City community discovery, live.
+ *
+ * Overview reads `discover_communities` (a definer RPC returning safe teaser
+ * rows only). When another account creates or edits a community that is
+ * "visible in city", the open Overview should pick it up without a manual
+ * refresh. Only the community discovery keys are invalidated — no page reload,
+ * no polling, and nothing protected is streamed because the payload is
+ * discarded and the RPC re-runs under the viewer's own privileges.
+ */
+export function useRealtimeCityCommunities() {
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    const channel = supabase
+      .channel(`city-communities-${Math.random().toString(36).slice(2, 8)}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "communities" }, () => {
+        void queryClient.invalidateQueries({ queryKey: ["communities"] });
+      })
+      .subscribe();
+
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [queryClient]);
+}
