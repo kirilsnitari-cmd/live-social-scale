@@ -46,13 +46,28 @@ export function PhonePushSection() {
         if (alive) setStatus("blocked");
         return;
       }
-      const existing = await currentPushSubscription();
+      const existing = await pushSubscriptionPayload();
       if (alive) setStatus(existing ? "enabled" : "disabled");
+      if (!existing) return;
+      // Re-claim this device for the signed-in account. After a same-device
+      // account switch the row may still belong to the previous account, and
+      // logout cleanup is best effort only.
+      try {
+        await save({
+          data: {
+            ...existing,
+            locale: getLocale(),
+            userAgent: navigator.userAgent.slice(0, 300),
+          },
+        });
+      } catch {
+        // Delivery already works for whoever owns the row; nothing to show.
+      }
     })();
     return () => {
       alive = false;
     };
-  }, []);
+  }, [save]);
 
   const enable = useCallback(async () => {
     setBusy(true);
