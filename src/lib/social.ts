@@ -11,6 +11,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { resolveAvatars } from "@/lib/avatar";
 import { lazyLabels } from "@/i18n";
+import { markHiActionRead, markMeetingActionRead } from "@/lib/notifications";
 
 export type RequestKind = "hi" | "join";
 export type RequestStatus = "pending" | "accepted" | "declined" | "cancelled" | "expired";
@@ -251,9 +252,15 @@ export function useRespondRequest(userId: string | null | undefined) {
         _status: input.status,
       });
       if (error) throw error;
+      // The durable notification stays in history, but it is no longer an
+      // unanswered action once the user responded.
+      await markHiActionRead(input.id);
       return data as unknown as { id: string; status: RequestStatus };
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["inbox", userId] }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["inbox", userId] });
+      void queryClient.invalidateQueries({ queryKey: ["notifications"] });
+    },
   });
 }
 
@@ -414,8 +421,12 @@ export function useRespondMeeting(userId: string | null | undefined) {
         _status: input.status,
       });
       if (error) throw error;
+      await markMeetingActionRead(input.connectionId);
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["inbox", userId] }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["inbox", userId] });
+      void queryClient.invalidateQueries({ queryKey: ["notifications"] });
+    },
   });
 }
 

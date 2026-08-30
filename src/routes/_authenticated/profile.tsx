@@ -40,7 +40,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { useI18n, translate, getLocale, systemIntlLocale } from "@/i18n";
 import { LiveStatusCard } from "@/components/settings/LiveStatusCard";
 
-import { useMyCommunities, useMyEvents } from "@/lib/participation";
+import { useMyEvents } from "@/lib/participation";
+import { relationLabel, useMyCommunityCollection } from "@/lib/my-communities";
 import { useRealtimeMyMemberships } from "@/lib/realtime";
 import { categoryLabel } from "@/config/liveActivities";
 
@@ -198,7 +199,7 @@ function ProfilePage() {
 }
 
 /** Compact collection footer: "View all" instead of an endless inventory. */
-function ViewAll({ to }: { to: "/communities" | "/meetings" }) {
+function ViewAll({ to }: { to: "/my-communities" | "/meetings" }) {
   const { t } = useI18n();
   return (
     <Button variant="ghost" size="sm" className="text-primary h-8 w-full text-xs" asChild>
@@ -285,10 +286,10 @@ function MyPlaces({ userId }: { userId?: string }) {
   );
 }
 
-/** Communities the user joined or requested to join. */
+/** Communities the user owns, hosts, joined, or requested to join. */
 function MyCommunities({ userId }: { userId?: string }) {
   const { t } = useI18n();
-  const communities = useMyCommunities(userId);
+  const communities = useMyCommunityCollection(userId);
 
   if (!communities.data?.length) {
     return (
@@ -309,50 +310,46 @@ function MyCommunities({ userId }: { userId?: string }) {
     );
   }
 
-  // Compact by design: a few, then "View all" in the discovery surface.
+  // Compact by design: a few, then "View all" in the personal collection.
   const shown = communities.data.slice(0, 4);
 
   return (
     <div className="space-y-2">
-      {shown.map((row) => {
-        const community = row.community as {
-          id: string;
-          name: string;
-          category: string | null;
-          member_count: number;
-        } | null;
-        if (!community) return null;
-        return (
-          <GlassCard key={community.id} className="flex items-center justify-between gap-3">
-            <Link
-              to="/community/$communityId"
-              params={{ communityId: community.id }}
-              className="min-w-0 flex-1"
-            >
+      {shown.map((row) => (
+        <GlassCard key={row.id} className="flex items-center justify-between gap-3">
+          {row.slug ? (
+            <Link to="/c/$slug" params={{ slug: row.slug }} className="min-w-0 flex-1">
               <p className="flex items-center gap-1 text-sm font-semibold">
-                <span className="truncate">{community.name}</span>
+                <span className="truncate">{row.name}</span>
                 <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
               </p>
               <p className="truncate text-xs text-muted-foreground">
-                {categoryLabel(community.category) || t("createSheet.k6")} ·{" "}
-                {t("labels.membersCount", { count: community.member_count })}
+                {categoryLabel(row.category) || t("createSheet.k6")} ·{" "}
+                {t("labels.membersCount", { count: row.member_count })}
               </p>
             </Link>
-            <span className="glass shrink-0 rounded-full px-2.5 py-1 text-[0.65rem] text-muted-foreground">
-              {row.status === "pending"
-                ? t("profile.k17")
-                : row.role === "owner"
-                  ? t("communityActions.k4")
-                  : row.role === "host"
-                    ? t("communityMembersSheet.k4")
-                    : row.role === "admin"
-                      ? t("communityMembersSheet.k3")
-                      : t("communityActions.k11")}
-            </span>
-          </GlassCard>
-        );
-      })}
-      {communities.data.length > shown.length ? <ViewAll to="/communities" /> : null}
+          ) : (
+            <Link
+              to="/community/$communityId"
+              params={{ communityId: row.id }}
+              className="min-w-0 flex-1"
+            >
+              <p className="flex items-center gap-1 text-sm font-semibold">
+                <span className="truncate">{row.name}</span>
+                <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+              </p>
+              <p className="truncate text-xs text-muted-foreground">
+                {categoryLabel(row.category) || t("createSheet.k6")} ·{" "}
+                {t("labels.membersCount", { count: row.member_count })}
+              </p>
+            </Link>
+          )}
+          <span className="glass shrink-0 rounded-full px-2.5 py-1 text-[0.65rem] text-muted-foreground">
+            {relationLabel(row.relation, t)}
+          </span>
+        </GlassCard>
+      ))}
+      {communities.data.length > shown.length ? <ViewAll to="/my-communities" /> : null}
     </div>
   );
 }

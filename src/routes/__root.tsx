@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
+import { SocialActivityPeek } from "@/components/social/SocialActivityPeek";
 import { LocationConsentDialog } from "@/lib/location-consent";
 import { registerServiceWorker } from "@/lib/pwa";
 import { captureReferralFromUrl, claimStoredReferral } from "@/lib/referral";
@@ -164,6 +165,8 @@ function RootComponent() {
       <Outlet />
       {/* Contextual explanation shown before the first browser location prompt. */}
       <LocationConsentDialog />
+      {/* One session-level contextual surface for incoming Hi / meeting activity. */}
+      <SocialActivityPeek />
       <Toaster position="top-center" />
     </QueryClientProvider>
   );

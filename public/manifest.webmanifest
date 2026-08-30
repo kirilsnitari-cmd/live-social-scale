@@ -3,6 +3,7 @@
   "short_name": "LiveSocial",
 
   "description": "Real-time social platform built around live intentions: discover nearby communities, places and activities on an interactive map.",
+  "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

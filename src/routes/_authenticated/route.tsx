@@ -8,7 +8,8 @@ export const Route = createFileRoute("/_authenticated")({
   beforeLoad: async ({ location }) => {
     const { data, error } = await supabase.auth.getUser();
     if (error || !data.user) {
-      throw redirect({ to: "/welcome" });
+      // Carry the intended destination so a shared link survives sign-in.
+      throw redirect({ to: "/welcome", search: { redirect: location.href } });
     }
 
     // Everyone needs a filled-in profile before they can appear on the map.
@@ -19,7 +20,7 @@ export const Route = createFileRoute("/_authenticated")({
         .eq("id", data.user.id)
         .maybeSingle();
       if (profile && !profile.onboarding_completed) {
-        throw redirect({ to: "/onboarding" });
+        throw redirect({ to: "/onboarding", search: { redirect: location.href } });
       }
     }
 

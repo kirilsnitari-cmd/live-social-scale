@@ -145,6 +145,7 @@ export const en = {
   mapPeek: {
     saysHi: "{name} says Hi",
     wantsToMeet: "{name} wants to meet",
+    suggestsChange: "{name} suggested a change",
     nearbyNow: "Nearby now",
     meetingNoTime: "Time to agree",
     someone: "Someone",
@@ -879,6 +880,10 @@ export const en = {
     k12: "All quiet",
     k13: "Meeting invitations, event changes, reminders and announcements from your communities will appear here.",
   },
+  myCommunities: {
+    title: "My communities",
+    description: "Every community you own, host or joined on LiveSocial.",
+  },
   phonePush: {
     title: "Phone notifications",
     on: "This device will ring for Hi, meetings and event changes.",
@@ -890,11 +895,16 @@ export const en = {
     turnOff: "Turn off",
     enabledToast: "Phone notifications are on",
     blockedToast: "Notifications are blocked in browser settings",
+    retry: "This device could not be synced. Try again.",
   },
   notify: {
     newPlace: "a new place",
     connection_hi: { title: "Hi", body: "{actor} says Hi." },
     meeting_proposed: { title: "Meeting invitation", body: "{actor} wants to meet." },
+    meeting_change_proposed: {
+      title: "Meeting change",
+      body: "{actor} suggested a change to your meeting.",
+    },
     meeting_accepted: { title: "Meeting confirmed", body: "{actor} accepted the meeting." },
     meeting_declined: {
       title: "Meeting declined",

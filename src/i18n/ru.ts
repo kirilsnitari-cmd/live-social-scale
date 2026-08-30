@@ -148,6 +148,7 @@ export const ru: Translations<Dictionary> = {
   mapPeek: {
     saysHi: "{name} передаёт привет",
     wantsToMeet: "{name} предлагает встречу",
+    suggestsChange: "{name} предлагает изменить встречу",
     nearbyNow: "Рядом сейчас",
     meetingNoTime: "Время нужно согласовать",
     someone: "Кто-то",
@@ -883,6 +884,10 @@ export const ru: Translations<Dictionary> = {
     k12: "Пока тихо",
     k13: "Здесь появятся приглашения на встречи, изменения событий, напоминания и анонсы ваших сообществ.",
   },
+  myCommunities: {
+    title: "Мои сообщества",
+    description: "Все сообщества, которыми вы владеете, управляете или в которых участвуете.",
+  },
   phonePush: {
     title: "Уведомления на телефоне",
     on: "Это устройство будет уведомлять о «Привет», встречах и изменениях событий.",
@@ -894,11 +899,16 @@ export const ru: Translations<Dictionary> = {
     turnOff: "Выключить",
     enabledToast: "Уведомления на телефоне включены",
     blockedToast: "Уведомления заблокированы в настройках браузера",
+    retry: "Не удалось синхронизировать устройство. Попробуйте ещё раз.",
   },
   notify: {
     newPlace: "новое место",
     connection_hi: { title: "Привет", body: "{actor} говорит «Привет»." },
     meeting_proposed: { title: "Приглашение на встречу", body: "{actor} предлагает встретиться." },
+    meeting_change_proposed: {
+      title: "Изменение встречи",
+      body: "{actor} предложил изменить встречу.",
+    },
     meeting_accepted: { title: "Встреча подтверждена", body: "{actor} согласился встретиться." },
     meeting_declined: {
       title: "Встреча отклонена",

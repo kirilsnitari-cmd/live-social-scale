@@ -98,6 +98,40 @@ export function useMarkNotificationsRead(userId: string | null | undefined) {
   });
 }
 
+/**
+ * Resolving an action must also settle its durable notification.
+ *
+ * The Notification Center stays the history/source of truth, so nothing is
+ * deleted: the actionable row is only marked read once the user answered the
+ * Hi or the meeting through any surface (peek, Meetings, meeting page). Scoping
+ * is the safest existing identifier — `connection_id` for meetings, the
+ * `connection-hi:<request id>` dedupe key for a Hi — so unrelated
+ * notifications are never touched.
+ */
+const MEETING_ACTION_KINDS: NotificationKind[] = [
+  "meeting_proposed",
+  "meeting_change_proposed",
+  "meeting_accepted",
+  "meeting_declined",
+];
+
+export async function markMeetingActionRead(connectionId: string) {
+  await supabase
+    .from("notifications")
+    .update({ read_at: new Date().toISOString() })
+    .eq("connection_id", connectionId)
+    .in("kind", MEETING_ACTION_KINDS)
+    .is("read_at", null);
+}
+
+export async function markHiActionRead(requestId: string) {
+  await supabase
+    .from("notifications")
+    .update({ read_at: new Date().toISOString() })
+    .eq("dedupe_key", `connection-hi:${requestId}`)
+    .is("read_at", null);
+}
+
 export function useDeleteNotification(userId: string | null | undefined) {
   const queryClient = useQueryClient();
   return useMutation({

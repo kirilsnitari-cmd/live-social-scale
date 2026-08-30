@@ -56,6 +56,7 @@ export const Route = createFileRoute("/_authenticated/notifications")({
 
 const kindIcon: Record<NotificationKind, typeof Bell> = {
   meeting_proposed: BellRing,
+  meeting_change_proposed: CalendarClock,
   meeting_accepted: CheckCheck,
   meeting_declined: Bell,
   event_time_changed: AlertTriangle,

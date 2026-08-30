@@ -3,6 +3,7 @@ import { MailCheck, Radio, Sparkles, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
+import { safePath } from "@/lib/safe-path";
 
 import { BrandLockup } from "@/components/brand/BrandMark";
 import { LanguageSwitcher } from "@/components/settings/LanguageSwitcher";
@@ -66,7 +67,7 @@ function AuthPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
 
-  const safeRedirect = redirect && redirect.startsWith("/") ? redirect : "/";
+  const safeRedirect = safePath(redirect);
   // Preserve the intended destination across provider round-trips (email links,
   // Google OAuth) — otherwise flows like the MCP consent screen land on "/".
   const returnUrl = typeof window !== "undefined" ? `${window.location.origin}${safeRedirect}` : "";

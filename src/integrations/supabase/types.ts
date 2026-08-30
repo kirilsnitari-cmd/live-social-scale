@@ -1385,6 +1385,7 @@ export type Database = {
         | "community_event_created"
         | "community_member_live"
         | "connection_hi"
+        | "meeting_change_proposed"
       notification_priority: "critical" | "reminder" | "discovery"
       offer_kind: "offer" | "promo"
       place_status: "pending" | "approved" | "rejected"
@@ -1543,6 +1544,7 @@ export const Constants = {
         "community_event_created",
         "community_member_live",
         "connection_hi",
+        "meeting_change_proposed",
       ],
       notification_priority: ["critical", "reminder", "discovery"],
       offer_kind: ["offer", "promo"],

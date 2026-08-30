@@ -23,7 +23,10 @@ import { toast } from "sonner";
  * Settings row: phone notifications for THIS device.
  *
  * Purely an extra delivery channel — the in-app Notification Center keeps
- * working identically whether this is on or off.
+ * working identically whether this is on or off. "Enabled" is only shown once
+ * the server has actually accepted this device's subscription for the
+ * signed-in account, so a stale browser subscription (or a same-device account
+ * switch) can never make the row lie.
  */
 export function PhonePushSection() {
   const { t } = useI18n();
@@ -33,41 +36,62 @@ export function PhonePushSection() {
 
   const [status, setStatus] = useState<PhonePushStatus>("disabled");
   const [busy, setBusy] = useState(false);
+  const [unsynced, setUnsynced] = useState(false);
+
+  /** Reads real capability/permission/subscription state and re-claims the device. */
+  const refresh = useCallback(async () => {
+    const capability = pushCapability();
+    if (capability !== "ok") {
+      setStatus(capability === "needs-install" ? "needs-install" : "unsupported");
+      return;
+    }
+    if (Notification.permission === "denied") {
+      setStatus("blocked");
+      return;
+    }
+    const existing = await pushSubscriptionPayload();
+    if (!existing) {
+      setStatus("disabled");
+      setUnsynced(false);
+      return;
+    }
+    // Re-claim this device for the signed-in account. After a same-device
+    // account switch the row may still belong to the previous account, and
+    // logout cleanup is best effort only. Only a successful server write is
+    // allowed to display "on".
+    try {
+      await save({
+        data: {
+          ...existing,
+          locale: getLocale(),
+          userAgent: navigator.userAgent.slice(0, 300),
+        },
+      });
+      setStatus("enabled");
+      setUnsynced(false);
+    } catch {
+      setStatus("disabled");
+      setUnsynced(true);
+    }
+  }, [save]);
 
   useEffect(() => {
-    let alive = true;
-    void (async () => {
-      const capability = pushCapability();
-      if (capability !== "ok") {
-        if (alive) setStatus(capability === "needs-install" ? "needs-install" : "unsupported");
-        return;
-      }
-      if (Notification.permission === "denied") {
-        if (alive) setStatus("blocked");
-        return;
-      }
-      const existing = await pushSubscriptionPayload();
-      if (alive) setStatus(existing ? "enabled" : "disabled");
-      if (!existing) return;
-      // Re-claim this device for the signed-in account. After a same-device
-      // account switch the row may still belong to the previous account, and
-      // logout cleanup is best effort only.
-      try {
-        await save({
-          data: {
-            ...existing,
-            locale: getLocale(),
-            userAgent: navigator.userAgent.slice(0, 300),
-          },
-        });
-      } catch {
-        // Delivery already works for whoever owns the row; nothing to show.
-      }
-    })();
-    return () => {
-      alive = false;
+    void refresh();
+  }, [refresh]);
+
+  // Permission can change outside the app (browser settings, iOS install), so
+  // the row re-checks whenever the user comes back to it.
+  useEffect(() => {
+    const onFocus = () => {
+      if (document.visibilityState === "visible") void refresh();
     };
-  }, [save]);
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onFocus);
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onFocus);
+    };
+  }, [refresh]);
 
   const enable = useCallback(async () => {
     setBusy(true);
@@ -91,9 +115,11 @@ export function PhonePushSection() {
         },
       });
       setStatus("enabled");
+      setUnsynced(false);
       toast.success(t("phonePush.enabledToast"));
     } catch {
-      toast.error(t("common.somethingWrong"));
+      setUnsynced(true);
+      toast.error(t("phonePush.retry"));
     } finally {
       setBusy(false);
     }
@@ -105,8 +131,9 @@ export function PhonePushSection() {
       const endpoint = await removePushSubscription();
       if (endpoint) await forget({ data: { endpoint } });
       setStatus("disabled");
+      setUnsynced(false);
     } catch {
-      toast.error(t("common.somethingWrong"));
+      toast.error(t("phonePush.retry"));
     } finally {
       setBusy(false);
     }
@@ -114,8 +141,9 @@ export function PhonePushSection() {
 
   if (status === "unsupported") return null;
 
-  const hint =
-    status === "enabled"
+  const hint = unsynced
+    ? t("phonePush.retry")
+    : status === "enabled"
       ? t("phonePush.on")
       : status === "blocked"
         ? t("phonePush.blocked")
