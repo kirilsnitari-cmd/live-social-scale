@@ -66,6 +66,7 @@ const kindIcon: Record<NotificationKind, typeof Bell> = {
   community_announcement: Megaphone,
   community_event_created: CalendarClock,
   community_member_live: Users,
+  connection_hi: BellRing,
 };
 
 function formatWhen(iso: string) {
