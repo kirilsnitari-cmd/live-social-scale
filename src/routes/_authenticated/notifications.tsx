@@ -165,6 +165,9 @@ function NotificationsPage() {
         to: "/community/$communityId",
         params: { communityId: item.community_id },
       });
+    } else if (item.kind === "connection_hi") {
+      // A Hi lives in Requires Action until it is answered.
+      void navigate({ to: "/meetings" });
     }
   };
 
