@@ -900,6 +900,10 @@ export const ru: Translations<Dictionary> = {
     newPlace: "новое место",
     connection_hi: { title: "Привет", body: "{actor} говорит «Привет»." },
     meeting_proposed: { title: "Приглашение на встречу", body: "{actor} предлагает встретиться." },
+    meeting_change_proposed: {
+      title: "Изменение встречи",
+      body: "{actor} предложил изменить встречу.",
+    },
     meeting_accepted: { title: "Встреча подтверждена", body: "{actor} согласился встретиться." },
     meeting_declined: {
       title: "Встреча отклонена",
