@@ -39,6 +39,8 @@ import {
   type DiscoveryEvent,
 } from "@/lib/discovery";
 import { useMyLiveStatus } from "@/lib/live-status";
+import { useRealtimeCityCommunities } from "@/lib/realtime";
+
 import { formatShareWhen } from "@/lib/share";
 import { cn } from "@/lib/utils";
 import { useI18n, translate, getLocale } from "@/i18n";
