@@ -13,7 +13,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState, GlassCard, Section } from "@/components/ui/section";
-import { categoryLabel } from "@/config/interests";
+import { categoryLabel } from "@/config/liveActivities";
 import { useAuth } from "@/hooks/useAuth";
 import { getLocale, translate, useI18n } from "@/i18n";
 import { useMyCommunityCollection, type MyCommunityRelation } from "@/lib/my-communities";
