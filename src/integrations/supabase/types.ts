@@ -982,6 +982,86 @@ export type Database = {
         }
         Relationships: []
       }
+      push_outbox: {
+        Row: {
+          attempts: number
+          created_at: string
+          id: number
+          kind: Database["public"]["Enums"]["notification_kind"]
+          notification_id: string
+          processed_at: string | null
+          user_id: string
+        }
+        Insert: {
+          attempts?: number
+          created_at?: string
+          id?: never
+          kind: Database["public"]["Enums"]["notification_kind"]
+          notification_id: string
+          processed_at?: string | null
+          user_id: string
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          id?: never
+          kind?: Database["public"]["Enums"]["notification_kind"]
+          notification_id?: string
+          processed_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_outbox_notification_id_fkey"
+            columns: ["notification_id"]
+            isOneToOne: true
+            referencedRelation: "notifications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          enabled: boolean
+          endpoint: string
+          id: string
+          last_seen_at: string
+          locale: string
+          p256dh: string
+          updated_at: string
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          auth: string
+          created_at?: string
+          enabled?: boolean
+          endpoint: string
+          id?: string
+          last_seen_at?: string
+          locale?: string
+          p256dh: string
+          updated_at?: string
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          enabled?: boolean
+          endpoint?: string
+          id?: string
+          last_seen_at?: string
+          locale?: string
+          p256dh?: string
+          updated_at?: string
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       reports: {
         Row: {
           created_at: string
@@ -1272,6 +1352,7 @@ export type Database = {
         | "community_announcement"
         | "community_event_created"
         | "community_member_live"
+        | "connection_hi"
       notification_priority: "critical" | "reminder" | "discovery"
       offer_kind: "offer" | "promo"
       place_status: "pending" | "approved" | "rejected"
@@ -1429,6 +1510,7 @@ export const Constants = {
         "community_announcement",
         "community_event_created",
         "community_member_live",
+        "connection_hi",
       ],
       notification_priority: ["critical", "reminder", "discovery"],
       offer_kind: ["offer", "promo"],
