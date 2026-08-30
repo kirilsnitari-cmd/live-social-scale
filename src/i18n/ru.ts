@@ -148,6 +148,7 @@ export const ru: Translations<Dictionary> = {
   mapPeek: {
     saysHi: "{name} передаёт привет",
     wantsToMeet: "{name} предлагает встречу",
+    suggestsChange: "{name} предлагает изменить встречу",
     nearbyNow: "Рядом сейчас",
     meetingNoTime: "Время нужно согласовать",
     someone: "Кто-то",

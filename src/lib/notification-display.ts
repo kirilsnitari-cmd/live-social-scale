@@ -119,6 +119,12 @@ export function getNotificationDisplay(
         title: t("notify.meeting_proposed.title"),
         body: t("notify.meeting_proposed.body", { actor }),
       };
+    case "meeting_change_proposed":
+      if (!actor) return stored;
+      return {
+        title: t("notify.meeting_change_proposed.title"),
+        body: t("notify.meeting_change_proposed.body", { actor }),
+      };
     case "meeting_accepted":
       if (!actor) return stored;
       return {

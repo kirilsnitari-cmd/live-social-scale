@@ -51,6 +51,10 @@ const copy: Record<Locale, Record<string, { title: string; body: (n: Names) => s
   en: {
     connection_hi: { title: "LiveSocial", body: (n) => `${n.actor ?? "Someone"} says Hi 👋` },
     meeting_proposed: { title: "LiveSocial", body: (n) => `${n.actor ?? "Someone"} wants to meet` },
+    meeting_change_proposed: {
+      title: "LiveSocial",
+      body: (n) => `${n.actor ?? "Someone"} suggested a change to your meeting`,
+    },
     meeting_accepted: {
       title: "LiveSocial",
       body: (n) => `${n.actor ?? "Someone"} confirmed your meeting`,
@@ -79,6 +83,10 @@ const copy: Record<Locale, Record<string, { title: string; body: (n: Names) => s
     meeting_proposed: {
       title: "LiveSocial",
       body: (n) => `${n.actor ?? "Кто-то"} хочет встретиться`,
+    },
+    meeting_change_proposed: {
+      title: "LiveSocial",
+      body: (n) => `${n.actor ?? "Кто-то"} предложил изменить встречу`,
     },
     meeting_accepted: {
       title: "LiveSocial",
