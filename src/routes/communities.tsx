@@ -251,7 +251,21 @@ function OverviewPage() {
     },
   });
 
-  const cityList = (communities.data ?? []).filter((c) => !myIds.has(c.id));
+  // Newly created communities must appear without a manual refresh.
+  useRealtimeCityCommunities();
+
+  // Ranking, not an admin directory: communities with something happening now
+  // or next come first, everything else keeps the RPC's member-count order.
+  // Zero-event communities stay discoverable — they just rank below activity.
+  const activeCommunityIds = new Set(
+    (cityEvents.data ?? []).map((event) => event.community_id).filter(Boolean) as string[],
+  );
+  const cityList = (communities.data ?? [])
+    .filter((c) => !myIds.has(c.id))
+    .sort(
+      (a, b) => Number(activeCommunityIds.has(b.id)) - Number(activeCommunityIds.has(a.id)),
+    );
+
 
   // My plans today, so "For me" leads with what I already committed to.
   const myDay = (agenda.data ?? [])
