@@ -219,8 +219,13 @@ export const Route = createFileRoute("/api/public/push-dispatch")({
         const dead: string[] = [];
 
         for (const item of items) {
+          const outboxId = outboxByNotification.get(item.id);
           const targets = byUser.get(item.user_id) ?? [];
-          if (!targets.length) continue;
+          // No device subscribed: the durable notification already covers it.
+          if (!targets.length) {
+            if (outboxId !== undefined) delivered.push(outboxId);
+            continue;
+          }
           const community = item.community_id ? communityInfo.get(item.community_id) : undefined;
           const names: Names = {
             actor: item.actor_id ? actorName.get(item.actor_id) : undefined,
@@ -228,6 +233,9 @@ export const Route = createFileRoute("/api/public/push-dispatch")({
             community: community?.name,
           };
           const url = deepLink(item, community?.slug ?? undefined);
+
+          let itemSent = 0;
+          let transient = 0;
 
           // One device failure must never block the user's other devices.
           await Promise.allSettled(
@@ -255,27 +263,53 @@ export const Route = createFileRoute("/api/public/push-dispatch")({
                   headers: push.headers,
                   body: push.body as unknown as BodyInit,
                 });
+                // 404/410 = the browser dropped this subscription for good.
                 if (response.status === 404 || response.status === 410) {
                   dead.push(target.id);
                   return;
                 }
-                if (response.ok) sent += 1;
-                else
-                  console.error(
-                    `push send failed [${response.status}]: ${await response.text().catch(() => "")}`,
-                  );
+                if (response.ok) {
+                  sent += 1;
+                  itemSent += 1;
+                  return;
+                }
+                // 429 and 5xx are provider hiccups: retry with backoff.
+                if (response.status === 429 || response.status >= 500) transient += 1;
+                lastError = `push ${response.status}`;
+                console.error(
+                  `push send failed [${response.status}]: ${await response.text().catch(() => "")}`,
+                );
               } catch (error) {
+                transient += 1;
+                lastError = "push network error";
                 console.error("push send error", error);
               }
             }),
           );
+
+          if (outboxId === undefined) continue;
+          if (itemSent > 0 || transient === 0) delivered.push(outboxId);
+          else retry.push(outboxId);
         }
 
         if (dead.length) {
           await admin.from("push_subscriptions").delete().in("id", dead);
         }
 
-        return Response.json({ claimed: claimedRows.length, sent, removed: dead.length });
+        await rpc.rpc("push_outbox_complete", {
+          _delivered: delivered,
+          _retry: retry,
+          _failed: [],
+          _error: lastError,
+        });
+
+        return Response.json({
+          claimed: claimedRows.length,
+          sent,
+          delivered: delivered.length,
+          retry: retry.length,
+          removed: dead.length,
+        });
       },
     },
   },
