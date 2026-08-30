@@ -190,6 +190,9 @@ export function EventForm({
   const create = useMutation({
     mutationFn: async () => {
       if (!valid || !startsAtDate || !endsAtDate || !coords) throw new Error(t("eventForm.k10"));
+      // Last client-side stop before the write; the database is still the truth.
+      if (communityId && !canPublishToCommunity)
+        throw new Error(t("eventForm.noCommunityPermission"));
       // Covers reuse the same private storage bucket as community covers.
       const coverPath = cover ? await uploadAvatar(user!.id, cover) : null;
       const payload = {
