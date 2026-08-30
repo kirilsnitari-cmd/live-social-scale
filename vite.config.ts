@@ -22,6 +22,9 @@ export default defineConfig({
       manifest: false,
       outDir: "dist/client",
       workbox: {
+        // Web Push handlers live in a plain script the generated worker imports,
+        // so the worker itself stays generated (never hand-edited).
+        importScripts: ["/push-sw.js"],
         // Only same-origin hashed build assets get precached.
         globDirectory: "dist/client",
         globPatterns: ["assets/**/*.{js,css,woff2}"],
