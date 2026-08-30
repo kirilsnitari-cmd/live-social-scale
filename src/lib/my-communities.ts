@@ -95,3 +95,19 @@ export function useMyCommunityCollection(userId: string | null | undefined) {
     },
   });
 }
+
+/** Localized badge for the user's relation to a community. */
+export function relationLabel(relation: MyCommunityRelation, t: (key: string) => string) {
+  switch (relation) {
+    case "pending":
+      return t("profile.k17");
+    case "owner":
+      return t("communityActions.k4");
+    case "host":
+      return t("communityMembersSheet.k4");
+    case "admin":
+      return t("communityMembersSheet.k3");
+    default:
+      return t("communityActions.k11");
+  }
+}

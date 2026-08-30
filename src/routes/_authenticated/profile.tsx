@@ -41,8 +41,7 @@ import { useI18n, translate, getLocale, systemIntlLocale } from "@/i18n";
 import { LiveStatusCard } from "@/components/settings/LiveStatusCard";
 
 import { useMyEvents } from "@/lib/participation";
-import { useMyCommunityCollection } from "@/lib/my-communities";
-import { relationLabel } from "@/routes/_authenticated/my-communities";
+import { relationLabel, useMyCommunityCollection } from "@/lib/my-communities";
 import { useRealtimeMyMemberships } from "@/lib/realtime";
 import { categoryLabel } from "@/config/liveActivities";
 

@@ -16,7 +16,7 @@ import { EmptyState, GlassCard, Section } from "@/components/ui/section";
 import { categoryLabel } from "@/config/liveActivities";
 import { useAuth } from "@/hooks/useAuth";
 import { getLocale, translate, useI18n } from "@/i18n";
-import { useMyCommunityCollection, type MyCommunityRelation } from "@/lib/my-communities";
+import { relationLabel, useMyCommunityCollection } from "@/lib/my-communities";
 import { useRealtimeMyMemberships } from "@/lib/realtime";
 
 export const Route = createFileRoute("/_authenticated/my-communities")({
@@ -32,21 +32,6 @@ export const Route = createFileRoute("/_authenticated/my-communities")({
   }),
   component: MyCommunitiesPage,
 });
-
-export function relationLabel(relation: MyCommunityRelation, t: (key: string) => string) {
-  switch (relation) {
-    case "pending":
-      return t("profile.k17");
-    case "owner":
-      return t("communityActions.k4");
-    case "host":
-      return t("communityMembersSheet.k4");
-    case "admin":
-      return t("communityMembersSheet.k3");
-    default:
-      return t("communityActions.k11");
-  }
-}
 
 function MyCommunitiesPage() {
   const { t } = useI18n();
