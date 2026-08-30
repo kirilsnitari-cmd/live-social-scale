@@ -156,7 +156,15 @@ export const Route = createFileRoute("/api/public/push-dispatch")({
             claimedRows.map((r) => r.notification_id),
           );
         const items = (notifications.data ?? []) as NotificationRow[];
-        if (!items.length) return Response.json({ sent: 0, claimed: claimedRows.length });
+        const foundIds = new Set(items.map((i) => i.id));
+        // Notification deleted meanwhile: nothing to deliver, never retry.
+        for (const row of claimedRows) {
+          if (!foundIds.has(row.notification_id)) delivered.push(row.id);
+        }
+        if (!items.length) {
+          await rpc.rpc("push_outbox_complete", { _delivered: delivered, _retry: [], _failed: [] });
+          return Response.json({ sent: 0, claimed: claimedRows.length });
+        }
 
         const uniq = (values: (string | null)[]) =>
           Array.from(new Set(values.filter((v): v is string => Boolean(v))));
