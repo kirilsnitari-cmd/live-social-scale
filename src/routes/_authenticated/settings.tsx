@@ -12,6 +12,7 @@ import { userMessage } from "@/lib/errors";
 import { AppShell } from "@/components/layout/AppShell";
 import { CityPicker } from "@/components/city/CityPicker";
 import { InstallSection } from "@/components/settings/InstallApp";
+import { PhonePushSection } from "@/components/settings/PhonePush";
 import { LanguageSwitcher } from "@/components/settings/LanguageSwitcher";
 import { Button } from "@/components/ui/button";
 import { RowGroup, Section, UtilityRow } from "@/components/ui/section";
@@ -194,6 +195,7 @@ function SettingsPage() {
           />
         </RowGroup>
         <InstallSection />
+        <PhonePushSection />
       </Section>
 
       <Section title={t("settings.session")}>
