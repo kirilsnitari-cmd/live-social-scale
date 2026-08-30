@@ -302,7 +302,8 @@ export function EventForm({
           setCover(null);
           setCoverPreview(null);
           setCommunityId(presetCommunityId);
-          setShowInCity(!presetCommunityId);
+          setShowInCity(false);
+          setScopeDenied(false);
         }}
       />
     );
@@ -502,9 +503,15 @@ export function EventForm({
       id: "context",
       label: t("eventForm.k37"),
       hint: t("eventForm.k38"),
-      valid: true,
+      // An unauthorised community context was dropped: the person must pick a
+      // scope again before publishing, so nothing is converted behind their back.
+      valid: !scopeDenied,
+      error: t("eventForm.noCommunityPermission"),
       content: (
         <FormCard>
+          {scopeDenied ? (
+            <p className="text-live text-xs">{t("eventForm.noCommunityPermission")}</p>
+          ) : null}
           {/* Attribution is a decision, not a filter chip: full-width option rows
               make "personal vs community" impossible to miss. */}
           <Field label={t("eventForm.k39")}>
@@ -515,6 +522,7 @@ export function EventForm({
                 onClick={() => {
                   setCommunityId(null);
                   setShowInCity(true);
+                  setScopeDenied(false);
                 }}
                 className={cn(
                   "flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition-colors duration-200",
@@ -542,7 +550,9 @@ export function EventForm({
                     aria-pressed={active}
                     onClick={() => {
                       setCommunityId(community.id);
+                      // Community events always start community-only.
                       setShowInCity(false);
+                      setScopeDenied(false);
                     }}
                     className={cn(
                       "flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition-colors duration-200",
@@ -664,11 +674,12 @@ export function EventForm({
             {selectedCommunity ? (
               <StatusBadge tone="social">{selectedCommunity.name}</StatusBadge>
             ) : null}
-            {selectedCommunity ? (
-              <StatusBadge tone={showInCity ? "social" : "neutral"}>
-                {showInCity ? t("eventReach.alsoInCity") : t("eventReach.communityOnly")}
-              </StatusBadge>
-            ) : null}
+            {/* The badge mirrors the exact show_in_city value being inserted. */}
+            <StatusBadge tone={!selectedCommunity || showInCity ? "social" : "neutral"}>
+              {!selectedCommunity || showInCity
+                ? t("eventReach.alsoInCity")
+                : t("eventReach.communityOnly")}
+            </StatusBadge>
           </div>
         </FormCard>
       ),
