@@ -247,7 +247,14 @@ export function EventForm({
     },
     // Constraint violations become human copy; the raw text stays in the console.
     onError: (error: Error) =>
-      toast.error(friendlyEventError(error.message, t("eventForm.k11"), t("eventForm.k12"))),
+      toast.error(
+        friendlyEventError(
+          error.message,
+          t("eventForm.k11"),
+          t("eventForm.k12"),
+          t("eventForm.noCommunityPermission"),
+        ),
+      ),
   });
 
   if (publishedId && !editing) {
