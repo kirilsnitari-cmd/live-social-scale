@@ -1232,6 +1232,7 @@ export type Database = {
         }
       }
       push_dispatch_wake: { Args: never; Returns: undefined }
+      push_outbox_arm: { Args: never; Returns: undefined }
       push_outbox_claim: {
         Args: { _limit?: number }
         Returns: {
@@ -1249,6 +1250,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      push_outbox_sweep: { Args: never; Returns: undefined }
       remove_community_member: {
         Args: { _community: string; _user: string }
         Returns: undefined
