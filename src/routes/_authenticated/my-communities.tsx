@@ -64,7 +64,11 @@ function MyCommunitiesPage() {
               <GlassCard key={row.id} className="flex items-center justify-between gap-3">
                 {row.slug ? (
                   <Link to="/c/$slug" params={{ slug: row.slug }} className="min-w-0 flex-1">
-                    <CommunityLine name={row.name} category={row.category} count={row.member_count} />
+                    <CommunityLine
+                      name={row.name}
+                      category={row.category}
+                      count={row.member_count}
+                    />
                   </Link>
                 ) : (
                   <Link
@@ -72,7 +76,11 @@ function MyCommunitiesPage() {
                     params={{ communityId: row.id }}
                     className="min-w-0 flex-1"
                   >
-                    <CommunityLine name={row.name} category={row.category} count={row.member_count} />
+                    <CommunityLine
+                      name={row.name}
+                      category={row.category}
+                      count={row.member_count}
+                    />
                   </Link>
                 )}
                 <span className="glass shrink-0 rounded-full px-2.5 py-1 text-[0.65rem] text-muted-foreground">
@@ -105,8 +113,7 @@ function CommunityLine({
         <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
       </p>
       <p className="truncate text-xs text-muted-foreground">
-        {categoryLabel(category) || t("createSheet.k6")} ·{" "}
-        {t("labels.membersCount", { count })}
+        {categoryLabel(category) || t("createSheet.k6")} · {t("labels.membersCount", { count })}
       </p>
     </>
   );
