@@ -66,6 +66,7 @@ const kindIcon: Record<NotificationKind, typeof Bell> = {
   community_announcement: Megaphone,
   community_event_created: CalendarClock,
   community_member_live: Users,
+  connection_hi: BellRing,
 };
 
 function formatWhen(iso: string) {
@@ -164,6 +165,9 @@ function NotificationsPage() {
         to: "/community/$communityId",
         params: { communityId: item.community_id },
       });
+    } else if (item.kind === "connection_hi") {
+      // A Hi lives in Requires Action until it is answered.
+      void navigate({ to: "/meetings" });
     }
   };
 
