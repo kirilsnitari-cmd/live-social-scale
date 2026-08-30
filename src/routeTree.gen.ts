@@ -29,6 +29,7 @@ import { Route as AuthenticatedLiveRouteImport } from './routes/_authenticated/l
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
 import { Route as InviteCommunityTokenRouteImport } from './routes/invite.community.$token'
+import { Route as ApiPublicPushDispatchRouteImport } from './routes/api/public/push-dispatch'
 import { Route as AuthenticatedPersonPersonIdRouteImport } from './routes/_authenticated/person.$personId'
 import { Route as AuthenticatedMeetingConnectionIdRouteImport } from './routes/_authenticated/meeting.$connectionId'
 import { Route as AuthenticatedCoordinateConnectionIdRouteImport } from './routes/_authenticated/coordinate.$connectionId'
@@ -140,6 +141,11 @@ const InviteCommunityTokenRoute = InviteCommunityTokenRouteImport.update({
   path: '/invite/community/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPushDispatchRoute = ApiPublicPushDispatchRouteImport.update({
+  id: '/api/public/push-dispatch',
+  path: '/api/public/push-dispatch',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedPersonPersonIdRoute =
   AuthenticatedPersonPersonIdRouteImport.update({
     id: '/person/$personId',
@@ -211,6 +217,7 @@ export interface FileRoutesByFullPath {
   '/coordinate/$connectionId': typeof AuthenticatedCoordinateConnectionIdRoute
   '/meeting/$connectionId': typeof AuthenticatedMeetingConnectionIdRoute
   '/person/$personId': typeof AuthenticatedPersonPersonIdRoute
+  '/api/public/push-dispatch': typeof ApiPublicPushDispatchRoute
   '/invite/community/$token': typeof InviteCommunityTokenRoute
   '/api/public/community-card/$key': typeof ApiPublicCommunityCardKeyRoute
   '/api/public/event-card/$eventId': typeof ApiPublicEventCardEventIdRoute
@@ -240,6 +247,7 @@ export interface FileRoutesByTo {
   '/coordinate/$connectionId': typeof AuthenticatedCoordinateConnectionIdRoute
   '/meeting/$connectionId': typeof AuthenticatedMeetingConnectionIdRoute
   '/person/$personId': typeof AuthenticatedPersonPersonIdRoute
+  '/api/public/push-dispatch': typeof ApiPublicPushDispatchRoute
   '/invite/community/$token': typeof InviteCommunityTokenRoute
   '/api/public/community-card/$key': typeof ApiPublicCommunityCardKeyRoute
   '/api/public/event-card/$eventId': typeof ApiPublicEventCardEventIdRoute
@@ -271,6 +279,7 @@ export interface FileRoutesById {
   '/_authenticated/coordinate/$connectionId': typeof AuthenticatedCoordinateConnectionIdRoute
   '/_authenticated/meeting/$connectionId': typeof AuthenticatedMeetingConnectionIdRoute
   '/_authenticated/person/$personId': typeof AuthenticatedPersonPersonIdRoute
+  '/api/public/push-dispatch': typeof ApiPublicPushDispatchRoute
   '/invite/community/$token': typeof InviteCommunityTokenRoute
   '/api/public/community-card/$key': typeof ApiPublicCommunityCardKeyRoute
   '/api/public/event-card/$eventId': typeof ApiPublicEventCardEventIdRoute
@@ -302,6 +311,7 @@ export interface FileRouteTypes {
     | '/coordinate/$connectionId'
     | '/meeting/$connectionId'
     | '/person/$personId'
+    | '/api/public/push-dispatch'
     | '/invite/community/$token'
     | '/api/public/community-card/$key'
     | '/api/public/event-card/$eventId'
@@ -331,6 +341,7 @@ export interface FileRouteTypes {
     | '/coordinate/$connectionId'
     | '/meeting/$connectionId'
     | '/person/$personId'
+    | '/api/public/push-dispatch'
     | '/invite/community/$token'
     | '/api/public/community-card/$key'
     | '/api/public/event-card/$eventId'
@@ -361,6 +372,7 @@ export interface FileRouteTypes {
     | '/_authenticated/coordinate/$connectionId'
     | '/_authenticated/meeting/$connectionId'
     | '/_authenticated/person/$personId'
+    | '/api/public/push-dispatch'
     | '/invite/community/$token'
     | '/api/public/community-card/$key'
     | '/api/public/event-card/$eventId'
@@ -383,6 +395,7 @@ export interface RootRouteChildren {
   EventEventIdRoute: typeof EventEventIdRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
+  ApiPublicPushDispatchRoute: typeof ApiPublicPushDispatchRoute
   InviteCommunityTokenRoute: typeof InviteCommunityTokenRoute
   ApiPublicCommunityCardKeyRoute: typeof ApiPublicCommunityCardKeyRoute
   ApiPublicEventCardEventIdRoute: typeof ApiPublicEventCardEventIdRoute
@@ -531,6 +544,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InviteCommunityTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/push-dispatch': {
+      id: '/api/public/push-dispatch'
+      path: '/api/public/push-dispatch'
+      fullPath: '/api/public/push-dispatch'
+      preLoaderRoute: typeof ApiPublicPushDispatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/person/$personId': {
       id: '/_authenticated/person/$personId'
       path: '/person/$personId'
@@ -635,6 +655,7 @@ const rootRouteChildren: RootRouteChildren = {
   EventEventIdRoute: EventEventIdRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
+  ApiPublicPushDispatchRoute: ApiPublicPushDispatchRoute,
   InviteCommunityTokenRoute: InviteCommunityTokenRoute,
   ApiPublicCommunityCardKeyRoute: ApiPublicCommunityCardKeyRoute,
   ApiPublicEventCardEventIdRoute: ApiPublicEventCardEventIdRoute,
