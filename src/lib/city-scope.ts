@@ -131,7 +131,6 @@ const groups: CityGroup[] = [
   },
 ];
 
-
 function normalize(value: string) {
   return value
     .normalize("NFD")

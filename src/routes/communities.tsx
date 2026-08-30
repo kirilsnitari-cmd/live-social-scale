@@ -264,10 +264,7 @@ function OverviewPage() {
   );
   const cityList = (communities.data ?? [])
     .filter((c) => !myIds.has(c.id))
-    .sort(
-      (a, b) => Number(activeCommunityIds.has(b.id)) - Number(activeCommunityIds.has(a.id)),
-    );
-
+    .sort((a, b) => Number(activeCommunityIds.has(b.id)) - Number(activeCommunityIds.has(a.id)));
 
   // My plans today, so "For me" leads with what I already committed to.
   const myDay = (agenda.data ?? [])
