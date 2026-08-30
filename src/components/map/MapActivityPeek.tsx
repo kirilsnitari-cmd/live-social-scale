@@ -80,7 +80,7 @@ export function MapActivityPeek() {
         kind: "meeting" as const,
         id: `meeting:${c.id}`,
         connectionId: c.id,
-        name: c.peer?.display_name ?? t("social.someone"),
+        name: c.peer?.display_name ?? t("mapPeek.someone"),
         avatar: c.peer?.avatar ?? null,
         when: formatMeetingTime(c.proposal_at ?? c.meeting_at),
       }));
@@ -88,7 +88,7 @@ export function MapActivityPeek() {
     const his: PeekItem[] = data.incoming.map((r) => ({
       kind: "hi" as const,
       id: `hi:${r.id}`,
-      name: r.peer?.display_name ?? t("social.someone"),
+      name: r.peer?.display_name ?? t("mapPeek.someone"),
       avatar: r.peer?.avatar ?? null,
       message: r.message,
     }));
