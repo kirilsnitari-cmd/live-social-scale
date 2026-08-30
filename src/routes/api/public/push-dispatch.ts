@@ -46,10 +46,19 @@ const copy: Record<Locale, Record<string, { title: string; body: (n: Names) => s
   en: {
     connection_hi: { title: "LiveSocial", body: (n) => `${n.actor ?? "Someone"} says Hi 👋` },
     meeting_proposed: { title: "LiveSocial", body: (n) => `${n.actor ?? "Someone"} wants to meet` },
-    meeting_accepted: { title: "LiveSocial", body: (n) => `${n.actor ?? "Someone"} confirmed your meeting` },
+    meeting_accepted: {
+      title: "LiveSocial",
+      body: (n) => `${n.actor ?? "Someone"} confirmed your meeting`,
+    },
     meeting_declined: { title: "LiveSocial", body: () => "A meeting invitation was declined" },
-    event_time_changed: { title: "LiveSocial", body: (n) => `Time changed: ${n.event ?? "an event"}` },
-    event_location_changed: { title: "LiveSocial", body: (n) => `Place changed: ${n.event ?? "an event"}` },
+    event_time_changed: {
+      title: "LiveSocial",
+      body: (n) => `Time changed: ${n.event ?? "an event"}`,
+    },
+    event_location_changed: {
+      title: "LiveSocial",
+      body: (n) => `Place changed: ${n.event ?? "an event"}`,
+    },
     event_cancelled: { title: "LiveSocial", body: (n) => `Cancelled: ${n.event ?? "an event"}` },
     event_reminder: { title: "LiveSocial", body: (n) => `Coming up: ${n.event ?? "your event"}` },
     community_announcement: {
@@ -58,12 +67,27 @@ const copy: Record<Locale, Record<string, { title: string; body: (n: Names) => s
     },
   },
   ru: {
-    connection_hi: { title: "LiveSocial", body: (n) => `${n.actor ?? "Кто-то"} говорит «Привет» 👋` },
-    meeting_proposed: { title: "LiveSocial", body: (n) => `${n.actor ?? "Кто-то"} хочет встретиться` },
-    meeting_accepted: { title: "LiveSocial", body: (n) => `${n.actor ?? "Кто-то"} подтвердил встречу` },
+    connection_hi: {
+      title: "LiveSocial",
+      body: (n) => `${n.actor ?? "Кто-то"} говорит «Привет» 👋`,
+    },
+    meeting_proposed: {
+      title: "LiveSocial",
+      body: (n) => `${n.actor ?? "Кто-то"} хочет встретиться`,
+    },
+    meeting_accepted: {
+      title: "LiveSocial",
+      body: (n) => `${n.actor ?? "Кто-то"} подтвердил встречу`,
+    },
     meeting_declined: { title: "LiveSocial", body: () => "Приглашение на встречу отклонено" },
-    event_time_changed: { title: "LiveSocial", body: (n) => `Время изменилось: ${n.event ?? "событие"}` },
-    event_location_changed: { title: "LiveSocial", body: (n) => `Место изменилось: ${n.event ?? "событие"}` },
+    event_time_changed: {
+      title: "LiveSocial",
+      body: (n) => `Время изменилось: ${n.event ?? "событие"}`,
+    },
+    event_location_changed: {
+      title: "LiveSocial",
+      body: (n) => `Место изменилось: ${n.event ?? "событие"}`,
+    },
     event_cancelled: { title: "LiveSocial", body: (n) => `Отменено: ${n.event ?? "событие"}` },
     event_reminder: { title: "LiveSocial", body: (n) => `Скоро: ${n.event ?? "ваше событие"}` },
     community_announcement: {
@@ -103,8 +127,9 @@ export const Route = createFileRoute("/api/public/push-dispatch")({
         }
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        // Loosely typed on purpose: this route touches service-only tables.
         const admin = supabaseAdmin as unknown as {
-          from: (table: string) => any;
+          from: (table: string) => Record<string, (...args: unknown[]) => never>;
         };
 
         const pending = await admin
@@ -131,9 +156,7 @@ export const Route = createFileRoute("/api/public/push-dispatch")({
 
         const notifications = await admin
           .from("notifications")
-          .select(
-            "id, user_id, kind, title, body, actor_id, event_id, community_id, connection_id",
-          )
+          .select("id, user_id, kind, title, body, actor_id, event_id, community_id, connection_id")
           .in(
             "id",
             claimedRows.map((r) => r.notification_id),

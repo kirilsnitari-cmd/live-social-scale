@@ -4,7 +4,6 @@
  * Imported by the generated service worker (see vite.config.ts workbox
  * importScripts) so caching stays fully generated and push stays reviewable.
  */
-/* eslint-disable no-undef */
 
 self.addEventListener("push", (event) => {
   let payload = {};

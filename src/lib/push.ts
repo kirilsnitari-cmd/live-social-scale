@@ -122,7 +122,8 @@ export async function currentPushSubscription(): Promise<PushSubscription | null
 export async function createPushSubscription(vapidPublicKey: string) {
   markPushAsked();
   const permission = await Notification.requestPermission();
-  if (permission !== "granted") return { status: permission === "denied" ? "blocked" : "disabled" } as const;
+  if (permission !== "granted")
+    return { status: permission === "denied" ? "blocked" : "disabled" } as const;
 
   const registration = await navigator.serviceWorker.ready;
   const existing = await registration.pushManager.getSubscription();
