@@ -95,10 +95,10 @@ export function pushCapability(): "ok" | "unsupported" | "needs-install" {
 }
 
 /** base64url VAPID key → the Uint8Array the PushManager expects. */
-function decodeVapidKey(key: string): Uint8Array {
+function decodeVapidKey(key: string): Uint8Array<ArrayBuffer> {
   const padded = key.replace(/-/g, "+").replace(/_/g, "/");
   const raw = atob(padded + "=".repeat((4 - (padded.length % 4)) % 4));
-  const out = new Uint8Array(raw.length);
+  const out = new Uint8Array(new ArrayBuffer(raw.length));
   for (let i = 0; i < raw.length; i += 1) out[i] = raw.charCodeAt(i);
   return out;
 }
