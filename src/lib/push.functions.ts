@@ -33,6 +33,25 @@ export const savePushSubscription = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const now = new Date().toISOString();
+
+    // Same-device account switch: the browser keeps returning the endpoint that
+    // still belongs to the previously signed-in account (logout detach may have
+    // failed). Re-pointing it at the current user is required for correctness.
+    // Ownership is only transferred when the caller also presents the exact
+    // subscription secrets, so an endpoint string alone can never hijack
+    // another user's device: a different subscription always has a different
+    // endpoint, and the p256dh/auth pair is known only to that browser.
+    const { data: existing } = await supabaseAdmin
+      .from("push_subscriptions")
+      .select("user_id, p256dh, auth")
+      .eq("endpoint", data.endpoint)
+      .maybeSingle();
+
+    if (existing && existing.user_id !== context.userId) {
+      const provesOwnership = existing.p256dh === data.p256dh && existing.auth === data.auth;
+      if (!provesOwnership) throw new Error("push-endpoint-conflict");
+    }
+
     const { error } = await supabaseAdmin.from("push_subscriptions").upsert(
       {
         user_id: context.userId,

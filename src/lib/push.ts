@@ -156,3 +156,17 @@ export async function removePushSubscription(): Promise<string | null> {
   }
   return endpoint;
 }
+
+/**
+ * Serializes the browser's CURRENT subscription so the server can re-associate
+ * it with the signed-in account. This runs on every mount of the device row,
+ * which is what makes correctness independent of logout cleanup succeeding.
+ */
+export async function pushSubscriptionPayload() {
+  const subscription = await currentPushSubscription();
+  if (!subscription) return null;
+  const p256dh = encodeKey(subscription.getKey("p256dh"));
+  const auth = encodeKey(subscription.getKey("auth"));
+  if (!p256dh || !auth) return null;
+  return { endpoint: subscription.endpoint, p256dh, auth };
+}

@@ -135,27 +135,18 @@ export const Route = createFileRoute("/api/public/push-dispatch")({
         // Loosely typed on purpose: this route touches service-only tables.
         const admin = supabaseAdmin as unknown as { from: (table: string) => QueryBuilder };
 
-        const pending = await admin
-          .from("push_outbox")
-          .select("id, notification_id")
-          .is("processed_at", null)
-          .order("created_at", { ascending: true })
-          .limit(50);
-        const rows = (pending.data ?? []) as OutboxRow[];
-        if (!rows.length) return Response.json({ sent: 0, claimed: 0 });
-
-        // Claim BEFORE sending: one notification can never push twice.
-        const claimed = await admin
-          .from("push_outbox")
-          .update({ processed_at: new Date().toISOString() })
-          .in(
-            "id",
-            rows.map((r) => r.id),
-          )
-          .is("processed_at", null)
-          .select("id, notification_id");
+        // Claim under a lease BEFORE sending: one notification can never push
+        // twice, and a crash after claiming only parks the row for 2 minutes.
+        const rpc = supabaseAdmin as unknown as {
+          rpc: (fn: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown }>;
+        };
+        const claimed = await rpc.rpc("push_outbox_claim", { _limit: 50 });
         const claimedRows = (claimed.data ?? []) as OutboxRow[];
         if (!claimedRows.length) return Response.json({ sent: 0, claimed: 0 });
+        const outboxByNotification = new Map(claimedRows.map((r) => [r.notification_id, r.id]));
+        const delivered: number[] = [];
+        const retry: number[] = [];
+        let lastError: string | null = null;
 
         const notifications = await admin
           .from("notifications")
@@ -165,7 +156,15 @@ export const Route = createFileRoute("/api/public/push-dispatch")({
             claimedRows.map((r) => r.notification_id),
           );
         const items = (notifications.data ?? []) as NotificationRow[];
-        if (!items.length) return Response.json({ sent: 0, claimed: claimedRows.length });
+        const foundIds = new Set(items.map((i) => i.id));
+        // Notification deleted meanwhile: nothing to deliver, never retry.
+        for (const row of claimedRows) {
+          if (!foundIds.has(row.notification_id)) delivered.push(row.id);
+        }
+        if (!items.length) {
+          await rpc.rpc("push_outbox_complete", { _delivered: delivered, _retry: [], _failed: [] });
+          return Response.json({ sent: 0, claimed: claimedRows.length });
+        }
 
         const uniq = (values: (string | null)[]) =>
           Array.from(new Set(values.filter((v): v is string => Boolean(v))));
@@ -220,8 +219,13 @@ export const Route = createFileRoute("/api/public/push-dispatch")({
         const dead: string[] = [];
 
         for (const item of items) {
+          const outboxId = outboxByNotification.get(item.id);
           const targets = byUser.get(item.user_id) ?? [];
-          if (!targets.length) continue;
+          // No device subscribed: the durable notification already covers it.
+          if (!targets.length) {
+            if (outboxId !== undefined) delivered.push(outboxId);
+            continue;
+          }
           const community = item.community_id ? communityInfo.get(item.community_id) : undefined;
           const names: Names = {
             actor: item.actor_id ? actorName.get(item.actor_id) : undefined,
@@ -229,6 +233,9 @@ export const Route = createFileRoute("/api/public/push-dispatch")({
             community: community?.name,
           };
           const url = deepLink(item, community?.slug ?? undefined);
+
+          let itemSent = 0;
+          let transient = 0;
 
           // One device failure must never block the user's other devices.
           await Promise.allSettled(
@@ -256,27 +263,53 @@ export const Route = createFileRoute("/api/public/push-dispatch")({
                   headers: push.headers,
                   body: push.body as unknown as BodyInit,
                 });
+                // 404/410 = the browser dropped this subscription for good.
                 if (response.status === 404 || response.status === 410) {
                   dead.push(target.id);
                   return;
                 }
-                if (response.ok) sent += 1;
-                else
-                  console.error(
-                    `push send failed [${response.status}]: ${await response.text().catch(() => "")}`,
-                  );
+                if (response.ok) {
+                  sent += 1;
+                  itemSent += 1;
+                  return;
+                }
+                // 429 and 5xx are provider hiccups: retry with backoff.
+                if (response.status === 429 || response.status >= 500) transient += 1;
+                lastError = `push ${response.status}`;
+                console.error(
+                  `push send failed [${response.status}]: ${await response.text().catch(() => "")}`,
+                );
               } catch (error) {
+                transient += 1;
+                lastError = "push network error";
                 console.error("push send error", error);
               }
             }),
           );
+
+          if (outboxId === undefined) continue;
+          if (itemSent > 0 || transient === 0) delivered.push(outboxId);
+          else retry.push(outboxId);
         }
 
         if (dead.length) {
           await admin.from("push_subscriptions").delete().in("id", dead);
         }
 
-        return Response.json({ claimed: claimedRows.length, sent, removed: dead.length });
+        await rpc.rpc("push_outbox_complete", {
+          _delivered: delivered,
+          _retry: retry,
+          _failed: [],
+          _error: lastError,
+        });
+
+        return Response.json({
+          claimed: claimedRows.length,
+          sent,
+          delivered: delivered.length,
+          retry: retry.length,
+          removed: dead.length,
+        });
       },
     },
   },
