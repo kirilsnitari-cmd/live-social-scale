@@ -135,27 +135,18 @@ export const Route = createFileRoute("/api/public/push-dispatch")({
         // Loosely typed on purpose: this route touches service-only tables.
         const admin = supabaseAdmin as unknown as { from: (table: string) => QueryBuilder };
 
-        const pending = await admin
-          .from("push_outbox")
-          .select("id, notification_id")
-          .is("processed_at", null)
-          .order("created_at", { ascending: true })
-          .limit(50);
-        const rows = (pending.data ?? []) as OutboxRow[];
-        if (!rows.length) return Response.json({ sent: 0, claimed: 0 });
-
-        // Claim BEFORE sending: one notification can never push twice.
-        const claimed = await admin
-          .from("push_outbox")
-          .update({ processed_at: new Date().toISOString() })
-          .in(
-            "id",
-            rows.map((r) => r.id),
-          )
-          .is("processed_at", null)
-          .select("id, notification_id");
+        // Claim under a lease BEFORE sending: one notification can never push
+        // twice, and a crash after claiming only parks the row for 2 minutes.
+        const rpc = supabaseAdmin as unknown as {
+          rpc: (fn: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown }>;
+        };
+        const claimed = await rpc.rpc("push_outbox_claim", { _limit: 50 });
         const claimedRows = (claimed.data ?? []) as OutboxRow[];
         if (!claimedRows.length) return Response.json({ sent: 0, claimed: 0 });
+        const outboxByNotification = new Map(claimedRows.map((r) => [r.notification_id, r.id]));
+        const delivered: number[] = [];
+        const retry: number[] = [];
+        let lastError: string | null = null;
 
         const notifications = await admin
           .from("notifications")
