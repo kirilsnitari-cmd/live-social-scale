@@ -67,7 +67,6 @@ export async function currentPushSubscription(): Promise<PushSubscription | null
 
 /** Creates (or reuses) the device subscription. Must be called from a tap. */
 export async function createPushSubscription(vapidPublicKey: string) {
-  markPushAsked();
   const permission = await Notification.requestPermission();
   if (permission !== "granted")
     return { status: permission === "denied" ? "blocked" : "disabled" } as const;
