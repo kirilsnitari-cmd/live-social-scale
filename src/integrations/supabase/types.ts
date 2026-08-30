@@ -985,29 +985,41 @@ export type Database = {
       push_outbox: {
         Row: {
           attempts: number
+          claimed_at: string | null
           created_at: string
           id: number
           kind: Database["public"]["Enums"]["notification_kind"]
+          last_error: string | null
+          next_attempt_at: string
           notification_id: string
           processed_at: string | null
+          status: string
           user_id: string
         }
         Insert: {
           attempts?: number
+          claimed_at?: string | null
           created_at?: string
           id?: never
           kind: Database["public"]["Enums"]["notification_kind"]
+          last_error?: string | null
+          next_attempt_at?: string
           notification_id: string
           processed_at?: string | null
+          status?: string
           user_id: string
         }
         Update: {
           attempts?: number
+          claimed_at?: string | null
           created_at?: string
           id?: never
           kind?: Database["public"]["Enums"]["notification_kind"]
+          last_error?: string | null
+          next_attempt_at?: string
           notification_id?: string
           processed_at?: string | null
+          status?: string
           user_id?: string
         }
         Relationships: [
@@ -1218,6 +1230,24 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      push_dispatch_wake: { Args: never; Returns: undefined }
+      push_outbox_claim: {
+        Args: { _limit?: number }
+        Returns: {
+          attempts: number
+          id: number
+          notification_id: string
+        }[]
+      }
+      push_outbox_complete: {
+        Args: {
+          _delivered?: number[]
+          _error?: string
+          _failed?: number[]
+          _retry?: number[]
+        }
+        Returns: undefined
       }
       remove_community_member: {
         Args: { _community: string; _user: string }
