@@ -228,7 +228,7 @@ export const Route = createFileRoute("/api/public/push-dispatch")({
                 const response = await fetch(target.endpoint, {
                   method: push.method,
                   headers: push.headers,
-                  body: push.body,
+                  body: push.body as unknown as BodyInit,
                 });
                 if (response.status === 404 || response.status === 410) {
                   dead.push(target.id);
