@@ -221,7 +221,11 @@ export function CreateSheet({
             </button>
             <Suspense fallback={<FormFallback />}>
               {mode === "live" ? (
-                <GoLiveForm onDone={close} presetCommunityId={communityId} />
+                <GoLiveForm
+                  onDone={close}
+                  presetCommunityId={communityId}
+                  presetCommunityName={presetCommunityName}
+                />
               ) : null}
               {mode === "event" ? (
                 <EventForm onDone={close} presetCommunityId={communityId} />
