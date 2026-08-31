@@ -39,7 +39,7 @@ export function eventShareUrl(eventId: string) {
  * but for now every helper below resolves to this single versioned asset, so no
  * retired artwork can ever be referenced in active metadata.
  */
-export const UNIVERSAL_OG_IMAGE = `${PUBLIC_SITE_URL}/og/livesocial-universal-share-v10.jpg`;
+export const UNIVERSAL_OG_IMAGE = `${PUBLIC_SITE_URL}/og/livesocial-universal-20260831.jpg`;
 
 export const UNIVERSAL_OG_IMAGE_TYPE = "image/jpeg";
 export const UNIVERSAL_OG_IMAGE_ALT = "LiveSocial — map of real-life intentions";

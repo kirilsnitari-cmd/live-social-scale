@@ -16,7 +16,7 @@ import { renderOgCard } from "@/lib/og-card.server";
 function staticFallback() {
   return new Response(null, {
     status: 302,
-    headers: { Location: "/og/livesocial-universal-share-v10.jpg" },
+    headers: { Location: "/og/livesocial-universal-20260831.jpg" },
   });
 }
 
