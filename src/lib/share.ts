@@ -307,9 +307,16 @@ export async function shareLive(live: ShareableLive, t: TranslateFn): Promise<Sh
  * The app itself — personal invite links (referral attribution only). *
  * ------------------------------------------------------------------ */
 
-/** Personal invite link to LiveSocial. `code` is the profile's stable referral code. */
+/**
+ * Personal invite link to LiveSocial. `code` is the profile's stable referral code.
+ *
+ * Generic sharing points at `/join` — a fresh crawler identity with its own
+ * server-rendered card, so old cached previews of `/` never resurface.
+ */
 export function appShareUrl(code?: string | null) {
-  return code ? `${PUBLIC_SITE_URL}/?ref=${encodeURIComponent(code)}` : `${PUBLIC_SITE_URL}/`;
+  return code
+    ? `${PUBLIC_SITE_URL}/join?ref=${encodeURIComponent(code)}`
+    : `${PUBLIC_SITE_URL}/join`;
 }
 
 /**
