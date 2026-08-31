@@ -89,7 +89,7 @@ const SESSION_START = Date.now();
 const FRESHNESS_MS = 5 * 60 * 1000;
 
 export function SocialActivityPeek() {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const { user } = useAuth();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
