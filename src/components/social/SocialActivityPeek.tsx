@@ -201,7 +201,56 @@ export function SocialActivityPeek() {
 
   if (!item || suppressed) return null;
 
-  const pending = visible.length;
+  // Informational activity: one compact line, Open or acknowledge. Opening or
+  // dismissing marks ONLY this notification read — it never RSVPs the user.
+  if (item.kind === "update") {
+    const acknowledge = () => {
+      markRead.mutate([item.notificationId]);
+      setDismissed((ids) => [...ids, item.id]);
+    };
+    return (
+      <div className="pointer-events-none fixed inset-x-3 bottom-24 z-50 mx-auto max-w-lg">
+        <div className="glass pointer-events-auto flex items-center gap-3 rounded-3xl px-3 py-2.5 shadow-sm">
+          <span className="bg-social/12 text-social grid size-9 shrink-0 place-items-center rounded-full">
+            {item.reminder ? (
+              <CalendarClock className="size-4" aria-hidden />
+            ) : (
+              <CalendarPlus className="size-4" aria-hidden />
+            )}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold">{item.title}</p>
+            <p className="truncate text-xs text-muted-foreground">{item.detail}</p>
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <Button
+              size="sm"
+              variant="social"
+              className="h-8 px-2.5 text-xs"
+              onClick={() => {
+                acknowledge();
+                if (item.eventId) {
+                  void navigate({ to: "/event/$eventId", params: { eventId: item.eventId } });
+                }
+              }}
+            >
+              {t("mapPeek.open")}
+            </Button>
+            <button
+              type="button"
+              aria-label={t("mapPeek.dismiss")}
+              onClick={acknowledge}
+              className="grid size-8 place-items-center rounded-full"
+            >
+              <X className="size-4 text-muted-foreground" aria-hidden />
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const pending = visible.filter((entry) => entry.kind !== "update").length;
 
   if (collapsed) {
     return (
