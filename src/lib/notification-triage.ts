@@ -114,6 +114,9 @@ export function triageNotifications(
   const earlier: AppNotification[] = [];
 
   // Only the most current reminder per event may appear in Reminders.
+  // Every other reminder row for that event is a SUPERSEDED delivery stage of
+  // the same lifecycle: hidden from presentation entirely (never demoted into
+  // Updates/Earlier). The durable rows stay untouched in the database.
   const bestReminder = new Map<string, AppNotification>();
   for (const item of items) {
     if (item.kind !== "event_reminder" || !item.event_id) continue;
@@ -134,13 +137,15 @@ export function triageNotifications(
       important.push(item);
       continue;
     }
-    if (reminderIds.has(item.id)) {
-      reminders.push(item);
+    if (item.kind === "event_reminder") {
+      // Current stage → Reminders. Anything else in the lifecycle → hidden.
+      if (reminderIds.has(item.id)) reminders.push(item);
       continue;
     }
     const fresh = now - new Date(item.created_at).getTime() < RECENT_UPDATE_WINDOW_MS;
     (fresh ? updates : earlier).push(item);
   }
+
 
   return { important, reminders, updates, earlier };
 }
