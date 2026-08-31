@@ -417,7 +417,7 @@ export function LiveMap({
       {/* Top controls */}
       <div className="pointer-events-none absolute inset-x-3 top-[max(0.75rem,env(safe-area-inset-top))] space-y-2">
         <div className="glass pointer-events-auto flex items-center gap-3 rounded-3xl px-4 py-3 transition-all duration-200">
-          <BrandMark className="size-7" alt="" />
+          <BrandMark className="size-8" alt="" />
           {searchOpen ? (
             <>
               <input
