@@ -13,6 +13,7 @@ import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as PlacesRouteImport } from './routes/places'
 import { Route as McpRouteImport } from './routes/mcp'
+import { Route as JoinRouteImport } from './routes/join'
 import { Route as CommunitiesRouteImport } from './routes/communities'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
@@ -58,6 +59,11 @@ const PlacesRoute = PlacesRouteImport.update({
 const McpRoute = McpRouteImport.update({
   id: '/mcp',
   path: '/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JoinRoute = JoinRouteImport.update({
+  id: '/join',
+  path: '/join',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CommunitiesRoute = CommunitiesRouteImport.update({
@@ -204,6 +210,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/communities': typeof CommunitiesRoute
+  '/join': typeof JoinRoute
   '/mcp': typeof McpRoute
   '/places': typeof PlacesRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -235,6 +242,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/communities': typeof CommunitiesRoute
+  '/join': typeof JoinRoute
   '/mcp': typeof McpRoute
   '/places': typeof PlacesRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -268,6 +276,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/communities': typeof CommunitiesRoute
+  '/join': typeof JoinRoute
   '/mcp': typeof McpRoute
   '/places': typeof PlacesRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -301,6 +310,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/communities'
+    | '/join'
     | '/mcp'
     | '/places'
     | '/reset-password'
@@ -332,6 +342,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/communities'
+    | '/join'
     | '/mcp'
     | '/places'
     | '/reset-password'
@@ -364,6 +375,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/communities'
+    | '/join'
     | '/mcp'
     | '/places'
     | '/reset-password'
@@ -397,6 +409,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   CommunitiesRoute: typeof CommunitiesRoute
+  JoinRoute: typeof JoinRoute
   McpRoute: typeof McpRoute
   PlacesRoute: typeof PlacesRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -443,6 +456,13 @@ declare module '@tanstack/react-router' {
       path: '/mcp'
       fullPath: '/mcp'
       preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/join': {
+      id: '/join'
+      path: '/join'
+      fullPath: '/join'
+      preLoaderRoute: typeof JoinRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/communities': {
@@ -665,6 +685,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   CommunitiesRoute: CommunitiesRoute,
+  JoinRoute: JoinRoute,
   McpRoute: McpRoute,
   PlacesRoute: PlacesRoute,
   ResetPasswordRoute: ResetPasswordRoute,
