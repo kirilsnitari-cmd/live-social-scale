@@ -4,7 +4,7 @@ import { SimulatorPanel } from "@/components/dev/SimulatorPanel";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { LiveMap } from "@/components/map/LiveMap";
 import { InstallBanner } from "@/components/settings/InstallApp";
-import { PUBLIC_SITE_URL, homeOgImage, liveShareCardUrl } from "@/lib/share";
+import { PUBLIC_SITE_URL, universalOgImageMeta } from "@/lib/share";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -31,43 +31,24 @@ export const Route = createFileRoute("/")({
     // Crawler-facing metadata is deliberately English and locale-independent:
     // the public preview must never depend on a visitor's browser language.
     const live = loaderData?.live ?? null;
-    const ogImage = live ? liveShareCardUrl(live, true) : homeOgImage("en");
     const title = live ? "Live now on LiveSocial" : "LiveSocial — Map of Real-Life Intentions";
     const description = live
       ? "Someone is live nearby right now — real people, real place, real time."
       : "People, events and communities nearby — happening now.";
     const url = live ? `${PUBLIC_SITE_URL}/?live=${live}` : `${PUBLIC_SITE_URL}/`;
-    // Some crawlers (Telegram, WhatsApp) need the explicit secure_url/type pair
-    // to fetch and cache the card, so every image tag is emitted server-side.
-    const imageType =
-      ogImage.endsWith(".jpg") || ogImage.endsWith(".jpeg") ? "image/jpeg" : "image/png";
     return {
       meta: [
         { title },
-        {
-          name: "description",
-          content: description,
-        },
+        { name: "description", content: description },
         { property: "og:title", content: title },
-        {
-          property: "og:description",
-          content: description,
-        },
+        { property: "og:description", content: description },
         { property: "og:site_name", content: "LiveSocial" },
         { property: "og:type", content: "website" },
         { property: "og:locale", content: "en_US" },
         { property: "og:url", content: url },
-        { property: "og:image", content: ogImage },
-        { property: "og:image:secure_url", content: ogImage },
-        { property: "og:image:type", content: imageType },
-        { property: "og:image:width", content: "1200" },
-        { property: "og:image:height", content: "630" },
-        { property: "og:image:alt", content: "LiveSocial — map of real-life intentions" },
-        { name: "twitter:card", content: "summary_large_image" },
+        ...universalOgImageMeta(),
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: description },
-        { name: "twitter:image", content: ogImage },
-        { name: "twitter:image:alt", content: "LiveSocial — map of real-life intentions" },
       ],
       links: [{ rel: "canonical", href: url }],
     };
