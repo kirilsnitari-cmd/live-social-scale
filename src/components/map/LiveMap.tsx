@@ -171,6 +171,10 @@ export function LiveMap({
         liveQuery = liveQuery.eq("community_id", communityId);
         eventQuery = eventQuery.eq("community_id", communityId);
       } else {
+        // Community Live belongs to its community only: a community being
+        // public never turns member Live activity into city discovery.
+        // Filtered server-side, before the limit.
+        liveQuery = liveQuery.is("community_id", null);
         // City discovery: public only, and community events only when shared
         // with the city. Being the host does not turn a private or
         // community-only event into city discovery.
