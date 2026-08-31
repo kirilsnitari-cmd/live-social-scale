@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { resolveAvatars } from "@/lib/avatar";
 import { lazyLabels } from "@/i18n";
 import { markHiActionRead, markMeetingActionRead } from "@/lib/notifications";
+import { emptyActionableState, type ActionableState } from "@/lib/notification-triage";
 
 export type RequestKind = "hi" | "join";
 export type RequestStatus = "pending" | "accepted" | "declined" | "cancelled" | "expired";
@@ -480,3 +481,32 @@ export const requestKindLabel = lazyLabels<RequestKind>({
   hi: "status.requestKind.hi",
   join: "status.requestKind.join",
 });
+
+/**
+ * Current action state for notification triage: which meeting proposals, change
+ * proposals and Hi requests still await THIS user. Same source as Requires
+ * Action, so the bell can never disagree with the Meetings screen.
+ */
+export function useActionableState(userId: string | null | undefined): ActionableState {
+  const inbox = useInbox(userId);
+  useRealtimeInbox(userId);
+  return useMemo(() => {
+    const data = inbox.data;
+    if (!data || !userId) return emptyActionableState;
+    const meetingConnectionIds = new Set<string>();
+    const changeConnectionIds = new Set<string>();
+    for (const c of data.connections) {
+      if (c.meeting_status === "proposed" && c.meeting_proposed_by !== userId) {
+        meetingConnectionIds.add(c.id);
+      }
+      if (c.proposal_by != null && c.proposal_by !== userId) changeConnectionIds.add(c.id);
+    }
+    return {
+      meetingConnectionIds,
+      changeConnectionIds,
+      pendingHiRequestIds: new Set(
+        data.incoming.filter((r) => r.kind === "hi").map((r) => r.id),
+      ),
+    };
+  }, [inbox.data, userId]);
+}
