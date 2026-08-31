@@ -1,5 +1,7 @@
-import logoAsset from "@/assets/live-social-mark.png.asset.json";
 import { cn } from "@/lib/utils";
+
+/** Canonical LiveSocial in-app mark (transparent inner pin from the approved app icon). */
+export const BRAND_MARK_SRC = "/brand/livesocial-mark-v10.png";
 
 type BrandMarkProps = {
   className?: string;
@@ -19,7 +21,7 @@ export function BrandMark({ className, glow, alt = "LiveSocial" }: BrandMarkProp
         />
       ) : null}
       <img
-        src={logoAsset.url}
+        src={BRAND_MARK_SRC}
         alt={alt}
         className="relative size-full object-contain"
         draggable={false}
