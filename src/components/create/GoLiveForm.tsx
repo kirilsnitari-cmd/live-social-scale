@@ -140,7 +140,18 @@ export function GoLiveForm({
         }
         onViewMap={() => {
           onDone();
-          navigate({ to: "/", search: { live: publishedId } });
+          // Community Live only exists on its community map, so the focus link
+          // must open that canonical map mode instead of the city map.
+          navigate({
+            to: "/",
+            search: presetCommunityId
+              ? {
+                  live: publishedId,
+                  community: presetCommunityId,
+                  ...(presetCommunityName ? { cname: presetCommunityName } : {}),
+                }
+              : { live: publishedId },
+          });
         }}
         onDone={onDone}
       />
