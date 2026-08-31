@@ -16,7 +16,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
-import { CalendarClock, Check, ChevronUp, Handshake, X } from "lucide-react";
+import { CalendarClock, CalendarPlus, Check, ChevronUp, Handshake, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
@@ -24,9 +24,26 @@ import { useI18n } from "@/i18n";
 import { formatMeetingTime } from "@/lib/interaction";
 import { setSocialActivityActive } from "@/lib/bottom-overlay";
 import { useInbox, useRealtimeInbox, useRespondMeeting } from "@/lib/social";
+import { useMarkNotificationsRead, useNotifications } from "@/lib/notifications";
+import { useNotificationEntities } from "@/lib/notification-display";
+import { reminderSlot } from "@/lib/notification-triage";
 import { cn } from "@/lib/utils";
 
 type PeekItem =
+  | {
+      /**
+       * Transient informational activity (new community event, current event
+       * reminder). Unlike an action it is NOT persistent: it only appears for
+       * activity that arrived during this session.
+       */
+      kind: "update";
+      id: string;
+      notificationId: string;
+      eventId: string | null;
+      title: string;
+      detail: string;
+      reminder: boolean;
+    }
   | { kind: "hi"; id: string; name: string; avatar: string | null; message: string | null }
   | {
       kind: "meeting";
@@ -67,14 +84,22 @@ function Avatar({ src, name }: { src: string | null; name: string }) {
   );
 }
 
+/** Only activity that arrived while the app was open may interrupt. */
+const SESSION_START = Date.now();
+const FRESHNESS_MS = 5 * 60 * 1000;
+
 export function SocialActivityPeek() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { user } = useAuth();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const inbox = useInbox(user?.id);
   useRealtimeInbox(user?.id);
   const respondMeeting = useRespondMeeting(user?.id);
+  const notifications = useNotifications(user?.id);
+  const notificationItems = notifications.data ?? [];
+  const entities = useNotificationEntities(notificationItems);
+  const markRead = useMarkNotificationsRead(user?.id);
 
   // Collapsed and dismissed are presentation-only; the underlying item stays in
   // Requires Action until it is actually resolved.
@@ -114,8 +139,43 @@ export function SocialActivityPeek() {
         message: r.message,
       }));
 
-    return [...meetings, ...his];
-  }, [inbox.data, t, user]);
+    // Transient updates: genuinely new rows only, so mounting the app never
+    // replays twenty historical community events. Preferences are already
+    // honoured upstream — a row exists only for members who opted in.
+    const fresh = Math.max(SESSION_START, Date.now() - FRESHNESS_MS);
+    const updates: PeekItem[] = notificationItems
+      .filter((n) => !n.read_at && new Date(n.created_at).getTime() >= fresh)
+      .filter((n) =>
+        n.kind === "community_event_created"
+          ? true
+          : n.kind === "event_reminder" && ["hour", "start"].includes(reminderSlot(n) ?? ""),
+      )
+      .map((n) => {
+        const event = n.event_id ? entities.data?.events[n.event_id] : undefined;
+        const community = n.community_id ? entities.data?.communities[n.community_id] : undefined;
+        const when = event ? formatMeetingTime(event.starts_at) : null;
+        const reminder = n.kind === "event_reminder";
+        return {
+          kind: "update" as const,
+          id: `update:${n.id}`,
+          notificationId: n.id,
+          eventId: n.event_id,
+          reminder,
+          title: reminder
+            ? (event?.name ?? n.title)
+            : community
+              ? t("mapPeek.newCommunityEvent", { community })
+              : n.title,
+          detail: [reminder ? community : (event?.name ?? n.body), when]
+            .filter(Boolean)
+            .join(" · "),
+        };
+      })
+      // Reminders for something starting now outrank a freshly created event.
+      .sort((a, b) => Number(b.reminder) - Number(a.reminder));
+
+    return [...meetings, ...his, ...updates];
+  }, [entities.data, inbox.data, notificationItems, t, user]);
 
   // One card per underlying activity, newest actionable first — never a stack.
   const visible = items.filter((item) => !dismissed.includes(item.id));
