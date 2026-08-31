@@ -16,7 +16,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
-import { CalendarClock, Check, ChevronUp, Handshake, X } from "lucide-react";
+import { CalendarClock, CalendarPlus, Check, ChevronUp, Handshake, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
@@ -24,9 +24,26 @@ import { useI18n } from "@/i18n";
 import { formatMeetingTime } from "@/lib/interaction";
 import { setSocialActivityActive } from "@/lib/bottom-overlay";
 import { useInbox, useRealtimeInbox, useRespondMeeting } from "@/lib/social";
+import { useMarkNotificationsRead, useNotifications } from "@/lib/notifications";
+import { useNotificationEntities } from "@/lib/notification-display";
+import { reminderSlot } from "@/lib/notification-triage";
 import { cn } from "@/lib/utils";
 
 type PeekItem =
+  | {
+      /**
+       * Transient informational activity (new community event, current event
+       * reminder). Unlike an action it is NOT persistent: it only appears for
+       * activity that arrived during this session.
+       */
+      kind: "update";
+      id: string;
+      notificationId: string;
+      eventId: string | null;
+      title: string;
+      detail: string;
+      reminder: boolean;
+    }
   | { kind: "hi"; id: string; name: string; avatar: string | null; message: string | null }
   | {
       kind: "meeting";
@@ -67,6 +84,10 @@ function Avatar({ src, name }: { src: string | null; name: string }) {
   );
 }
 
+/** Only activity that arrived while the app was open may interrupt. */
+const SESSION_START = Date.now();
+const FRESHNESS_MS = 5 * 60 * 1000;
+
 export function SocialActivityPeek() {
   const { t } = useI18n();
   const { user } = useAuth();
@@ -75,6 +96,10 @@ export function SocialActivityPeek() {
   const inbox = useInbox(user?.id);
   useRealtimeInbox(user?.id);
   const respondMeeting = useRespondMeeting(user?.id);
+  const notifications = useNotifications(user?.id);
+  const notificationItems = useMemo(() => notifications.data ?? [], [notifications.data]);
+  const entities = useNotificationEntities(notificationItems);
+  const markRead = useMarkNotificationsRead(user?.id);
 
   // Collapsed and dismissed are presentation-only; the underlying item stays in
   // Requires Action until it is actually resolved.
@@ -114,8 +139,43 @@ export function SocialActivityPeek() {
         message: r.message,
       }));
 
-    return [...meetings, ...his];
-  }, [inbox.data, t, user]);
+    // Transient updates: genuinely new rows only, so mounting the app never
+    // replays twenty historical community events. Preferences are already
+    // honoured upstream — a row exists only for members who opted in.
+    const fresh = Math.max(SESSION_START, Date.now() - FRESHNESS_MS);
+    const updates: PeekItem[] = notificationItems
+      .filter((n) => !n.read_at && new Date(n.created_at).getTime() >= fresh)
+      .filter((n) =>
+        n.kind === "community_event_created"
+          ? true
+          : n.kind === "event_reminder" && ["hour", "start"].includes(reminderSlot(n) ?? ""),
+      )
+      .map((n) => {
+        const event = n.event_id ? entities.data?.events[n.event_id] : undefined;
+        const community = n.community_id ? entities.data?.communities[n.community_id] : undefined;
+        const when = event ? formatMeetingTime(event.starts_at) : null;
+        const reminder = n.kind === "event_reminder";
+        return {
+          kind: "update" as const,
+          id: `update:${n.id}`,
+          notificationId: n.id,
+          eventId: n.event_id,
+          reminder,
+          title: reminder
+            ? (event?.name ?? n.title)
+            : community
+              ? t("mapPeek.newCommunityEvent", { community })
+              : n.title,
+          detail: [reminder ? community : (event?.name ?? n.body), when]
+            .filter(Boolean)
+            .join(" · "),
+        };
+      })
+      // Reminders for something starting now outrank a freshly created event.
+      .sort((a, b) => Number(b.reminder) - Number(a.reminder));
+
+    return [...meetings, ...his, ...updates];
+  }, [entities.data, inbox.data, notificationItems, t, user]);
 
   // One card per underlying activity, newest actionable first — never a stack.
   const visible = items.filter((item) => !dismissed.includes(item.id));
@@ -141,7 +201,56 @@ export function SocialActivityPeek() {
 
   if (!item || suppressed) return null;
 
-  const pending = visible.length;
+  // Informational activity: one compact line, Open or acknowledge. Opening or
+  // dismissing marks ONLY this notification read — it never RSVPs the user.
+  if (item.kind === "update") {
+    const acknowledge = () => {
+      markRead.mutate([item.notificationId]);
+      setDismissed((ids) => [...ids, item.id]);
+    };
+    return (
+      <div className="pointer-events-none fixed inset-x-3 bottom-24 z-50 mx-auto max-w-lg">
+        <div className="glass pointer-events-auto flex items-center gap-3 rounded-3xl px-3 py-2.5 shadow-sm">
+          <span className="bg-social/12 text-social grid size-9 shrink-0 place-items-center rounded-full">
+            {item.reminder ? (
+              <CalendarClock className="size-4" aria-hidden />
+            ) : (
+              <CalendarPlus className="size-4" aria-hidden />
+            )}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold">{item.title}</p>
+            <p className="truncate text-xs text-muted-foreground">{item.detail}</p>
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <Button
+              size="sm"
+              variant="social"
+              className="h-8 px-2.5 text-xs"
+              onClick={() => {
+                acknowledge();
+                if (item.eventId) {
+                  void navigate({ to: "/event/$eventId", params: { eventId: item.eventId } });
+                }
+              }}
+            >
+              {t("mapPeek.open")}
+            </Button>
+            <button
+              type="button"
+              aria-label={t("mapPeek.dismiss")}
+              onClick={acknowledge}
+              className="grid size-8 place-items-center rounded-full"
+            >
+              <X className="size-4 text-muted-foreground" aria-hidden />
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const pending = visible.filter((entry) => entry.kind !== "update").length;
 
   if (collapsed) {
     return (

@@ -143,6 +143,7 @@ export const en = {
     inviteText: "Join me on LiveSocial in {city}:",
   },
   mapPeek: {
+    newCommunityEvent: "New event in {community}",
     saysHi: "{name} says Hi",
     wantsToMeet: "{name} wants to meet",
     suggestsChange: "{name} suggested a change",
@@ -867,6 +868,11 @@ export const en = {
     k2: "Notifications",
   },
   notifications: {
+    sectionImportant: "Important",
+    sectionReminders: "Reminders",
+    sectionUpdates: "Updates",
+    sectionEarlier: "Earlier",
+    showEarlier: "Show earlier ({count})",
     k1: "Notifications — LiveSocial",
     k2: "The LiveSocial notification centre: meeting invitations, event changes, reminders and community announcements.",
     k3: "Everything important about your meetings and events in one place.",

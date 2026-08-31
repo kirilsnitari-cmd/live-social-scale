@@ -146,6 +146,7 @@ export const ru: Translations<Dictionary> = {
     inviteText: "Присоединяйтесь ко мне в LiveSocial в городе {city}:",
   },
   mapPeek: {
+    newCommunityEvent: "Новое событие в {community}",
     saysHi: "{name} передаёт привет",
     wantsToMeet: "{name} предлагает встречу",
     suggestsChange: "{name} предлагает изменить встречу",
@@ -871,6 +872,11 @@ export const ru: Translations<Dictionary> = {
     k2: "Уведомления",
   },
   notifications: {
+    sectionImportant: "Важное",
+    sectionReminders: "Напоминания",
+    sectionUpdates: "Обновления",
+    sectionEarlier: "Ранее",
+    showEarlier: "Показать ранее ({count})",
     k1: "Уведомления — LiveSocial",
     k2: "Центр уведомлений LiveSocial: приглашения на встречи, изменения событий, напоминания и анонсы сообществ.",
     k3: "Всё важное о ваших встречах и событиях в одном месте.",

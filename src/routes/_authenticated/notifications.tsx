@@ -6,6 +6,7 @@
  * push permission. Items are grouped by priority so a cancelled event or an
  * incoming meeting proposal can never be buried under passive discovery.
  */
+import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   AlertTriangle,
@@ -23,14 +24,14 @@ import { EmptyState, RowGroup, Section } from "@/components/ui/section";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/useAuth";
 import {
-  priorityLabel,
   useMarkNotificationsRead,
   useNotifications,
   type AppNotification,
   type NotificationKind,
-  type NotificationPriority,
 } from "@/lib/notifications";
 import { getNotificationDisplay, useNotificationEntities } from "@/lib/notification-display";
+import { triageNotifications } from "@/lib/notification-triage";
+import { useActionableState } from "@/lib/social";
 import { cn } from "@/lib/utils";
 import { useI18n, translate, getLocale, systemIntlLocale } from "@/i18n";
 
@@ -147,6 +148,8 @@ function NotificationsPage() {
   const { user } = useAuth();
   const notifications = useNotifications(user?.id);
   const markRead = useMarkNotificationsRead(user?.id);
+  const actionable = useActionableState(user?.id);
+  const [showEarlier, setShowEarlier] = useState(false);
 
   const items = notifications.data ?? [];
   const entities = useNotificationEntities(items);
@@ -172,14 +175,15 @@ function NotificationsPage() {
     }
   };
 
-  const byPriority = (priority: NotificationPriority) =>
-    items.filter((item) => item.priority === priority);
+  // Presentation is derived from the CURRENT action state, never from `kind`:
+  // a proposal that was already accepted is history, not something to do now.
+  const triaged = triageNotifications(items, actionable, entities.data);
 
-  const groups: { priority: NotificationPriority; items: AppNotification[] }[] = (
-    ["critical", "reminder", "discovery"] as NotificationPriority[]
-  )
-    .map((priority) => ({ priority, items: byPriority(priority) }))
-    .filter((group) => group.items.length > 0);
+  const groups: { key: string; title: string; items: AppNotification[] }[] = [
+    { key: "important", title: t("notifications.sectionImportant"), items: triaged.important },
+    { key: "reminders", title: t("notifications.sectionReminders"), items: triaged.reminders },
+    { key: "updates", title: t("notifications.sectionUpdates"), items: triaged.updates },
+  ].filter((group) => group.items.length > 0);
 
   return (
     <AppShell
@@ -207,7 +211,7 @@ function NotificationsPage() {
       ) : null}
 
       {groups.map((group) => (
-        <Section key={group.priority} title={priorityLabel[group.priority]}>
+        <Section key={group.key} title={group.title}>
           <RowGroup>
             {group.items.map((item) => (
               <NotificationRow
@@ -220,6 +224,27 @@ function NotificationsPage() {
           </RowGroup>
         </Section>
       ))}
+
+      {triaged.earlier.length ? (
+        <Section title={t("notifications.sectionEarlier")}>
+          {showEarlier ? (
+            <RowGroup>
+              {triaged.earlier.map((item: AppNotification) => (
+                <NotificationRow
+                  key={item.id}
+                  item={item}
+                  display={getNotificationDisplay(item, entities.data, t, locale)}
+                  onOpen={onOpen}
+                />
+              ))}
+            </RowGroup>
+          ) : (
+            <Button variant="glass" className="w-full" onClick={() => setShowEarlier(true)}>
+              {t("notifications.showEarlier", { count: triaged.earlier.length })}
+            </Button>
+          )}
+        </Section>
+      ) : null}
 
       {!notifications.isLoading && !items.length ? (
         <div className="mt-2">
