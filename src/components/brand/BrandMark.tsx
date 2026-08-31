@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
-/** Canonical LiveSocial in-app mark (transparent inner pin from the approved app icon). */
-export const BRAND_MARK_SRC = "/brand/livesocial-mark-v11.png";
+/** Canonical LiveSocial in-app mark (clean minimal gradient pin, no signal waves). */
+export const BRAND_MARK_SRC = "/brand/livesocial-mark-minimal.png";
 
 type BrandMarkProps = {
   className?: string;
