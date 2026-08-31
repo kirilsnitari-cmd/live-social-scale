@@ -12,7 +12,7 @@ import { EventDetails } from "@/components/social/EventDetails";
 import { PublicEventView } from "@/components/social/PublicEventView";
 import { useAuth } from "@/hooks/useAuth";
 import { getPublicEvent } from "@/lib/event-share.functions";
-import { EVENT_OG_IMAGE, PUBLIC_SITE_URL, eventShareCardUrl } from "@/lib/share";
+import { PUBLIC_SITE_URL, universalOgImageMeta } from "@/lib/share";
 import { useI18n, translate, getLocale, intlLocale } from "@/i18n";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -39,9 +39,7 @@ export const Route = createFileRoute("/event/$eventId")({
           { property: "og:title", content: "LiveSocial" },
           { property: "og:type", content: "website" },
           { property: "og:url", content: url },
-          { property: "og:image", content: EVENT_OG_IMAGE },
-          { name: "twitter:card", content: "summary_large_image" },
-          { name: "twitter:image", content: EVENT_OG_IMAGE },
+          ...universalOgImageMeta(),
         ],
         links: [{ rel: "canonical", href: url }],
       };
@@ -63,8 +61,6 @@ export const Route = createFileRoute("/event/$eventId")({
       .filter(Boolean)
       .join(" · ")
       .slice(0, 158);
-    const cardImage = eventShareCardUrl(params.eventId, true);
-
     return {
       meta: [
         { title },
@@ -73,13 +69,9 @@ export const Route = createFileRoute("/event/$eventId")({
         { property: "og:description", content: description },
         { property: "og:type", content: "article" },
         { property: "og:url", content: url },
-        { property: "og:image", content: cardImage },
-        { property: "og:image:width", content: "1200" },
-        { property: "og:image:height", content: "630" },
-        { name: "twitter:card", content: "summary_large_image" },
+        ...universalOgImageMeta(),
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: description },
-        { name: "twitter:image", content: cardImage },
       ],
       links: [{ rel: "canonical", href: url }],
       scripts: [
