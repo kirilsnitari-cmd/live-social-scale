@@ -147,6 +147,8 @@ function NotificationsPage() {
   const { user } = useAuth();
   const notifications = useNotifications(user?.id);
   const markRead = useMarkNotificationsRead(user?.id);
+  const actionable = useActionableState(user?.id);
+  const [showEarlier, setShowEarlier] = useState(false);
 
   const items = notifications.data ?? [];
   const entities = useNotificationEntities(items);
