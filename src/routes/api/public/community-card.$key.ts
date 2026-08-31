@@ -10,7 +10,6 @@ import { z } from "zod";
 
 import { renderOgCard } from "@/lib/og-card.server";
 
-
 /** Runtimes that cannot rasterise serve the static branded card instead. */
 function staticFallback() {
   return new Response(null, {
@@ -76,7 +75,6 @@ export const Route = createFileRoute("/api/public/community-card/$key")({
               cover,
             }
           : generic;
-
 
         const card = await renderOgCard(input);
         return card ?? staticFallback();
