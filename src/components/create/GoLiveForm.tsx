@@ -33,11 +33,14 @@ export function GoLiveForm({
   onDone,
   variant = "live",
   presetCommunityId = null,
+  presetCommunityName = null,
 }: {
   onDone: () => void;
   variant?: "live" | "meetup";
   /** When opened from a community page, the status is attached to it. */
   presetCommunityId?: string | null;
+  /** Only used to label the community map after publishing. */
+  presetCommunityName?: string | null;
 }) {
   const { t } = useI18n();
   const meetup = variant === "meetup";
