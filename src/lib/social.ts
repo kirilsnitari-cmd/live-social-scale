@@ -504,9 +504,7 @@ export function useActionableState(userId: string | null | undefined): Actionabl
     return {
       meetingConnectionIds,
       changeConnectionIds,
-      pendingHiRequestIds: new Set(
-        data.incoming.filter((r) => r.kind === "hi").map((r) => r.id),
-      ),
+      pendingHiRequestIds: new Set(data.incoming.filter((r) => r.kind === "hi").map((r) => r.id)),
     };
   }, [inbox.data, userId]);
 }

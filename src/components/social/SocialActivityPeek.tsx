@@ -97,7 +97,7 @@ export function SocialActivityPeek() {
   useRealtimeInbox(user?.id);
   const respondMeeting = useRespondMeeting(user?.id);
   const notifications = useNotifications(user?.id);
-  const notificationItems = notifications.data ?? [];
+  const notificationItems = useMemo(() => notifications.data ?? [], [notifications.data]);
   const entities = useNotificationEntities(notificationItems);
   const markRead = useMarkNotificationsRead(user?.id);
 
