@@ -4,7 +4,7 @@ import { SimulatorPanel } from "@/components/dev/SimulatorPanel";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { LiveMap } from "@/components/map/LiveMap";
 import { InstallBanner } from "@/components/settings/InstallApp";
-import { PUBLIC_SITE_URL, homeOgImage } from "@/lib/share";
+import { PUBLIC_SITE_URL, universalOgImageMeta } from "@/lib/share";
 
 /**
  * Canonical share entry for generic "Share LiveSocial" / invite links.
@@ -25,7 +25,6 @@ export const Route = createFileRoute("/join")({
     // and never influenced by the referral code.
     const title = "LiveSocial — Map of Real-Life Intentions";
     const description = "People, events and communities nearby — happening now.";
-    const ogImage = homeOgImage("en");
     const url = `${PUBLIC_SITE_URL}/join`;
     return {
       meta: [
@@ -37,17 +36,9 @@ export const Route = createFileRoute("/join")({
         { property: "og:title", content: title },
         { property: "og:description", content: description },
         { property: "og:url", content: url },
-        { property: "og:image", content: ogImage },
-        { property: "og:image:secure_url", content: ogImage },
-        { property: "og:image:type", content: "image/jpeg" },
-        { property: "og:image:width", content: "1200" },
-        { property: "og:image:height", content: "630" },
-        { property: "og:image:alt", content: "LiveSocial — map of real-life intentions" },
-        { name: "twitter:card", content: "summary_large_image" },
+        ...universalOgImageMeta(),
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: description },
-        { name: "twitter:image", content: ogImage },
-        { name: "twitter:image:alt", content: "LiveSocial — map of real-life intentions" },
       ],
       links: [{ rel: "canonical", href: url }],
     };

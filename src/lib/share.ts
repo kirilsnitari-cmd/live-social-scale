@@ -31,44 +31,55 @@ export function eventShareUrl(eventId: string) {
   return `${PUBLIC_SITE_URL}/event/${eventId}`;
 }
 
-/** Bumped when the card design changes, so crawlers re-fetch instead of reusing cache. */
-export const OG_CARD_VERSION = "4";
+/**
+ * ONE canonical share card for every public LiveSocial link.
+ *
+ * Branding pass: root, /join, live, community and event links all preview with
+ * the same approved universal cover. Per-entity dynamic cards may return later,
+ * but for now every helper below resolves to this single versioned asset, so no
+ * retired artwork can ever be referenced in active metadata.
+ */
+export const UNIVERSAL_OG_IMAGE = `${PUBLIC_SITE_URL}/og/livesocial-universal-share-v10.jpg`;
 
-/** Branded share card for link previews and in-app covers. */
-export function eventShareCardUrl(eventId: string, absolute = false) {
-  const path = `/api/public/event-card/${eventId}?v=${OG_CARD_VERSION}`;
-  return absolute ? `${PUBLIC_SITE_URL}${path}` : path;
+export const UNIVERSAL_OG_IMAGE_TYPE = "image/jpeg";
+export const UNIVERSAL_OG_IMAGE_ALT = "LiveSocial — map of real-life intentions";
+
+/** Full, absolute-URL image metadata block shared by every public route. */
+export function universalOgImageMeta() {
+  return [
+    { property: "og:image", content: UNIVERSAL_OG_IMAGE },
+    { property: "og:image:secure_url", content: UNIVERSAL_OG_IMAGE },
+    { property: "og:image:type", content: UNIVERSAL_OG_IMAGE_TYPE },
+    { property: "og:image:width", content: "1200" },
+    { property: "og:image:height", content: "630" },
+    { property: "og:image:alt", content: UNIVERSAL_OG_IMAGE_ALT },
+    { name: "twitter:card", content: "summary_large_image" },
+    { name: "twitter:image", content: UNIVERSAL_OG_IMAGE },
+    { name: "twitter:image:alt", content: UNIVERSAL_OG_IMAGE_ALT },
+  ];
 }
 
-/** Branded share card for a community — never the raw community cover. */
-export function communityShareCardUrl(key: string, absolute = false) {
-  const path = `/api/public/community-card/${encodeURIComponent(key)}?v=${OG_CARD_VERSION}`;
-  return absolute ? `${PUBLIC_SITE_URL}${path}` : path;
+/** Kept for call sites; all card helpers now resolve to the universal cover. */
+export function eventShareCardUrl(_eventId: string, _absolute = false) {
+  return UNIVERSAL_OG_IMAGE;
 }
 
-/** Branded "Live now" share card — activity only, never identity or location. */
-export function liveShareCardUrl(liveId: string, absolute = false) {
-  const path = `/api/public/live-card/${encodeURIComponent(liveId)}?v=${OG_CARD_VERSION}`;
-  return absolute ? `${PUBLIC_SITE_URL}${path}` : path;
+export function communityShareCardUrl(_key: string, _absolute = false) {
+  return UNIVERSAL_OG_IMAGE;
 }
 
-/** Static branded Open Graph image (crawler-safe raster, versioned for cache busting).
-    Uses the current homepage card so fallback previews never show a retired mark. */
-export const SITE_OG_IMAGE = `${PUBLIC_SITE_URL}/og/livesocial-home-en-v9.jpg`;
-
-/** Localized premium homepage/root share cards (same composition, one language each). */
-export const HOME_OG_IMAGE_BY_LOCALE: Record<Locale, string> = {
-  ru: `${PUBLIC_SITE_URL}/og/livesocial-home-ru-v9.jpg`,
-  en: `${PUBLIC_SITE_URL}/og/livesocial-home-en-v9.jpg`,
-};
-
-/** Root share card for the active locale — never a mixed-language card. */
-export function homeOgImage(locale: Locale) {
-  return HOME_OG_IMAGE_BY_LOCALE[locale] ?? HOME_OG_IMAGE_BY_LOCALE.en;
+export function liveShareCardUrl(_liveId: string, _absolute = false) {
+  return UNIVERSAL_OG_IMAGE;
 }
 
-/** Events without their own cover fall back to the branded LiveSocial card. */
-export const EVENT_OG_IMAGE = SITE_OG_IMAGE;
+export const SITE_OG_IMAGE = UNIVERSAL_OG_IMAGE;
+
+/** Root cards are no longer locale-specific: one universal card for everyone. */
+export function homeOgImage(_locale?: Locale) {
+  return UNIVERSAL_OG_IMAGE;
+}
+
+export const EVENT_OG_IMAGE = UNIVERSAL_OG_IMAGE;
 
 export function formatShareWhen(iso: string, locale: Locale) {
   const date = new Date(iso);

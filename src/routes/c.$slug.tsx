@@ -12,7 +12,7 @@ import { PublicCommunityView } from "@/components/social/PublicCommunityView";
 import { useAuth } from "@/hooks/useAuth";
 import { getPublicCommunity } from "@/lib/community-share.functions";
 import { useCommunity } from "@/lib/participation";
-import { PUBLIC_SITE_URL, SITE_OG_IMAGE, communityShareCardUrl } from "@/lib/share";
+import { PUBLIC_SITE_URL, universalOgImageMeta } from "@/lib/share";
 import { useI18n, translate, getLocale } from "@/i18n";
 
 export const Route = createFileRoute("/c/$slug")({
@@ -36,9 +36,7 @@ export const Route = createFileRoute("/c/$slug")({
           { property: "og:title", content: "LiveSocial" },
           { property: "og:type", content: "website" },
           { property: "og:url", content: url },
-          { property: "og:image", content: SITE_OG_IMAGE },
-          { name: "twitter:card", content: "summary_large_image" },
-          { name: "twitter:image", content: SITE_OG_IMAGE },
+          ...universalOgImageMeta(),
         ],
         links: [{ rel: "canonical", href: url }],
       };
@@ -53,9 +51,6 @@ export const Route = createFileRoute("/c/$slug")({
       .filter(Boolean)
       .join(" · ")
       .slice(0, 158);
-    // Never the raw cover: always the branded card, which crops the cover inside.
-    const image = communityShareCardUrl(params.slug, true);
-
     return {
       meta: [
         { title },
@@ -64,13 +59,9 @@ export const Route = createFileRoute("/c/$slug")({
         { property: "og:description", content: description },
         { property: "og:type", content: "website" },
         { property: "og:url", content: url },
-        { name: "twitter:card", content: "summary_large_image" },
+        ...universalOgImageMeta(),
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: description },
-        { property: "og:image", content: image },
-        { property: "og:image:width", content: "1200" },
-        { property: "og:image:height", content: "630" },
-        { name: "twitter:image", content: image },
       ],
       links: [{ rel: "canonical", href: url }],
       scripts: [
