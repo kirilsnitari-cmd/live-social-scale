@@ -33,11 +33,14 @@ export function GoLiveForm({
   onDone,
   variant = "live",
   presetCommunityId = null,
+  presetCommunityName = null,
 }: {
   onDone: () => void;
   variant?: "live" | "meetup";
   /** When opened from a community page, the status is attached to it. */
   presetCommunityId?: string | null;
+  /** Only used to label the community map after publishing. */
+  presetCommunityName?: string | null;
 }) {
   const { t } = useI18n();
   const meetup = variant === "meetup";
@@ -137,7 +140,18 @@ export function GoLiveForm({
         }
         onViewMap={() => {
           onDone();
-          navigate({ to: "/", search: { live: publishedId } });
+          // Community Live only exists on its community map, so the focus link
+          // must open that canonical map mode instead of the city map.
+          navigate({
+            to: "/",
+            search: presetCommunityId
+              ? {
+                  live: publishedId,
+                  community: presetCommunityId,
+                  ...(presetCommunityName ? { cname: presetCommunityName } : {}),
+                }
+              : { live: publishedId },
+          });
         }}
         onDone={onDone}
       />

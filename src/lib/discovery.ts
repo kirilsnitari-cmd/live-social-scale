@@ -125,6 +125,9 @@ export function useCityLiveCount(scope: CityScope | null, center?: { lat: number
       let query = supabase
         .from("live_statuses")
         .select("id, approx_lat, approx_lng")
+        // Global city discovery counts global Live only — community-scoped
+        // Live stays inside its community.
+        .is("community_id", null)
         .eq("is_active", true)
         .gt("expires_at", new Date().toISOString());
       // Bounding box before the limit, so a busy city is never truncated away.
