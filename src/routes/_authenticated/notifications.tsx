@@ -6,6 +6,7 @@
  * push permission. Items are grouped by priority so a cancelled event or an
  * incoming meeting proposal can never be buried under passive discovery.
  */
+import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   AlertTriangle,
@@ -23,14 +24,14 @@ import { EmptyState, RowGroup, Section } from "@/components/ui/section";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/useAuth";
 import {
-  priorityLabel,
   useMarkNotificationsRead,
   useNotifications,
   type AppNotification,
   type NotificationKind,
-  type NotificationPriority,
 } from "@/lib/notifications";
 import { getNotificationDisplay, useNotificationEntities } from "@/lib/notification-display";
+import { triageNotifications } from "@/lib/notification-triage";
+import { useActionableState } from "@/lib/social";
 import { cn } from "@/lib/utils";
 import { useI18n, translate, getLocale, systemIntlLocale } from "@/i18n";
 
@@ -228,7 +229,7 @@ function NotificationsPage() {
         <Section title={t("notifications.sectionEarlier")}>
           {showEarlier ? (
             <RowGroup>
-              {triaged.earlier.map((item) => (
+              {triaged.earlier.map((item: AppNotification) => (
                 <NotificationRow
                   key={item.id}
                   item={item}
