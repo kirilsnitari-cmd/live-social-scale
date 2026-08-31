@@ -12,7 +12,7 @@ import { EventDetails } from "@/components/social/EventDetails";
 import { PublicEventView } from "@/components/social/PublicEventView";
 import { useAuth } from "@/hooks/useAuth";
 import { getPublicEvent } from "@/lib/event-share.functions";
-import { PUBLIC_SITE_URL, universalOgImageMeta } from "@/lib/share";
+import { PUBLIC_SITE_URL, UNIVERSAL_OG_IMAGE, universalOgImageMeta } from "@/lib/share";
 import { useI18n, translate, getLocale, intlLocale } from "@/i18n";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -84,7 +84,7 @@ export const Route = createFileRoute("/event/$eventId")({
             startDate: event.starts_at,
             description: event.description ?? description,
             url,
-            image: cardImage,
+            image: UNIVERSAL_OG_IMAGE,
             eventStatus: "https://schema.org/EventScheduled",
             eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
             location: {
