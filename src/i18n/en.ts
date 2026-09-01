@@ -943,6 +943,9 @@ export const en = {
     k12: "This profile isn't available.",
   },
   profile: {
+    more: "More",
+    inviteFriends: "Invite friends",
+    openSchedule: "Open schedule",
     k1: "Profile — LiveSocial",
     k2: "Your LiveSocial profile: account type, roles and privacy settings.",
     k3: "Manage your account and roles on LiveSocial.",
@@ -978,8 +981,8 @@ export const en = {
     k4: "Live statuses",
     k5: "Say what you want to do now — and find people who want the same.",
     k7: "Live circles around interests instead of a follower feed.",
-    k8: "Places and business",
-    k9: "Venues show real activity and build an audience.",
+    k8: "Meet offline",
+    k9: "Say Hi, agree on a plan and meet in real life.",
     k10: "nearby",
   },
   wizard: {

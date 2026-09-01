@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { safePath } from "@/lib/safe-path";
 import { useEffect } from "react";
-import { ArrowRight, MapPin, Radio, ShieldCheck, Sparkles, Store, Users } from "lucide-react";
+import { ArrowRight, Handshake, MapPin, Radio, ShieldCheck, Sparkles, Users } from "lucide-react";
 
 import { BrandLockup } from "@/components/brand/BrandMark";
 import { DemoMap } from "@/components/welcome/DemoMap";
@@ -44,8 +44,8 @@ const highlights = (t: TranslateFn) => [
     text: t("welcome.k7"),
   },
   {
-    icon: Store,
-    accent: "social" as const,
+    icon: Handshake,
+    accent: "live" as const,
     title: t("welcome.k8"),
     text: t("welcome.k9"),
   },
