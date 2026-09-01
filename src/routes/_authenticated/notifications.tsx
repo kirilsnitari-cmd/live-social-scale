@@ -195,10 +195,25 @@ function NotificationsPage() {
   // a proposal that was already accepted is history, not something to do now.
   const triaged = triageNotifications(items, actionable, entities.data);
 
-  const groups: { key: string; title: string; items: AppNotification[] }[] = [
-    { key: "important", title: t("notifications.sectionImportant"), items: triaged.important },
-    { key: "reminders", title: t("notifications.sectionReminders"), items: triaged.reminders },
-    { key: "updates", title: t("notifications.sectionUpdates"), items: triaged.updates },
+  const groups: { key: string; title: string; variant: RowVariant; items: AppNotification[] }[] = [
+    {
+      key: "important",
+      title: t("notifications.sectionImportant"),
+      variant: "action",
+      items: triaged.important,
+    },
+    {
+      key: "reminders",
+      title: t("notifications.sectionReminders"),
+      variant: "reminder",
+      items: triaged.reminders,
+    },
+    {
+      key: "updates",
+      title: t("notifications.sectionUpdates"),
+      variant: "neutral",
+      items: triaged.updates,
+    },
   ].filter((group) => group.items.length > 0);
 
   return (
@@ -234,6 +249,7 @@ function NotificationsPage() {
                 key={item.id}
                 item={item}
                 display={getNotificationDisplay(item, entities.data, t, locale)}
+                variant={group.variant}
                 onOpen={onOpen}
               />
             ))}
@@ -250,6 +266,7 @@ function NotificationsPage() {
                   key={item.id}
                   item={item}
                   display={getNotificationDisplay(item, entities.data, t, locale)}
+                  variant="neutral"
                   onOpen={onOpen}
                 />
               ))}
