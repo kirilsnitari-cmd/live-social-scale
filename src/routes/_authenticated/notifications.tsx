@@ -88,19 +88,27 @@ function formatWhen(iso: string) {
   }).format(date);
 }
 
+/**
+ * Visual urgency follows the CURRENT presentation state, never the historical
+ * `priority` column: an already-accepted meeting proposal shown under Updates
+ * must look like history, not like something still waiting.
+ */
+type RowVariant = "action" | "reminder" | "neutral";
+
 /** One compact, fully tappable row: mark read, then deep-link. */
 function NotificationRow({
   item,
   display,
+  variant,
   onOpen,
 }: {
   item: AppNotification;
   display: { title: string; body: string | null };
+  variant: RowVariant;
   onOpen: (item: AppNotification) => void;
 }) {
   const { t } = useI18n();
   const Icon = kindIcon[item.kind] ?? Bell;
-  const critical = item.priority === "critical";
   const unread = !item.read_at;
 
   return (
@@ -109,15 +117,16 @@ function NotificationRow({
       onClick={() => onOpen(item)}
       className={cn(
         "flex w-full items-center gap-3 px-4 py-2.5 text-left",
-        unread && "bg-social/[0.03]",
-        critical && unread && "bg-live/[0.04]",
+        unread && variant === "action" && "bg-live/[0.04]",
+        unread && variant === "reminder" && "bg-social/[0.03]",
       )}
     >
       <span
         className={cn(
           "grid size-9 shrink-0 place-items-center rounded-2xl",
-          critical ? "bg-live/12 text-live" : "bg-muted text-muted-foreground",
-          unread && !critical && "bg-social/12 text-social",
+          variant === "action" && "bg-live/12 text-live",
+          variant === "reminder" && "bg-social/12 text-social",
+          variant === "neutral" && "bg-muted text-muted-foreground",
         )}
       >
         <Icon className="size-4" aria-hidden />
@@ -136,11 +145,18 @@ function NotificationRow({
         </span>
       </span>
       {unread ? (
-        <span className="bg-live size-2 shrink-0 rounded-full" aria-label={t("notifications.k7")} />
+        <span
+          className={cn(
+            "size-2 shrink-0 rounded-full",
+            variant === "action" ? "bg-live" : "bg-social",
+          )}
+          aria-label={t("notifications.k7")}
+        />
       ) : null}
     </button>
   );
 }
+
 
 function NotificationsPage() {
   const { t, locale } = useI18n();
