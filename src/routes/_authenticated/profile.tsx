@@ -5,10 +5,19 @@ import {
   ChevronRight,
   LogOut,
   MapPin,
+  MoreHorizontal,
   Pencil,
   Settings as SettingsIcon,
+  Share2,
   UserRound,
 } from "lucide-react";
+
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 import {
   AlertDialog,
@@ -40,6 +49,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { useI18n, translate, getLocale, systemIntlLocale } from "@/i18n";
 import { LiveStatusCard } from "@/components/settings/LiveStatusCard";
 
+import { shareApp } from "@/lib/share";
+import { toast } from "sonner";
 import { useMyEvents } from "@/lib/participation";
 import { relationLabel, useMyCommunityCollection } from "@/lib/my-communities";
 import { useRealtimeMyMemberships } from "@/lib/realtime";
@@ -79,6 +90,7 @@ function ProfilePage() {
     <AppShell
       title={t("personPersonid.k5")}
       subtitle={profile?.display_name ?? user?.email ?? undefined}
+      action={<ProfileMenu onSignOut={() => setConfirmSignOut(true)} />}
     >
       {/* Person first: who you are, not which database role you hold. */}
       <GlassCard className="mt-1 space-y-3">
@@ -153,28 +165,6 @@ function ProfilePage() {
         </Section>
       ) : null}
 
-      {/* Every global utility lives in one destination — but signing out stays
-          one tap away from the person's own screen. */}
-      <Section title={t("settings.title")}>
-        <div className="space-y-2">
-          <Button variant="glass" className="w-full justify-between" asChild>
-            <Link to="/settings">
-              <span className="flex items-center gap-2">
-                <SettingsIcon className="size-4" aria-hidden /> {t("settings.open")}
-              </span>
-              <ChevronRight className="size-4" aria-hidden />
-            </Link>
-          </Button>
-          <Button
-            variant="ghost"
-            className="w-full text-xs text-muted-foreground"
-            onClick={() => setConfirmSignOut(true)}
-          >
-            <LogOut className="size-4" aria-hidden /> {t("auth.signOut")}
-          </Button>
-        </div>
-      </Section>
-
       <AlertDialog open={confirmSignOut} onOpenChange={setConfirmSignOut}>
         <AlertDialogContent className="glass">
           <AlertDialogHeader>
@@ -198,13 +188,72 @@ function ProfilePage() {
   );
 }
 
-/** Compact collection footer: "View all" instead of an endless inventory. */
-function ViewAll({ to }: { to: "/my-communities" | "/meetings" }) {
+/**
+ * Secondary utility actions live behind one compact overflow, so the Profile
+ * stays person-first. Radix owns focus, outside-tap and keyboard behaviour.
+ */
+function ProfileMenu({ onSignOut }: { onSignOut: () => void }) {
   const { t } = useI18n();
+  const referral = useQuery({
+    queryKey: ["referral-code", "profile-menu"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("get_my_referral_code");
+      if (error) throw error;
+      return (data as string | null) ?? null;
+    },
+  });
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="size-11 shrink-0 text-muted-foreground"
+          aria-label={t("profile.more")}
+        >
+          <MoreHorizontal className="size-5" aria-hidden />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        align="end"
+        sideOffset={8}
+        collisionPadding={12}
+        className="glass w-56"
+      >
+        <DropdownMenuItem asChild>
+          <Link to="/settings" className="flex items-center gap-2">
+            <SettingsIcon className="size-4" aria-hidden /> {t("settings.title")}
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          onSelect={() => {
+            // Reuses the canonical referral share — no second share system.
+            void (async () => {
+              if (!referral.data) {
+                toast.error(t("shareApp.codeFailed"));
+                return;
+              }
+              await shareApp(referral.data, t);
+            })();
+          }}
+        >
+          <Share2 className="size-4" aria-hidden /> {t("profile.inviteFriends")}
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={onSignOut}>
+          <LogOut className="size-4" aria-hidden /> {t("auth.signOut")}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+/** Compact collection footer, labelled with its real destination. */
+function ViewAll({ to, label }: { to: "/my-communities" | "/meetings"; label: string }) {
   return (
     <Button variant="ghost" size="sm" className="text-primary h-8 w-full text-xs" asChild>
       <Link to={to}>
-        {t("profile.k26")}
+        {label}
         <ChevronRight className="size-3.5" aria-hidden />
       </Link>
     </Button>
@@ -349,7 +398,7 @@ function MyCommunities({ userId }: { userId?: string }) {
           </span>
         </GlassCard>
       ))}
-      {communities.data.length > shown.length ? <ViewAll to="/my-communities" /> : null}
+      {communities.data.length > shown.length ? <ViewAll to="/my-communities" label={t("profile.k26")} /> : null}
     </div>
   );
 }
@@ -393,8 +442,15 @@ function MyEvents({ userId }: { userId?: string }) {
         if (!event) return null;
         return (
           <GlassCard key={event.id} className="flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold">{event.name}</p>
+            <Link
+              to="/event/$eventId"
+              params={{ eventId: event.id }}
+              className="min-w-0 flex-1"
+            >
+              <p className="flex items-center gap-1 text-sm font-semibold">
+                <span className="truncate">{event.name}</span>
+                <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+              </p>
               <p className="truncate text-xs text-muted-foreground">
                 {[event.place, event.city].filter(Boolean).join(" · ")} ·{" "}
                 {new Date(event.starts_at).toLocaleString(systemIntlLocale(), {
@@ -404,14 +460,14 @@ function MyEvents({ userId }: { userId?: string }) {
                   minute: "2-digit",
                 })}
               </p>
-            </div>
+            </Link>
             <span className="glass shrink-0 rounded-full px-2.5 py-1 text-[0.65rem] text-muted-foreground">
               {row.status === "going" ? t("profile.k22") : t("agendaEventCard.k7")}
             </span>
           </GlassCard>
         );
       })}
-      {events.data.length > shown.length ? <ViewAll to="/meetings" /> : null}
+      <ViewAll to="/meetings" label={t("profile.openSchedule")} />
     </div>
   );
 }
