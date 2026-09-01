@@ -99,6 +99,36 @@ export type TriagedNotifications = {
 };
 
 /**
+ * Reminder rows that are SUPERSEDED by a newer stage of the same event's
+ * reminder lifecycle ("tomorrow" → "in an hour" → "starting").
+ *
+ * One lifecycle is ONE user-facing reminder, so only the newest stage per event
+ * is ever presented — and, because the bell uses this exact same set, only that
+ * stage can contribute to the unread count. Durable rows are never touched.
+ */
+export function supersededReminderIds(items: AppNotification[]): Set<string> {
+  const best = new Map<string, AppNotification>();
+  for (const item of items) {
+    if (item.kind !== "event_reminder" || !item.event_id) continue;
+    const current = best.get(item.event_id);
+    if (
+      !current ||
+      reminderRank(item) > reminderRank(current) ||
+      (reminderRank(item) === reminderRank(current) && item.created_at > current.created_at)
+    ) {
+      best.set(item.event_id, item);
+    }
+  }
+  const keep = new Set([...best.values()].map((item) => item.id));
+  const superseded = new Set<string>();
+  for (const item of items) {
+    if (item.kind !== "event_reminder" || !item.event_id) continue;
+    if (!keep.has(item.id)) superseded.add(item.id);
+  }
+  return superseded;
+}
+
+/**
  * Split the visible history into the four presentation buckets.
  * `items` is expected newest-first (the query already orders that way).
  */
@@ -113,24 +143,10 @@ export function triageNotifications(
   const updates: AppNotification[] = [];
   const earlier: AppNotification[] = [];
 
-  // Only the most current reminder per event may appear in Reminders.
-  // Every other reminder row for that event is a SUPERSEDED delivery stage of
-  // the same lifecycle: hidden from presentation entirely (never demoted into
-  // Updates/Earlier). The durable rows stay untouched in the database.
-  const bestReminder = new Map<string, AppNotification>();
-  for (const item of items) {
-    if (item.kind !== "event_reminder" || !item.event_id) continue;
-    if (!reminderIsCurrent(item, entities, now)) continue;
-    const current = bestReminder.get(item.event_id);
-    if (
-      !current ||
-      reminderRank(item) > reminderRank(current) ||
-      (reminderRank(item) === reminderRank(current) && item.created_at > current.created_at)
-    ) {
-      bestReminder.set(item.event_id, item);
-    }
-  }
-  const reminderIds = new Set([...bestReminder.values()].map((item) => item.id));
+  // Superseded stages are hidden everywhere; the surviving stage stays visible
+  // (Reminders while the event is still ahead, otherwise plain history) so the
+  // bell count and the visible rows describe the same truth.
+  const superseded = supersededReminderIds(items);
 
   for (const item of items) {
     if (isStillActionable(item, state)) {
@@ -138,14 +154,16 @@ export function triageNotifications(
       continue;
     }
     if (item.kind === "event_reminder") {
-      // Current stage → Reminders. Anything else in the lifecycle → hidden.
-      if (reminderIds.has(item.id)) reminders.push(item);
-      continue;
+      if (superseded.has(item.id)) continue;
+      if (reminderIsCurrent(item, entities, now)) {
+        reminders.push(item);
+        continue;
+      }
     }
     const fresh = now - new Date(item.created_at).getTime() < RECENT_UPDATE_WINDOW_MS;
     (fresh ? updates : earlier).push(item);
   }
 
-
   return { important, reminders, updates, earlier };
 }
+
