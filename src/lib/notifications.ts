@@ -70,11 +70,20 @@ export function useNotifications(userId: string | null | undefined) {
   });
 }
 
-/** Unread badge for the tab bar / header bell. */
+/**
+ * Unread badge for the tab bar / header bell.
+ *
+ * Counts only notifications the user can actually still see in the Notification
+ * Center: superseded reminder stages are hidden from presentation, so they must
+ * not inflate the badge either. One lifecycle = at most one unread.
+ */
 export function useUnreadCount(userId: string | null | undefined) {
   const notifications = useNotifications(userId);
-  return (notifications.data ?? []).filter((n) => !n.read_at).length;
+  const items = notifications.data ?? [];
+  const superseded = supersededReminderIds(items);
+  return items.filter((n) => !n.read_at && !superseded.has(n.id)).length;
 }
+
 
 export function useMarkNotificationsRead(userId: string | null | undefined) {
   const queryClient = useQueryClient();
