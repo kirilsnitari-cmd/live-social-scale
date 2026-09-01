@@ -215,12 +215,7 @@ function ProfileMenu({ onSignOut }: { onSignOut: () => void }) {
           <MoreHorizontal className="size-5" aria-hidden />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="end"
-        sideOffset={8}
-        collisionPadding={12}
-        className="glass w-56"
-      >
+      <DropdownMenuContent align="end" sideOffset={8} collisionPadding={12} className="glass w-56">
         <DropdownMenuItem asChild>
           <Link to="/settings" className="flex items-center gap-2">
             <SettingsIcon className="size-4" aria-hidden /> {t("settings.title")}
@@ -398,7 +393,9 @@ function MyCommunities({ userId }: { userId?: string }) {
           </span>
         </GlassCard>
       ))}
-      {communities.data.length > shown.length ? <ViewAll to="/my-communities" label={t("profile.k26")} /> : null}
+      {communities.data.length > shown.length ? (
+        <ViewAll to="/my-communities" label={t("profile.k26")} />
+      ) : null}
     </div>
   );
 }
@@ -442,11 +439,7 @@ function MyEvents({ userId }: { userId?: string }) {
         if (!event) return null;
         return (
           <GlassCard key={event.id} className="flex items-center justify-between gap-3">
-            <Link
-              to="/event/$eventId"
-              params={{ eventId: event.id }}
-              className="min-w-0 flex-1"
-            >
+            <Link to="/event/$eventId" params={{ eventId: event.id }} className="min-w-0 flex-1">
               <p className="flex items-center gap-1 text-sm font-semibold">
                 <span className="truncate">{event.name}</span>
                 <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />

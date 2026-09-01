@@ -16,7 +16,6 @@ import type { Database } from "@/integrations/supabase/types";
 import { supersededReminderIds } from "@/lib/notification-triage";
 import { lazyLabels, tSys } from "@/i18n";
 
-
 export type NotificationKind = Database["public"]["Enums"]["notification_kind"];
 export type NotificationPriority = Database["public"]["Enums"]["notification_priority"];
 
@@ -85,7 +84,6 @@ export function useUnreadCount(userId: string | null | undefined) {
   const superseded = supersededReminderIds(items);
   return items.filter((n) => !n.read_at && !superseded.has(n.id)).length;
 }
-
 
 export function useMarkNotificationsRead(userId: string | null | undefined) {
   const queryClient = useQueryClient();

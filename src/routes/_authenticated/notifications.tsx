@@ -157,7 +157,6 @@ function NotificationRow({
   );
 }
 
-
 function NotificationsPage() {
   const { t, locale } = useI18n();
   const navigate = useNavigate();
