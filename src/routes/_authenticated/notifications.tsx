@@ -198,19 +198,19 @@ function NotificationsPage() {
     {
       key: "important",
       title: t("notifications.sectionImportant"),
-      variant: "action",
+      variant: "action" as RowVariant,
       items: triaged.important,
     },
     {
       key: "reminders",
       title: t("notifications.sectionReminders"),
-      variant: "reminder",
+      variant: "reminder" as RowVariant,
       items: triaged.reminders,
     },
     {
       key: "updates",
       title: t("notifications.sectionUpdates"),
-      variant: "neutral",
+      variant: "neutral" as RowVariant,
       items: triaged.updates,
     },
   ].filter((group) => group.items.length > 0);
