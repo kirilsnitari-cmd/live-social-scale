@@ -185,7 +185,26 @@ function SettingsPage() {
         <PhonePushSection />
       </Section>
 
+      <Section title={locale === "ru" ? "Правовая информация" : "Legal"}>
+        <RowGroup>
+          {(["privacy", "terms", "guidelines"] as const).map((doc) => (
+            <UtilityRow
+              key={doc}
+              title={legalDocument(doc, locale).title}
+              action={
+                <Button variant="glass" size="sm" asChild>
+                  <Link to={legalMeta[doc].path as "/privacy"}>
+                    {locale === "ru" ? "Открыть" : "Open"}
+                  </Link>
+                </Button>
+              }
+            />
+          ))}
+        </RowGroup>
+      </Section>
+
       <Section title={t("settings.session")}>
+
         <Button
           variant="glass"
           className="w-full"
