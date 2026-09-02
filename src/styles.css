@@ -223,8 +223,9 @@
   --shadow-glow-live: 0 10px 26px -12px color-mix(in oklab, var(--live) 55%, transparent);
   --shadow-glow-social: 0 10px 26px -12px color-mix(in oklab, var(--social) 55%, transparent);
   --shadow-glow-brand:
-    0 14px 34px -12px color-mix(in oklab, var(--violet) 48%, transparent),
-    0 6px 18px -8px color-mix(in oklab, var(--live) 34%, transparent);
+    0 18px 40px -12px color-mix(in oklab, var(--violet) 58%, transparent),
+    0 10px 22px -8px color-mix(in oklab, var(--live) 46%, transparent),
+    0 0 0 1px color-mix(in oklab, var(--live) 12%, transparent);
   --shadow-soft:
     0 1px 1px oklch(0.215 0.012 268 / 4%), 0 10px 28px -18px oklch(0.215 0.012 268 / 26%);
   /* LEVEL 2 — floating chrome: contact line, broad ambient elevation and a
@@ -407,6 +408,55 @@
   background-image: var(--gradient-aurora);
 }
 
+/* Warm social atmosphere — identity surfaces (Profile hero, welcome). */
+@utility ambient-warm {
+  background-image: var(--gradient-aurora-warm);
+}
+
+/* Cool Mediterranean atmosphere — map / discovery / places. */
+@utility ambient-cool {
+  background-image: var(--gradient-aurora-cool);
+}
+
+/*
+ * Deterministic fallback artwork for entities with no real cover: a soft mesh
+ * of two or three brand hues. Never a fake photo, never flat grey.
+ */
+@utility art-sport {
+  background-image:
+    radial-gradient(70% 80% at 15% 10%, color-mix(in oklab, var(--social) 82%, white), transparent),
+    radial-gradient(80% 80% at 90% 25%, color-mix(in oklab, var(--violet) 78%, white), transparent),
+    radial-gradient(85% 85% at 55% 100%, color-mix(in oklab, var(--mint) 70%, white), transparent);
+}
+
+@utility art-social {
+  background-image:
+    radial-gradient(70% 80% at 12% 8%, color-mix(in oklab, var(--live) 78%, white), transparent),
+    radial-gradient(80% 80% at 92% 22%, color-mix(in oklab, var(--violet) 72%, white), transparent),
+    radial-gradient(85% 85% at 50% 100%, color-mix(in oklab, var(--peach) 76%, white), transparent);
+}
+
+@utility art-outdoor {
+  background-image:
+    radial-gradient(70% 80% at 14% 12%, color-mix(in oklab, var(--mint) 76%, white), transparent),
+    radial-gradient(80% 80% at 88% 20%, color-mix(in oklab, var(--aqua) 84%, white), transparent),
+    radial-gradient(85% 85% at 52% 100%, color-mix(in oklab, var(--sun) 78%, white), transparent);
+}
+
+@utility art-wellness {
+  background-image:
+    radial-gradient(70% 80% at 16% 10%, color-mix(in oklab, var(--lilac) 92%, white), transparent),
+    radial-gradient(80% 80% at 90% 24%, color-mix(in oklab, var(--mint) 66%, white), transparent),
+    radial-gradient(85% 85% at 48% 100%, color-mix(in oklab, var(--peach) 70%, white), transparent);
+}
+
+@utility art-network {
+  background-image:
+    radial-gradient(70% 80% at 12% 10%, color-mix(in oklab, var(--social) 78%, white), transparent),
+    radial-gradient(80% 80% at 92% 26%, color-mix(in oklab, var(--violet) 74%, white), transparent),
+    radial-gradient(85% 85% at 50% 100%, color-mix(in oklab, var(--aqua) 82%, white), transparent);
+}
+
 @utility hero-scrim {
   background-image: linear-gradient(
     to top,
@@ -493,11 +543,56 @@
    hairline, graphite text. No violet edge is repeated on inactive chips —
    only the selected chip carries category identity. */
 @utility chip-idle {
-  background-color: color-mix(in oklab, var(--surface) 88%, transparent);
+  background-color: color-mix(in oklab, var(--surface) 90%, transparent);
   backdrop-filter: blur(calc(var(--blur-glass) - 6px));
-  border: 1px solid color-mix(in oklab, var(--foreground) 7%, transparent);
+  border: 1px solid color-mix(in oklab, var(--foreground) 6%, transparent);
   color: color-mix(in oklab, var(--foreground) 72%, var(--muted-foreground));
-  box-shadow: 0 1px 2px oklch(0.215 0.012 268 / 4%);
+  box-shadow: 0 1px 2px oklch(0.222 0.017 268 / 4%);
+}
+
+/*
+ * Unselected category chips are tinted with their OWN meaning at low opacity
+ * and labelled in their own hue, so the filter row reads as colour rather than
+ * as a row of identical lavender outlines.
+ */
+@utility chip-soft-live {
+  background-color: color-mix(in oklab, var(--live) 9%, var(--surface));
+  border: 1px solid color-mix(in oklab, var(--live) 14%, transparent);
+  color: color-mix(in oklab, var(--live) 76%, black);
+  box-shadow: 0 1px 2px oklch(0.222 0.017 268 / 3%);
+}
+
+@utility chip-soft-social {
+  background-color: color-mix(in oklab, var(--social) 10%, var(--surface));
+  border: 1px solid color-mix(in oklab, var(--social) 14%, transparent);
+  color: color-mix(in oklab, var(--social) 72%, black);
+  box-shadow: 0 1px 2px oklch(0.222 0.017 268 / 3%);
+}
+
+@utility chip-soft-violet {
+  background-color: color-mix(in oklab, var(--lilac) 74%, var(--surface));
+  border: 1px solid color-mix(in oklab, var(--violet) 12%, transparent);
+  color: color-mix(in oklab, var(--violet) 80%, black);
+  box-shadow: 0 1px 2px oklch(0.222 0.017 268 / 3%);
+}
+
+@utility chip-soft-event {
+  background-color: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--violet) 55%, var(--social)) 10%,
+    var(--surface)
+  );
+  border: 1px solid
+    color-mix(in oklab, color-mix(in oklab, var(--violet) 55%, var(--social)) 14%, transparent);
+  color: color-mix(in oklab, color-mix(in oklab, var(--violet) 55%, var(--social)) 76%, black);
+  box-shadow: 0 1px 2px oklch(0.222 0.017 268 / 3%);
+}
+
+@utility chip-soft-mint {
+  background-color: color-mix(in oklab, var(--mint) 11%, var(--surface));
+  border: 1px solid color-mix(in oklab, var(--mint) 15%, transparent);
+  color: color-mix(in oklab, var(--mint) 62%, black);
+  box-shadow: 0 1px 2px oklch(0.222 0.017 268 / 3%);
 }
 
 
