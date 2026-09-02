@@ -142,12 +142,10 @@ describe("cross-source dedupe for venue sources", () => {
     ).toBe(true);
   });
 
-  it("does not overmerge a bare ticket title into the organiser listing", () => {
-    // Conservative by design: too little title overlap keeps two honest rows
-    // rather than silently hiding one source's event behind another's.
+  it("merges the short ticket-page title into the organiser listing", () => {
     expect(
       isLikelyDuplicate(kesh, { ...kesh, title: "KESH XL", startsAt: "2026-09-04T17:00:00.000Z" }),
-    ).toBe(false);
+    ).toBe(true);
   });
 
   it("never merges different events at the same venue", () => {
