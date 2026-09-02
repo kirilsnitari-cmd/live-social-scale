@@ -674,6 +674,10 @@
 .ls-marker--person {
   --accent: var(--social);
 }
+/* Energy overrides identity only for something genuinely live right now. */
+.ls-marker--energy-live {
+  --accent: var(--live);
+}
 
 /* Only genuinely live things glow. Community markers get a restrained violet
    lift; everything static stays calm. */
