@@ -428,6 +428,26 @@ export function LiveMap({
     apiRef.current?.locate();
   }, [t]);
 
+  /**
+   * A search hit becomes map context: an already-rendered marker opens its
+   * canonical sheet; anything else just flies the camera to its real point.
+   */
+  const handleSearchHit = useCallback(
+    (hit: SearchHit) => {
+      const marker = markers.find((m) => m.id === hit.id);
+      if (marker) {
+        apiRef.current?.flyTo(marker.lat, marker.lng, 15.5);
+        setSelected(marker);
+        setSearchOpen(false);
+        return;
+      }
+      if (hit.lat == null || hit.lng == null) return;
+      apiRef.current?.flyTo(hit.lat, hit.lng, 14.5);
+      setSearchOpen(false);
+    },
+    [markers],
+  );
+
   const focusMarker = useCallback((marker: MapMarker) => {
     apiRef.current?.flyTo(marker.lat, marker.lng, 15.5);
     setSelected(marker);
@@ -586,9 +606,9 @@ export function LiveMap({
         ) : null}
       </div>
 
-      {/* Empty city: an opportunity, never a dead screen — and never while searching.
-          Deliberately small so the map itself stays the screen. */}
-      {!data.isLoading && visible.length === 0 && !query.trim() && !browsing ? (
+      {/* Empty city: an opportunity, never a dead screen — and never while the
+          search overlay owns the screen. Deliberately small. */}
+      {!data.isLoading && visible.length === 0 && !searchOpen && !browsing ? (
         <div className="pointer-events-auto absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center px-6">
           {communityId ? (
             /* Community context: no city-wide onboarding here, just a calm state. */
@@ -638,6 +658,17 @@ export function LiveMap({
           }}
         />
       ) : null}
+
+      {/* ONE global search for the product — an overlay, so closing it restores
+          the exact map state (layer, camera, sheets) the user left behind. */}
+      <GlobalSearchSheet
+        open={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        cityName={city?.name ?? null}
+        center={center}
+        layer={layer}
+        onShowOnMap={handleSearchHit}
+      />
 
       <MarkerSheet
         marker={selected}
