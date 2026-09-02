@@ -11,6 +11,7 @@ import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { MapPin, Plus, Radio, Users } from "lucide-react";
 
+import { AvatarStack, EntityThumb } from "@/components/ui/entity";
 import { CommunityActions } from "@/components/social/CommunityActions";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -68,26 +69,6 @@ function useMemberAvatars(ids: string[]) {
   });
 }
 
-function AvatarStack({ urls }: { urls: string[] }) {
-  if (!urls.length) return null;
-  return (
-    <span className="flex shrink-0 items-center" aria-hidden>
-      {urls.map((url, index) => (
-        <img
-          key={`${url}-${index}`}
-          src={url}
-          alt=""
-          loading="lazy"
-          className={cn(
-            "size-5 rounded-full border-2 border-background object-cover",
-            index > 0 && "-ml-2",
-          )}
-        />
-      ))}
-    </span>
-  );
-}
-
 function CommunityBrowseCard({
   community,
   avatars,
@@ -127,18 +108,8 @@ function CommunityBrowseCard({
         }
         className="flex min-w-0 flex-1 items-center gap-3 text-left"
       >
-        <span className="bg-gradient-live grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl">
-          {community.cover_url ? (
-            <img
-              src={community.cover_url}
-              alt=""
-              loading="lazy"
-              className="size-full object-cover"
-            />
-          ) : (
-            <Users className="size-5 text-live-foreground" aria-hidden />
-          )}
-        </span>
+        {/* Real imagery, signed for the private bucket — never a raw path. */}
+        <EntityThumb src={community.cover_src} kind="community" accent="violet" />
         <span className="min-w-0 flex-1">
           <span className="flex min-w-0 items-center gap-1.5">
             <span className="truncate text-sm font-semibold">{community.name}</span>
@@ -157,7 +128,10 @@ function CommunityBrowseCard({
               .join(" · ")}
           </span>
           <span className="mt-1 flex items-center gap-2">
-            <AvatarStack urls={avatars} />
+            <AvatarStack
+              people={avatars.map((url, index) => ({ key: `${url}-${index}`, image: url }))}
+              size="sm"
+            />
             {state ? (
               <span
                 className={cn(
