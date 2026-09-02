@@ -93,20 +93,21 @@ export function BottomNav() {
         aria-label={t("bottomNav.k1")}
         className="fixed inset-x-0 bottom-0 z-50 mx-auto w-full max-w-lg px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
       >
-        {/* The create "+" is NOT a navigation slot: it floats independently
-            above the exact centre, so the three destinations keep perfect
-            thirds and are never pushed sideways. */}
+        {/* The create "+" is NOT a navigation slot: it is docked into the nav's
+            top edge at exact horizontal centre, overlapping by ~50% of its
+            height so it grows out of the dock rather than floating free. The
+            three destinations keep perfect thirds and are never pushed. */}
         <button
           type="button"
           onClick={() => openMenu(mapContext)}
           aria-label={t("bottomNav.k2")}
           aria-haspopup="dialog"
           aria-expanded={createOpen}
-          className="bg-gradient-live glow-brand press-fab ring-background/70 absolute bottom-[calc(100%+0.5rem)] left-1/2 z-10 grid size-14 -translate-x-1/2 place-items-center rounded-full ring-4"
+          className="bg-gradient-live glow-brand press-fab ring-background/80 absolute bottom-[calc(100%_-_1.75rem)] left-1/2 z-10 grid size-14 -translate-x-1/2 place-items-center rounded-full ring-2"
         >
           <Plus
             className={cn(
-              "text-live-foreground size-6 transition-transform duration-300",
+              "text-live-foreground size-6 drop-shadow-sm transition-transform duration-300",
               createOpen && "rotate-45",
             )}
             strokeWidth={2.6}

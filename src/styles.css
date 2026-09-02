@@ -372,11 +372,11 @@
   box-shadow: var(--shadow-nav);
 }
 
-/* The floating create button is the only object that presses harder (0.965). */
+/* The docked create button presses to ~0.96 — a crisp tactile settle. */
 @utility press-fab {
   transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
   &:active {
-    transform: scale(0.965);
+    transform: scale(0.96);
   }
 }
 
