@@ -236,8 +236,9 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
       >
         <div className="space-y-2.5">
           {liveMembers.length ? (
-            {/* Presentation only — "View on map" below is the single entry point. */}
+            // Presentation only — "View on map" below is the single entry point.
             <div className="glass flex items-center gap-3 rounded-2xl p-3">
+
               <AvatarStack
                 people={liveMembers.slice(0, 6).map((member) => ({
                   key: member.id,
