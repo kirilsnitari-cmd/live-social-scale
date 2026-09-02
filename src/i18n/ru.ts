@@ -164,6 +164,7 @@ export const ru: Translations<Dictionary> = {
     collapse: "Свернуть",
     pill: "{count} ждёт ответа",
   },
+  // (profile.showMore/showLess live in the profile group below)
   search: {
     placeholder: "События, сообщества, люди, места",
     hint: "Введите минимум 2 символа",

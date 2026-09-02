@@ -161,6 +161,7 @@ export const en = {
     collapse: "Collapse",
     pill: "{count} needs your answer",
   },
+  // (profile.showMore/showLess live in the profile group below)
   search: {
     placeholder: "Search events, communities, people, places",
     hint: "Type at least 2 characters",
