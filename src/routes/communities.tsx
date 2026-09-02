@@ -184,19 +184,26 @@ function DiscoveryEventCard({ event, accent }: { event: DiscoveryEvent; accent?:
   );
 }
 
-/** Content-type axis of city discovery. */
-type ContentKind = "all" | "events" | "communities" | "places";
-
-/** Compact "See all" affordance that switches the content filter in place. */
-function SeeAllButton({ onClick, label }: { onClick: () => void; label: string }) {
+/**
+ * "See all" hands browsing back to the Map, which owns the full spatial
+ * directory (All / Now / People / Events / Communities / Places). Discover is a
+ * ranked feed, so it never grows a second directory of its own.
+ */
+function SeeAllLink({
+  layer,
+  label,
+}: {
+  layer: "events" | "communities" | "places" | "now";
+  label: string;
+}) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
+    <Link
+      to="/"
+      search={{ layer }}
       className="text-social self-start text-xs font-semibold hover:underline"
     >
       {label}
-    </button>
+    </Link>
   );
 }
 
@@ -209,10 +216,6 @@ function OverviewPage() {
   const scope = cityScope(city?.name);
   const scopeLabel = cityScopeLabel(scope);
   const [tab, setTab] = useState<"me" | "city">(user ? "me" : "city");
-  // Content type is a separate axis from scope: "In the city" says whose world,
-  // this says what kind of thing the user came to browse.
-  const [kind, setKind] = useState<ContentKind>("all");
-
   // Time-based labels flip on their own; no refresh, no stale t("communities.k6").
   useNowTick();
 
@@ -269,14 +272,6 @@ function OverviewPage() {
 
   const loading = communities.isLoading || cityEvents.isLoading;
 
-  // Content-type filter: scope (me/city) answers "whose", this answers "what".
-  const showEvents = kind === "all" || kind === "events";
-  const showCommunities = kind === "all" || kind === "communities";
-
-  // Places reuse the same cache entry as the dedicated Places screen.
-  const cityName = city?.name?.trim() || null;
-  const places = useVerifiedPlaces(cityName, kind === "places");
-
   return (
     <AppShell
       title={t("communities.k7")}
@@ -303,49 +298,6 @@ function OverviewPage() {
           </button>
         ))}
       </div>
-
-      {/* Content-type filters — only in city discovery, where browsing by type
-          is the question a new user actually asks. */}
-      {tab === "city" ? (
-        <div
-          className="-mx-1 mb-2 flex gap-1.5 overflow-x-auto px-1 pb-1"
-          role="tablist"
-          aria-label={t("communities.contentFilter")}
-        >
-          {(
-            [
-              { id: "all", label: t("communities.filterAll") },
-              { id: "events", label: t("communities.filterEvents") },
-              { id: "communities", label: t("communities.filterCommunities") },
-              { id: "places", label: t("communities.filterPlaces") },
-            ] as const
-          ).map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={kind === item.id}
-              onClick={() => setKind(item.id)}
-              className={cn(
-                "shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors",
-                // Each content type selects in its own colour, so the feed and
-                // the filter row speak the same visual language.
-                kind === item.id
-                  ? item.id === "events"
-                    ? "chip-event"
-                    : item.id === "communities"
-                      ? "chip-violet"
-                      : item.id === "places"
-                        ? "chip-mint"
-                        : "chip-neutral"
-                  : "border-border/60 text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-      ) : null}
 
       {tab === "me" ? (
         <>
@@ -429,21 +381,21 @@ function OverviewPage() {
       ) : (
         <>
           {/* ---------- Happening now ---------- */}
-          {showEvents && buckets.now.length ? (
+          {buckets.now.length ? (
             <Section title={t("communities.k22")} hint={`${buckets.now.length}`}>
               <div className="grid gap-3">
-                {(kind === "all" ? buckets.now.slice(0, 3) : buckets.now).map((event) => (
+                {buckets.now.slice(0, 3).map((event) => (
                   <DiscoveryEventCard key={event.id} event={event} accent />
                 ))}
-                {kind === "all" && buckets.now.length > 3 ? (
-                  <SeeAllButton onClick={() => setKind("events")} label={t("communities.seeAll")} />
+                {buckets.now.length > 3 ? (
+                  <SeeAllLink layer="now" label={t("communities.seeAll")} />
                 ) : null}
               </div>
             </Section>
           ) : null}
 
           {/* ---------- Today ---------- */}
-          {showEvents && buckets.today.length ? (
+          {buckets.today.length ? (
             <Section
               title={
                 scopeLabel ? t("communities.eventsIn", { city: scopeLabel }) : t("communities.k23")
@@ -451,18 +403,18 @@ function OverviewPage() {
               hint={t("communities.k23")}
             >
               <div className="grid gap-3">
-                {(kind === "all" ? buckets.today.slice(0, 3) : buckets.today).map((event) => (
+                {buckets.today.slice(0, 3).map((event) => (
                   <DiscoveryEventCard key={event.id} event={event} />
                 ))}
-                {kind === "all" && buckets.today.length > 3 ? (
-                  <SeeAllButton onClick={() => setKind("events")} label={t("communities.seeAll")} />
+                {buckets.today.length > 3 ? (
+                  <SeeAllLink layer="events" label={t("communities.seeAll")} />
                 ) : null}
               </div>
             </Section>
           ) : null}
 
           {/* ---------- Communities ---------- */}
-          {showCommunities ? (
+          {true ? (
             <Section
               title={
                 scopeLabel
@@ -472,7 +424,7 @@ function OverviewPage() {
               hint={communities.isLoading ? t("communities.k26") : undefined}
             >
               <div className="grid gap-3">
-                {(kind === "all" ? cityList.slice(0, 3) : cityList).map((community) => (
+                {cityList.slice(0, 3).map((community) => (
                   <GlassCard key={community.id} className="p-3">
                     {/* Image-led: the cover (or a violet community tile) is what
                         makes a community feel like a place, not a table row. */}
@@ -528,11 +480,8 @@ function OverviewPage() {
                   </GlassCard>
                 ))}
 
-                {kind === "all" && cityList.length > 3 ? (
-                  <SeeAllButton
-                    onClick={() => setKind("communities")}
-                    label={t("communities.seeAll")}
-                  />
+                {cityList.length > 3 ? (
+                  <SeeAllLink layer="communities" label={t("communities.seeAll")} />
                 ) : null}
 
                 {communities.isLoading
@@ -566,59 +515,26 @@ function OverviewPage() {
           ) : null}
 
           {/* ---------- This week ---------- */}
-          {showEvents && buckets.week.length ? (
+          {buckets.week.length ? (
             <Section title={t("communities.k28")}>
               <div className="grid gap-3">
-                {(kind === "all" ? buckets.week.slice(0, 3) : buckets.week).map((event) => (
+                {buckets.week.slice(0, 3).map((event) => (
                   <DiscoveryEventCard key={event.id} event={event} />
                 ))}
-                {kind === "all" && buckets.week.length > 3 ? (
-                  <SeeAllButton onClick={() => setKind("events")} label={t("communities.seeAll")} />
+                {buckets.week.length > 3 ? (
+                  <SeeAllLink layer="events" label={t("communities.seeAll")} />
                 ) : null}
               </div>
             </Section>
           ) : null}
 
-          {showEvents && kind === "events" && !cityEvents.isLoading && !cityEvents.data?.length ? (
+          {!cityEvents.isLoading && !cityEvents.data?.length ? (
             <GlassCard className="text-center text-sm text-muted-foreground">
               {t("communities.emptyEvents")}
             </GlassCard>
           ) : null}
 
-          {/* ---------- Places ---------- */}
-          {kind === "places" ? (
-            <Section
-              title={
-                scopeLabel
-                  ? t("communities.placesIn", { city: scope?.canonical ?? scopeLabel })
-                  : t("communities.placesHere")
-              }
-            >
-              <div className="grid gap-3">
-                {places.isLoading
-                  ? Array.from({ length: 3 }).map((_, index) => (
-                      <Skeleton key={index} className="h-20 w-full rounded-3xl" />
-                    ))
-                  : (places.data ?? []).map((place) => (
-                      <GlassCard key={place.id} className="space-y-1">
-                        <p className="truncate text-sm font-semibold">{place.name}</p>
-                        <p className="truncate text-xs text-muted-foreground">
-                          {[categoryLabel(place.category), place.address, place.city]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </p>
-                      </GlassCard>
-                    ))}
-                {!places.isLoading && !(places.data ?? []).length ? (
-                  <GlassCard className="text-center text-sm text-muted-foreground">
-                    {t("communities.emptyPlaces")}
-                  </GlassCard>
-                ) : null}
-              </div>
-            </Section>
-          ) : null}
-
-          {kind === "all" && !loading && !cityEvents.data?.length && !cityList.length ? (
+          {!loading && !cityEvents.data?.length && !cityList.length ? (
             <EmptyCityState cityName={scope?.canonical} />
           ) : null}
         </>
