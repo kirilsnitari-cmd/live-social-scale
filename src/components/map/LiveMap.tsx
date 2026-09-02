@@ -462,114 +462,48 @@ export function LiveMap({
       <div className="pointer-events-none absolute inset-x-3 top-[max(0.75rem,env(safe-area-inset-top))] space-y-2">
         <div className="surface-float pointer-events-auto flex items-center gap-3 rounded-3xl px-4 py-3 transition-all duration-200">
           <BrandMark className="size-7" alt="" />
-          {searchOpen ? (
-            <>
-              <input
-                autoFocus
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={t("map.searchPlaceholder")}
-                aria-label={t("map.searchPlaceholder")}
-                className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
-              />
-              <button
-                type="button"
-                aria-label={t("map.closeSearch")}
-                onClick={() => {
-                  setSearchOpen(false);
-                  setQuery("");
-                }}
-              >
-                <X className="size-4 text-muted-foreground" aria-hidden />
-              </button>
-            </>
-          ) : (
-            <>
-              <button
-                type="button"
-                className="min-w-0 flex-1 text-left"
-                aria-label={t("city.changeCity")}
-                onClick={() => setCityPickerOpen(true)}
-              >
-                <p className="flex items-center gap-1 truncate text-sm font-semibold">
-                  {status === "detecting" ? (
-                    <>
-                      <Loader2 className="size-3.5 animate-spin" aria-hidden />
-                      {t("city.detecting")}
-                    </>
-                  ) : (
-                    <>
-                      <span className="truncate">{cityLabel || t("city.unknownCity")}</span>
-                      <ChevronDown
-                        className="size-3.5 shrink-0 text-muted-foreground"
-                        aria-hidden
-                      />
-                    </>
-                  )}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {communityId ? t("map.communityScope") : t("map.cityScope")} ·{" "}
-                  {t("map.activePoints", { count: visible.length })}
-                  {demoMode ? ` · ${t("map.demoCity")}` : ""}
-                </p>
-              </button>
-              <span className="text-live flex items-center gap-1.5 text-[0.65rem] font-semibold tracking-wide uppercase">
-                <span className="bg-live size-1.5 animate-pulse rounded-full" aria-hidden />
-                live
-              </span>
-              {/* One global bell — shared component, shared unread state. */}
-              <NotificationBell indicator="dot" className="size-9" />
-              <button
-                type="button"
-                aria-label={t("common.search")}
-                className="grid size-9 shrink-0 place-items-center rounded-2xl"
-                onClick={() => setSearchOpen(true)}
-              >
-                <Search className="size-4 text-muted-foreground" aria-hidden />
-              </button>
-            </>
-          )}
+          <button
+            type="button"
+            className="min-w-0 flex-1 text-left"
+            aria-label={t("city.changeCity")}
+            onClick={() => setCityPickerOpen(true)}
+          >
+            <p className="flex items-center gap-1 truncate text-sm font-semibold">
+              {status === "detecting" ? (
+                <>
+                  <Loader2 className="size-3.5 animate-spin" aria-hidden />
+                  {t("city.detecting")}
+                </>
+              ) : (
+                <>
+                  <span className="truncate">{cityLabel || t("city.unknownCity")}</span>
+                  <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+                </>
+              )}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {communityId ? t("map.communityScope") : t("map.cityScope")} ·{" "}
+              {t("map.activePoints", { count: visible.length })}
+              {demoMode ? ` · ${t("map.demoCity")}` : ""}
+            </p>
+          </button>
+          <span className="text-live flex items-center gap-1.5 text-[0.65rem] font-semibold tracking-wide uppercase">
+            <span className="bg-live size-1.5 animate-pulse rounded-full" aria-hidden />
+            live
+          </span>
+          {/* One global bell — shared component, shared unread state. */}
+          <NotificationBell indicator="dot" className="size-9" />
+          {/* One global search for the whole product (see GlobalSearchSheet). */}
+          <button
+            type="button"
+            aria-label={t("common.search")}
+            className="press grid size-9 shrink-0 place-items-center rounded-2xl"
+            onClick={() => setSearchOpen(true)}
+          >
+            <Search className="size-4 text-muted-foreground" aria-hidden />
+          </button>
         </div>
 
-        {searchOpen && query.trim() ? (
-          <div className="surface-float pointer-events-auto space-y-1 rounded-3xl p-2">
-            {results.length ? (
-              results.map((item) => (
-                <button
-                  key={`${item.kind}-${item.id}`}
-                  type="button"
-                  onClick={() => focusMarker(item)}
-                  className="flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left transition-colors duration-200 hover:bg-muted"
-                >
-                  <span
-                    className={cn(
-                      "size-1.5 shrink-0 rounded-full",
-                      item.accent === "live" ? "bg-live" : "bg-social",
-                    )}
-                    aria-hidden
-                  />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm">{item.title}</span>
-                    <span className="block truncate text-xs text-muted-foreground">
-                      {item.activity}
-                    </span>
-                  </span>
-                </button>
-              ))
-            ) : (
-              /* A failed search is not an empty city — keep it small and local. */
-              <div className="space-y-2 px-3 py-2 text-left">
-                <p className="text-sm font-semibold">
-                  {t("map.noResultsFor", { query: query.trim() })}
-                </p>
-                <p className="text-xs text-muted-foreground">{t("map.tryAnother")}</p>
-                <Button variant="glass" size="sm" onClick={() => setQuery("")}>
-                  {t("map.clearSearch")}
-                </Button>
-              </div>
-            )}
-          </div>
-        ) : null}
 
         {/* Community context bar. Creation stays in the central "+" (which is
             already preset to this community), so no create actions are repeated
