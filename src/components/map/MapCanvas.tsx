@@ -59,6 +59,10 @@ function paintBasemap(map: MapboxMap) {
       if (type === "line") set(id, "line-color", BASEMAP.water);
       continue;
     }
+    if (id.includes("wood") || id.includes("forest") || id.includes("scrub")) {
+      if (type === "fill") set(id, "fill-color", BASEMAP.forest);
+      continue;
+    }
     if (id.includes("park") || id.includes("pitch") || id.includes("landuse")) {
       if (type === "fill") set(id, "fill-color", BASEMAP.park);
       continue;
