@@ -1,50 +1,51 @@
 /**
- * Overview — the non-map half of discovery.
+ * Discover — "what is worth opening or doing around me right now?".
  *
- * The map answers "what is happening right now around me?". This screen answers
- * "what is worth doing, and with whom?". It has exactly two modes:
+ * The Map answers WHERE things are; Discover answers WHAT deserves attention.
+ * It is a small ranked feed, never a second map, never a directory:
  *
- *   FOR ME    — Now (my live status / who is out), My Day (my plans today),
- *               My Communities, For You (city events I can still join).
- *   IN CITY   — Happening Now, Today, Communities, This Week.
+ *   1. Search (people / events / communities / places)
+ *   2. Happening now (live events + live intentions)
+ *   3. Starting soon (city-discoverable events, soonest first)
+ *   4. For you (interests + my communities)
+ *   5. Active communities (activity only)
+ *   6. New around you (fallback when the city is quiet)
+ *   7. Explore more (hands browsing back to the Map / Places)
  *
- * Ranking is by time-to-action, never alphabetical, and empty sections are
- * omitted rather than rendered as empty database tables. Communities are not
- * map markers, which makes this the single discovery surface for them.
+ * Ranking lives in `@/lib/discover-feed` (ACTIVE NOW > STARTING SOON > NEARBY >
+ * INTEREST > MY COMMUNITY > FRESHNESS) together with dedupe, so a section with
+ * nothing genuinely useful is simply not rendered. Every source is an existing
+ * scoped query: community-only Live/Events never reach this screen and exact
+ * Live coordinates are never read.
  */
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { CalendarClock, CalendarDays, ChevronRight, Crown, Plus, Radio, Users } from "lucide-react";
+import { ChevronRight, Compass, MapPin, Plus, Radio } from "lucide-react";
 
 import { AppShell } from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
 import { GlassCard, Section } from "@/components/ui/section";
-import { AvatarStack, EntityRow, EntityThumb, LivePip } from "@/components/ui/entity";
-
-import { StatusBadge } from "@/components/ui/status-badge";
+import { EntityRow, EntityThumb, LivePip } from "@/components/ui/entity";
+import { DiscoverSearch } from "@/components/discover/DiscoverSearch";
 import { openCreate } from "@/components/create/create-store";
-import { EmptyCityState } from "@/components/city/EmptyCityState";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CommunityActions } from "@/components/social/CommunityActions";
-import { ShareCommunityButton } from "@/components/social/ShareCommunityButton";
 import { useAuth } from "@/hooks/useAuth";
-import { supabase } from "@/integrations/supabase/client";
-import { eventState, useAgenda, useNowTick } from "@/lib/agenda";
+import { useAgenda, useNowTick } from "@/lib/agenda";
 import { useCity } from "@/lib/city";
 import { cityScope, cityScopeLabel } from "@/lib/city-scope";
-import { useCityCommunityBrowse } from "@/lib/community-browse";
+import { useCityCommunityBrowse, type BrowseCommunity } from "@/lib/community-browse";
 import { CommunityLink } from "@/lib/community-link";
-import { type OverviewCommunity, useMyCommunitiesOverview } from "@/lib/community-live";
+import { useMyCommunitiesOverview } from "@/lib/community-live";
+import { useDiscoverFeed } from "@/lib/discover-feed";
 import {
-  bucketEvents,
   useCityEvents,
-  useCityLiveCount,
+  useCityLivePeople,
   type DiscoveryEvent,
+  type DiscoveryLivePerson,
 } from "@/lib/discovery";
-import { useMyLiveStatus } from "@/lib/live-status";
-import { useRealtimeCityCommunities } from "@/lib/realtime";
-
+import { formatDistance } from "@/lib/geo";
+import { useRealtimeCityCommunities, useRealtimeDiscover } from "@/lib/realtime";
 import { formatShareWhen } from "@/lib/share";
 import { cn } from "@/lib/utils";
 import { useI18n, translate, getLocale, memberCountLabel } from "@/i18n";
@@ -67,76 +68,10 @@ export const Route = createFileRoute("/communities")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: OverviewPage,
+  component: DiscoverPage,
 });
 
-function MyCommunityCard({ community }: { community: OverviewCommunity }) {
-  const { locale, t } = useI18n();
-  const manages = community.relation === "owner" || community.relation === "host";
-
-  return (
-    <GlassCard className="space-y-2.5 p-3">
-      <div className="flex items-center gap-3">
-        <CommunityLink
-          community={community}
-          className="flex min-w-0 flex-1 items-center gap-3 text-left"
-        >
-          <EntityThumb src={community.cover_src} kind="community" accent="violet" />
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-semibold">{community.name}</span>
-            <span className="mt-0.5 block truncate text-xs text-muted-foreground">
-              {[
-                categoryLabel(community.category),
-                community.city,
-                memberCountLabel(community.member_count, locale),
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </span>
-          </span>
-        </CommunityLink>
-        <div className="flex shrink-0 items-center gap-1">
-          {/* Ownership is metadata — activity below is the headline. */}
-          {manages ? (
-            <span className="flex items-center gap-1 text-[0.65rem] text-muted-foreground">
-              <Crown className="size-3" aria-hidden />
-              {community.relation === "owner"
-                ? translate(getLocale(), "communityActions.k4")
-                : translate(getLocale(), "communityMembersSheet.k2")}
-            </span>
-          ) : community.relation === "pending" ? (
-            <span className="text-[0.65rem] text-muted-foreground">
-              {translate(getLocale(), "profile.k17")}
-            </span>
-          ) : null}
-          <ShareCommunityButton
-            community={community}
-            withLabel={false}
-            size="icon"
-            className="size-8 rounded-xl"
-          />
-        </div>
-      </div>
-
-      {/* The community list is about the next real-world thing, not admin tools. */}
-      {community.next ? (
-        <CommunityLink community={community} className="block">
-          <p className="text-social flex items-center gap-1.5 text-xs">
-            <CalendarClock className="size-3.5 shrink-0" aria-hidden />
-            <span className="truncate">
-              {t("labels.nextUp", { name: community.next.name })} ·{" "}
-              {formatShareWhen(community.next.starts_at, locale)}
-            </span>
-          </p>
-        </CommunityLink>
-      ) : (
-        <p className="text-xs text-muted-foreground">{translate(getLocale(), "communities.k30")}</p>
-      )}
-    </GlassCard>
-  );
-}
-
-/** Image-led discovery card: photo, title, when, where, who is going. */
+/** Image-led event card: what, when, where, why it matters — one action. */
 function DiscoveryEventCard({ event, accent }: { event: DiscoveryEvent; accent?: boolean }) {
   const { locale, t } = useI18n();
   return (
@@ -148,7 +83,15 @@ function DiscoveryEventCard({ event, accent }: { event: DiscoveryEvent; accent?:
         )}
       >
         <EntityRow
-          media={<EntityThumb src={event.cover_src} kind="event" accent="social" size="lg" />}
+          media={
+            <EntityThumb
+              src={event.cover_src}
+              kind="event"
+              accent="social"
+              seed={event.name}
+              size="lg"
+            />
+          }
           title={event.name}
           badge={
             event.phase === "live" ? (
@@ -184,10 +127,96 @@ function DiscoveryEventCard({ event, accent }: { event: DiscoveryEvent; accent?:
 }
 
 /**
- * "See all" hands browsing back to the Map, which owns the full spatial
- * directory (All / Now / People / Events / Communities / Places). Discover is a
- * ranked feed, so it never grows a second directory of its own.
+ * A person appears only through a CURRENT intention, never as a directory row.
+ * Position stays approximate, and the card opens the Map's "now" layer.
  */
+function LivePersonCard({ person }: { person: DiscoveryLivePerson }) {
+  const { t } = useI18n();
+  return (
+    <Link to="/" search={{ layer: "now" }} className="block">
+      <GlassCard className="border-live/30 hover:border-live/50 p-3 transition-colors">
+        <EntityRow
+          media={
+            <EntityThumb
+              src={person.avatar}
+              kind="live"
+              accent="live"
+              seed={person.name ?? person.id}
+            />
+          }
+          title={person.name ?? t("liveMap.k1")}
+          badge={<LivePip label={t("communities.liveFor")} />}
+          meta={
+            <>
+              {[categoryLabel(person.category ?? ""), person.intention].filter(Boolean).join(" · ")}
+              {person.distanceM != null ? ` · ${formatDistance(person.distanceM)}` : null}
+            </>
+          }
+          right={<MapPin className="size-4 text-muted-foreground" aria-hidden />}
+        />
+      </GlassCard>
+    </Link>
+  );
+}
+
+/** Community card — activity first (live now / next up), then who is in it. */
+function CommunityCard({ community }: { community: BrowseCommunity }) {
+  const { locale, t } = useI18n();
+  return (
+    <GlassCard className="space-y-2 p-3">
+      <div className="flex items-center gap-3">
+        <CommunityLink
+          community={community}
+          className="flex min-w-0 flex-1 items-center gap-3 text-left"
+        >
+          <EntityThumb
+            src={community.cover_src}
+            kind="community"
+            accent="violet"
+            seed={community.name}
+          />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-semibold">{community.name}</span>
+            <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+              {[
+                categoryLabel(community.category),
+                memberCountLabel(community.member_count, locale),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </span>
+            {community.liveNow > 0 ? (
+              <span className="text-live mt-0.5 flex items-center gap-1 text-xs font-semibold">
+                <Radio className="size-3" aria-hidden />
+                {t("communities.k14", { count: community.liveNow })}
+              </span>
+            ) : community.nextEvent ? (
+              <span className="text-social mt-0.5 block truncate text-xs">
+                {t("labels.nextUp", { name: community.nextEvent.name })} ·{" "}
+                {formatShareWhen(community.nextEvent.starts_at, locale)}
+              </span>
+            ) : null}
+          </span>
+        </CommunityLink>
+        <div className="w-[5.25rem] shrink-0">
+          <CommunityActions
+            communityId={community.id}
+            compact
+            teaser={{
+              member_count: community.member_count,
+              category: community.category,
+              description: community.description,
+              join_policy: community.join_policy,
+              discoverability: community.discoverability,
+            }}
+          />
+        </div>
+      </div>
+    </GlassCard>
+  );
+}
+
+/** Browsing continues on the Map, which owns the full spatial directory. */
 function SeeAllLink({
   layer,
   label,
@@ -206,331 +235,173 @@ function SeeAllLink({
   );
 }
 
-function OverviewPage() {
-  const { t, locale } = useI18n();
-  const { user } = useAuth();
-  // One global active city drives this list, exactly like the map — but a
-  // suburb and its city are the same discovery world.
+function DiscoverPage() {
+  const { t } = useI18n();
+  const { user, profile } = useAuth();
   const { city, center } = useCity();
   const scope = cityScope(city?.name);
   const scopeLabel = cityScopeLabel(scope);
-  const [tab, setTab] = useState<"me" | "city">(user ? "me" : "city");
-  // Time-based labels flip on their own; no refresh, no stale t("communities.k6").
+  const [query, setQuery] = useState("");
+  // Time-based labels (Live / Soon) flip on their own, without a refresh.
   useNowTick();
 
-  const mine = useMyCommunitiesOverview(user?.id);
-  const myIds = new Set(
-    [...(mine.data?.managing ?? []), ...(mine.data?.joined ?? [])].map((c) => c.id),
-  );
-  // Only communities with something scheduled surface in Overview.
-  const activeMine = [...(mine.data?.managing ?? []), ...(mine.data?.joined ?? [])].filter(
-    (c) => c.next,
-  );
-
-  const myLive = useMyLiveStatus(user?.id);
-  const agenda = useAgenda(user?.id);
-  const liveCount = useCityLiveCount(scope, city ? center : undefined);
   const cityEvents = useCityEvents(scope);
-  const buckets = bucketEvents(cityEvents.data ?? []);
-
-  // Discovery reads a definer RPC that only ever returns communities marked
-  // "visible in city", with safe teaser fields. A link-only community never
-  // appears here, whatever its join policy is.
+  const people = useCityLivePeople(scope, city ? center : undefined, Boolean(user));
   const communities = useCityCommunityBrowse(city?.name, true);
+  const mine = useMyCommunitiesOverview(user?.id);
+  const agenda = useAgenda(user?.id);
 
-  // Newly created communities must appear without a manual refresh.
+  // Existing realtime architecture, narrow subscriptions only.
+  useRealtimeDiscover();
   useRealtimeCityCommunities();
 
-  // Ranking, not an admin directory: communities with something happening now
-  // or next come first, everything else keeps the RPC's member-count order.
-  // Zero-event communities stay discoverable — they just rank below activity.
-  const activeCommunityIds = new Set(
-    (cityEvents.data ?? []).map((event) => event.community_id).filter(Boolean) as string[],
-  );
-  const cityList = (communities.data ?? [])
-    .filter((c) => !myIds.has(c.id))
-    .sort((a, b) => Number(activeCommunityIds.has(b.id)) - Number(activeCommunityIds.has(a.id)));
+  const feed = useDiscoverFeed({
+    events: cityEvents.data ?? [],
+    people: people.data ?? [],
+    communities: communities.data ?? [],
+    interests: profile?.interests ?? [],
+    myCommunityIds: new Set(
+      [...(mine.data?.managing ?? []), ...(mine.data?.joined ?? [])].map((row) => row.id),
+    ),
+    myEventIds: new Set((agenda.data ?? []).map((event) => event.id)),
+  });
 
-  // My plans today, so "For me" leads with what I already committed to.
-  const myDay = (agenda.data ?? [])
-    .filter((event) => {
-      const state = eventState(event);
-      if (state === "finished" || state === "cancelled") return false;
-      const starts = new Date(event.starts_at);
-      const endOfToday = new Date();
-      endOfToday.setHours(23, 59, 59, 999);
-      return starts.getTime() <= endOfToday.getTime();
-    })
-    .sort((a, b) => new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime());
-
-  // "For you": city events happening soon that I have not joined yet.
-  const myEventIds = new Set((agenda.data ?? []).map((event) => event.id));
-  const forYou = [...buckets.now, ...buckets.today, ...buckets.week]
-    .filter((event) => !myEventIds.has(event.id))
-    .slice(0, 5);
-
-  const loading = communities.isLoading || cityEvents.isLoading;
+  const loading = cityEvents.isLoading || communities.isLoading || people.isLoading;
+  const searching = query.trim().length >= 2;
+  const nowSectionEmpty = !feed.happeningNow.length && !feed.livePeople.length;
+  // "New around you" is a fallback, not filler: only when nothing is live/soon.
+  const showFallback = nowSectionEmpty && !feed.startingSoon.length;
 
   return (
     <AppShell
       title={t("communities.k7")}
       subtitle={scopeLabel ? t("communities.k8", { scope: scopeLabel }) : t("communities.k9")}
     >
-      {/* Two intents, one screen: my own life vs the city. */}
-      <div className="glass mt-1 mb-2 grid grid-cols-2 gap-1 rounded-2xl p-1">
-        {(
-          [
-            { id: "me", label: t("communities.k10") },
-            { id: "city", label: t("communities.k11") },
-          ] as const
-        ).map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => setTab(item.id)}
-            className={cn(
-              "rounded-xl py-2.5 text-sm font-semibold transition-colors",
-              tab === item.id ? "chip-selected" : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
+      {/* ---------- 1. Search ---------- */}
+      <DiscoverSearch
+        query={query}
+        onQueryChange={setQuery}
+        cityName={city?.name}
+        center={city ? center : null}
+      />
 
-      {tab === "me" ? (
+      {searching ? null : (
         <>
-          {/* ---------- Now ---------- */}
-          <Section title={t("inviteSheet.k1")}>
-            <GlassCard className="space-y-3">
-              <p className="text-sm">
-                {myLive.data
-                  ? t("communities.k13")
-                  : liveCount.data
-                    ? t("communities.k14", { count: liveCount.data })
-                    : t("communities.k15")}
-              </p>
-            </GlassCard>
-          </Section>
-
-          {/* ---------- My day ---------- */}
-          {myDay.length ? (
-            <Section title={t("communities.k16")} hint={`${myDay.length}`}>
+          {/* ---------- 2. Happening now ---------- */}
+          {nowSectionEmpty ? null : (
+            <Section title={t("communities.happeningNow")} hint={t("communities.nowSub")}>
               <div className="grid gap-3">
-                {myDay.map((event) => (
-                  <Link
-                    key={event.id}
-                    to="/event/$eventId"
-                    params={{ eventId: event.id }}
-                    className="block"
-                  >
-                    <GlassCard className="hover:border-live/40 space-y-1.5 transition-colors">
-                      <p className="flex items-center gap-1 text-sm font-semibold">
-                        <CalendarDays className="text-live size-3.5 shrink-0" aria-hidden />
-                        <span className="truncate">{event.name}</span>
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {[event.place, event.city].filter(Boolean).join(" · ")}
-                      </p>
-                    </GlassCard>
-                  </Link>
-                ))}
-              </div>
-            </Section>
-          ) : null}
-
-          {/* Overview stays discovery-only: your communities appear here only when
-              they have something happening. The full list lives in Profile. */}
-          {activeMine.length ? (
-            <Section title={t("communities.k17")} hint={t("communities.k18")}>
-              <div className="grid gap-3">
-                {activeMine.map((community) => (
-                  <MyCommunityCard key={community.id} community={community} />
-                ))}
-              </div>
-            </Section>
-          ) : null}
-
-          {/* ---------- For you ---------- */}
-          {forYou.length ? (
-            <Section title={t("communities.k19")} hint={t("communities.k20")}>
-              <div className="grid gap-3">
-                {forYou.map((event) => (
-                  <DiscoveryEventCard
-                    key={event.id}
-                    event={event}
-                    accent={event.phase === "live"}
-                  />
-                ))}
-              </div>
-            </Section>
-          ) : null}
-
-          {!mine.data?.managing.length && !mine.data?.joined.length ? (
-            <Section title={t("demoMap.k2")}>
-              <GlassCard className="space-y-3">
-                <p className="text-sm text-muted-foreground">{t("ui.k11")}</p>
-                <Button variant="social" className="w-full" onClick={() => setTab("city")}>
-                  {t("ui.k12")}
-                </Button>
-              </GlassCard>
-            </Section>
-          ) : null}
-        </>
-      ) : (
-        <>
-          {/* ---------- Happening now ---------- */}
-          {buckets.now.length ? (
-            <Section title={t("communities.k22")} hint={`${buckets.now.length}`}>
-              <div className="grid gap-3">
-                {buckets.now.slice(0, 3).map((event) => (
+                {feed.happeningNow.map((event) => (
                   <DiscoveryEventCard key={event.id} event={event} accent />
                 ))}
-                {buckets.now.length > 3 ? (
-                  <SeeAllLink layer="now" label={t("communities.seeAll")} />
+                {feed.livePeople.map((person) => (
+                  <LivePersonCard key={person.id} person={person} />
+                ))}
+                {feed.livePeople.length ? (
+                  <SeeAllLink layer="now" label={t("communities.openOnMap")} />
                 ) : null}
               </div>
             </Section>
-          ) : null}
+          )}
 
-          {/* ---------- Today ---------- */}
-          {buckets.today.length ? (
-            <Section
-              title={
-                scopeLabel ? t("communities.eventsIn", { city: scopeLabel }) : t("communities.k23")
-              }
-              hint={t("communities.k23")}
-            >
+          {/* ---------- 3. Starting soon ---------- */}
+          {feed.startingSoon.length ? (
+            <Section title={t("communities.startingSoon")} hint={t("communities.soonSub")}>
               <div className="grid gap-3">
-                {buckets.today.slice(0, 3).map((event) => (
+                {feed.startingSoon.map((event) => (
                   <DiscoveryEventCard key={event.id} event={event} />
                 ))}
-                {buckets.today.length > 3 ? (
-                  <SeeAllLink layer="events" label={t("communities.seeAll")} />
-                ) : null}
+                <SeeAllLink layer="events" label={t("communities.seeAll")} />
               </div>
             </Section>
           ) : null}
 
-          {/* ---------- Communities ---------- */}
-          <Section
-            title={
-              scopeLabel
-                ? t("communities.communitiesIn", { city: scope?.canonical ?? scopeLabel })
-                : t("communities.communitiesHere")
-            }
-            hint={communities.isLoading ? t("communities.k26") : undefined}
-          >
-            <div className="grid gap-3">
-              {cityList.slice(0, 3).map((community) => (
-                <GlassCard key={community.id} className="p-3">
-                  {/* Image-led: the cover (or a violet community tile) is what
-                        makes a community feel like a place, not a table row. */}
-                  <div className="flex items-center gap-3">
-                    <CommunityLink
-                      community={community}
-                      className="flex min-w-0 flex-1 items-center gap-3 text-left"
-                    >
-                      <EntityThumb src={community.cover_src} kind="community" accent="violet" />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-semibold">
-                          {community.name}
-                        </span>
-                        <span className="mt-0.5 block truncate text-xs text-muted-foreground">
-                          {[
-                            categoryLabel(community.category),
-                            memberCountLabel(community.member_count, locale),
-                          ]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </span>
-                        {community.description ? (
-                          <span className="mt-0.5 line-clamp-1 block text-xs text-muted-foreground">
-                            {community.description}
-                          </span>
-                        ) : null}
-                      </span>
-                    </CommunityLink>
-                    {/* Actions stay a compact right-hand column: the card is
-                          about the community, not about a full-width button. */}
-                    <div className="flex shrink-0 items-center gap-1">
-                      <div className="w-[5.25rem]">
-                        <CommunityActions
-                          communityId={community.id}
-                          compact
-                          teaser={{
-                            member_count: community.member_count,
-                            category: community.category,
-                            description: community.description,
-                            join_policy: community.join_policy,
-                            discoverability: community.discoverability,
-                          }}
-                        />
-                      </div>
-                      <ShareCommunityButton
-                        community={community}
-                        withLabel={false}
-                        size="icon"
-                        className="size-8 rounded-xl"
-                      />
-                    </div>
-                  </div>
-                </GlassCard>
+          {/* ---------- 4. For you ---------- */}
+          {feed.forYouEvents.length || feed.forYouCommunities.length ? (
+            <Section title={t("communities.forYou")}>
+              <div className="grid gap-3">
+                {feed.forYouEvents.map((event) => (
+                  <DiscoveryEventCard key={event.id} event={event} />
+                ))}
+                {feed.forYouCommunities.map((community) => (
+                  <CommunityCard key={community.id} community={community} />
+                ))}
+              </div>
+            </Section>
+          ) : null}
+
+          {/* ---------- 5. Active communities ---------- */}
+          {feed.activeCommunities.length ? (
+            <Section title={t("communities.activeCommunities")}>
+              <div className="grid gap-3">
+                {feed.activeCommunities.map((community) => (
+                  <CommunityCard key={community.id} community={community} />
+                ))}
+                <SeeAllLink layer="communities" label={t("communities.findCommunities")} />
+              </div>
+            </Section>
+          ) : null}
+
+          {/* ---------- 6. New around you (fallback only) ---------- */}
+          {showFallback && (feed.nearbyEvents.length || feed.nearbyCommunities.length) ? (
+            <Section title={t("communities.newAround")}>
+              <div className="grid gap-3">
+                {feed.nearbyEvents.map((event) => (
+                  <DiscoveryEventCard key={event.id} event={event} />
+                ))}
+                {feed.nearbyCommunities.map((community) => (
+                  <CommunityCard key={community.id} community={community} />
+                ))}
+              </div>
+            </Section>
+          ) : null}
+
+          {loading ? (
+            <div className="mt-4 grid gap-3">
+              {Array.from({ length: 3 }).map((_, index) => (
+                <Skeleton key={index} className="h-24 w-full rounded-2xl" />
               ))}
-
-              {cityList.length > 3 ? (
-                <SeeAllLink layer="communities" label={t("communities.seeAll")} />
-              ) : null}
-
-              {communities.isLoading
-                ? Array.from({ length: 3 }).map((_, index) => (
-                    <Skeleton key={index} className="h-28 w-full rounded-3xl" />
-                  ))
-                : null}
-
-              {/* A city can be busy with events and still have no communities —
-                    say exactly that instead of implying the city is empty. */}
-              {!communities.isLoading && cityList.length === 0 ? (
-                <GlassCard className="space-y-3 text-center">
-                  <p className="text-sm font-semibold">{t("communities.emptyCommunitiesTitle")}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {t("communities.emptyCommunitiesBody")}
-                  </p>
-                  <Button
-                    variant="social"
-                    className="w-full"
-                    onClick={() => openCreate("community")}
-                  >
-                    <Plus className="size-4" aria-hidden />
-                    {t("communities.createCommunity")}
-                  </Button>
-                </GlassCard>
-              ) : null}
             </div>
-          </Section>
-
-          {/* ---------- This week ---------- */}
-          {buckets.week.length ? (
-            <Section title={t("communities.k28")}>
-              <div className="grid gap-3">
-                {buckets.week.slice(0, 3).map((event) => (
-                  <DiscoveryEventCard key={event.id} event={event} />
-                ))}
-                {buckets.week.length > 3 ? (
-                  <SeeAllLink layer="events" label={t("communities.seeAll")} />
-                ) : null}
-              </div>
-            </Section>
           ) : null}
 
-          {!cityEvents.isLoading && !cityEvents.data?.length ? (
-            <GlassCard className="text-center text-sm text-muted-foreground">
-              {t("communities.emptyEvents")}
+          {/* ---------- 9. Quiet city ---------- */}
+          {!loading && feed.quiet ? (
+            <GlassCard className="mt-4 space-y-3 text-center">
+              <p className="text-sm font-semibold">{t("communities.quietTitle")}</p>
+              <p className="text-xs text-muted-foreground">{t("communities.quietBody")}</p>
+              <div className="grid gap-2">
+                <Button variant="live" className="w-full" onClick={() => openCreate("live")}>
+                  <Radio className="size-4" aria-hidden />
+                  {t("communities.goLiveAction")}
+                </Button>
+                <Button variant="social" className="w-full" onClick={() => openCreate("event")}>
+                  <Plus className="size-4" aria-hidden />
+                  {t("communities.createEventAction")}
+                </Button>
+                <Link to="/" search={{ layer: "communities" }} className="block">
+                  <Button variant="outline" className="w-full">
+                    <Compass className="size-4" aria-hidden />
+                    {t("communities.findCommunities")}
+                  </Button>
+                </Link>
+              </div>
             </GlassCard>
           ) : null}
 
-          {!loading && !cityEvents.data?.length && !cityList.length ? (
-            <EmptyCityState cityName={scope?.canonical} />
+          {/* ---------- 7. Explore more ---------- */}
+          {!loading && !feed.quiet ? (
+            <Section title={t("communities.exploreMore")}>
+              <div className="flex flex-wrap gap-2">
+                <SeeAllLink layer="now" label={t("communities.openOnMap")} />
+                <SeeAllLink layer="communities" label={t("communities.findCommunities")} />
+                <Link
+                  to="/places"
+                  className="text-social self-start text-xs font-semibold hover:underline"
+                >
+                  {t("communities.filterPlaces")}
+                </Link>
+              </div>
+            </Section>
           ) : null}
         </>
       )}
