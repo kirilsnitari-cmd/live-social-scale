@@ -10,6 +10,8 @@ import { DemoMap } from "@/components/welcome/DemoMap";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/useAuth";
 import { useI18n, type TranslateFn, translate, getLocale } from "@/i18n";
+import { legalDocument } from "@/lib/legal-content";
+
 
 export const Route = createFileRoute("/welcome")({
   validateSearch: z.object({ redirect: z.string().optional() }),
@@ -52,7 +54,7 @@ const highlights = (t: TranslateFn) => [
 ];
 
 function WelcomePage() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const navigate = useNavigate();
   const { session, loading } = useSession();
   const { redirect } = Route.useSearch();
@@ -126,6 +128,18 @@ function WelcomePage() {
           <ShieldCheck className="size-3.5" aria-hidden />
           {t("ui.k9")}
         </p>
+        <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-[0.7rem] text-muted-foreground">
+          <Link to="/privacy" className="text-social">
+            {legalDocument("privacy", locale).title}
+          </Link>
+          <Link to="/terms" className="text-social">
+            {legalDocument("terms", locale).title}
+          </Link>
+          <Link to="/community-guidelines" className="text-social">
+            {legalDocument("guidelines", locale).title}
+          </Link>
+        </p>
+
       </div>
     </div>
   );
