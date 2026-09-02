@@ -65,6 +65,20 @@ const layerChip: Record<LayerId, string> = {
   places: "chip-mint",
 };
 
+/**
+ * Unselected chips keep a whisper of their own hue instead of all collapsing to
+ * the same neutral pill, so the filter row itself reads as the colour system.
+ */
+const layerChipIdle: Record<LayerId, string> = {
+  all: "chip-idle",
+  now: "chip-soft-live",
+  people: "chip-soft-social",
+  events: "chip-soft-event",
+  communities: "chip-soft-violet",
+  places: "chip-soft-mint",
+};
+
+
 const layers: { id: LayerId; labelKey: string; accent: "live" | "social" }[] = [
   { id: "all", labelKey: "map.layerAll", accent: "social" },
   { id: "now", labelKey: "map.layerNow", accent: "live" },
