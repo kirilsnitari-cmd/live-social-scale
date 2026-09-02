@@ -43,7 +43,7 @@ import { resolveAvatar } from "@/lib/avatar";
 
 import { AppShell } from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
-import { EmptyState, GlassCard, Section } from "@/components/ui/section";
+import { EmptyState, Section } from "@/components/ui/section";
 import { EntityRow, EntityThumb } from "@/components/ui/entity";
 
 import { openCreate } from "@/components/create/create-store";
@@ -93,13 +93,13 @@ function ProfilePage() {
   return (
     <AppShell
       title={t("personPersonid.k5")}
-      subtitle={profile?.display_name ?? user?.email ?? undefined}
       action={<ProfileMenu onSignOut={() => setConfirmSignOut(true)} />}
     >
-      {/* Person first: who you are, not which database role you hold. */}
-      <GlassCard className="mt-1 space-y-3">
+      {/* ONE identity surface. The header carries only the screen name, so the
+          hero owns the avatar, name, city and interests without repeating them. */}
+      <section className="ambient-brand mt-1 space-y-3 rounded-3xl px-4 py-4">
         <div className="flex items-center gap-3">
-          <span className="bg-gradient-live flex size-14 items-center justify-center overflow-hidden rounded-2xl">
+          <span className="bg-gradient-live flex size-16 items-center justify-center overflow-hidden rounded-2xl">
             {avatar ? (
               <img
                 loading="lazy"
@@ -113,7 +113,7 @@ function ProfilePage() {
             )}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-base font-semibold">
+            <p className="truncate text-lg font-semibold tracking-tight">
               {profile?.display_name ?? t("profile.k6")}
             </p>
             {profile?.city ? (
@@ -141,14 +141,14 @@ function ProfilePage() {
             {profile.interests.map((id) => (
               <span
                 key={id}
-                className="glass rounded-full px-2.5 py-1 text-[0.65rem] text-muted-foreground"
+                className="rounded-full bg-muted px-2.5 py-1 text-[0.65rem] text-muted-foreground"
               >
                 {interestLabel(id)}
               </span>
             ))}
           </div>
         ) : null}
-      </GlassCard>
+      </section>
 
       <Section title={t("profile.k7")}>
         <LiveStatusCard userId={user?.id} />
@@ -242,7 +242,7 @@ function ProfileMenu({ onSignOut }: { onSignOut: () => void }) {
 }
 
 /** Compact collection footer, labelled with its real destination. */
-function ViewAll({ to, label }: { to: "/my-communities" | "/meetings"; label: string }) {
+function ViewAll({ to, label }: { to: "/meetings"; label: string }) {
   return (
     <Button variant="ghost" size="sm" className="text-primary h-8 w-full text-xs" asChild>
       <Link to={to}>
@@ -332,6 +332,9 @@ function MyPlaces({ userId }: { userId?: string }) {
 function MyCommunities({ userId }: { userId?: string }) {
   const { t, locale } = useI18n();
   const communities = useMyCommunityCollection(userId);
+  // Profile stays the single destination for my communities: the list expands
+  // in place instead of navigating to a separate screen and back.
+  const [expanded, setExpanded] = useState(false);
 
   if (!communities.data?.length) {
     return (
@@ -352,8 +355,8 @@ function MyCommunities({ userId }: { userId?: string }) {
     );
   }
 
-  // Compact by design: a few, then "View all" in the personal collection.
-  const shown = communities.data.slice(0, 4);
+  // Compact by default: four rows, then expand in place.
+  const shown = expanded ? communities.data : communities.data.slice(0, 4);
 
   return (
     <div className="space-y-2">
@@ -376,8 +379,16 @@ function MyCommunities({ userId }: { userId?: string }) {
           />
         </CommunityLink>
       ))}
-      {communities.data.length > shown.length ? (
-        <ViewAll to="/my-communities" label={t("profile.k26")} />
+      {communities.data.length > 4 ? (
+        <Button
+          variant="ghost"
+          size="sm"
+          className="text-primary press h-8 w-full text-xs"
+          onClick={() => setExpanded((value) => !value)}
+          aria-expanded={expanded}
+        >
+          {expanded ? t("profile.showLess") : t("profile.showMore")}
+        </Button>
       ) : null}
     </div>
   );

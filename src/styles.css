@@ -242,11 +242,37 @@
   }
 }
 
+/* Premium micro-motion: every tappable surface settles slightly under the
+   finger. Deliberately subtle (0.985) — presence, not bounce. */
+@utility press {
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms ease;
+  &:active {
+    transform: scale(0.985);
+  }
+}
+
+/* Search/filter results appear rather than pop in. */
+@utility result-in {
+  animation: ls-result-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes ls-result-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* LEVEL 2 — floating chrome above the canvas: translucent, blurred, lifted. */
 @utility surface-float {
   background-color: color-mix(in oklab, var(--surface) 82%, transparent);
   backdrop-filter: blur(var(--blur-glass)) saturate(140%);
-  -webkit-backdrop-filter: blur(var(--blur-glass)) saturate(140%);
   border: 1px solid color-mix(in oklab, var(--border) 70%, var(--violet) 30%);
   box-shadow: var(--shadow-float);
 }

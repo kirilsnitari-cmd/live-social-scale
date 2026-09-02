@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { CalendarCheck, CalendarHeart, Map, Search, User } from "lucide-react";
+import { CalendarCheck, CalendarHeart, Map, User } from "lucide-react";
 
 export type NavItem = {
   to: string;
@@ -12,13 +12,13 @@ export type NavItem = {
 };
 
 /**
- * Single navigation registry. New modules register here and appear
+ * Single navigation registry. The Map is the home and the only exploration
+ * surface, so Discover is intentionally NOT a root destination here. New modules register here and appear
  * in the bottom tab bar without touching the shell.
  * The center Live action is rendered separately (see BottomNav).
  */
 export const primaryNav: NavItem[] = [
   { to: "/", labelKey: "nav.map", icon: Map, accent: "social" },
-  { to: "/communities", labelKey: "nav.discover", icon: Search, accent: "social" },
   {
     to: "/meetings",
     labelKey: "nav.meetings",

@@ -35,8 +35,9 @@ export function BottomNav() {
     presetCommunityName,
   } = useCreateLauncher();
 
-  const left = primaryNav.slice(0, 2);
-  const right = primaryNav.slice(2);
+  // Map on the left of the central "+", Meetings and Profile on the right.
+  const left = primaryNav.slice(0, 1);
+  const right = primaryNav.slice(1);
 
   const renderItem = (item: (typeof primaryNav)[number]) => {
     const active = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
@@ -56,7 +57,6 @@ export function BottomNav() {
                 : "text-social"
               : "text-muted-foreground hover:text-foreground",
           )}
-
         >
           <span className="relative">
             <Icon className="size-5" strokeWidth={active ? 2.4 : 1.8} aria-hidden />
@@ -102,7 +102,6 @@ export function BottomNav() {
             aria-expanded={createOpen}
             className="bg-gradient-live glow-brand absolute -top-5 left-1/2 grid size-14 -translate-x-1/2 place-items-center rounded-full ring-4 ring-surface/80 transition-transform duration-300 active:scale-95"
           >
-
             <Plus
               className={cn(
                 "size-6 text-live-foreground transition-transform duration-300",

@@ -1,22 +1,14 @@
-import {
-  lazy,
-  Suspense,
-  useCallback,
-  useDeferredValue,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { lazy, Suspense, useCallback, useMemo, useRef, useState } from "react";
 import { ClientOnly, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronDown, Locate, Loader2, Radio, Search, X } from "lucide-react";
+import { ChevronDown, Locate, Loader2, Radio, Search } from "lucide-react";
 
 import { BrandMark } from "@/components/brand/BrandMark";
 import { NotificationBell } from "@/components/layout/NotificationBell";
-import { Button } from "@/components/ui/button";
 
 import { MarkerSheet } from "@/components/map/MarkerSheet";
+import { GlobalSearchSheet } from "@/components/map/GlobalSearchSheet";
+import type { SearchHit } from "@/lib/global-search";
 import { CommunityBrowseSheet } from "@/components/map/CommunityBrowseSheet";
 import {
   useCityCommunityBrowse,
@@ -120,7 +112,6 @@ export function LiveMap({
   // Sub-filter of the Events layer: all / live now / starting soon / upcoming.
   const [eventStatus, setEventStatus] = useState<"all" | "live" | "soon" | "upcoming">("all");
   const [searchOpen, setSearchOpen] = useState(false);
-  const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<MapMarker | null>(null);
   const [cityPickerOpen, setCityPickerOpen] = useState(false);
   // Communities browse mode: the map stays visible, a sheet browses the list.
@@ -389,10 +380,6 @@ export function LiveMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data.data, focusId, center, city, communityId, demoMode, nowTick]);
 
-  // Typing must not block the main thread: filtering (and therefore the marker
-  // layer update) runs on a deferred copy of the query.
-  const deferredQuery = useDeferredValue(query);
-
   const visible = useMemo(() => {
     const kindByLayer: Record<"people" | "places" | "events" | "communities", MapMarker["kind"]> = {
       people: "person",
@@ -400,7 +387,6 @@ export function LiveMap({
       events: "event",
       communities: "community",
     };
-    const needle = deferredQuery.trim().toLowerCase();
     const now = Date.now();
 
     const pool = layer === "communities" ? communityMarkers : markers;
@@ -422,17 +408,9 @@ export function LiveMap({
         const phase = m.emphasis ?? "upcoming";
         if (phase !== eventStatus) return false;
       }
-      if (!needle) return true;
-      return [m.title, m.activity, m.intention, ...(m.interests ?? [])]
-        .filter(Boolean)
-        .some((value) => String(value).toLowerCase().includes(needle));
+      return true;
     });
-  }, [layer, eventStatus, markers, communityMarkers, deferredQuery]);
-
-  const results = useMemo(
-    () => (deferredQuery.trim() ? visible.slice(0, 6) : []),
-    [deferredQuery, visible],
-  );
+  }, [layer, eventStatus, markers, communityMarkers]);
 
   // No automatic geolocation: the app is fully browsable without permission.
   // The city comes from a manual pick or from an explicit "use my location".
@@ -450,12 +428,25 @@ export function LiveMap({
     apiRef.current?.locate();
   }, [t]);
 
-  const focusMarker = useCallback((marker: MapMarker) => {
-    apiRef.current?.flyTo(marker.lat, marker.lng, 15.5);
-    setSelected(marker);
-    setSearchOpen(false);
-    setQuery("");
-  }, []);
+  /**
+   * A search hit becomes map context: an already-rendered marker opens its
+   * canonical sheet; anything else just flies the camera to its real point.
+   */
+  const handleSearchHit = useCallback(
+    (hit: SearchHit) => {
+      const marker = markers.find((m) => m.id === hit.id);
+      if (marker) {
+        apiRef.current?.flyTo(marker.lat, marker.lng, 15.5);
+        setSelected(marker);
+        setSearchOpen(false);
+        return;
+      }
+      if (hit.lat == null || hit.lng == null) return;
+      apiRef.current?.flyTo(hit.lat, hit.lng, 14.5);
+      setSearchOpen(false);
+    },
+    [markers],
+  );
 
   return (
     <div className="relative h-[100dvh] w-full overflow-hidden">
@@ -481,118 +472,57 @@ export function LiveMap({
         </Suspense>
       </ClientOnly>
 
-      {/* Top controls */}
-      <div className="pointer-events-none absolute inset-x-3 top-[max(0.75rem,env(safe-area-inset-top))] space-y-2">
+      {/* Top controls. Hidden while the search overlay owns the top of the
+          screen, so the two never stack on top of each other. */}
+      <div
+        className={cn(
+          "pointer-events-none absolute inset-x-3 top-[max(0.75rem,env(safe-area-inset-top))] space-y-2",
+          searchOpen && "invisible",
+        )}
+      >
         <div className="surface-float pointer-events-auto flex items-center gap-3 rounded-3xl px-4 py-3 transition-all duration-200">
           <BrandMark className="size-7" alt="" />
-          {searchOpen ? (
-            <>
-              <input
-                autoFocus
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={t("map.searchPlaceholder")}
-                aria-label={t("map.searchPlaceholder")}
-                className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
-              />
-              <button
-                type="button"
-                aria-label={t("map.closeSearch")}
-                onClick={() => {
-                  setSearchOpen(false);
-                  setQuery("");
-                }}
-              >
-                <X className="size-4 text-muted-foreground" aria-hidden />
-              </button>
-            </>
-          ) : (
-            <>
-              <button
-                type="button"
-                className="min-w-0 flex-1 text-left"
-                aria-label={t("city.changeCity")}
-                onClick={() => setCityPickerOpen(true)}
-              >
-                <p className="flex items-center gap-1 truncate text-sm font-semibold">
-                  {status === "detecting" ? (
-                    <>
-                      <Loader2 className="size-3.5 animate-spin" aria-hidden />
-                      {t("city.detecting")}
-                    </>
-                  ) : (
-                    <>
-                      <span className="truncate">{cityLabel || t("city.unknownCity")}</span>
-                      <ChevronDown
-                        className="size-3.5 shrink-0 text-muted-foreground"
-                        aria-hidden
-                      />
-                    </>
-                  )}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {communityId ? t("map.communityScope") : t("map.cityScope")} ·{" "}
-                  {t("map.activePoints", { count: visible.length })}
-                  {demoMode ? ` · ${t("map.demoCity")}` : ""}
-                </p>
-              </button>
-              <span className="text-live flex items-center gap-1.5 text-[0.65rem] font-semibold tracking-wide uppercase">
-                <span className="bg-live size-1.5 animate-pulse rounded-full" aria-hidden />
-                live
-              </span>
-              {/* One global bell — shared component, shared unread state. */}
-              <NotificationBell indicator="dot" className="size-9" />
-              <button
-                type="button"
-                aria-label={t("common.search")}
-                className="grid size-9 shrink-0 place-items-center rounded-2xl"
-                onClick={() => setSearchOpen(true)}
-              >
-                <Search className="size-4 text-muted-foreground" aria-hidden />
-              </button>
-            </>
-          )}
+          <button
+            type="button"
+            className="min-w-0 flex-1 text-left"
+            aria-label={t("city.changeCity")}
+            onClick={() => setCityPickerOpen(true)}
+          >
+            <p className="flex items-center gap-1 truncate text-sm font-semibold">
+              {status === "detecting" ? (
+                <>
+                  <Loader2 className="size-3.5 animate-spin" aria-hidden />
+                  {t("city.detecting")}
+                </>
+              ) : (
+                <>
+                  <span className="truncate">{cityLabel || t("city.unknownCity")}</span>
+                  <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+                </>
+              )}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {communityId ? t("map.communityScope") : t("map.cityScope")} ·{" "}
+              {t("map.activePoints", { count: visible.length })}
+              {demoMode ? ` · ${t("map.demoCity")}` : ""}
+            </p>
+          </button>
+          <span className="text-live flex items-center gap-1.5 text-[0.65rem] font-semibold tracking-wide uppercase">
+            <span className="bg-live size-1.5 animate-pulse rounded-full" aria-hidden />
+            live
+          </span>
+          {/* One global bell — shared component, shared unread state. */}
+          <NotificationBell indicator="dot" className="size-9" />
+          {/* One global search for the whole product (see GlobalSearchSheet). */}
+          <button
+            type="button"
+            aria-label={t("common.search")}
+            className="press grid size-9 shrink-0 place-items-center rounded-2xl"
+            onClick={() => setSearchOpen(true)}
+          >
+            <Search className="size-4 text-muted-foreground" aria-hidden />
+          </button>
         </div>
-
-        {searchOpen && query.trim() ? (
-          <div className="surface-float pointer-events-auto space-y-1 rounded-3xl p-2">
-            {results.length ? (
-              results.map((item) => (
-                <button
-                  key={`${item.kind}-${item.id}`}
-                  type="button"
-                  onClick={() => focusMarker(item)}
-                  className="flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left transition-colors duration-200 hover:bg-muted"
-                >
-                  <span
-                    className={cn(
-                      "size-1.5 shrink-0 rounded-full",
-                      item.accent === "live" ? "bg-live" : "bg-social",
-                    )}
-                    aria-hidden
-                  />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm">{item.title}</span>
-                    <span className="block truncate text-xs text-muted-foreground">
-                      {item.activity}
-                    </span>
-                  </span>
-                </button>
-              ))
-            ) : (
-              /* A failed search is not an empty city — keep it small and local. */
-              <div className="space-y-2 px-3 py-2 text-left">
-                <p className="text-sm font-semibold">
-                  {t("map.noResultsFor", { query: query.trim() })}
-                </p>
-                <p className="text-xs text-muted-foreground">{t("map.tryAnother")}</p>
-                <Button variant="glass" size="sm" onClick={() => setQuery("")}>
-                  {t("map.clearSearch")}
-                </Button>
-              </div>
-            )}
-          </div>
-        ) : null}
 
         {/* Community context bar. Creation stays in the central "+" (which is
             already preset to this community), so no create actions are repeated
@@ -675,9 +605,9 @@ export function LiveMap({
         ) : null}
       </div>
 
-      {/* Empty city: an opportunity, never a dead screen — and never while searching.
-          Deliberately small so the map itself stays the screen. */}
-      {!data.isLoading && visible.length === 0 && !query.trim() && !browsing ? (
+      {/* Empty city: an opportunity, never a dead screen — and never while the
+          search overlay owns the screen. Deliberately small. */}
+      {!data.isLoading && visible.length === 0 && !searchOpen && !browsing ? (
         <div className="pointer-events-auto absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center px-6">
           {communityId ? (
             /* Community context: no city-wide onboarding here, just a calm state. */
@@ -727,6 +657,17 @@ export function LiveMap({
           }}
         />
       ) : null}
+
+      {/* ONE global search for the product — an overlay, so closing it restores
+          the exact map state (layer, camera, sheets) the user left behind. */}
+      <GlobalSearchSheet
+        open={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        cityName={city?.name ?? null}
+        center={center}
+        layer={layer}
+        onShowOnMap={handleSearchHit}
+      />
 
       <MarkerSheet
         marker={selected}
