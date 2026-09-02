@@ -45,7 +45,15 @@ function buildElement(marker: MapMarker, isFocus: boolean) {
   el.className = `ls-marker ls-marker--${marker.kind} ${isFocus ? "ls-marker--new" : ""} ${
     marker.pending ? "ls-marker--pending" : ""
   } ${marker.emphasis ? `ls-marker--${marker.emphasis}` : ""}`;
-  el.style.setProperty("--accent", marker.accent === "live" ? "var(--live)" : "var(--social)");
+  // Semantic accents: LIVE = pink, Community = violet, Event/Place = social blue.
+  el.style.setProperty(
+    "--accent",
+    marker.kind === "community"
+      ? "var(--violet)"
+      : marker.accent === "live"
+        ? "var(--live)"
+        : "var(--social)",
+  );
 
   if (marker.kind === "person") {
     const initials = marker.title.slice(0, 2).toUpperCase();
