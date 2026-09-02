@@ -48,6 +48,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { GlassCard, Section } from "@/components/ui/section";
+import { AvatarStack, EntityRow, EntityThumb, LivePip } from "@/components/ui/entity";
+
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useAuth } from "@/hooks/useAuth";
@@ -136,38 +138,46 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
       </header>
 
       {/* ---------- Hero ---------- */}
-      {community.cover_src ? (
-        <img
-          src={community.cover_src}
-          alt={community.name}
-          loading="lazy"
-          decoding="async"
-          className="mb-4 h-44 w-full rounded-3xl object-cover"
-        />
-      ) : null}
-
-      <h1 className="text-2xl leading-tight font-bold">{community.name}</h1>
-
-      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-        <span className="flex items-center gap-1.5">
-          <Users className="text-social size-3.5" aria-hidden />
-          {memberCountLabel(memberCount, locale)}
-        </span>
-        {community.category ? (
-          <span className="flex items-center gap-1.5">
-            <Tag className="text-social size-3.5" aria-hidden />
-            {categoryLabel(community.category)}
-          </span>
-        ) : null}
-        {community.city ? (
-          <span className="flex items-center gap-1.5">
-            <MapPin className="text-social size-3.5" aria-hidden />
-            {community.city}
-          </span>
-        ) : null}
+      {/* The cover is the emotional hero: full-bleed image, scrim only under the
+          text, identity (name + category/city) sitting on top of it. */}
+      <div className="relative overflow-hidden rounded-3xl">
+        {community.cover_src ? (
+          <img
+            src={community.cover_src}
+            alt={community.name}
+            loading="lazy"
+            decoding="async"
+            className="h-44 w-full object-cover"
+          />
+        ) : (
+          <div className="bg-gradient-live h-28 w-full opacity-90" aria-hidden />
+        )}
+        <div className="hero-scrim absolute inset-x-0 bottom-0 p-4 pt-10">
+          <h1 className="text-xl leading-tight font-bold text-white">{community.name}</h1>
+          <p className="mt-0.5 truncate text-xs text-white/80">
+            {[categoryLabel(community.category), community.city].filter(Boolean).join(" · ")}
+          </p>
+        </div>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-2">
+      {/* Identity line: people first, then my relationship, then live energy. */}
+      <div className="mt-3 flex items-center gap-3">
+        <AvatarStack
+          people={(members.data ?? []).slice(0, 5).map((member) => ({
+            key: member.user_id,
+            image: member.avatar,
+            label: member.display_name,
+          }))}
+          total={memberCount}
+          size="md"
+        />
+        <p className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+          {memberCountLabel(memberCount, locale)}
+        </p>
+        {liveMembers.length ? <LivePip label={String(liveMembers.length)} /> : null}
+      </div>
+
+      <div className="mt-2 flex flex-wrap items-center gap-2">
         {community.owner_name && role !== "owner" ? (
           <StatusBadge>{t("communityPage.owner", { name: community.owner_name })}</StatusBadge>
         ) : null}
@@ -175,11 +185,6 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
           <StatusBadge tone={canPublish ? "warning" : "social"}>
             {canPublish ? <Crown className="size-3" aria-hidden /> : null}
             {communityRoleLabel[role]}
-          </StatusBadge>
-        ) : null}
-        {liveMembers.length ? (
-          <StatusBadge tone="live">
-            {t("communityPage.liveNow", { count: liveMembers.length })}
           </StatusBadge>
         ) : null}
       </div>
@@ -192,94 +197,95 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
       {nextUp ? (
         <Section title={t("communityPage.k1")}>
           <Link to="/event/$eventId" params={{ eventId: nextUp.id }} className="block">
-            <GlassCard className="border-social/30 hover:border-social/50 space-y-2 transition-colors duration-300">
-              <p className="text-social flex items-center gap-1.5 text-[0.65rem] font-semibold tracking-wide uppercase">
-                <CalendarClock className="size-3.5" aria-hidden />
-                {t("ui.k42")}
-              </p>
-              <p className="flex items-center gap-1 text-base font-semibold">
-                <span className="truncate">{nextUp.name}</span>
-                <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {formatShareWhen(nextUp.starts_at, locale)}
-              </p>
-              {[nextUp.place, nextUp.city].filter(Boolean).length ? (
-                <p className="text-xs text-muted-foreground">
-                  {[nextUp.place, nextUp.city].filter(Boolean).join(" · ")}
-                </p>
-              ) : null}
-              {nextUp.going !== null ? (
-                <StatusBadge tone="social">
-                  {t("communityPage.going", { count: nextUp.going })}
-                </StatusBadge>
-              ) : null}
+            <GlassCard className="border-social/30 hover:border-social/50 p-3 transition-colors duration-300">
+              <EntityRow
+                media={<EntityThumb kind="event" accent="social" size="lg" />}
+                title={nextUp.name}
+                meta={
+                  <>
+                    <span className="text-foreground/80 font-medium">
+                      {formatShareWhen(nextUp.starts_at, locale)}
+                    </span>
+                    {[nextUp.place, nextUp.city].filter(Boolean).length
+                      ? ` · ${[nextUp.place, nextUp.city].filter(Boolean).join(" · ")}`
+                      : null}
+                  </>
+                }
+                detail={
+                  nextUp.going !== null ? (
+                    <span className="text-xs text-muted-foreground">
+                      {t("communityPage.going", { count: nextUp.going })}
+                    </span>
+                  ) : null
+                }
+                right={<CalendarClock className="text-social size-4" aria-hidden />}
+              />
             </GlassCard>
           </Link>
         </Section>
       ) : null}
 
       {/* ---------- Now ---------- */}
-      <Section title={t("communityPage.liveTitle")}>
-        <GlassCard className="space-y-3">
+      <Section
+        title={t("communityPage.liveTitle")}
+        hint={
+          liveMembers.length ? t("communityPage.liveNow", { count: liveMembers.length }) : undefined
+        }
+      >
+        <div className="space-y-2.5">
           {liveMembers.length ? (
-            <div className="flex items-center">
-              {liveMembers.slice(0, 8).map((member) => (
-                <span
-                  key={member.id}
-                  className="bg-social/15 text-social border-background -ml-1.5 grid size-9 shrink-0 place-items-center overflow-hidden rounded-full border text-[0.6rem] font-semibold first:ml-0"
-                  title={member.title}
-                >
-                  {member.image ? (
-                    <img
-                      src={member.image}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      className="size-full object-cover"
-                    />
-                  ) : (
-                    member.title.slice(0, 1).toUpperCase()
-                  )}
-                </span>
-              ))}
-              <span className="text-live ml-3 flex items-center gap-1.5 text-[0.65rem] font-semibold">
-                <span className="bg-live size-1.5 animate-pulse rounded-full" aria-hidden />
-                {t("communityPage.liveNow", { count: liveMembers.length })}
+            <Link
+              to="/"
+              search={{ community: community.id, cname: community.name }}
+              className="glass flex items-center gap-3 rounded-2xl p-3"
+            >
+              <AvatarStack
+                people={liveMembers.slice(0, 6).map((member) => ({
+                  key: member.id,
+                  image: member.image,
+                  label: member.title,
+                }))}
+                total={liveMembers.length}
+                size="md"
+              />
+              <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+                {liveMembers.length === 1 ? liveMembers[0].title : null}
               </span>
-            </div>
+              <LivePip label={String(liveMembers.length)} />
+            </Link>
           ) : live.isLoading ? (
-            <Skeleton className="h-9 w-40 rounded-full" />
+            <Skeleton className="h-14 w-full rounded-2xl" />
           ) : (
             <p className="text-sm text-muted-foreground">{t("communityPage.noLive")}</p>
           )}
-          {/* One primary action per section: open this community's map context.
-              Going live is the single community broadcast pathway and stays
-              secondary — the map itself no longer repeats it. */}
-          <Button variant="glass" className="w-full" asChild>
-            <Link to="/" search={{ community: community.id, cname: community.name }}>
-              <MapPin className="size-4" aria-hidden />
-              {t("communityPage.viewOnMap")}
-            </Link>
-          </Button>
-          {canGoLive ? (
-            <Button
-              variant="glass"
-              className="w-full"
-              onClick={() =>
-                openCreate("live", { communityId: community.id, communityName: community.name })
-              }
-            >
-              <Radio className="size-4" aria-hidden />
-              {t("sys.goLiveIn", { name: community.name })}
+          {/* Compact icon + label actions instead of a stack of giant buttons. */}
+          <div className="flex flex-wrap gap-2">
+            <Button variant="glass" size="sm" className="min-w-0 flex-1" asChild>
+              <Link to="/" search={{ community: community.id, cname: community.name }}>
+                <MapPin className="size-4 shrink-0" aria-hidden />
+                <span className="truncate">{t("communityPage.viewOnMap")}</span>
+              </Link>
             </Button>
-          ) : null}
-        </GlassCard>
+            {canGoLive ? (
+              <Button
+                variant="gradient"
+                size="sm"
+                className="min-w-0 flex-1"
+                onClick={() =>
+                  openCreate("live", { communityId: community.id, communityName: community.name })
+                }
+              >
+                <Radio className="size-4 shrink-0" aria-hidden />
+                <span className="truncate">{t("ui.k92")}</span>
+              </Button>
+            ) : null}
+          </div>
+        </div>
       </Section>
 
       {/* ---------- Schedule ---------- */}
       <Section title={t("communityPage.eventsTitle")}>
-        <div className="grid gap-3">
+        <div className="grid gap-2.5">
           {laterEvents.map((event) => (
             <Link
               key={event.id}
@@ -287,39 +293,43 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
               params={{ eventId: event.id }}
               className="block"
             >
-              <GlassCard className="hover:border-social/40 space-y-1.5 transition-colors duration-300">
-                <p className="flex items-center gap-1 text-sm font-semibold">
-                  <span className="truncate">{event.name}</span>
-                  <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {formatShareWhen(event.starts_at, locale)}
-                </p>
-                {[event.place, event.city].filter(Boolean).length ? (
-                  <p className="text-xs text-muted-foreground">
-                    {[event.place, event.city].filter(Boolean).join(" · ")}
-                  </p>
-                ) : null}
-                {event.going !== null ? (
-                  <StatusBadge tone="social">
-                    {t("communityPage.going", { count: event.going })}
-                  </StatusBadge>
-                ) : null}
+              <GlassCard className="hover:border-social/40 p-3 transition-colors duration-300">
+                <EntityRow
+                  media={<EntityThumb kind="event" accent="social" />}
+                  title={event.name}
+                  meta={
+                    <>
+                      <span className="text-foreground/80 font-medium">
+                        {formatShareWhen(event.starts_at, locale)}
+                      </span>
+                      {[event.place, event.city].filter(Boolean).length
+                        ? ` · ${[event.place, event.city].filter(Boolean).join(" · ")}`
+                        : null}
+                    </>
+                  }
+                  detail={
+                    event.going !== null ? (
+                      <span className="text-xs text-muted-foreground">
+                        {t("communityPage.going", { count: event.going })}
+                      </span>
+                    ) : null
+                  }
+                  right={<ChevronRight className="size-4 text-muted-foreground" aria-hidden />}
+                />
               </GlassCard>
             </Link>
           ))}
           {!schedule.length && scheduleQuery.isLoading ? (
-            <Skeleton className="h-24 w-full rounded-3xl" />
+            <Skeleton className="h-20 w-full rounded-2xl" />
           ) : null}
           {!schedule.length && !scheduleQuery.isLoading ? (
-            <GlassCard>
-              <p className="text-sm text-muted-foreground">{t("communityPage.noEvents")}</p>
-            </GlassCard>
+            <p className="text-sm text-muted-foreground">{t("communityPage.noEvents")}</p>
           ) : null}
           {canPublish ? (
             <Button
               variant="glass"
-              className="w-full"
+              size="sm"
+              className="self-start"
               onClick={() =>
                 openCreate("event", { communityId: community.id, communityName: community.name })
               }
@@ -333,39 +343,31 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
 
       {/* ---------- Members ---------- */}
       <Section title={t("communityPage.k2")}>
-        <GlassCard className="space-y-3">
-          {members.data?.length ? (
-            <div className="flex items-center">
-              {members.data.slice(0, 10).map((member) => (
-                <span
-                  key={member.user_id}
-                  className="bg-social/15 text-social border-background -ml-1.5 grid size-9 shrink-0 place-items-center overflow-hidden rounded-full border text-[0.6rem] font-semibold first:ml-0"
-                  title={member.display_name ?? undefined}
-                >
-                  {member.avatar ? (
-                    <img
-                      src={member.avatar}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      className="size-full object-cover"
-                    />
-                  ) : (
-                    (member.display_name ?? "?").slice(0, 1).toUpperCase()
-                  )}
-                </span>
-              ))}
-            </div>
-          ) : members.isLoading ? (
-            <Skeleton className="h-9 w-40 rounded-full" />
-          ) : (
-            <p className="text-sm text-muted-foreground">{t("ui.k43")}</p>
-          )}
-          <Button variant="glass" className="w-full" onClick={() => setMembersOpen(true)}>
-            <Users className="size-4" aria-hidden />
-            {t("ui.k44")}
-          </Button>
-        </GlassCard>
+        {members.data?.length ? (
+          <button
+            type="button"
+            onClick={() => setMembersOpen(true)}
+            className="glass flex w-full items-center gap-3 rounded-2xl p-3 text-left"
+          >
+            <AvatarStack
+              people={members.data.slice(0, 6).map((member) => ({
+                key: member.user_id,
+                image: member.avatar,
+                label: member.display_name,
+              }))}
+              total={memberCount}
+              size="md"
+            />
+            <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+              {memberCountLabel(memberCount, locale)}
+            </span>
+            <span className="text-social shrink-0 text-xs font-semibold">{t("ui.k44")}</span>
+          </button>
+        ) : members.isLoading ? (
+          <Skeleton className="h-14 w-full rounded-2xl" />
+        ) : (
+          <p className="text-sm text-muted-foreground">{t("ui.k43")}</p>
+        )}
       </Section>
 
       {/* ---------- Announcements ---------- */}

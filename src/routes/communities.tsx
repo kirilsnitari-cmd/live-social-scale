@@ -20,6 +20,8 @@ import { CalendarClock, CalendarDays, ChevronRight, Crown, Plus, Radio, Users } 
 import { AppShell } from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
 import { GlassCard, Section } from "@/components/ui/section";
+import { AvatarStack, EntityRow, EntityThumb, LivePip } from "@/components/ui/entity";
+
 import { StatusBadge } from "@/components/ui/status-badge";
 import { openCreate } from "@/components/create/create-store";
 import { EmptyCityState } from "@/components/city/EmptyCityState";
@@ -108,23 +110,27 @@ function MyCommunityCard({ community }: { community: OverviewCommunity }) {
   const manages = community.relation === "owner" || community.relation === "host";
 
   return (
-    <GlassCard className="space-y-3">
-      <div className="flex items-start justify-between gap-3">
-        <CommunityLink community={community} className="min-w-0 flex-1 text-left">
-          <p className="flex items-center gap-1 text-sm font-semibold">
-            <span className="truncate">{community.name}</span>
-            <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-          </p>
-          <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-            <span className="flex items-center gap-1">
-              <Users className="size-3" aria-hidden />
-              {community.member_count}
+    <GlassCard className="space-y-2.5 p-3">
+      <div className="flex items-center gap-3">
+        <CommunityLink
+          community={community}
+          className="flex min-w-0 flex-1 items-center gap-3 text-left"
+        >
+          <EntityThumb src={community.cover_url} kind="community" accent="violet" />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-semibold">{community.name}</span>
+            <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+              {[
+                categoryLabel(community.category),
+                community.city,
+                memberCountLabel(community.member_count, locale),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
             </span>
-            {community.category ? <span>{categoryLabel(community.category)}</span> : null}
-            {community.city ? <span>{community.city}</span> : null}
-          </p>
+          </span>
         </CommunityLink>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1">
           {/* Ownership is metadata — activity below is the headline. */}
           {manages ? (
             <span className="flex items-center gap-1 text-[0.65rem] text-muted-foreground">
@@ -138,9 +144,15 @@ function MyCommunityCard({ community }: { community: OverviewCommunity }) {
               {translate(getLocale(), "profile.k17")}
             </span>
           ) : null}
-          <ShareCommunityButton community={community} withLabel={false} size="icon" />
+          <ShareCommunityButton
+            community={community}
+            withLabel={false}
+            size="icon"
+            className="size-8 rounded-xl"
+          />
         </div>
       </div>
+
 
       {/* The community list is about the next real-world thing, not admin tools. */}
       {community.next ? (
@@ -160,58 +172,55 @@ function MyCommunityCard({ community }: { community: OverviewCommunity }) {
   );
 }
 
-/** Compact discovery row: name, when, where, how many are going. */
+/** Image-led discovery card: photo, title, when, where, who is going. */
 function DiscoveryEventCard({ event, accent }: { event: DiscoveryEvent; accent?: boolean }) {
   const { locale, t } = useI18n();
   return (
     <Link to="/event/$eventId" params={{ eventId: event.id }} className="block">
       <GlassCard
         className={cn(
-          "space-y-1.5 transition-colors duration-300",
+          "p-3 transition-colors duration-300",
           accent ? "border-live/40 hover:border-live/60" : "hover:border-social/40",
         )}
       >
-        <div className="flex items-start justify-between gap-2">
-          <p className="flex min-w-0 items-center gap-2 text-sm font-semibold">
-            {/* A real cover always wins over a placeholder. */}
-            {event.cover_src ? (
-              <img
-                src={event.cover_src}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                className="size-12 shrink-0 rounded-xl object-cover"
-              />
-            ) : null}
-            <span className="truncate">{event.name}</span>
-            <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-          </p>
-          {event.phase === "live" ? (
-            <StatusBadge tone="live" className="glow-live border-live/60 bg-live/20 shrink-0">
-              <span className="bg-live size-1.5 animate-pulse rounded-full" aria-hidden />
-              {translate(getLocale(), "ui.k10")}
-            </StatusBadge>
-          ) : event.phase === "soon" ? (
-            <StatusBadge tone="live" className="shrink-0">
-              {translate(getLocale(), "communities.k6")}
-            </StatusBadge>
-          ) : null}
-        </div>
-        <p className="text-xs text-muted-foreground">{formatShareWhen(event.starts_at, locale)}</p>
-        {[event.place, event.city].filter(Boolean).length ? (
-          <p className="text-xs text-muted-foreground">
-            {[event.place, event.city].filter(Boolean).join(" · ")}
-          </p>
-        ) : null}
-        {event.going ? (
-          <p className="text-xs text-muted-foreground">
-            {t("communityPage.going", { count: event.going })}
-          </p>
-        ) : null}
+        <EntityRow
+          media={
+            <EntityThumb src={event.cover_src} kind="event" accent="social" size="lg" />
+          }
+          title={event.name}
+          badge={
+            event.phase === "live" ? (
+              <LivePip label={translate(getLocale(), "ui.k10")} />
+            ) : event.phase === "soon" ? (
+              <span className="text-live shrink-0 text-[0.62rem] font-semibold">
+                {translate(getLocale(), "communities.k6")}
+              </span>
+            ) : null
+          }
+          meta={
+            <>
+              <span className="text-foreground/80 font-medium">
+                {formatShareWhen(event.starts_at, locale)}
+              </span>
+              {[event.place, event.city].filter(Boolean).length
+                ? ` · ${[event.place, event.city].filter(Boolean).join(" · ")}`
+                : null}
+            </>
+          }
+          detail={
+            event.going ? (
+              <span className="text-xs text-muted-foreground">
+                {t("communityPage.going", { count: event.going })}
+              </span>
+            ) : null
+          }
+          right={<ChevronRight className="size-4 text-muted-foreground" aria-hidden />}
+        />
       </GlassCard>
     </Link>
   );
 }
+
 
 /** Content-type axis of city discovery. */
 type ContentKind = "all" | "events" | "communities" | "places";
@@ -527,33 +536,20 @@ function OverviewPage() {
             >
               <div className="grid gap-3">
                 {(kind === "all" ? cityList.slice(0, 3) : cityList).map((community) => (
-                  <GlassCard key={community.id} className="space-y-2">
+                  <GlassCard key={community.id} className="p-3">
                     {/* Image-led: the cover (or a violet community tile) is what
                         makes a community feel like a place, not a table row. */}
-                    <div className="flex items-start gap-3">
-                      <CommunityLink community={community} className="flex min-w-0 flex-1 gap-3 text-left">
-                        <span className="bg-violet/15 grid size-14 shrink-0 place-items-center overflow-hidden rounded-2xl">
-                          {community.cover_url ? (
-                            <img
-                              src={community.cover_url}
-                              alt=""
-                              loading="lazy"
-                              decoding="async"
-                              className="size-full object-cover"
-                            />
-                          ) : (
-                            <Users className="text-violet size-5" aria-hidden />
-                          )}
-                        </span>
+                    <div className="flex items-center gap-3">
+                      <CommunityLink
+                        community={community}
+                        className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                      >
+                        <EntityThumb src={community.cover_url} kind="community" accent="violet" />
                         <span className="min-w-0 flex-1">
-                          <span className="flex items-center gap-1 text-sm font-semibold">
-                            <span className="truncate">{community.name}</span>
-                            <ChevronRight
-                              className="size-3.5 shrink-0 text-muted-foreground"
-                              aria-hidden
-                            />
+                          <span className="block truncate text-sm font-semibold">
+                            {community.name}
                           </span>
-                          <span className="mt-0.5 block text-[0.65rem] font-semibold text-muted-foreground">
+                          <span className="mt-0.5 block truncate text-xs text-muted-foreground">
                             {[
                               categoryLabel(community.category),
                               memberCountLabel(community.member_count, locale),
@@ -562,16 +558,16 @@ function OverviewPage() {
                               .join(" · ")}
                           </span>
                           {community.description ? (
-                            <span className="mt-0.5 line-clamp-2 block text-xs text-muted-foreground">
+                            <span className="mt-0.5 line-clamp-1 block text-xs text-muted-foreground">
                               {community.description}
                             </span>
                           ) : null}
                         </span>
                       </CommunityLink>
-                      {/* Actions stay a right-hand column: the card is about the
-                          community, not about a full-width button. */}
-                      <div className="flex shrink-0 items-center gap-1.5">
-                        <div className="w-[5.5rem]">
+                      {/* Actions stay a compact right-hand column: the card is
+                          about the community, not about a full-width button. */}
+                      <div className="flex shrink-0 items-center gap-1">
+                        <div className="w-[5.25rem]">
                           <CommunityActions
                             communityId={community.id}
                             compact
@@ -588,13 +584,12 @@ function OverviewPage() {
                           community={community}
                           withLabel={false}
                           size="icon"
-                          className="size-9 rounded-xl"
+                          className="size-8 rounded-xl"
                         />
                       </div>
-
                     </div>
-
                   </GlassCard>
+
                 ))}
 
                 {kind === "all" && cityList.length > 3 ? (

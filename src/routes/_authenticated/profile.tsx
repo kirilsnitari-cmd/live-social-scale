@@ -44,6 +44,8 @@ import { resolveAvatar } from "@/lib/avatar";
 import { AppShell } from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
 import { EmptyState, GlassCard, Section } from "@/components/ui/section";
+import { EntityRow, EntityThumb } from "@/components/ui/entity";
+
 import { openCreate } from "@/components/create/create-store";
 import { useAuth } from "@/hooks/useAuth";
 import { useI18n, translate, getLocale, systemIntlLocale, memberCountLabel } from "@/i18n";
@@ -360,43 +362,48 @@ function MyCommunities({ userId }: { userId?: string }) {
   return (
     <div className="space-y-2">
       {shown.map((row) => (
-        <GlassCard key={row.id} className="flex items-center justify-between gap-3">
-          {row.slug ? (
-            <Link to="/c/$slug" params={{ slug: row.slug }} className="min-w-0 flex-1">
-              <p className="flex items-center gap-1 text-sm font-semibold">
-                <span className="truncate">{row.name}</span>
-                <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-              </p>
-              <p className="truncate text-xs text-muted-foreground">
-                {categoryLabel(row.category) || t("createSheet.k6")} ·{" "}
-                {memberCountLabel(row.member_count, locale)}
-              </p>
-            </Link>
-          ) : (
-            <Link
-              to="/community/$communityId"
-              params={{ communityId: row.id }}
-              className="min-w-0 flex-1"
-            >
-              <p className="flex items-center gap-1 text-sm font-semibold">
-                <span className="truncate">{row.name}</span>
-                <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-              </p>
-              <p className="truncate text-xs text-muted-foreground">
-                {categoryLabel(row.category) || t("createSheet.k6")} ·{" "}
-                {memberCountLabel(row.member_count, locale)}
-              </p>
-            </Link>
-          )}
-          <span className="glass shrink-0 rounded-full px-2.5 py-1 text-[0.65rem] text-muted-foreground">
-            {relationLabel(row.relation, t)}
-          </span>
-        </GlassCard>
+        <CommunityRowLink key={row.id} row={row}>
+          <EntityRow
+            media={<EntityThumb kind="community" accent="violet" size="sm" />}
+            title={row.name}
+            meta={[
+              categoryLabel(row.category) || t("createSheet.k6"),
+              memberCountLabel(row.member_count, locale),
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+            right={
+              <span className="text-[0.65rem] font-semibold text-muted-foreground">
+                {relationLabel(row.relation, t)}
+              </span>
+            }
+          />
+        </CommunityRowLink>
       ))}
       {communities.data.length > shown.length ? (
         <ViewAll to="/my-communities" label={t("profile.k26")} />
       ) : null}
     </div>
+  );
+}
+
+/** The whole row is the tap target — these are already my communities. */
+function CommunityRowLink({
+  row,
+  children,
+}: {
+  row: { id: string; slug: string | null };
+  children: React.ReactNode;
+}) {
+  const className = "glass block rounded-2xl p-3 transition-colors duration-200";
+  return row.slug ? (
+    <Link to="/c/$slug" params={{ slug: row.slug }} className={className}>
+      {children}
+    </Link>
+  ) : (
+    <Link to="/community/$communityId" params={{ communityId: row.id }} className={className}>
+      {children}
+    </Link>
   );
 }
 
@@ -438,26 +445,37 @@ function MyEvents({ userId }: { userId?: string }) {
         } | null;
         if (!event) return null;
         return (
-          <GlassCard key={event.id} className="flex items-center justify-between gap-3">
-            <Link to="/event/$eventId" params={{ eventId: event.id }} className="min-w-0 flex-1">
-              <p className="flex items-center gap-1 text-sm font-semibold">
-                <span className="truncate">{event.name}</span>
-                <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-              </p>
-              <p className="truncate text-xs text-muted-foreground">
-                {[event.place, event.city].filter(Boolean).join(" · ")} ·{" "}
-                {new Date(event.starts_at).toLocaleString(systemIntlLocale(), {
-                  day: "numeric",
-                  month: "short",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}
-              </p>
-            </Link>
-            <span className="glass shrink-0 rounded-full px-2.5 py-1 text-[0.65rem] text-muted-foreground">
-              {row.status === "going" ? t("profile.k22") : t("agendaEventCard.k7")}
-            </span>
-          </GlassCard>
+          <Link
+            key={event.id}
+            to="/event/$eventId"
+            params={{ eventId: event.id }}
+            className="glass block rounded-2xl p-3"
+          >
+            <EntityRow
+              media={<EntityThumb kind="event" accent="social" size="sm" />}
+              title={event.name}
+              meta={
+                <>
+                  <span className="text-foreground/80 font-medium">
+                    {new Date(event.starts_at).toLocaleString(systemIntlLocale(), {
+                      day: "numeric",
+                      month: "short",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </span>
+                  {[event.place, event.city].filter(Boolean).length
+                    ? ` · ${[event.place, event.city].filter(Boolean).join(" · ")}`
+                    : null}
+                </>
+              }
+              right={
+                <span className="text-[0.65rem] font-semibold text-muted-foreground">
+                  {row.status === "going" ? t("profile.k22") : t("agendaEventCard.k7")}
+                </span>
+              }
+            />
+          </Link>
         );
       })}
       <ViewAll to="/meetings" label={t("profile.openSchedule")} />
