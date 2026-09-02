@@ -154,6 +154,9 @@ export type OverviewCommunity = {
   cover_url: string | null;
   visibility: string;
   member_count: number;
+  /** Optional real map anchor — never invented. */
+  lat: number | null;
+  lng: number | null;
   /** Relationship of the signed-in user with this community. */
   relation: "owner" | "host" | "member" | "pending";
   /** Nearest upcoming (or running) official event, for the "Next:" line. */
@@ -173,7 +176,8 @@ export function useMyCommunitiesOverview(userId: string | null | undefined) {
     enabled: Boolean(userId),
     staleTime: 30_000,
     queryFn: async (): Promise<{ managing: OverviewCommunity[]; joined: OverviewCommunity[] }> => {
-      const columns = "id, name, slug, category, city, cover_url, visibility, member_count";
+      const columns =
+        "id, name, slug, category, city, cover_url, visibility, member_count, lat, lng";
       const [owned, memberships] = await Promise.all([
         supabase.from("communities").select(columns).eq("owner_id", userId!),
         supabase
