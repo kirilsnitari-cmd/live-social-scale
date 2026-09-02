@@ -79,25 +79,35 @@
 :root {
   --radius: 1.125rem; /* 18px — premium rounded corners */
 
-  /* #F7F8FA canvas, pure white content surfaces */
-  --background: oklch(0.977 0.0025 265);
-  --foreground: oklch(0.215 0.012 268); /* #17191F */
+  /* #F8F8FB canvas, pure white content surfaces */
+  --background: oklch(0.979 0.003 285);
+  --foreground: oklch(0.222 0.017 268); /* #171923 graphite */
   --surface: oklch(1 0 0);
-  --surface-foreground: oklch(0.205 0.014 268);
+  --surface-foreground: oklch(0.222 0.017 268);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.205 0.014 268);
+  --card-foreground: oklch(0.222 0.017 268);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.205 0.014 268);
+  --popover-foreground: oklch(0.222 0.017 268);
 
-  /* Category identity: LIVE pink, Community violet, Discovery blue, Places mint */
-  --live: oklch(0.65 0.233 356); /* #F33693 */
+  /* Category identity: LIVE pink, Community violet, People blue, Places mint,
+     plus the Mediterranean support hues (aqua, peach, sun, lilac). */
+  --live: oklch(0.653 0.229 355); /* #F43F8E */
   --live-foreground: oklch(1 0 0);
-  --violet: oklch(0.577 0.226 285); /* #7357F6 */
+  --violet: oklch(0.577 0.229 288); /* #7B55F6 */
   --violet-foreground: oklch(1 0 0);
-  --social: oklch(0.707 0.164 245); /* #2DA8FF */
+  --social: oklch(0.689 0.165 251); /* #3498FF */
   --social-foreground: oklch(1 0 0);
-  --mint: oklch(0.746 0.144 167); /* #28C99A */
-  --mint-foreground: oklch(0.24 0.06 167);
+  --mint: oklch(0.769 0.143 165); /* #35CFA2 */
+  --mint-foreground: oklch(0.26 0.06 165);
+  --aqua: oklch(0.834 0.083 210); /* #6ED9EA — water / secondary discovery */
+  --aqua-foreground: oklch(0.28 0.05 220);
+  --peach: oklch(0.816 0.098 52); /* #FFAA7A — warm contextual moments */
+  --peach-foreground: oklch(0.3 0.07 50);
+  --sun: oklch(0.884 0.114 87); /* #FFD66B — upcoming / daytime */
+  --sun-foreground: oklch(0.32 0.07 80);
+  --lilac: oklch(0.917 0.036 295); /* #EAE3FF — soft backgrounds */
+  --lilac-foreground: oklch(0.32 0.09 292);
+
 
 
   /* Ordinary primary CTAs use a solid brand violet; the pink→blue gradient is
