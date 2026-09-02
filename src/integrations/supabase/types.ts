@@ -755,6 +755,33 @@ export type Database = {
         }
         Relationships: []
       }
+      external_ingest_lease: {
+        Row: {
+          created_at: string
+          expires_at: string | null
+          id: boolean
+          last_finished_at: string | null
+          locked_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at?: string | null
+          id?: boolean
+          last_finished_at?: string | null
+          locked_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string | null
+          id?: boolean
+          last_finished_at?: string | null
+          locked_at?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       external_ingestion_runs: {
         Row: {
           created_at: string
@@ -765,6 +792,7 @@ export type Database = {
           finished_at: string | null
           id: string
           inserted_count: number
+          published_count: number
           skipped_count: number
           source: string
           started_at: string
@@ -780,6 +808,7 @@ export type Database = {
           finished_at?: string | null
           id?: string
           inserted_count?: number
+          published_count?: number
           skipped_count?: number
           source: string
           started_at?: string
@@ -795,6 +824,7 @@ export type Database = {
           finished_at?: string | null
           id?: string
           inserted_count?: number
+          published_count?: number
           skipped_count?: number
           source?: string
           started_at?: string
@@ -1341,6 +1371,16 @@ export type Database = {
       dispatch_event_reminders: { Args: never; Returns: number }
       event_public_card: { Args: { _event_id: string }; Returns: Json }
       expire_connection_requests: { Args: never; Returns: undefined }
+      external_ingest_acquire: {
+        Args: { _ttl_seconds?: number }
+        Returns: boolean
+      }
+      external_ingest_release: { Args: never; Returns: undefined }
+      external_ingest_set_secret: {
+        Args: { _secret: string }
+        Returns: undefined
+      }
+      external_ingest_wake: { Args: never; Returns: undefined }
       generate_referral_code: { Args: never; Returns: string }
       get_my_referral_code: { Args: never; Returns: string }
       join_community: { Args: { _community: string }; Returns: string }

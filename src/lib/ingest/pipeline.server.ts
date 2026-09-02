@@ -49,9 +49,11 @@ export type SourceReport = {
   updated: number;
   deduped: number;
   skipped: number;
+  published: number;
   errors: number;
   error?: string;
 };
+
 
 function confidenceOf(candidate: ExternalEventCandidate, hasCoords: boolean): number {
   let score = 0.5;
@@ -135,7 +137,23 @@ export async function runIngestion(admin: Admin): Promise<IngestionResult> {
   const toIso = new Date(startedAt.getTime() + WINDOW_DAYS * 86_400_000).toISOString();
   const window = { fromIso, toIso };
 
-  const results = await Promise.all(ADAPTERS.map((adapter) => adapter.run(window)));
+  // Source isolation: one adapter throwing (network, parser, provider outage)
+  // must never abort the run for the other sources.
+  const results = await Promise.all(
+    ADAPTERS.map(async (adapter) => {
+      try {
+        return await adapter.run(window);
+      } catch (error) {
+        console.error(`[ingest] adapter ${adapter.source} crashed`, error);
+        return {
+          source: adapter.source,
+          candidates: [],
+          skipped: 0,
+          error: error instanceof Error ? error.message : "adapter crashed",
+        };
+      }
+    }),
+  );
 
   const reports = new Map<ExternalSource, SourceReport>();
   const accepted: ExternalEventCandidate[] = [];
@@ -164,7 +182,9 @@ export async function runIngestion(admin: Admin): Promise<IngestionResult> {
       updated: 0,
       deduped: 0,
       skipped: result.skipped + skippedByGate,
+      published: 0,
       errors: result.error ? 1 : 0,
+
       ...(result.error ? { error: result.error.slice(0, 500) } : {}),
     });
   }
@@ -239,7 +259,10 @@ export async function runIngestion(admin: Admin): Promise<IngestionResult> {
       if (error) {
         console.error("[ingest] update failed", error.message);
         if (report) report.errors += 1;
-      } else if (report) report.updated += 1;
+      } else if (report) {
+        report.updated += 1;
+        if (row.is_published) report.published += 1;
+      }
     } else {
       const { error } = await admin
         .from("external_events")
@@ -247,8 +270,12 @@ export async function runIngestion(admin: Admin): Promise<IngestionResult> {
       if (error) {
         console.error("[ingest] insert failed", error.message);
         if (report) report.errors += 1;
-      } else if (report) report.inserted += 1;
+      } else if (report) {
+        report.inserted += 1;
+        if (row.is_published) report.published += 1;
+      }
     }
+
   }
 
   // Lifecycle: an upcoming row a healthy source stopped listing is retired,
@@ -290,6 +317,8 @@ export async function runIngestion(admin: Admin): Promise<IngestionResult> {
       updated_count: report.updated,
       deduped_count: report.deduped,
       skipped_count: report.skipped,
+      published_count: report.published,
+
       error_count: report.errors,
       error_summary: report.error ?? null,
     })),
