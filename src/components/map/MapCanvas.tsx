@@ -20,13 +20,17 @@ const SOURCE_ID = "ls-points";
  */
 const BASEMAP = {
   land: "#F8F7FB",
-  water: "#DDF3FF",
-  park: "#E7F6EC",
-  building: "#EEEAF5",
+  /* Sea must read as sea at a glance — the coastline is the strongest
+     orienting element on a coastal-city map. */
+  water: "#D5F1FA",
+  park: "#E3F3E8",
+  /* Dense greenery goes one step sager than general parks. */
+  forest: "#D6EBDC",
+  building: "#EDE9F4",
   road: "#FFFFFF",
-  roadCasing: "#E8E1F3",
-  label: "#707786",
-  labelSecondary: "#9AA1AD",
+  roadCasing: "#E4DDF0",
+  label: "#5B6170",
+  labelSecondary: "#98A0AD",
   labelHalo: "#FFFFFF",
 } as const;
 
@@ -53,6 +57,10 @@ function paintBasemap(map: MapboxMap) {
     if (id.includes("water") || id.includes("bathymetry")) {
       if (type === "fill") set(id, "fill-color", BASEMAP.water);
       if (type === "line") set(id, "line-color", BASEMAP.water);
+      continue;
+    }
+    if (id.includes("wood") || id.includes("forest") || id.includes("scrub")) {
+      if (type === "fill") set(id, "fill-color", BASEMAP.forest);
       continue;
     }
     if (id.includes("park") || id.includes("pitch") || id.includes("landuse")) {
