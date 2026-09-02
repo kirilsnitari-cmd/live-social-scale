@@ -153,7 +153,7 @@ function WelcomePage() {
           </Link>
         </p>
       </div>
-      </div>
+
     </div>
   );
 }
