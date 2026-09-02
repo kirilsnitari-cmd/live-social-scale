@@ -445,6 +445,15 @@ function AuthPage() {
           {t("auth.howItWorks")}
         </Link>
       </p>
+      <p className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-xs text-muted-foreground">
+        <Link to="/privacy" className="text-social">
+          {legalDocument("privacy", locale).title}
+        </Link>
+        <Link to="/terms" className="text-social">
+          {legalDocument("terms", locale).title}
+        </Link>
+      </p>
+
     </div>
   );
 }
