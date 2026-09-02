@@ -1051,6 +1051,8 @@ export const en = {
     k3: "This screen didn't load",
   },
   welcome: {
+    exploreCta: "Explore LiveSocial",
+    signInPrompt: "Already with us? Sign in",
     k1: "LiveSocial — live intents near you",
     k2: "LiveSocial shows what's happening around you right now: people, communities, events and places on a live map. Start in 30 seconds.",
     k3: "A map of live intents: people, communities, events and places that are active right now.",
