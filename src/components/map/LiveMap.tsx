@@ -562,10 +562,11 @@ export function LiveMap({
               <button
                 key={item.id}
                 type="button"
+                aria-pressed={layer === item.id}
                 onClick={() => setLayer(item.id)}
                 className={cn(
-                  "surface-float shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-200",
-                  layer === item.id ? layerChip[item.id] : "text-muted-foreground",
+                  "press shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-200",
+                  layer === item.id ? layerChip[item.id] : "chip-idle",
                 )}
               >
                 {t(item.labelKey)}
@@ -589,14 +590,14 @@ export function LiveMap({
                 aria-pressed={eventStatus === item.id}
                 onClick={() => setEventStatus(item.id)}
                 className={cn(
-                  "surface-float shrink-0 rounded-full px-3 py-1 text-[0.7rem] font-semibold transition-all duration-200",
+                  "press shrink-0 rounded-full px-3 py-1 text-[0.7rem] font-semibold transition-all duration-200",
                   eventStatus === item.id
                     ? item.id === "live" || item.id === "soon"
                       ? "chip-live"
                       : item.id === "all"
                         ? "chip-neutral"
                         : "chip-event"
-                    : "text-muted-foreground",
+                    : "chip-idle",
                 )}
               >
                 {item.label}
@@ -604,6 +605,7 @@ export function LiveMap({
             ))}
           </div>
         ) : null}
+
       </div>
 
       {/* Empty city: an opportunity, never a dead screen — and never while the
