@@ -222,7 +222,7 @@ export function buildCommunityShareText(community: ShareableCommunity, t: Transl
   const meta = [
     community.category,
     community.city,
-    typeof members === "number" ? t("shareCommunity.members", { count: String(members) }) : "",
+    typeof members === "number" ? memberCountLabel(members) : "",
   ]
     .filter(Boolean)
     .join(" · ");

@@ -46,7 +46,7 @@ export const Route = createFileRoute("/c/$slug")({
     const description = [
       community.category,
       community.city,
-      `${community.member_count} ${translate(getLocale(), "common.members")}`,
+      memberCountLabel(community.member_count, getLocale()),
     ]
       .filter(Boolean)
       .join(" · ")
