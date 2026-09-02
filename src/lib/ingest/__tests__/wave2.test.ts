@@ -123,23 +123,41 @@ describe("kesh limassol adapter", () => {
   });
 });
 
-describe("cross-source dedupe for the same real event", () => {
-  it("merges the Kesh listing with the Agora ticket page", () => {
-    const kesh = {
-      title: "KESH XL IS BACK – 4TH SEPTEMBER AT COLUMBIA SUN",
-      startsAt: "2026-09-04T16:00:00.000Z",
-      venueName: "Columbia Sun",
-      latitude: null,
-      longitude: null,
-    };
-    const agora = {
-      title: "KESH XL",
-      startsAt: "2026-09-04T17:00:00.000Z",
-      venueName: "Columbia Sun",
-      latitude: null,
-      longitude: null,
-    };
-    expect(isLikelyDuplicate(kesh, agora)).toBe(true);
+describe("cross-source dedupe for venue sources", () => {
+  const kesh = {
+    title: "KESH XL IS BACK – 4TH SEPTEMBER AT COLUMBIA SUN",
+    startsAt: "2026-09-04T16:00:00.000Z",
+    venueName: "Columbia Sun",
+    latitude: null,
+    longitude: null,
+  };
+
+  it("merges the same listing when both sources describe it alike", () => {
+    expect(
+      isLikelyDuplicate(kesh, {
+        ...kesh,
+        title: "KESH XL at Columbia Sun",
+        startsAt: "2026-09-04T17:00:00.000Z",
+      }),
+    ).toBe(true);
+  });
+
+  it("does not overmerge a bare ticket title into the organiser listing", () => {
+    // Conservative by design: too little title overlap keeps two honest rows
+    // rather than silently hiding one source's event behind another's.
+    expect(
+      isLikelyDuplicate(kesh, { ...kesh, title: "KESH XL", startsAt: "2026-09-04T17:00:00.000Z" }),
+    ).toBe(false);
+  });
+
+  it("never merges different events at the same venue", () => {
+    expect(
+      isLikelyDuplicate(kesh, {
+        ...kesh,
+        title: "Sunday Jazz Brunch",
+        startsAt: "2026-09-04T16:30:00.000Z",
+      }),
+    ).toBe(false);
     expect(fingerprintOf).toBeTypeOf("function");
   });
 });
