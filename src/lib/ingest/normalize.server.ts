@@ -285,13 +285,22 @@ const OTHER_CITY_TOKENS = [
   "polis chrysochous",
 ];
 
-/** Is this candidate about the Limassol city/district pilot area? */
+/**
+ * Is this candidate about the Limassol city/district pilot area?
+ *
+ * Location fields decide, and an explicit other-city location always wins:
+ * a Paphos listing that merely *mentions* Limassol in its title is a Paphos
+ * event. The title is only a weak hint when the location text says nothing.
+ */
 export function isLimassolScoped(candidate: ExternalEventCandidate): boolean {
-  const haystack = normalizeText(
-    [candidate.city, candidate.venueName, candidate.address, candidate.title].join(" "),
-  );
-  if (LIMASSOL_TOKENS.some((token) => haystack.includes(normalizeText(token)))) return true;
-  if (OTHER_CITY_TOKENS.some((token) => haystack.includes(normalizeText(token)))) return false;
+  const place = normalizeText([candidate.city, candidate.venueName, candidate.address].join(" "));
+  if (OTHER_CITY_TOKENS.some((token) => place.includes(normalizeText(token)))) return false;
+  if (LIMASSOL_TOKENS.some((token) => place.includes(normalizeText(token)))) return true;
+
+  const title = normalizeText(candidate.title);
+  if (OTHER_CITY_TOKENS.some((token) => title.includes(normalizeText(token)))) return false;
+  if (LIMASSOL_TOKENS.some((token) => title.includes(normalizeText(token)))) return true;
+
   // Coordinates are the strongest signal when the text is silent.
   if (candidate.latitude != null && candidate.longitude != null)
     return (
