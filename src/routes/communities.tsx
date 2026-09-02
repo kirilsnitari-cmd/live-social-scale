@@ -526,33 +526,20 @@ function OverviewPage() {
             >
               <div className="grid gap-3">
                 {(kind === "all" ? cityList.slice(0, 3) : cityList).map((community) => (
-                  <GlassCard key={community.id} className="space-y-2">
+                  <GlassCard key={community.id} className="p-3">
                     {/* Image-led: the cover (or a violet community tile) is what
                         makes a community feel like a place, not a table row. */}
-                    <div className="flex items-start gap-3">
-                      <CommunityLink community={community} className="flex min-w-0 flex-1 gap-3 text-left">
-                        <span className="bg-violet/15 grid size-14 shrink-0 place-items-center overflow-hidden rounded-2xl">
-                          {community.cover_url ? (
-                            <img
-                              src={community.cover_url}
-                              alt=""
-                              loading="lazy"
-                              decoding="async"
-                              className="size-full object-cover"
-                            />
-                          ) : (
-                            <Users className="text-violet size-5" aria-hidden />
-                          )}
-                        </span>
+                    <div className="flex items-center gap-3">
+                      <CommunityLink
+                        community={community}
+                        className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                      >
+                        <EntityThumb src={community.cover_url} kind="community" accent="violet" />
                         <span className="min-w-0 flex-1">
-                          <span className="flex items-center gap-1 text-sm font-semibold">
-                            <span className="truncate">{community.name}</span>
-                            <ChevronRight
-                              className="size-3.5 shrink-0 text-muted-foreground"
-                              aria-hidden
-                            />
+                          <span className="block truncate text-sm font-semibold">
+                            {community.name}
                           </span>
-                          <span className="mt-0.5 block text-[0.65rem] font-semibold text-muted-foreground">
+                          <span className="mt-0.5 block truncate text-xs text-muted-foreground">
                             {[
                               categoryLabel(community.category),
                               memberCountLabel(community.member_count, locale),
@@ -561,16 +548,16 @@ function OverviewPage() {
                               .join(" · ")}
                           </span>
                           {community.description ? (
-                            <span className="mt-0.5 line-clamp-2 block text-xs text-muted-foreground">
+                            <span className="mt-0.5 line-clamp-1 block text-xs text-muted-foreground">
                               {community.description}
                             </span>
                           ) : null}
                         </span>
                       </CommunityLink>
-                      {/* Actions stay a right-hand column: the card is about the
-                          community, not about a full-width button. */}
-                      <div className="flex shrink-0 items-center gap-1.5">
-                        <div className="w-[5.5rem]">
+                      {/* Actions stay a compact right-hand column: the card is
+                          about the community, not about a full-width button. */}
+                      <div className="flex shrink-0 items-center gap-1">
+                        <div className="w-[5.25rem]">
                           <CommunityActions
                             communityId={community.id}
                             compact
@@ -587,13 +574,12 @@ function OverviewPage() {
                           community={community}
                           withLabel={false}
                           size="icon"
-                          className="size-9 rounded-xl"
+                          className="size-8 rounded-xl"
                         />
                       </div>
-
                     </div>
-
                   </GlassCard>
+
                 ))}
 
                 {kind === "all" && cityList.length > 3 ? (
