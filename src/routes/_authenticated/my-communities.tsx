@@ -114,14 +114,14 @@ function CommunityLine({
     <span className="flex min-w-0 items-center gap-3">
       <EntityThumb src={cover ?? null} kind="community" accent="violet" />
       <span className="min-w-0 flex-1">
-      <p className="flex items-center gap-1 text-sm font-semibold">
-        <Users className="text-social size-3.5 shrink-0" aria-hidden />
-        <span className="truncate">{name}</span>
-        <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-      </p>
-      <p className="truncate text-xs text-muted-foreground">
-        {categoryLabel(category) || t("createSheet.k6")} · {memberCountLabel(count, locale)}
-      </p>
+        <p className="flex items-center gap-1 text-sm font-semibold">
+          <Users className="text-social size-3.5 shrink-0" aria-hidden />
+          <span className="truncate">{name}</span>
+          <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+        </p>
+        <p className="truncate text-xs text-muted-foreground">
+          {categoryLabel(category) || t("createSheet.k6")} · {memberCountLabel(count, locale)}
+        </p>
       </span>
     </span>
   );

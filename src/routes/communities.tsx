@@ -413,103 +413,101 @@ function OverviewPage() {
           ) : null}
 
           {/* ---------- Communities ---------- */}
-            <Section
-              title={
-                scopeLabel
-                  ? t("communities.communitiesIn", { city: scope?.canonical ?? scopeLabel })
-                  : t("communities.communitiesHere")
-              }
-              hint={communities.isLoading ? t("communities.k26") : undefined}
-            >
-              <div className="grid gap-3">
-                {cityList.slice(0, 3).map((community) => (
-                  <GlassCard key={community.id} className="p-3">
-                    {/* Image-led: the cover (or a violet community tile) is what
+          <Section
+            title={
+              scopeLabel
+                ? t("communities.communitiesIn", { city: scope?.canonical ?? scopeLabel })
+                : t("communities.communitiesHere")
+            }
+            hint={communities.isLoading ? t("communities.k26") : undefined}
+          >
+            <div className="grid gap-3">
+              {cityList.slice(0, 3).map((community) => (
+                <GlassCard key={community.id} className="p-3">
+                  {/* Image-led: the cover (or a violet community tile) is what
                         makes a community feel like a place, not a table row. */}
-                    <div className="flex items-center gap-3">
-                      <CommunityLink
-                        community={community}
-                        className="flex min-w-0 flex-1 items-center gap-3 text-left"
-                      >
-                        <EntityThumb src={community.cover_src} kind="community" accent="violet" />
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-semibold">
-                            {community.name}
-                          </span>
-                          <span className="mt-0.5 block truncate text-xs text-muted-foreground">
-                            {[
-                              categoryLabel(community.category),
-                              memberCountLabel(community.member_count, locale),
-                            ]
-                              .filter(Boolean)
-                              .join(" · ")}
-                          </span>
-                          {community.description ? (
-                            <span className="mt-0.5 line-clamp-1 block text-xs text-muted-foreground">
-                              {community.description}
-                            </span>
-                          ) : null}
+                  <div className="flex items-center gap-3">
+                    <CommunityLink
+                      community={community}
+                      className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                    >
+                      <EntityThumb src={community.cover_src} kind="community" accent="violet" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-semibold">
+                          {community.name}
                         </span>
-                      </CommunityLink>
-                      {/* Actions stay a compact right-hand column: the card is
+                        <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                          {[
+                            categoryLabel(community.category),
+                            memberCountLabel(community.member_count, locale),
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </span>
+                        {community.description ? (
+                          <span className="mt-0.5 line-clamp-1 block text-xs text-muted-foreground">
+                            {community.description}
+                          </span>
+                        ) : null}
+                      </span>
+                    </CommunityLink>
+                    {/* Actions stay a compact right-hand column: the card is
                           about the community, not about a full-width button. */}
-                      <div className="flex shrink-0 items-center gap-1">
-                        <div className="w-[5.25rem]">
-                          <CommunityActions
-                            communityId={community.id}
-                            compact
-                            teaser={{
-                              member_count: community.member_count,
-                              category: community.category,
-                              description: community.description,
-                              join_policy: community.join_policy,
-                              discoverability: community.discoverability,
-                            }}
-                          />
-                        </div>
-                        <ShareCommunityButton
-                          community={community}
-                          withLabel={false}
-                          size="icon"
-                          className="size-8 rounded-xl"
+                    <div className="flex shrink-0 items-center gap-1">
+                      <div className="w-[5.25rem]">
+                        <CommunityActions
+                          communityId={community.id}
+                          compact
+                          teaser={{
+                            member_count: community.member_count,
+                            category: community.category,
+                            description: community.description,
+                            join_policy: community.join_policy,
+                            discoverability: community.discoverability,
+                          }}
                         />
                       </div>
+                      <ShareCommunityButton
+                        community={community}
+                        withLabel={false}
+                        size="icon"
+                        className="size-8 rounded-xl"
+                      />
                     </div>
-                  </GlassCard>
-                ))}
+                  </div>
+                </GlassCard>
+              ))}
 
-                {cityList.length > 3 ? (
-                  <SeeAllLink layer="communities" label={t("communities.seeAll")} />
-                ) : null}
+              {cityList.length > 3 ? (
+                <SeeAllLink layer="communities" label={t("communities.seeAll")} />
+              ) : null}
 
-                {communities.isLoading
-                  ? Array.from({ length: 3 }).map((_, index) => (
-                      <Skeleton key={index} className="h-28 w-full rounded-3xl" />
-                    ))
-                  : null}
+              {communities.isLoading
+                ? Array.from({ length: 3 }).map((_, index) => (
+                    <Skeleton key={index} className="h-28 w-full rounded-3xl" />
+                  ))
+                : null}
 
-                {/* A city can be busy with events and still have no communities —
+              {/* A city can be busy with events and still have no communities —
                     say exactly that instead of implying the city is empty. */}
-                {!communities.isLoading && cityList.length === 0 ? (
-                  <GlassCard className="space-y-3 text-center">
-                    <p className="text-sm font-semibold">
-                      {t("communities.emptyCommunitiesTitle")}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {t("communities.emptyCommunitiesBody")}
-                    </p>
-                    <Button
-                      variant="social"
-                      className="w-full"
-                      onClick={() => openCreate("community")}
-                    >
-                      <Plus className="size-4" aria-hidden />
-                      {t("communities.createCommunity")}
-                    </Button>
-                  </GlassCard>
-                ) : null}
-              </div>
-            </Section>
+              {!communities.isLoading && cityList.length === 0 ? (
+                <GlassCard className="space-y-3 text-center">
+                  <p className="text-sm font-semibold">{t("communities.emptyCommunitiesTitle")}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {t("communities.emptyCommunitiesBody")}
+                  </p>
+                  <Button
+                    variant="social"
+                    className="w-full"
+                    onClick={() => openCreate("community")}
+                  >
+                    <Plus className="size-4" aria-hidden />
+                    {t("communities.createCommunity")}
+                  </Button>
+                </GlassCard>
+              ) : null}
+            </div>
+          </Section>
 
           {/* ---------- This week ---------- */}
           {buckets.week.length ? (

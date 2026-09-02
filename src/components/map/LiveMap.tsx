@@ -82,7 +82,6 @@ const layers: { id: LayerId; labelKey: string; accent: "live" | "social" }[] = [
   { id: "places", labelKey: "map.layerPlaces", accent: "social" },
 ];
 
-
 /** Community mode reuses the same map — only the relevant layers are offered. */
 const communityLayers: LayerId[] = ["all", "now", "people", "events"];
 
@@ -668,7 +667,6 @@ export function LiveMap({
                         : "chip-event"
                     : "text-muted-foreground",
                 )}
-
               >
                 {item.label}
               </button>
@@ -692,7 +690,6 @@ export function LiveMap({
           )}
         </div>
       ) : null}
-
 
       {/* The only location control on the map. Neutral until we know where you are. */}
       <button
