@@ -23,7 +23,7 @@ export const primaryNav: NavItem[] = [
     to: "/meetings",
     labelKey: "nav.meetings",
     icon: CalendarCheck,
-    accent: "live",
+    accent: "violet",
     requiresAuth: true,
   },
   { to: "/profile", labelKey: "nav.profile", icon: User, accent: "live", requiresAuth: true },
