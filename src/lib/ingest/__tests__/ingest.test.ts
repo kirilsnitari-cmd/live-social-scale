@@ -1,0 +1,139 @@
+/**
+ * Guards the three rules that make imported listings trustworthy:
+ * timezone correctness (Europe/Nicosia, not the server's zone), the publish
+ * quality gate, and cross-source dedupe. Fixtures are trimmed real payload
+ * shapes, so no test touches the network.
+ */
+import { describe, expect, it } from "vitest";
+import {
+  fingerprintOf,
+  isLikelyDuplicate,
+  isLimassolScoped,
+  parseSourceLocalDate,
+  parseSourceLocalDateTime,
+  rejectReason,
+} from "../normalize.server";
+import type { ExternalEventCandidate } from "../types";
+
+const WINDOW = {
+  fromIso: "2026-09-01T00:00:00.000Z",
+  toIso: "2026-11-30T00:00:00.000Z",
+};
+
+function candidate(over: Partial<ExternalEventCandidate> = {}): ExternalEventCandidate {
+  return {
+    source: "visit_cyprus",
+    sourceEventId: "1",
+    sourceUrl: "https://www.visitcyprus.com/event/1",
+    title: "Limassol Wine Festival",
+    description: "Public open-air festival.",
+    startsAt: "2026-09-20T17:00:00.000Z",
+    endsAt: "2026-09-20T21:00:00.000Z",
+    timezone: "Europe/Nicosia",
+    isAllDay: false,
+    venueName: "Municipal Garden",
+    address: "Limassol",
+    city: "Limassol",
+    latitude: null,
+    longitude: null,
+    category: "festival",
+    imageUrl: null,
+    priceMin: null,
+    priceMax: null,
+    currency: null,
+    isFree: true,
+    sourceUpdatedAt: null,
+    ...over,
+  };
+}
+
+describe("timezone handling", () => {
+  it("reads a local wall clock as Cyprus time, not server time", () => {
+    // 20:00 in Limassol during summer (UTC+3) is 17:00 UTC.
+    expect(parseSourceLocalDateTime("2026-09-20 20:00:00")).toBe("2026-09-20T17:00:00.000Z");
+  });
+
+  it("applies the winter offset (UTC+2) by the same rule", () => {
+    expect(parseSourceLocalDateTime("2026-12-20 20:00:00")).toBe("2026-12-20T18:00:00.000Z");
+  });
+
+  it("parses day-precision municipality dates as local midnight", () => {
+    expect(parseSourceLocalDate("20/09/2026")).toBe("2026-09-19T21:00:00.000Z");
+  });
+
+  it("returns null instead of guessing on unusable input", () => {
+    expect(parseSourceLocalDateTime("soon")).toBeNull();
+    expect(parseSourceLocalDate("")).toBeNull();
+  });
+});
+
+describe("quality gate", () => {
+  it("accepts a complete public listing", () => {
+    expect(rejectReason(candidate(), WINDOW)).toBeNull();
+  });
+
+  it("rejects a listing without a usable title", () => {
+    expect(rejectReason(candidate({ title: "?" }), WINDOW)).toBe("no_title");
+    expect(rejectReason(candidate({ title: "Events" }), WINDOW)).toBe("placeholder_title");
+  });
+
+  it("rejects a listing without a start time or source URL", () => {
+    expect(rejectReason(candidate({ startsAt: "" }), WINDOW)).toBe("no_start");
+    expect(rejectReason(candidate({ sourceUrl: "" }), WINDOW)).toBe("no_start");
+  });
+
+  it("rejects anything already over or beyond the window", () => {
+    expect(
+      rejectReason(
+        candidate({ startsAt: "2026-07-01T10:00:00.000Z", endsAt: null }),
+        WINDOW,
+      ),
+    ).toBe("past");
+    expect(rejectReason(candidate({ startsAt: "2027-05-01T10:00:00.000Z" }), WINDOW)).toBe(
+      "outside_window",
+    );
+  });
+
+  it("rejects a listing with no location at all", () => {
+    expect(
+      rejectReason(candidate({ venueName: null, address: null, city: null }), WINDOW),
+    ).toBe("no_location");
+  });
+});
+
+describe("Limassol scope", () => {
+  it("keeps the city and its localities", () => {
+    expect(isLimassolScoped(candidate())).toBe(true);
+    expect(isLimassolScoped(candidate({ city: "Lemesos" }))).toBe(true);
+  });
+
+  it("drops other Cyprus cities coming from a national feed", () => {
+    expect(
+      isLimassolScoped(candidate({ city: "Paphos", address: "Paphos", venueName: "Kato Paphos" })),
+    ).toBe(false);
+  });
+});
+
+describe("cross-source dedupe", () => {
+  it("treats the same event from two sources as one", () => {
+    const a = candidate();
+    const b = candidate({
+      source: "limassol_municipality",
+      sourceEventId: "muni-1",
+      title: "LIMASSOL WINE FESTIVAL!",
+      venueName: "Municipal Garden",
+    });
+    expect(isLikelyDuplicate(a, b)).toBe(true);
+  });
+
+  it("keeps genuinely different events apart", () => {
+    const a = candidate();
+    const b = candidate({ title: "Limassol Marathon", startsAt: "2026-11-01T07:00:00.000Z" });
+    expect(isLikelyDuplicate(a, b)).toBe(false);
+    expect(fingerprintOf(a)).not.toBe(fingerprintOf(b));
+  });
+
+  it("gives a stable fingerprint for the same event", () => {
+    expect(fingerprintOf(candidate())).toBe(fingerprintOf(candidate({ description: "x" })));
+  });
+});
