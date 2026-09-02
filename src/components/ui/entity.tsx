@@ -28,30 +28,47 @@ const accentTint: Record<EntityAccent, string> = {
 };
 
 /**
+ * Branded fallback artwork. Entities without a real cover still get a piece of
+ * image-led colour — a soft two/three-hue mesh chosen deterministically from
+ * the entity name, so the same community always looks the same.
+ */
+const artClasses = ["art-social", "art-sport", "art-outdoor", "art-wellness", "art-network"];
+
+function artFor(seed: string) {
+  let hash = 0;
+  for (let i = 0; i < seed.length; i += 1) hash = (hash * 31 + seed.charCodeAt(i)) % 100003;
+  return artClasses[hash % artClasses.length];
+}
+
+/**
  * The one media slot. A missing image never makes a card taller — it renders
- * the same square with a soft branded tint and a category glyph.
+ * the same square filled with branded mesh artwork and a category glyph.
  */
 export function EntityThumb({
   src,
   kind = "community",
   accent = "violet",
   size = "md",
+  seed,
   className,
 }: {
   src?: string | null;
   kind?: keyof typeof fallbackIcon;
   accent?: EntityAccent;
   size?: "sm" | "md" | "lg";
+  /** Stable string (usually the entity name) used to pick fallback artwork. */
+  seed?: string | null;
   className?: string;
 }) {
   const Icon = fallbackIcon[kind];
-  const box = size === "sm" ? "size-10 rounded-xl" : size === "lg" ? "size-16 rounded-2xl" : "size-14 rounded-2xl";
+  const box =
+    size === "sm" ? "size-12 rounded-xl" : size === "lg" ? "size-20 rounded-2xl" : "size-16 rounded-2xl";
   return (
     <span
       className={cn(
         "grid shrink-0 place-items-center overflow-hidden",
         box,
-        src ? "bg-muted" : accentTint[accent],
+        src ? "bg-muted" : artFor(seed || kind),
         className,
       )}
       aria-hidden
@@ -59,7 +76,12 @@ export function EntityThumb({
       {src ? (
         <img src={src} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
       ) : (
-        <Icon className={size === "sm" ? "size-4" : "size-5"} />
+        <Icon
+          className={cn(
+            "text-live-foreground/85 drop-shadow-sm",
+            size === "sm" ? "size-4" : size === "lg" ? "size-7" : "size-6",
+          )}
+        />
       )}
     </span>
   );
