@@ -12,6 +12,75 @@ import { useI18n } from "@/i18n";
 const STYLE_URL = "mapbox://styles/mapbox/light-v11";
 const SOURCE_ID = "ls-points";
 
+/**
+ * LiveSocial basemap palette. The stock light style is neutral grey, which made
+ * the whole product read as a utility app; these values warm the land, make
+ * water genuinely blue and give parks and buildings a soft branded tint.
+ * Applied by repainting the existing style layers — no custom style asset.
+ */
+const BASEMAP = {
+  land: "#F8F7FB",
+  water: "#DDF3FF",
+  park: "#E7F6EC",
+  building: "#EEEAF5",
+  road: "#FFFFFF",
+  roadCasing: "#E8E1F3",
+  label: "#707786",
+  labelSecondary: "#9AA1AD",
+  labelHalo: "#FFFFFF",
+} as const;
+
+/** Recolour the stock light style in place; unknown layers are skipped. */
+function paintBasemap(map: MapboxMap) {
+  const layers = map.getStyle()?.layers ?? [];
+  const paint = (id: string, prop: string, value: string) => {
+    try {
+      (map.setPaintProperty as (l: string, p: string, v: unknown) => void)(id, prop, value);
+    } catch {
+      /* layer/property not present in this style version — ignore */
+    }
+  };
+  const set = paint;
+
+
+  for (const layer of layers) {
+    const id = layer.id;
+    const type = layer.type;
+
+    if (type === "background" || id === "land") {
+      set(id, "background-color", BASEMAP.land);
+      continue;
+    }
+    if (id.includes("water") || id.includes("bathymetry")) {
+      if (type === "fill") set(id, "fill-color", BASEMAP.water);
+      if (type === "line") set(id, "line-color", BASEMAP.water);
+      continue;
+    }
+    if (id.includes("park") || id.includes("pitch") || id.includes("landuse")) {
+      if (type === "fill") set(id, "fill-color", BASEMAP.park);
+      continue;
+    }
+    if (id.includes("building")) {
+      if (type === "fill") set(id, "fill-color", BASEMAP.building);
+      continue;
+    }
+    if (id.includes("road") || id.includes("bridge") || id.includes("tunnel")) {
+      if (type === "line") {
+        set(id, "line-color", id.includes("case") ? BASEMAP.roadCasing : BASEMAP.road);
+      }
+      continue;
+    }
+    if (type === "symbol") {
+      // Primary place labels stay readable; everything else recedes.
+      const primary = id.includes("settlement") || id.includes("place");
+      paint(id, "text-color", primary ? BASEMAP.label : BASEMAP.labelSecondary);
+      paint(id, "text-halo-color", BASEMAP.labelHalo);
+    }
+
+  }
+}
+
+
 export type MapApi = {
   locate: () => void;
   flyTo: (lat: number, lng: number, zoom?: number) => void;
@@ -263,6 +332,9 @@ function MapCanvas({
     syncRef.current = sync;
 
     map.on("load", () => {
+      // Warm, alive basemap before anything else paints on top of it.
+      paintBasemap(map);
+
       map.addSource(SOURCE_ID, {
         type: "geojson",
         data: toCollection(dataRef.current),
@@ -288,8 +360,9 @@ function MapCanvas({
             filter: ["==", ["get", "extrude"], "true"],
             minzoom: 14,
             paint: {
-              "fill-extrusion-color": "#1b2130",
-              "fill-extrusion-opacity": 0.8,
+              "fill-extrusion-color": BASEMAP.building,
+              "fill-extrusion-opacity": 0.9,
+
               "fill-extrusion-base": ["get", "min_height"],
               "fill-extrusion-height": ["get", "height"],
             },

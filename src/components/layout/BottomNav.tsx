@@ -49,12 +49,14 @@ export function BottomNav() {
           aria-current={active ? "page" : undefined}
           className={cn(
             "relative flex flex-col items-center gap-1 rounded-2xl px-1 py-2 text-[0.62rem] font-medium transition-all duration-300",
+            // Selection is a category tint, not a large saturated pill.
             active
               ? item.accent === "live"
-                ? "bg-live/12 text-live"
-                : "bg-social/12 text-social"
+                ? "text-live"
+                : "text-social"
               : "text-muted-foreground hover:text-foreground",
           )}
+
         >
           <span className="relative">
             <Icon className="size-5" strokeWidth={active ? 2.4 : 1.8} aria-hidden />
@@ -68,6 +70,15 @@ export function BottomNav() {
             ) : null}
           </span>
           <span className="tracking-tight">{t(item.labelKey)}</span>
+          {active ? (
+            <span
+              className={cn(
+                "absolute -bottom-0.5 size-1 rounded-full",
+                item.accent === "live" ? "bg-live" : "bg-social",
+              )}
+              aria-hidden
+            />
+          ) : null}
         </Link>
       </li>
     );
@@ -79,7 +90,7 @@ export function BottomNav() {
         aria-label={t("bottomNav.k1")}
         className="fixed inset-x-0 bottom-0 z-50 mx-auto w-full max-w-lg px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
       >
-        <div className="glass relative flex items-stretch rounded-3xl px-1.5 py-1.5">
+        <div className="surface-nav relative flex items-stretch rounded-3xl px-1.5 py-1.5">
           <ul className="flex flex-1 items-stretch">{left.map(renderItem)}</ul>
 
           <div className="w-16 shrink-0" aria-hidden />
@@ -89,8 +100,9 @@ export function BottomNav() {
             aria-label={t("bottomNav.k2")}
             aria-haspopup="dialog"
             aria-expanded={createOpen}
-            className="bg-gradient-live glow-live absolute -top-5 left-1/2 grid size-14 -translate-x-1/2 place-items-center rounded-full ring-4 ring-background/70 transition-transform duration-300 active:scale-95"
+            className="bg-gradient-live glow-brand absolute -top-5 left-1/2 grid size-14 -translate-x-1/2 place-items-center rounded-full ring-4 ring-surface/80 transition-transform duration-300 active:scale-95"
           >
+
             <Plus
               className={cn(
                 "size-6 text-live-foreground transition-transform duration-300",

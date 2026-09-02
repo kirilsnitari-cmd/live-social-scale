@@ -378,10 +378,19 @@ function OverviewPage() {
               onClick={() => setKind(item.id)}
               className={cn(
                 "shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors",
+                // Each content type selects in its own colour, so the feed and
+                // the filter row speak the same visual language.
                 kind === item.id
-                  ? "chip-selected border-transparent"
+                  ? item.id === "events"
+                    ? "chip-event"
+                    : item.id === "communities"
+                      ? "chip-violet"
+                      : item.id === "places"
+                        ? "chip-mint"
+                        : "chip-neutral"
                   : "border-border/60 text-muted-foreground hover:text-foreground",
               )}
+
             >
               {item.label}
             </button>

@@ -41,8 +41,12 @@
   --color-live: var(--live);
   --color-live-foreground: var(--live-foreground);
   --color-violet: var(--violet);
+  --color-violet-foreground: var(--violet-foreground);
+  --color-mint: var(--mint);
+  --color-mint-foreground: var(--mint-foreground);
   --color-social: var(--social);
   --color-social-foreground: var(--social-foreground);
+
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
@@ -85,11 +89,16 @@
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.205 0.014 268);
 
-  --live: oklch(0.635 0.238 5); /* #FF2D73 */
+  /* Category identity: LIVE pink, Community violet, Discovery blue, Places mint */
+  --live: oklch(0.65 0.233 356); /* #F33693 */
   --live-foreground: oklch(1 0 0);
-  --violet: oklch(0.585 0.235 288); /* #7B61FF */
-  --social: oklch(0.745 0.148 232); /* #22C1FF */
+  --violet: oklch(0.577 0.226 285); /* #7357F6 */
+  --violet-foreground: oklch(1 0 0);
+  --social: oklch(0.707 0.164 245); /* #2DA8FF */
   --social-foreground: oklch(1 0 0);
+  --mint: oklch(0.746 0.144 167); /* #28C99A */
+  --mint-foreground: oklch(0.24 0.06 167);
+
 
   /* Ordinary primary CTAs use a solid brand violet; the pink→blue gradient is
      reserved for the central "+", LIVE and selected high-energy moments. */
@@ -120,22 +129,40 @@
   /* Expressive system: pink → violet → blue */
   --gradient-live: linear-gradient(135deg, var(--live), var(--violet) 55%, var(--social));
   --gradient-surface: linear-gradient(160deg, oklch(1 0 0 / 92%), oklch(1 0 0 / 80%));
+  /* Ambient brand depth: large, very low-opacity light behind translucent
+     white surfaces. Pink upper-left (live), violet centre (social), blue
+     lower area (map / navigation). ~4–7% visible intensity — never a
+     full-page gradient. */
   --gradient-aurora:
     radial-gradient(
-      65% 45% at 12% 0%,
-      color-mix(in oklab, var(--live) 3%, transparent),
+      70% 48% at 8% -4%,
+      color-mix(in oklab, var(--live) 7%, transparent),
+      transparent 68%
+    ),
+    radial-gradient(
+      62% 44% at 100% 6%,
+      color-mix(in oklab, var(--violet) 6%, transparent),
       transparent 70%
     ),
     radial-gradient(
-      60% 40% at 96% 8%,
-      color-mix(in oklab, var(--social) 3%, transparent),
-      transparent 70%
+      90% 40% at 50% 108%,
+      color-mix(in oklab, var(--social) 6%, transparent),
+      transparent 72%
     );
   --shadow-glow-live: 0 10px 26px -12px color-mix(in oklab, var(--live) 55%, transparent);
   --shadow-glow-social: 0 10px 26px -12px color-mix(in oklab, var(--social) 55%, transparent);
-  --shadow-soft: 0 6px 20px -14px oklch(0.215 0.012 268 / 22%);
+  --shadow-glow-brand:
+    0 10px 30px -10px color-mix(in oklab, var(--violet) 45%, transparent),
+    0 4px 14px -6px color-mix(in oklab, var(--live) 35%, transparent);
+  --shadow-soft:
+    0 1px 1px oklch(0.215 0.012 268 / 4%), 0 10px 28px -18px oklch(0.215 0.012 268 / 26%);
+  --shadow-float:
+    0 1px 2px oklch(0.215 0.012 268 / 5%), 0 14px 34px -20px oklch(0.24 0.06 285 / 30%);
+  --shadow-nav:
+    0 -6px 22px -14px oklch(0.24 0.06 285 / 28%), 0 2px 4px oklch(0.215 0.012 268 / 5%);
   --shadow-card: 0 1px 2px oklch(0.215 0.012 268 / 5%);
-  --blur-glass: 16px;
+  --blur-glass: 18px;
+
   --transition-smooth: 380ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -182,11 +209,10 @@
 /* "glass" is now a light card: near-solid white, hairline border, soft shadow.
    Glassmorphism is reserved for surfaces that truly float over the map. */
 @utility glass {
-  background-color: color-mix(in oklab, var(--surface) 94%, transparent);
-  backdrop-filter: blur(var(--blur-glass)) saturate(120%);
-  -webkit-backdrop-filter: blur(var(--blur-glass)) saturate(120%);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-soft);
+  background-color: color-mix(in oklab, var(--surface) 90%, transparent);
+  backdrop-filter: blur(var(--blur-glass)) saturate(135%);
+  border: 1px solid color-mix(in oklab, var(--border) 80%, var(--violet) 20%);
+  box-shadow: var(--shadow-float);
 }
 
 /*
@@ -213,11 +239,25 @@
 }
 
 @utility surface-float {
-  background-color: color-mix(in oklab, var(--surface) 92%, transparent);
-  backdrop-filter: blur(var(--blur-glass)) saturate(120%);
-  -webkit-backdrop-filter: blur(var(--blur-glass)) saturate(120%);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-soft);
+  background-color: color-mix(in oklab, var(--surface) 90%, transparent);
+  backdrop-filter: blur(var(--blur-glass)) saturate(135%);
+  border: 1px solid color-mix(in oklab, var(--border) 80%, var(--violet) 20%);
+  box-shadow: var(--shadow-float);
+}
+
+/* The bottom navigation is the most persistent floating surface: same glass,
+   but lifted with a soft upward shadow instead of a drop shadow. */
+@utility surface-nav {
+  background-color: color-mix(in oklab, var(--surface) 93%, transparent);
+  backdrop-filter: blur(calc(var(--blur-glass) + 6px)) saturate(140%);
+  border: 1px solid color-mix(in oklab, var(--border) 75%, var(--violet) 25%);
+  box-shadow: var(--shadow-nav);
+}
+
+/* Ambient brand light for full-bleed surfaces (map screen) that sit above the
+   body background and therefore cannot inherit the aurora. */
+@utility ambient-brand {
+  background-image: var(--gradient-aurora);
 }
 
 @utility hero-scrim {
@@ -229,12 +269,69 @@
   );
 }
 
-/* Selected pill / segmented-control item on a light base. */
+/* The full pink→violet→blue gradient is reserved for the strongest states:
+   the central "+", LIVE, and top-level segmented selection. */
 @utility chip-selected {
   background-image: var(--gradient-live);
   color: var(--live-foreground);
   border-color: transparent;
 }
+
+/*
+ * Semantic selected chips. Smaller category filters carry their own meaning
+ * through a soft tinted background instead of repeating the brand gradient.
+ */
+@utility chip-live {
+  background-color: color-mix(in oklab, var(--live) 14%, var(--surface));
+  color: color-mix(in oklab, var(--live) 78%, black);
+  border-color: color-mix(in oklab, var(--live) 32%, transparent);
+}
+
+@utility chip-violet {
+  background-color: color-mix(in oklab, var(--violet) 14%, var(--surface));
+  color: color-mix(in oklab, var(--violet) 82%, black);
+  border-color: color-mix(in oklab, var(--violet) 32%, transparent);
+}
+
+@utility chip-social {
+  background-color: color-mix(in oklab, var(--social) 16%, var(--surface));
+  color: color-mix(in oklab, var(--social) 72%, black);
+  border-color: color-mix(in oklab, var(--social) 34%, transparent);
+}
+
+@utility chip-mint {
+  background-color: color-mix(in oklab, var(--mint) 16%, var(--surface));
+  color: color-mix(in oklab, var(--mint) 66%, black);
+  border-color: color-mix(in oklab, var(--mint) 34%, transparent);
+}
+
+/* Events sit between community and discovery: violet-blue. */
+@utility chip-event {
+  background-color: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--violet) 60%, var(--social)) 15%,
+    var(--surface)
+  );
+  color: color-mix(in oklab, color-mix(in oklab, var(--violet) 60%, var(--social)) 78%, black);
+  border-color: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--violet) 60%, var(--social)) 32%,
+    transparent
+  );
+}
+
+/* "All" is the absence of a category, so it selects in graphite, not in a hue. */
+@utility chip-neutral {
+  background-color: color-mix(in oklab, var(--foreground) 92%, var(--violet));
+  color: var(--surface);
+  border-color: transparent;
+}
+
+
+@utility glow-brand {
+  box-shadow: var(--shadow-glow-brand);
+}
+
 
 @utility text-gradient-live {
   background-image: var(--gradient-live);
@@ -280,10 +377,11 @@
 
 /* ---- Mapbox canvas + LiveSocial markers ---- */
 .mapboxgl-canvas {
-  /* Light basemap reads washed out on phones; a touch of contrast keeps
-     streets legible while markers stay the visual priority. */
-  filter: contrast(1.07) saturate(1.05);
+  /* The basemap itself is repainted in MapCanvas (warm land, blue water, green
+     parks). This only lifts it the last few percent on phone displays. */
+  filter: contrast(1.05) saturate(1.1);
 }
+
 
 .mapboxgl-ctrl-bottom-right {
   margin-bottom: 8.5rem;
@@ -541,10 +639,36 @@
   animation-duration: 2.2s;
   opacity: 0.4;
 }
-/* Community = violet in the semantic accent system. */
+/*
+ * Category colour language, applied once here so markers, clusters and badges
+ * can never drift apart:
+ *   person → electric blue    event → violet-blue
+ *   community → violet        place → mint        LIVE → pink (via --accent)
+ */
 .ls-marker--community {
   --accent: var(--violet);
 }
+.ls-marker--place {
+  --accent: var(--mint);
+}
+.ls-marker--event {
+  --accent: color-mix(in oklab, var(--violet) 65%, var(--social));
+}
+.ls-marker--person {
+  --accent: var(--social);
+}
+
+/* Only genuinely live things glow. Community markers get a restrained violet
+   lift; everything static stays calm. */
+.ls-marker--community .ls-marker__badge {
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--violet) 30%, transparent),
+    0 8px 22px -8px color-mix(in oklab, var(--violet) 45%, transparent);
+}
+.ls-marker--place .ls-marker__pulse {
+  opacity: 0.14;
+}
+
 
 .ls-marker--live {
   transform: scale(1.12);
