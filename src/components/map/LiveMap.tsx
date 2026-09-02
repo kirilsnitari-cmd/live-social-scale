@@ -480,7 +480,7 @@ export function LiveMap({
           searchOpen && "invisible",
         )}
       >
-        <div className="surface-float pointer-events-auto flex items-center gap-3 rounded-3xl px-4 py-3 transition-all duration-200">
+        <div className="surface-float pointer-events-auto flex items-center gap-2.5 rounded-3xl px-3.5 py-2.5 transition-all duration-200">
           <BrandMark className="size-7" alt="" />
           <button
             type="button"
@@ -501,28 +501,29 @@ export function LiveMap({
                 </>
               )}
             </p>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-[0.7rem] text-muted-foreground">
               {communityId ? t("map.communityScope") : t("map.cityScope")} ·{" "}
               {t("map.activePoints", { count: visible.length })}
               {demoMode ? ` · ${t("map.demoCity")}` : ""}
             </p>
           </button>
-          <span className="text-live flex items-center gap-1.5 text-[0.65rem] font-semibold tracking-wide uppercase">
-            <span className="bg-live size-1.5 animate-pulse rounded-full" aria-hidden />
+          <span className="text-live flex items-center gap-1.5 text-[0.62rem] font-semibold tracking-wide uppercase">
+            <span className="bg-live breathe-live size-1.5 rounded-full" aria-hidden />
             live
           </span>
           {/* One global bell — shared component, shared unread state. */}
-          <NotificationBell indicator="dot" className="size-9" />
+          <NotificationBell indicator="dot" className="size-8" />
           {/* One global search for the whole product (see GlobalSearchSheet). */}
           <button
             type="button"
             aria-label={t("common.search")}
-            className="press grid size-9 shrink-0 place-items-center rounded-2xl"
+            className="press grid size-8 shrink-0 place-items-center rounded-2xl"
             onClick={() => setSearchOpen(true)}
           >
             <Search className="size-4 text-muted-foreground" aria-hidden />
           </button>
         </div>
+
 
         {/* Community context bar. Creation stays in the central "+" (which is
             already preset to this community), so no create actions are repeated
