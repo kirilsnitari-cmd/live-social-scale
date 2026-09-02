@@ -482,7 +482,7 @@
 .mapboxgl-canvas {
   /* The basemap itself is repainted in MapCanvas (warm land, blue water, green
      parks). This only lifts it the last few percent on phone displays. */
-  filter: contrast(1.05) saturate(1.1);
+  filter: contrast(1.04) saturate(1.2);
 }
 
 
