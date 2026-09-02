@@ -20,13 +20,17 @@ const SOURCE_ID = "ls-points";
  */
 const BASEMAP = {
   land: "#F8F7FB",
-  water: "#DDF3FF",
-  park: "#E7F6EC",
-  building: "#EEEAF5",
+  /* Sea must read as sea at a glance — the coastline is the strongest
+     orienting element on a coastal-city map. */
+  water: "#D5F1FA",
+  park: "#E3F3E8",
+  /* Dense greenery goes one step sager than general parks. */
+  forest: "#D6EBDC",
+  building: "#EDE9F4",
   road: "#FFFFFF",
-  roadCasing: "#E8E1F3",
-  label: "#707786",
-  labelSecondary: "#9AA1AD",
+  roadCasing: "#E4DDF0",
+  label: "#5B6170",
+  labelSecondary: "#98A0AD",
   labelHalo: "#FFFFFF",
 } as const;
 
