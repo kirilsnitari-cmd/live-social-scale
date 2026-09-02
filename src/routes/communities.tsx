@@ -33,7 +33,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { eventState, useAgenda, useNowTick } from "@/lib/agenda";
 import { useCity } from "@/lib/city";
 import { cityScope, cityScopeLabel } from "@/lib/city-scope";
+import { useCityCommunityBrowse } from "@/lib/community-browse";
+import { CommunityLink } from "@/lib/community-link";
 import { type OverviewCommunity, useMyCommunitiesOverview } from "@/lib/community-live";
+import { useVerifiedPlaces } from "@/lib/places";
 import {
   bucketEvents,
   useCityEvents,
