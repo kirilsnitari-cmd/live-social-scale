@@ -1,7 +1,7 @@
 /** Geography helpers shared by the map canvas, the overlay UI and the Live flow. */
 import { getLocale, translate } from "@/i18n";
 
-export type MarkerKind = "person" | "event" | "community" | "place";
+export type MarkerKind = "person" | "event" | "community" | "place" | "external";
 
 export type MapMarker = {
   id: string;
@@ -34,6 +34,8 @@ export type MapMarker = {
   /** Attribution for community-scoped markers — never a full database row. */
   communityName?: string | null;
   communitySlug?: string | null;
+  /** Imported public listing: which source it came from (attribution). */
+  externalSource?: string | null;
   /** Host/creator identity of an event marker. */
   hostId?: string | null;
   /** Pretty URL slug for community markers (/c/<slug>). */

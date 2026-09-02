@@ -617,6 +617,192 @@ export type Database = {
           },
         ]
       }
+      external_events: {
+        Row: {
+          address: string | null
+          category: string
+          city: string | null
+          created_at: string
+          currency: string | null
+          description: string | null
+          ends_at: string | null
+          fingerprint: string
+          first_seen_at: string
+          id: string
+          import_confidence: number
+          is_all_day: boolean
+          is_free: boolean | null
+          is_published: boolean
+          last_seen_at: string
+          lat: number | null
+          lng: number | null
+          price_max: number | null
+          price_min: number | null
+          source: string
+          source_event_id: string
+          source_image_url: string | null
+          source_refs: Json
+          source_updated_at: string | null
+          source_url: string
+          starts_at: string
+          status: string
+          timezone: string
+          title: string
+          updated_at: string
+          venue_name: string | null
+        }
+        Insert: {
+          address?: string | null
+          category?: string
+          city?: string | null
+          created_at?: string
+          currency?: string | null
+          description?: string | null
+          ends_at?: string | null
+          fingerprint: string
+          first_seen_at?: string
+          id?: string
+          import_confidence?: number
+          is_all_day?: boolean
+          is_free?: boolean | null
+          is_published?: boolean
+          last_seen_at?: string
+          lat?: number | null
+          lng?: number | null
+          price_max?: number | null
+          price_min?: number | null
+          source: string
+          source_event_id: string
+          source_image_url?: string | null
+          source_refs?: Json
+          source_updated_at?: string | null
+          source_url: string
+          starts_at: string
+          status?: string
+          timezone?: string
+          title: string
+          updated_at?: string
+          venue_name?: string | null
+        }
+        Update: {
+          address?: string | null
+          category?: string
+          city?: string | null
+          created_at?: string
+          currency?: string | null
+          description?: string | null
+          ends_at?: string | null
+          fingerprint?: string
+          first_seen_at?: string
+          id?: string
+          import_confidence?: number
+          is_all_day?: boolean
+          is_free?: boolean | null
+          is_published?: boolean
+          last_seen_at?: string
+          lat?: number | null
+          lng?: number | null
+          price_max?: number | null
+          price_min?: number | null
+          source?: string
+          source_event_id?: string
+          source_image_url?: string | null
+          source_refs?: Json
+          source_updated_at?: string | null
+          source_url?: string
+          starts_at?: string
+          status?: string
+          timezone?: string
+          title?: string
+          updated_at?: string
+          venue_name?: string | null
+        }
+        Relationships: []
+      }
+      external_geocode_cache: {
+        Row: {
+          created_at: string
+          id: string
+          lat: number | null
+          lng: number | null
+          lookup_key: string
+          provider: string
+          query: string
+          resolved_label: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          lat?: number | null
+          lng?: number | null
+          lookup_key: string
+          provider?: string
+          query: string
+          resolved_label?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          lat?: number | null
+          lng?: number | null
+          lookup_key?: string
+          provider?: string
+          query?: string
+          resolved_label?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      external_ingestion_runs: {
+        Row: {
+          created_at: string
+          deduped_count: number
+          error_count: number
+          error_summary: string | null
+          fetched_count: number
+          finished_at: string | null
+          id: string
+          inserted_count: number
+          skipped_count: number
+          source: string
+          started_at: string
+          status: string
+          updated_count: number
+        }
+        Insert: {
+          created_at?: string
+          deduped_count?: number
+          error_count?: number
+          error_summary?: string | null
+          fetched_count?: number
+          finished_at?: string | null
+          id?: string
+          inserted_count?: number
+          skipped_count?: number
+          source: string
+          started_at?: string
+          status?: string
+          updated_count?: number
+        }
+        Update: {
+          created_at?: string
+          deduped_count?: number
+          error_count?: number
+          error_summary?: string | null
+          fetched_count?: number
+          finished_at?: string | null
+          id?: string
+          inserted_count?: number
+          skipped_count?: number
+          source?: string
+          started_at?: string
+          status?: string
+          updated_count?: number
+        }
+        Relationships: []
+      }
       live_statuses: {
         Row: {
           approx_lat: number | null

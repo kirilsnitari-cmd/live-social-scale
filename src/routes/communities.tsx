@@ -34,6 +34,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useAgenda, useNowTick } from "@/lib/agenda";
 import { useCity } from "@/lib/city";
 import { cityScope, cityScopeLabel } from "@/lib/city-scope";
+import { useCityExternalEvents, type ExternalEvent } from "@/lib/external-events";
 import { useCityCommunityBrowse, type BrowseCommunity } from "@/lib/community-browse";
 import { CommunityLink } from "@/lib/community-link";
 import { useMyCommunitiesOverview } from "@/lib/community-live";
@@ -159,6 +160,40 @@ function LivePersonCard({ person }: { person: DiscoveryLivePerson }) {
   );
 }
 
+/**
+ * Imported public city event. Visually secondary to member activity and always
+ * labelled, so it never looks like something a LiveSocial member is hosting.
+ */
+function ExternalEventCard({ event }: { event: ExternalEvent }) {
+  const { t } = useI18n();
+  return (
+    <Link to="/x/$externalId" params={{ externalId: event.id }} className="block">
+      <GlassCard className="p-3 transition-colors hover:border-border">
+        <EntityRow
+          media={<EntityThumb src={event.imageUrl} kind="event" accent="social" seed={event.id} />}
+          title={event.title}
+          badge={
+            <span className="rounded-full bg-muted px-2 py-0.5 text-[0.65rem] font-medium text-muted-foreground">
+              {t("external.badge")}
+            </span>
+          }
+          meta={
+            <>
+              {new Date(event.starts_at).toLocaleString(undefined, {
+                day: "numeric",
+                month: "short",
+                ...(event.isAllDay ? {} : { hour: "2-digit", minute: "2-digit" }),
+              })}
+              {event.venueName ? ` · ${event.venueName}` : ""}
+            </>
+          }
+          right={<ChevronRight className="size-4 text-muted-foreground" aria-hidden />}
+        />
+      </GlassCard>
+    </Link>
+  );
+}
+
 /** Community card — activity first (live now / next up), then who is in it. */
 function CommunityCard({ community }: { community: BrowseCommunity }) {
   const { locale, t } = useI18n();
@@ -246,6 +281,8 @@ function DiscoverPage() {
   useNowTick();
 
   const cityEvents = useCityEvents(scope);
+  // Imported public city events — context around member activity, never above it.
+  const externalEvents = useCityExternalEvents(scope);
   const people = useCityLivePeople(scope, city ? center : undefined, Boolean(user));
   const communities = useCityCommunityBrowse(city?.name, true);
   const mine = useMyCommunitiesOverview(user?.id);
@@ -342,7 +379,19 @@ function DiscoverPage() {
             </Section>
           ) : null}
 
-          {/* ---------- 6. New around you (fallback only) ---------- */}
+          {/* ---------- 6. Public events in the city ---------- */}
+          {externalEvents.data?.length ? (
+            <Section title={t("external.sectionTitle")}>
+              <div className="grid gap-3">
+                {externalEvents.data.slice(0, 6).map((event) => (
+                  <ExternalEventCard key={event.id} event={event} />
+                ))}
+                <SeeAllLink layer="events" label={t("communities.seeAll")} />
+              </div>
+            </Section>
+          ) : null}
+
+          {/* ---------- 7. New around you (fallback only) ---------- */}
           {showFallback && (feed.nearbyEvents.length || feed.nearbyCommunities.length) ? (
             <Section title={t("communities.newAround")}>
               <div className="grid gap-3">
