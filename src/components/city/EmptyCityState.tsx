@@ -13,9 +13,9 @@ export function EmptyCityState({ cityName, compact }: { cityName?: string; compa
   const city = cityName?.trim();
 
   return (
-    <div className="glass mx-auto max-w-[17rem] rounded-3xl px-4 py-3.5 text-center">
+    <div className="surface-float mx-auto max-w-[15.5rem] rounded-3xl px-4 py-3.5 text-center">
       <span
-        className="bg-gradient-live glow-brand mx-auto mb-2 grid size-9 place-items-center rounded-2xl"
+        className="bg-gradient-live glow-brand mx-auto mb-2 grid size-8 place-items-center rounded-2xl"
         aria-hidden
       >
         <Sparkles className="text-live-foreground size-4" />
@@ -28,7 +28,7 @@ export function EmptyCityState({ cityName, compact }: { cityName?: string; compa
         <button
           type="button"
           onClick={() => openCreate("menu")}
-          className="text-violet mt-2 text-xs font-semibold"
+          className="bg-gradient-live text-live-foreground glow-brand press mx-auto mt-3 inline-flex rounded-full px-3.5 py-1.5 text-xs font-semibold"
         >
           {t("city.startSomething")}
         </button>
@@ -36,3 +36,4 @@ export function EmptyCityState({ cityName, compact }: { cityName?: string; compa
     </div>
   );
 }
+
