@@ -157,13 +157,18 @@ export function CommunityActions({
       ) : null}
 
       {data.isOwner ? (
-        <Button variant="glass" className="w-full" disabled>
+        <Button variant="glass" size={compact ? "sm" : "default"} className="w-full" disabled>
           <Check className="size-4 text-social" />
           {t("access.ctaOwner")}
         </Button>
       ) : data.mine === "member" ? (
         <div className="flex gap-2">
-          <Button variant="glass" className="flex-1" disabled>
+          <Button
+            variant="glass"
+            size={compact ? "sm" : "default"}
+            className="flex-1"
+            disabled
+          >
             <Check className="size-4 text-social" />
             {t("access.ctaMember")}
           </Button>
@@ -181,19 +186,20 @@ export function CommunityActions({
           </DropdownMenu>
         </div>
       ) : data.mine === "pending" ? (
-        <Button variant="glass" className="w-full" disabled>
+        <Button variant="glass" size={compact ? "sm" : "default"} className="w-full" disabled>
           <Clock className="size-4" />
           {t("access.ctaRequested")}
         </Button>
       ) : inviteOnly ? (
         // Never render a Join button the server would reject.
-        <Button variant="glass" className="w-full" disabled>
+        <Button variant="glass" size={compact ? "sm" : "default"} className="w-full" disabled>
           <Lock className="size-4" />
           {t("access.ctaInviteRequired")}
         </Button>
       ) : (
         <Button
-          variant="social"
+          variant="community"
+          size={compact ? "sm" : "default"}
           className="w-full"
           disabled={join.isPending}
           onClick={() =>

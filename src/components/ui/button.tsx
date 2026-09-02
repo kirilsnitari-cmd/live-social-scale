@@ -21,6 +21,11 @@ const buttonVariants = cva(
         live: "bg-brand text-brand-foreground shadow-sm hover:brightness-110",
         gradient: "bg-gradient-live text-live-foreground glow-live hover:brightness-105",
         social: "bg-social text-social-foreground shadow-sm hover:brightness-105",
+        /* Community actions (join, request) carry the community violet. */
+        community: "bg-violet text-violet-foreground shadow-sm hover:brightness-105",
+        /* Places / venues speak mint. */
+        mint: "bg-mint text-mint-foreground shadow-sm hover:brightness-105",
+
         glass: "bg-surface text-foreground border border-border shadow-sm hover:bg-muted",
         destructive:
           "bg-destructive/10 text-destructive border border-destructive/25 hover:bg-destructive/15",

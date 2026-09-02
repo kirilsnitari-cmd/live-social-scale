@@ -59,6 +59,20 @@ const MapCanvas = lazy(() => import("@/components/map/MapCanvas"));
  */
 type LayerId = "all" | "now" | "people" | "events" | "communities" | "places";
 
+/**
+ * Category colour language. A selected filter carries its own meaning through a
+ * soft semantic tint — the full brand gradient stays reserved for the central
+ * "+" and for genuinely live states, so it keeps feeling special.
+ */
+const layerChip: Record<LayerId, string> = {
+  all: "chip-neutral",
+  now: "chip-live",
+  people: "chip-social",
+  events: "chip-event",
+  communities: "chip-violet",
+  places: "chip-mint",
+};
+
 const layers: { id: LayerId; labelKey: string; accent: "live" | "social" }[] = [
   { id: "all", labelKey: "map.layerAll", accent: "social" },
   { id: "now", labelKey: "map.layerNow", accent: "live" },
@@ -67,6 +81,7 @@ const layers: { id: LayerId; labelKey: string; accent: "live" | "social" }[] = [
   { id: "communities", labelKey: "map.layerCommunities", accent: "social" },
   { id: "places", labelKey: "map.layerPlaces", accent: "social" },
 ];
+
 
 /** Community mode reuses the same map — only the relevant layers are offered. */
 const communityLayers: LayerId[] = ["all", "now", "people", "events"];
@@ -442,7 +457,7 @@ export function LiveMap({
 
   return (
     <div className="relative h-[100dvh] w-full overflow-hidden">
-      <div className="bg-surface absolute inset-0" aria-hidden />
+      <div className="bg-surface ambient-brand absolute inset-0" aria-hidden />
       <ClientOnly fallback={null}>
         <Suspense fallback={null}>
           <MapCanvas
@@ -617,7 +632,7 @@ export function LiveMap({
                 onClick={() => setLayer(item.id)}
                 className={cn(
                   "glass shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-200",
-                  layer === item.id ? "chip-selected" : "text-muted-foreground",
+                  layer === item.id ? layerChip[item.id] : "text-muted-foreground",
                 )}
               >
                 {t(item.labelKey)}
@@ -642,8 +657,15 @@ export function LiveMap({
                 onClick={() => setEventStatus(item.id)}
                 className={cn(
                   "glass shrink-0 rounded-full px-3 py-1 text-[0.7rem] font-semibold transition-all duration-200",
-                  eventStatus === item.id ? "chip-selected" : "text-muted-foreground",
+                  eventStatus === item.id
+                    ? item.id === "live" || item.id === "soon"
+                      ? "chip-live"
+                      : item.id === "all"
+                        ? "chip-neutral"
+                        : "chip-event"
+                    : "text-muted-foreground",
                 )}
+
               >
                 {item.label}
               </button>
@@ -652,12 +674,13 @@ export function LiveMap({
         ) : null}
       </div>
 
-      {/* Empty city: an opportunity, never a dead screen — and never while searching. */}
+      {/* Empty city: an opportunity, never a dead screen — and never while searching.
+          Deliberately small so the map itself stays the screen. */}
       {!data.isLoading && visible.length === 0 && !query.trim() && !browsing ? (
-        <div className="pointer-events-auto absolute inset-x-4 top-1/2 -translate-y-1/2">
+        <div className="pointer-events-auto absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center px-6">
           {communityId ? (
             /* Community context: no city-wide onboarding here, just a calm state. */
-            <div className="glass rounded-3xl p-4 text-center">
+            <div className="glass max-w-[17rem] rounded-3xl px-4 py-3 text-center">
               <p className="text-sm font-semibold">{t("map.communityQuietTitle")}</p>
               <p className="mt-1 text-xs text-muted-foreground">{t("map.communityQuietBody")}</p>
             </div>
@@ -666,6 +689,7 @@ export function LiveMap({
           )}
         </div>
       ) : null}
+
 
       {/* The only location control on the map. Neutral until we know where you are. */}
       <button

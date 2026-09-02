@@ -95,6 +95,9 @@ type DiscoverableCommunity = {
   description: string | null;
   category: string | null;
   city: string | null;
+  /** Optional cover, used to make discovery cards image-led. */
+  cover_url: string | null;
+
   member_count: number;
   join_policy: string;
   discoverability: string;
@@ -378,10 +381,19 @@ function OverviewPage() {
               onClick={() => setKind(item.id)}
               className={cn(
                 "shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors",
+                // Each content type selects in its own colour, so the feed and
+                // the filter row speak the same visual language.
                 kind === item.id
-                  ? "chip-selected border-transparent"
+                  ? item.id === "events"
+                    ? "chip-event"
+                    : item.id === "communities"
+                      ? "chip-violet"
+                      : item.id === "places"
+                        ? "chip-mint"
+                        : "chip-neutral"
                   : "border-border/60 text-muted-foreground hover:text-foreground",
               )}
+
             >
               {item.label}
             </button>
@@ -516,39 +528,72 @@ function OverviewPage() {
               <div className="grid gap-3">
                 {(kind === "all" ? cityList.slice(0, 3) : cityList).map((community) => (
                   <GlassCard key={community.id} className="space-y-2">
-                    <div className="flex items-start justify-between gap-3">
-                      <CommunityLink community={community} className="min-w-0 flex-1 text-left">
-                        <p className="flex items-center gap-1 text-sm font-semibold">
-                          <span className="truncate">{community.name}</span>
-                          <ChevronRight
-                            className="size-3.5 shrink-0 text-muted-foreground"
-                            aria-hidden
-                          />
-                        </p>
-                        <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
-                          {community.description ??
-                            categoryLabel(community.category) ??
-                            t("communities.k27")}
-                        </p>
-                      </CommunityLink>
-                      <div className="flex shrink-0 items-center gap-2">
-                        <span className="bg-social/15 text-social rounded-full px-2.5 py-1 text-[0.65rem]">
-                          {memberCountLabel(community.member_count, locale)}
+                    {/* Image-led: the cover (or a violet community tile) is what
+                        makes a community feel like a place, not a table row. */}
+                    <div className="flex items-start gap-3">
+                      <CommunityLink community={community} className="flex min-w-0 flex-1 gap-3 text-left">
+                        <span className="bg-violet/15 grid size-14 shrink-0 place-items-center overflow-hidden rounded-2xl">
+                          {community.cover_url ? (
+                            <img
+                              src={community.cover_url}
+                              alt=""
+                              loading="lazy"
+                              decoding="async"
+                              className="size-full object-cover"
+                            />
+                          ) : (
+                            <Users className="text-violet size-5" aria-hidden />
+                          )}
                         </span>
-                        <ShareCommunityButton community={community} withLabel={false} size="icon" />
+                        <span className="min-w-0 flex-1">
+                          <span className="flex items-center gap-1 text-sm font-semibold">
+                            <span className="truncate">{community.name}</span>
+                            <ChevronRight
+                              className="size-3.5 shrink-0 text-muted-foreground"
+                              aria-hidden
+                            />
+                          </span>
+                          <span className="mt-0.5 block text-[0.65rem] font-semibold text-muted-foreground">
+                            {[
+                              categoryLabel(community.category),
+                              memberCountLabel(community.member_count, locale),
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </span>
+                          {community.description ? (
+                            <span className="mt-0.5 line-clamp-2 block text-xs text-muted-foreground">
+                              {community.description}
+                            </span>
+                          ) : null}
+                        </span>
+                      </CommunityLink>
+                      {/* Actions stay a right-hand column: the card is about the
+                          community, not about a full-width button. */}
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <div className="w-[5.5rem]">
+                          <CommunityActions
+                            communityId={community.id}
+                            compact
+                            teaser={{
+                              member_count: community.member_count,
+                              category: community.category,
+                              description: community.description,
+                              join_policy: community.join_policy,
+                              discoverability: community.discoverability,
+                            }}
+                          />
+                        </div>
+                        <ShareCommunityButton
+                          community={community}
+                          withLabel={false}
+                          size="icon"
+                          className="size-9 rounded-xl"
+                        />
                       </div>
+
                     </div>
-                    <CommunityActions
-                      communityId={community.id}
-                      compact
-                      teaser={{
-                        member_count: community.member_count,
-                        category: community.category,
-                        description: community.description,
-                        join_policy: community.join_policy,
-                        discoverability: community.discoverability,
-                      }}
-                    />
+
                   </GlassCard>
                 ))}
 
