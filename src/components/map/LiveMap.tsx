@@ -448,12 +448,6 @@ export function LiveMap({
     [markers],
   );
 
-  const focusMarker = useCallback((marker: MapMarker) => {
-    apiRef.current?.flyTo(marker.lat, marker.lng, 15.5);
-    setSelected(marker);
-    setSearchOpen(false);
-  }, []);
-
   return (
     <div className="relative h-[100dvh] w-full overflow-hidden">
       <div className="bg-surface ambient-brand absolute inset-0" aria-hidden />
