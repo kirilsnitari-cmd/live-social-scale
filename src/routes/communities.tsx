@@ -210,6 +210,22 @@ function DiscoveryEventCard({ event, accent }: { event: DiscoveryEvent; accent?:
   );
 }
 
+/** Content-type axis of city discovery. */
+type ContentKind = "all" | "events" | "communities" | "places";
+
+/** Compact "See all" affordance that switches the content filter in place. */
+function SeeAllButton({ onClick, label }: { onClick: () => void; label: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="text-social self-start text-xs font-semibold hover:underline"
+    >
+      {label}
+    </button>
+  );
+}
+
 function OverviewPage() {
   const { t } = useI18n();
   const { user } = useAuth();
@@ -219,6 +235,9 @@ function OverviewPage() {
   const scope = cityScope(city?.name);
   const scopeLabel = cityScopeLabel(scope);
   const [tab, setTab] = useState<"me" | "city">(user ? "me" : "city");
+  // Content type is a separate axis from scope: "In the city" says whose world,
+  // this says what kind of thing the user came to browse.
+  const [kind, setKind] = useState<ContentKind>("all");
 
   // Time-based labels flip on their own; no refresh, no stale t("communities.k6").
   useNowTick();
@@ -286,6 +305,28 @@ function OverviewPage() {
 
   const loading = communities.isLoading || cityEvents.isLoading;
 
+  // Content-type filter: scope (me/city) answers "whose", this answers "what".
+  const showEvents = kind === "all" || kind === "events";
+  const showCommunities = kind === "all" || kind === "communities";
+
+  // Places reuse the same cache entry as the dedicated Places screen.
+  const cityName = city?.name?.trim() || null;
+  const places = useQuery({
+    queryKey: ["places", "verified", cityName],
+    enabled: kind === "places",
+    queryFn: async () => {
+      let query = supabase
+        .from("places")
+        .select("id, name, category, address, city, opening_hours, phone, website, photos")
+        .eq("status", "approved")
+        .limit(30);
+      if (cityName) query = query.ilike("city", cityName);
+      const { data, error } = await query;
+      if (error) throw error;
+      return data;
+    },
+  });
+
   return (
     <AppShell
       title={t("communities.k7")}
@@ -312,6 +353,41 @@ function OverviewPage() {
           </button>
         ))}
       </div>
+
+      {/* Content-type filters — only in city discovery, where browsing by type
+          is the question a new user actually asks. */}
+      {tab === "city" ? (
+        <div
+          className="-mx-1 mb-2 flex gap-1.5 overflow-x-auto px-1 pb-1"
+          role="tablist"
+          aria-label={t("communities.contentFilter")}
+        >
+          {(
+            [
+              { id: "all", label: t("communities.filterAll") },
+              { id: "events", label: t("communities.filterEvents") },
+              { id: "communities", label: t("communities.filterCommunities") },
+              { id: "places", label: t("communities.filterPlaces") },
+            ] as const
+          ).map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={kind === item.id}
+              onClick={() => setKind(item.id)}
+              className={cn(
+                "shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors",
+                kind === item.id
+                  ? "chip-selected border-transparent"
+                  : "border-border/60 text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
 
       {tab === "me" ? (
         <>
@@ -395,99 +471,176 @@ function OverviewPage() {
       ) : (
         <>
           {/* ---------- Happening now ---------- */}
-          {buckets.now.length ? (
+          {showEvents && buckets.now.length ? (
             <Section title={t("communities.k22")} hint={`${buckets.now.length}`}>
               <div className="grid gap-3">
-                {buckets.now.map((event) => (
+                {(kind === "all" ? buckets.now.slice(0, 3) : buckets.now).map((event) => (
                   <DiscoveryEventCard key={event.id} event={event} accent />
                 ))}
+                {kind === "all" && buckets.now.length > 3 ? (
+                  <SeeAllButton onClick={() => setKind("events")} label={t("communities.seeAll")} />
+                ) : null}
               </div>
             </Section>
           ) : null}
 
           {/* ---------- Today ---------- */}
-          {buckets.today.length ? (
-            <Section title={t("communities.k23")}>
+          {showEvents && buckets.today.length ? (
+            <Section
+              title={scopeLabel ? t("communities.eventsIn", { city: scopeLabel }) : t("communities.k23")}
+              hint={t("communities.k23")}
+            >
               <div className="grid gap-3">
-                {buckets.today.map((event) => (
+                {(kind === "all" ? buckets.today.slice(0, 3) : buckets.today).map((event) => (
                   <DiscoveryEventCard key={event.id} event={event} />
                 ))}
+                {kind === "all" && buckets.today.length > 3 ? (
+                  <SeeAllButton onClick={() => setKind("events")} label={t("communities.seeAll")} />
+                ) : null}
               </div>
             </Section>
           ) : null}
 
           {/* ---------- Communities ---------- */}
-          <Section
-            title={
-              scopeLabel
-                ? t("communities.k24", { scope: scope?.canonical ?? "" })
-                : t("communities.k25")
-            }
-            hint={communities.isLoading ? t("communities.k26") : undefined}
-          >
-            <div className="grid gap-3">
-              {cityList.map((community) => (
-                <GlassCard key={community.id} className="space-y-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <CommunityLink community={community} className="min-w-0 flex-1 text-left">
-                      <p className="flex items-center gap-1 text-sm font-semibold">
-                        <span className="truncate">{community.name}</span>
-                        <ChevronRight
-                          className="size-3.5 shrink-0 text-muted-foreground"
-                          aria-hidden
-                        />
-                      </p>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {community.description ??
-                          categoryLabel(community.category) ??
-                          t("communities.k27")}
-                      </p>
-                    </CommunityLink>
-                    <div className="flex shrink-0 items-center gap-2">
-                      <span className="bg-social/15 text-social rounded-full px-2.5 py-1 text-[0.65rem]">
-                        {t("labels.peopleCount", { count: community.member_count })}
-                      </span>
-                      <ShareCommunityButton community={community} withLabel={false} size="icon" />
-                    </div>
-                  </div>
-                  <CommunityActions
-                    communityId={community.id}
-                    compact
-                    teaser={{
-                      member_count: community.member_count,
-                      category: community.category,
-                      description: community.description,
-                      join_policy: community.join_policy,
-                      discoverability: community.discoverability,
-                    }}
-                  />
-                </GlassCard>
-              ))}
-
-              {communities.isLoading
-                ? Array.from({ length: 3 }).map((_, index) => (
-                    <Skeleton key={index} className="h-28 w-full rounded-3xl" />
-                  ))
-                : null}
-
-              {!communities.isLoading && cityList.length === 0 && cityEvents.data?.length ? (
-                <EmptyCityState cityName={scope?.canonical} compact />
-              ) : null}
-            </div>
-          </Section>
-
-          {/* ---------- This week ---------- */}
-          {buckets.week.length ? (
-            <Section title={t("communities.k28")}>
+          {showCommunities ? (
+            <Section
+              title={
+                scopeLabel
+                  ? t("communities.communitiesIn", { city: scope?.canonical ?? scopeLabel })
+                  : t("communities.communitiesHere")
+              }
+              hint={communities.isLoading ? t("communities.k26") : undefined}
+            >
               <div className="grid gap-3">
-                {buckets.week.map((event) => (
-                  <DiscoveryEventCard key={event.id} event={event} />
+                {(kind === "all" ? cityList.slice(0, 3) : cityList).map((community) => (
+                  <GlassCard key={community.id} className="space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <CommunityLink community={community} className="min-w-0 flex-1 text-left">
+                        <p className="flex items-center gap-1 text-sm font-semibold">
+                          <span className="truncate">{community.name}</span>
+                          <ChevronRight
+                            className="size-3.5 shrink-0 text-muted-foreground"
+                            aria-hidden
+                          />
+                        </p>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {community.description ??
+                            categoryLabel(community.category) ??
+                            t("communities.k27")}
+                        </p>
+                      </CommunityLink>
+                      <div className="flex shrink-0 items-center gap-2">
+                        <span className="bg-social/15 text-social rounded-full px-2.5 py-1 text-[0.65rem]">
+                          {t("labels.peopleCount", { count: community.member_count })}
+                        </span>
+                        <ShareCommunityButton community={community} withLabel={false} size="icon" />
+                      </div>
+                    </div>
+                    <CommunityActions
+                      communityId={community.id}
+                      compact
+                      teaser={{
+                        member_count: community.member_count,
+                        category: community.category,
+                        description: community.description,
+                        join_policy: community.join_policy,
+                        discoverability: community.discoverability,
+                      }}
+                    />
+                  </GlassCard>
                 ))}
+
+                {kind === "all" && cityList.length > 3 ? (
+                  <SeeAllButton
+                    onClick={() => setKind("communities")}
+                    label={t("communities.seeAll")}
+                  />
+                ) : null}
+
+                {communities.isLoading
+                  ? Array.from({ length: 3 }).map((_, index) => (
+                      <Skeleton key={index} className="h-28 w-full rounded-3xl" />
+                    ))
+                  : null}
+
+                {/* A city can be busy with events and still have no communities —
+                    say exactly that instead of implying the city is empty. */}
+                {!communities.isLoading && cityList.length === 0 ? (
+                  <GlassCard className="space-y-3 text-center">
+                    <p className="text-sm font-semibold">
+                      {t("communities.emptyCommunitiesTitle")}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {t("communities.emptyCommunitiesBody")}
+                    </p>
+                    <Button
+                      variant="social"
+                      className="w-full"
+                      onClick={() => openCreate("community")}
+                    >
+                      <Plus className="size-4" aria-hidden />
+                      {t("communities.createCommunity")}
+                    </Button>
+                  </GlassCard>
+                ) : null}
               </div>
             </Section>
           ) : null}
 
-          {!loading && !cityEvents.data?.length && !cityList.length ? (
+          {/* ---------- This week ---------- */}
+          {showEvents && buckets.week.length ? (
+            <Section title={t("communities.k28")}>
+              <div className="grid gap-3">
+                {(kind === "all" ? buckets.week.slice(0, 3) : buckets.week).map((event) => (
+                  <DiscoveryEventCard key={event.id} event={event} />
+                ))}
+                {kind === "all" && buckets.week.length > 3 ? (
+                  <SeeAllButton onClick={() => setKind("events")} label={t("communities.seeAll")} />
+                ) : null}
+              </div>
+            </Section>
+          ) : null}
+
+          {showEvents && kind === "events" && !cityEvents.isLoading && !cityEvents.data?.length ? (
+            <GlassCard className="text-center text-sm text-muted-foreground">
+              {t("communities.emptyEvents")}
+            </GlassCard>
+          ) : null}
+
+          {/* ---------- Places ---------- */}
+          {kind === "places" ? (
+            <Section
+              title={
+                scopeLabel
+                  ? t("communities.placesIn", { city: scope?.canonical ?? scopeLabel })
+                  : t("communities.placesHere")
+              }
+            >
+              <div className="grid gap-3">
+                {places.isLoading
+                  ? Array.from({ length: 3 }).map((_, index) => (
+                      <Skeleton key={index} className="h-20 w-full rounded-3xl" />
+                    ))
+                  : (places.data ?? []).map((place) => (
+                      <GlassCard key={place.id} className="space-y-1">
+                        <p className="truncate text-sm font-semibold">{place.name}</p>
+                        <p className="truncate text-xs text-muted-foreground">
+                          {[categoryLabel(place.category), place.address, place.city]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </p>
+                      </GlassCard>
+                    ))}
+                {!places.isLoading && !(places.data ?? []).length ? (
+                  <GlassCard className="text-center text-sm text-muted-foreground">
+                    {t("communities.emptyPlaces")}
+                  </GlassCard>
+                ) : null}
+              </div>
+            </Section>
+          ) : null}
+
+          {kind === "all" && !loading && !cityEvents.data?.length && !cityList.length ? (
             <EmptyCityState cityName={scope?.canonical} />
           ) : null}
         </>
