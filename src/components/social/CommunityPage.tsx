@@ -51,7 +51,7 @@ import { GlassCard, Section } from "@/components/ui/section";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useAuth } from "@/hooks/useAuth";
-import { useI18n } from "@/i18n";
+import { useI18n, memberCountLabel } from "@/i18n";
 import { useCommunityEvents, useCommunityLive } from "@/lib/community-live";
 import type { PublicCommunityCard } from "@/lib/community-share.functions";
 import { openCreate } from "@/components/create/create-store";
@@ -151,7 +151,7 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
         <span className="flex items-center gap-1.5">
           <Users className="text-social size-3.5" aria-hidden />
-          {t("communityPage.members", { count: memberCount })}
+          {memberCountLabel(memberCount, locale)}
         </span>
         {community.category ? (
           <span className="flex items-center gap-1.5">

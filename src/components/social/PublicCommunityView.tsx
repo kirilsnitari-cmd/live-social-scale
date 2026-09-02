@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { GlassCard, Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useAuth } from "@/hooks/useAuth";
-import { useI18n } from "@/i18n";
+import { useI18n, memberCountLabel } from "@/i18n";
 import { useCommunity, useJoinCommunity } from "@/lib/participation";
 import { useRealtimeCommunity } from "@/lib/realtime";
 import type { PublicCommunityCard } from "@/lib/community-share.functions";
@@ -29,7 +29,7 @@ export function PublicCommunityView({
   /** Where the Join CTA returns after auth — the canonical URL of this page. */
   returnTo: string;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const isTeaser = Boolean(community?.teaser);
   const access = communityAccess(community ?? {});
   const { session } = useAuth();
@@ -80,7 +80,7 @@ export function PublicCommunityView({
           <div className="mt-3 grid gap-1.5 text-sm text-muted-foreground">
             <span className="flex items-center gap-2">
               <Users className="text-social size-4" aria-hidden />
-              {t("communityPage.members", { count: community.member_count })}
+              {memberCountLabel(community.member_count, locale)}
             </span>
             {community.category ? (
               <span className="flex items-center gap-2">

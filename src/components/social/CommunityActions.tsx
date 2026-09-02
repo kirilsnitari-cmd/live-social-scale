@@ -39,7 +39,7 @@ import {
   useRespondCommunityRequest,
 } from "@/lib/participation";
 import { cn } from "@/lib/utils";
-import { useI18n } from "@/i18n";
+import { useI18n, memberCountLabel } from "@/i18n";
 import { categoryLabel } from "@/config/liveActivities";
 import { communityAccess, joinPolicyLabel } from "@/lib/community-visibility";
 
@@ -67,7 +67,7 @@ export function CommunityActions({
   compact?: boolean;
   className?: string;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { user } = useAuth();
   const community = useCommunity(communityId, user?.id);
   const myMembership = useMyMembership(communityId, teaser ? user?.id : null);
@@ -109,15 +109,17 @@ export function CommunityActions({
   const inviteOnly = access.joinPolicy === "invite_only";
   // Owners and members already read their standing on the CTA below — repeating
   // it above would be the same sentence twice on one card.
+  // Open communities say everything through the Join CTA — an extra
+  // "open community" line above it is noise on a discovery card.
   const status =
-    data.isOwner || data.mine === "member"
+    data.isOwner || data.mine === "member" || access.joinPolicy === "open"
       ? null
       : data.mine === "pending"
         ? t("communityActions.k1")
         : joinPolicyLabel[access.joinPolicy];
 
   return (
-    <div className={cn("space-y-3", className)}>
+    <div className={cn(compact ? "space-y-2" : "space-y-3", className)}>
       {status ? <p className="text-[0.68rem] text-muted-foreground">{status}</p> : null}
 
       {!compact ? (
@@ -129,7 +131,7 @@ export function CommunityActions({
           >
             <Users className="size-3.5 text-social" aria-hidden />
             <span className="underline-offset-2 hover:underline">
-              {t("sys.membersCount", { count: data.member_count })}
+              {memberCountLabel(data.member_count, locale)}
             </span>
             {data.category ? <span>· {categoryLabel(data.category)}</span> : null}
             <ChevronRight className="size-3.5" aria-hidden />

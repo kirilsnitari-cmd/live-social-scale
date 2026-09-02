@@ -43,7 +43,7 @@ import { useRealtimeCityCommunities } from "@/lib/realtime";
 
 import { formatShareWhen } from "@/lib/share";
 import { cn } from "@/lib/utils";
-import { useI18n, translate, getLocale } from "@/i18n";
+import { useI18n, translate, getLocale, memberCountLabel } from "@/i18n";
 import { categoryLabel } from "@/config/liveActivities";
 
 export const Route = createFileRoute("/communities")({
@@ -227,7 +227,7 @@ function SeeAllButton({ onClick, label }: { onClick: () => void; label: string }
 }
 
 function OverviewPage() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { user } = useAuth();
   // One global active city drives this list, exactly like the map — but a
   // suburb and its city are the same discovery world.
@@ -487,7 +487,9 @@ function OverviewPage() {
           {/* ---------- Today ---------- */}
           {showEvents && buckets.today.length ? (
             <Section
-              title={scopeLabel ? t("communities.eventsIn", { city: scopeLabel }) : t("communities.k23")}
+              title={
+                scopeLabel ? t("communities.eventsIn", { city: scopeLabel }) : t("communities.k23")
+              }
               hint={t("communities.k23")}
             >
               <div className="grid gap-3">
@@ -513,7 +515,7 @@ function OverviewPage() {
             >
               <div className="grid gap-3">
                 {(kind === "all" ? cityList.slice(0, 3) : cityList).map((community) => (
-                  <GlassCard key={community.id} className="space-y-3">
+                  <GlassCard key={community.id} className="space-y-2">
                     <div className="flex items-start justify-between gap-3">
                       <CommunityLink community={community} className="min-w-0 flex-1 text-left">
                         <p className="flex items-center gap-1 text-sm font-semibold">
@@ -523,7 +525,7 @@ function OverviewPage() {
                             aria-hidden
                           />
                         </p>
-                        <p className="mt-1 text-xs text-muted-foreground">
+                        <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
                           {community.description ??
                             categoryLabel(community.category) ??
                             t("communities.k27")}
@@ -531,7 +533,7 @@ function OverviewPage() {
                       </CommunityLink>
                       <div className="flex shrink-0 items-center gap-2">
                         <span className="bg-social/15 text-social rounded-full px-2.5 py-1 text-[0.65rem]">
-                          {t("labels.peopleCount", { count: community.member_count })}
+                          {memberCountLabel(community.member_count, locale)}
                         </span>
                         <ShareCommunityButton community={community} withLabel={false} size="icon" />
                       </div>

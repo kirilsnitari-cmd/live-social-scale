@@ -251,7 +251,7 @@ export const en = {
     joinQ: "Who can join?",
     visibleInCity: "Visible in city",
     onlyByLink: "Only by link",
-    joinOpen: "Anyone",
+    joinOpen: "Open community",
     joinApproval: "Approval required",
     joinInvite: "Invite only",
     manageTitle: "Access settings",

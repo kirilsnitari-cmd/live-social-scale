@@ -15,7 +15,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState, GlassCard, Section } from "@/components/ui/section";
 import { categoryLabel } from "@/config/liveActivities";
 import { useAuth } from "@/hooks/useAuth";
-import { getLocale, translate, useI18n } from "@/i18n";
+import { getLocale, translate, useI18n, memberCountLabel } from "@/i18n";
 import { relationLabel, useMyCommunityCollection } from "@/lib/my-communities";
 import { useRealtimeMyMemberships } from "@/lib/realtime";
 
@@ -104,7 +104,7 @@ function CommunityLine({
   category: string | null;
   count: number;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   return (
     <>
       <p className="flex items-center gap-1 text-sm font-semibold">
@@ -113,7 +113,7 @@ function CommunityLine({
         <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
       </p>
       <p className="truncate text-xs text-muted-foreground">
-        {categoryLabel(category) || t("createSheet.k6")} · {t("labels.membersCount", { count })}
+        {categoryLabel(category) || t("createSheet.k6")} · {memberCountLabel(count, locale)}
       </p>
     </>
   );
