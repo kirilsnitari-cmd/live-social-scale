@@ -95,8 +95,9 @@ function CommunityBrowseCard({
   return (
     <article
       className={cn(
-        "flex items-center gap-3 rounded-2xl border border-border/60 bg-card/70 p-2 transition-shadow duration-200",
-        selected && "border-violet/60 shadow-glow-social",
+        // Content inside floating chrome: tone + soft shadow, no hard outline.
+        "shadow-card flex items-center gap-3 rounded-2xl bg-card p-2 transition-shadow duration-200",
+        selected && "ring-violet/45 shadow-glow-social ring-2",
       )}
     >
       <Link
