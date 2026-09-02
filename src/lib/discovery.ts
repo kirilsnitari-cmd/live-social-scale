@@ -206,6 +206,8 @@ export type DiscoveryLivePerson = {
 export function useCityLivePeople(
   scope: CityScope | null,
   center?: { lat: number; lng: number },
+  // Live rows are authenticated-only by policy: never ask as a signed-out visitor.
+  enabled = true,
 ) {
   return useQuery({
     queryKey: [
@@ -215,6 +217,7 @@ export function useCityLivePeople(
       center ? Math.round(center.lat * 100) / 100 : null,
       center ? Math.round(center.lng * 100) / 100 : null,
     ],
+    enabled,
     staleTime: 20_000,
     queryFn: async (): Promise<DiscoveryLivePerson[]> => {
       const box = center ? cityBoundingBox(center, policy.map.cityRadiusM) : null;
