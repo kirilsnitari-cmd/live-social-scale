@@ -44,6 +44,8 @@ import { resolveAvatar } from "@/lib/avatar";
 import { AppShell } from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
 import { EmptyState, GlassCard, Section } from "@/components/ui/section";
+import { EntityRow, EntityThumb } from "@/components/ui/entity";
+
 import { openCreate } from "@/components/create/create-store";
 import { useAuth } from "@/hooks/useAuth";
 import { useI18n, translate, getLocale, systemIntlLocale, memberCountLabel } from "@/i18n";
