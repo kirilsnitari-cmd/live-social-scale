@@ -48,6 +48,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { GlassCard, Section } from "@/components/ui/section";
+import { AvatarStack, EntityRow, EntityThumb, LivePip } from "@/components/ui/entity";
+
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useAuth } from "@/hooks/useAuth";
