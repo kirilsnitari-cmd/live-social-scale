@@ -210,7 +210,7 @@ export function SocialActivityPeek() {
     };
     return (
       <div className="pointer-events-none fixed inset-x-3 bottom-24 z-50 mx-auto max-w-lg">
-        <div className="glass pointer-events-auto flex items-center gap-3 rounded-3xl px-3 py-2.5 shadow-sm">
+        <div className="surface-float pointer-events-auto flex items-center gap-3 rounded-3xl px-3 py-2.5">
           <span className="bg-social/12 text-social grid size-9 shrink-0 place-items-center rounded-full">
             {item.reminder ? (
               <CalendarClock className="size-4" aria-hidden />
@@ -258,7 +258,7 @@ export function SocialActivityPeek() {
         <button
           type="button"
           onClick={() => setCollapsed(false)}
-          className="glass pointer-events-auto flex items-center gap-2 rounded-full px-3 py-2 text-xs font-semibold shadow-sm"
+          className="surface-float pointer-events-auto flex items-center gap-2 rounded-full px-3 py-2 text-xs font-semibold"
         >
           <span className="bg-live size-1.5 animate-pulse rounded-full" aria-hidden />
           {t("mapPeek.pill", { count: pending })}
@@ -270,7 +270,7 @@ export function SocialActivityPeek() {
 
   return (
     <div className="pointer-events-none fixed inset-x-3 bottom-24 z-50 mx-auto max-w-lg">
-      <div className="glass pointer-events-auto flex items-center gap-3 rounded-3xl px-3 py-2.5 shadow-sm">
+      <div className="surface-float pointer-events-auto flex items-center gap-3 rounded-3xl px-3 py-2.5">
         <Avatar src={item.avatar} name={item.name} />
 
         <div className="min-w-0 flex-1">

@@ -215,7 +215,7 @@ export function CommunityBrowseSheet({
     <section
       aria-label={t("map.browseTitle")}
       style={{ height }}
-      className="glass pointer-events-auto absolute inset-x-2 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 flex flex-col overflow-hidden rounded-3xl transition-[height] duration-300"
+      className="surface-float pointer-events-auto absolute inset-x-2 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 flex flex-col overflow-hidden rounded-3xl transition-[height] duration-300"
     >
       <div
         role="separator"

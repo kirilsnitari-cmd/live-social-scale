@@ -206,13 +206,17 @@
   }
 }
 
-/* "glass" is now a light card: near-solid white, hairline border, soft shadow.
-   Glassmorphism is reserved for surfaces that truly float over the map. */
+/*
+ * DEPTH LEVEL 1 — content. `glass` is a plain light card: opaque surface,
+ * hairline border, barely-there shadow, NO blur. Nothing at content level
+ * blurs, because there is nothing behind it to see through.
+ * Glassmorphism (blur + translucency + lift) belongs to LEVEL 2 chrome only:
+ * `surface-float` / `surface-nav`.
+ */
 @utility glass {
-  background-color: color-mix(in oklab, var(--surface) 90%, transparent);
-  backdrop-filter: blur(var(--blur-glass)) saturate(135%);
-  border: 1px solid color-mix(in oklab, var(--border) 80%, var(--violet) 20%);
-  box-shadow: var(--shadow-float);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
 }
 
 /*
@@ -238,10 +242,12 @@
   }
 }
 
+/* LEVEL 2 — floating chrome above the canvas: translucent, blurred, lifted. */
 @utility surface-float {
-  background-color: color-mix(in oklab, var(--surface) 90%, transparent);
-  backdrop-filter: blur(var(--blur-glass)) saturate(135%);
-  border: 1px solid color-mix(in oklab, var(--border) 80%, var(--violet) 20%);
+  background-color: color-mix(in oklab, var(--surface) 82%, transparent);
+  backdrop-filter: blur(var(--blur-glass)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--blur-glass)) saturate(140%);
+  border: 1px solid color-mix(in oklab, var(--border) 70%, var(--violet) 30%);
   box-shadow: var(--shadow-float);
 }
 
@@ -568,7 +574,7 @@
   position: relative;
 }
 
-/* Mapbox chrome tuned to the dark glass UI */
+/* Mapbox chrome tuned to the light glass UI */
 /* The app renders its own locate button, so Mapbox's duplicate stays hidden
    while the control keeps drawing the user dot and accuracy circle. */
 .mapboxgl-ctrl-group:has(.mapboxgl-ctrl-geolocate),
@@ -577,7 +583,7 @@
 }
 
 .mapboxgl-ctrl-group {
-  background: color-mix(in oklab, var(--card) 70%, transparent) !important;
+  background: color-mix(in oklab, var(--card) 82%, transparent) !important;
   border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
   backdrop-filter: blur(12px);
   border-radius: 14px !important;
@@ -586,8 +592,10 @@
 .mapboxgl-ctrl-group button + button {
   border-top-color: color-mix(in oklab, var(--foreground) 10%, transparent) !important;
 }
+/* Light theme: Mapbox ships dark glyphs already — the old dark-UI inversion
+   turned them into invisible white-on-white icons. */
 .mapboxgl-ctrl-group button .mapboxgl-ctrl-icon {
-  filter: invert(1) opacity(0.75);
+  filter: opacity(0.75);
 }
 .mapboxgl-ctrl-attrib {
   background: color-mix(in oklab, var(--card) 55%, transparent) !important;
@@ -617,7 +625,8 @@
   :root {
     --blur-glass: 12px;
   }
-  .glass {
+  .surface-float,
+  .surface-nav {
     backdrop-filter: blur(var(--blur-glass));
     -webkit-backdrop-filter: blur(var(--blur-glass));
   }

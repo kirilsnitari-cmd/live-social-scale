@@ -155,7 +155,7 @@ export function MarkerSheet({
 
   return (
     <Drawer open={Boolean(marker)} onOpenChange={onOpenChange}>
-      <DrawerContent className="glass mx-auto max-w-lg rounded-t-[2rem] border-border px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+      <DrawerContent className="surface-float mx-auto max-w-lg rounded-t-[2rem] border-border px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         {marker ? (
           <div className="space-y-4 pt-2">
             <div className="flex items-center gap-3">

@@ -11,9 +11,13 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const Route = createFileRoute("/")({
   validateSearch: (
     search: Record<string, unknown>,
-  ): { live?: string; community?: string; cname?: string; ref?: string } => {
+  ): { live?: string; community?: string; cname?: string; ref?: string; layer?: string } => {
     const str = (value: unknown) => (typeof value === "string" && value ? value : undefined);
-    const out: { live?: string; community?: string; cname?: string; ref?: string } = {};
+    const out: { live?: string; community?: string; cname?: string; ref?: string; layer?: string } =
+      {};
+    // Discover's "See all" switches the Map layer instead of opening a second
+    // directory, so the layer travels in the URL.
+    if (str(search.layer)) out.layer = search.layer as string;
     if (str(search.live)) out.live = search.live as string;
     if (str(search.community)) out.community = search.community as string;
     if (str(search.cname)) out.cname = search.cname as string;
@@ -59,13 +63,19 @@ export const Route = createFileRoute("/")({
 
 function MapHome() {
   // `community` switches the single map component into Community mode.
-  const { live, community, cname } = Route.useSearch();
+  const { live, community, cname, layer } = Route.useSearch();
+  const initialLayer = (
+    ["all", "now", "people", "events", "communities", "places"] as const
+  ).includes(layer as "all")
+    ? (layer as "all")
+    : "all";
   return (
     <div className="relative mx-auto w-full max-w-lg">
       <LiveMap
         focusId={live ?? null}
         communityId={community ?? null}
         communityName={cname ?? null}
+        initialLayer={initialLayer}
       />
       <BottomNav />
       <InstallBanner />

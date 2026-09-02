@@ -82,7 +82,6 @@ const layers: { id: LayerId; labelKey: string; accent: "live" | "social" }[] = [
   { id: "places", labelKey: "map.layerPlaces", accent: "social" },
 ];
 
-
 /** Community mode reuses the same map — only the relevant layers are offered. */
 const communityLayers: LayerId[] = ["all", "now", "people", "events"];
 
@@ -108,13 +107,16 @@ export function LiveMap({
   focusId,
   communityId = null,
   communityName = null,
+  initialLayer = "all",
 }: {
   focusId?: string | null;
+  /** Deep-linked starting layer, e.g. Discover's "See all" switching to Map. */
+  initialLayer?: LayerId;
   /** Community mode: only activity belonging to this community is shown. */
   communityId?: string | null;
   communityName?: string | null;
 }) {
-  const [layer, setLayer] = useState<LayerId>("all");
+  const [layer, setLayer] = useState<LayerId>(initialLayer);
   // Sub-filter of the Events layer: all / live now / starting soon / upcoming.
   const [eventStatus, setEventStatus] = useState<"all" | "live" | "soon" | "upcoming">("all");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -481,7 +483,7 @@ export function LiveMap({
 
       {/* Top controls */}
       <div className="pointer-events-none absolute inset-x-3 top-[max(0.75rem,env(safe-area-inset-top))] space-y-2">
-        <div className="glass pointer-events-auto flex items-center gap-3 rounded-3xl px-4 py-3 transition-all duration-200">
+        <div className="surface-float pointer-events-auto flex items-center gap-3 rounded-3xl px-4 py-3 transition-all duration-200">
           <BrandMark className="size-7" alt="" />
           {searchOpen ? (
             <>
@@ -553,7 +555,7 @@ export function LiveMap({
         </div>
 
         {searchOpen && query.trim() ? (
-          <div className="glass pointer-events-auto space-y-1 rounded-3xl p-2">
+          <div className="surface-float pointer-events-auto space-y-1 rounded-3xl p-2">
             {results.length ? (
               results.map((item) => (
                 <button
@@ -616,7 +618,7 @@ export function LiveMap({
         ) : null}
 
         {demoMode ? (
-          <div className="glass pointer-events-auto flex items-center gap-2 rounded-2xl border-amber-400/40 px-3 py-1.5 text-[0.65rem] font-semibold tracking-wide text-amber-300 uppercase">
+          <div className="surface-float pointer-events-auto flex items-center gap-2 rounded-2xl border-amber-400/40 px-3 py-1.5 text-[0.65rem] font-semibold tracking-wide text-amber-300 uppercase">
             <span className="size-1.5 animate-pulse rounded-full bg-amber-300" aria-hidden />
             {t("map.demoMode")}
           </div>
@@ -631,7 +633,7 @@ export function LiveMap({
                 type="button"
                 onClick={() => setLayer(item.id)}
                 className={cn(
-                  "glass shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-200",
+                  "surface-float shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-200",
                   layer === item.id ? layerChip[item.id] : "text-muted-foreground",
                 )}
               >
@@ -656,7 +658,7 @@ export function LiveMap({
                 aria-pressed={eventStatus === item.id}
                 onClick={() => setEventStatus(item.id)}
                 className={cn(
-                  "glass shrink-0 rounded-full px-3 py-1 text-[0.7rem] font-semibold transition-all duration-200",
+                  "surface-float shrink-0 rounded-full px-3 py-1 text-[0.7rem] font-semibold transition-all duration-200",
                   eventStatus === item.id
                     ? item.id === "live" || item.id === "soon"
                       ? "chip-live"
@@ -665,7 +667,6 @@ export function LiveMap({
                         : "chip-event"
                     : "text-muted-foreground",
                 )}
-
               >
                 {item.label}
               </button>
@@ -680,7 +681,7 @@ export function LiveMap({
         <div className="pointer-events-auto absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center px-6">
           {communityId ? (
             /* Community context: no city-wide onboarding here, just a calm state. */
-            <div className="glass max-w-[17rem] rounded-3xl px-4 py-3 text-center">
+            <div className="surface-float max-w-[17rem] rounded-3xl px-4 py-3 text-center">
               <p className="text-sm font-semibold">{t("map.communityQuietTitle")}</p>
               <p className="mt-1 text-xs text-muted-foreground">{t("map.communityQuietBody")}</p>
             </div>
@@ -690,7 +691,6 @@ export function LiveMap({
         </div>
       ) : null}
 
-
       {/* The only location control on the map. Neutral until we know where you are. */}
       <button
         type="button"
@@ -698,7 +698,7 @@ export function LiveMap({
         aria-pressed={Boolean(origin)}
         onClick={() => void recenter()}
         className={cn(
-          "glass absolute right-3 grid size-11 place-items-center rounded-2xl transition-transform duration-200 active:scale-95",
+          "surface-float absolute right-3 grid size-11 place-items-center rounded-2xl transition-transform duration-200 active:scale-95",
           browsing ? "top-44" : "bottom-40",
         )}
       >

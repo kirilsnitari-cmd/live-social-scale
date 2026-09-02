@@ -12,7 +12,8 @@ import { ChevronRight, Users } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { EmptyState, GlassCard, Section } from "@/components/ui/section";
+import { EntityThumb } from "@/components/ui/entity";
+import { EmptyState, GlassCard } from "@/components/ui/section";
 import { categoryLabel } from "@/config/liveActivities";
 import { useAuth } from "@/hooks/useAuth";
 import { getLocale, translate, useI18n, memberCountLabel } from "@/i18n";
@@ -40,8 +41,8 @@ function MyCommunitiesPage() {
   useRealtimeMyMemberships(user?.id);
 
   return (
-    <AppShell title={t("myCommunities.title")}>
-      <Section title={t("myCommunities.title")}>
+    <AppShell title={t("myCommunities.title")} backTo="/profile">
+      <div className="pt-1">
         {communities.isLoading ? (
           <div className="space-y-2">
             <Skeleton className="h-16 rounded-2xl" />
@@ -68,6 +69,7 @@ function MyCommunitiesPage() {
                       name={row.name}
                       category={row.category}
                       count={row.member_count}
+                      cover={row.cover_src}
                     />
                   </Link>
                 ) : (
@@ -80,6 +82,7 @@ function MyCommunitiesPage() {
                       name={row.name}
                       category={row.category}
                       count={row.member_count}
+                      cover={row.cover_src}
                     />
                   </Link>
                 )}
@@ -90,7 +93,7 @@ function MyCommunitiesPage() {
             ))}
           </div>
         )}
-      </Section>
+      </div>
     </AppShell>
   );
 }
@@ -99,22 +102,27 @@ function CommunityLine({
   name,
   category,
   count,
+  cover,
 }: {
   name: string;
   category: string | null;
   count: number;
+  cover?: string | null;
 }) {
   const { t, locale } = useI18n();
   return (
-    <>
-      <p className="flex items-center gap-1 text-sm font-semibold">
-        <Users className="text-social size-3.5 shrink-0" aria-hidden />
-        <span className="truncate">{name}</span>
-        <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-      </p>
-      <p className="truncate text-xs text-muted-foreground">
-        {categoryLabel(category) || t("createSheet.k6")} · {memberCountLabel(count, locale)}
-      </p>
-    </>
+    <span className="flex min-w-0 items-center gap-3">
+      <EntityThumb src={cover ?? null} kind="community" accent="violet" />
+      <span className="min-w-0 flex-1">
+        <p className="flex items-center gap-1 text-sm font-semibold">
+          <Users className="text-social size-3.5 shrink-0" aria-hidden />
+          <span className="truncate">{name}</span>
+          <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+        </p>
+        <p className="truncate text-xs text-muted-foreground">
+          {categoryLabel(category) || t("createSheet.k6")} · {memberCountLabel(count, locale)}
+        </p>
+      </span>
+    </span>
   );
 }
