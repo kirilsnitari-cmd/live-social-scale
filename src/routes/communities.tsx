@@ -246,7 +246,7 @@ function DiscoverPage() {
   useNowTick();
 
   const cityEvents = useCityEvents(scope);
-  const people = useCityLivePeople(scope, city ? center : undefined);
+  const people = useCityLivePeople(scope, city ? center : undefined, Boolean(user));
   const communities = useCityCommunityBrowse(city?.name, true);
   const mine = useMyCommunitiesOverview(user?.id);
   const agenda = useAgenda(user?.id);
