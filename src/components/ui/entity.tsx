@@ -68,7 +68,7 @@ export function EntityThumb({
       className={cn(
         "grid shrink-0 place-items-center overflow-hidden",
         box,
-        src ? "bg-muted" : artFor(seed || kind),
+        src ? "bg-muted" : cn(accentTint[accent], artFor(seed || kind)),
         className,
       )}
       aria-hidden
