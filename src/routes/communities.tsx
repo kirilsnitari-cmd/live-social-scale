@@ -210,6 +210,22 @@ function DiscoveryEventCard({ event, accent }: { event: DiscoveryEvent; accent?:
   );
 }
 
+/** Content-type axis of city discovery. */
+type ContentKind = "all" | "events" | "communities" | "places";
+
+/** Compact "See all" affordance that switches the content filter in place. */
+function SeeAllButton({ onClick, label }: { onClick: () => void; label: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="text-social self-start text-xs font-semibold hover:underline"
+    >
+      {label}
+    </button>
+  );
+}
+
 function OverviewPage() {
   const { t } = useI18n();
   const { user } = useAuth();
