@@ -50,6 +50,12 @@ export function parseMunicipalityFeed(xml: string) {
   }));
 }
 
+function safeIso(value: string | null): string | null {
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}
+
 const FREE_HINTS = ["free", "δωρεάν", "ελεύθερη", "χωρίς"];
 
 export const limassolMunicipalityAdapter: ExternalEventAdapter = {
@@ -98,7 +104,8 @@ export const limassolMunicipalityAdapter: ExternalEventAdapter = {
             priceMax: null,
             currency: null,
             isFree,
-            sourceUpdatedAt: row.pubDate ? new Date(row.pubDate).toISOString() : null,
+            // Feed dates are hand-authored: never let one bad string kill the run.
+            sourceUpdatedAt: safeIso(row.pubDate),
           },
         ];
       });
