@@ -164,6 +164,18 @@ export const ru: Translations<Dictionary> = {
     collapse: "Свернуть",
     pill: "{count} ждёт ответа",
   },
+  search: {
+    placeholder: "События, сообщества, люди, места",
+    hint: "Введите минимум 2 символа",
+    searching: "Ищем…",
+    emptyBody: "Попробуйте название, категорию или интерес.",
+    groupCommunities: "Сообщества",
+    groupEvents: "События",
+    groupPeople: "Люди",
+    groupPlaces: "Места",
+    showOnMap: "Показать на карте",
+    liveNow: "Сейчас в эфире",
+  },
   map: {
     cityScope: "Весь город",
     communityScope: "Сообщество",

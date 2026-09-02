@@ -161,6 +161,18 @@ export const en = {
     collapse: "Collapse",
     pill: "{count} needs your answer",
   },
+  search: {
+    placeholder: "Search events, communities, people, places",
+    hint: "Type at least 2 characters",
+    searching: "Searching…",
+    emptyBody: "Try a name, a category or an interest.",
+    groupCommunities: "Communities",
+    groupEvents: "Events",
+    groupPeople: "People",
+    groupPlaces: "Places",
+    showOnMap: "Show on map",
+    liveNow: "Live now",
+  },
   map: {
     cityScope: "Whole city",
     communityScope: "Community",
