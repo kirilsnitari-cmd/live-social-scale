@@ -36,7 +36,6 @@ import { cityScope, cityScopeLabel } from "@/lib/city-scope";
 import { useCityCommunityBrowse } from "@/lib/community-browse";
 import { CommunityLink } from "@/lib/community-link";
 import { type OverviewCommunity, useMyCommunitiesOverview } from "@/lib/community-live";
-import { useVerifiedPlaces } from "@/lib/places";
 import {
   bucketEvents,
   useCityEvents,
@@ -414,7 +413,6 @@ function OverviewPage() {
           ) : null}
 
           {/* ---------- Communities ---------- */}
-          {true ? (
             <Section
               title={
                 scopeLabel
@@ -512,7 +510,6 @@ function OverviewPage() {
                 ) : null}
               </div>
             </Section>
-          ) : null}
 
           {/* ---------- This week ---------- */}
           {buckets.week.length ? (
