@@ -136,38 +136,46 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
       </header>
 
       {/* ---------- Hero ---------- */}
-      {community.cover_src ? (
-        <img
-          src={community.cover_src}
-          alt={community.name}
-          loading="lazy"
-          decoding="async"
-          className="mb-4 h-44 w-full rounded-3xl object-cover"
-        />
-      ) : null}
-
-      <h1 className="text-2xl leading-tight font-bold">{community.name}</h1>
-
-      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-        <span className="flex items-center gap-1.5">
-          <Users className="text-social size-3.5" aria-hidden />
-          {memberCountLabel(memberCount, locale)}
-        </span>
-        {community.category ? (
-          <span className="flex items-center gap-1.5">
-            <Tag className="text-social size-3.5" aria-hidden />
-            {categoryLabel(community.category)}
-          </span>
-        ) : null}
-        {community.city ? (
-          <span className="flex items-center gap-1.5">
-            <MapPin className="text-social size-3.5" aria-hidden />
-            {community.city}
-          </span>
-        ) : null}
+      {/* The cover is the emotional hero: full-bleed image, scrim only under the
+          text, identity (name + category/city) sitting on top of it. */}
+      <div className="relative overflow-hidden rounded-3xl">
+        {community.cover_src ? (
+          <img
+            src={community.cover_src}
+            alt={community.name}
+            loading="lazy"
+            decoding="async"
+            className="h-44 w-full object-cover"
+          />
+        ) : (
+          <div className="bg-gradient-live h-28 w-full opacity-90" aria-hidden />
+        )}
+        <div className="hero-scrim absolute inset-x-0 bottom-0 p-4 pt-10">
+          <h1 className="text-xl leading-tight font-bold text-white">{community.name}</h1>
+          <p className="mt-0.5 truncate text-xs text-white/80">
+            {[categoryLabel(community.category), community.city].filter(Boolean).join(" · ")}
+          </p>
+        </div>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-2">
+      {/* Identity line: people first, then my relationship, then live energy. */}
+      <div className="mt-3 flex items-center gap-3">
+        <AvatarStack
+          people={(members.data ?? []).slice(0, 5).map((member) => ({
+            key: member.user_id,
+            image: member.avatar,
+            label: member.display_name,
+          }))}
+          total={memberCount}
+          size="md"
+        />
+        <p className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+          {memberCountLabel(memberCount, locale)}
+        </p>
+        {liveMembers.length ? <LivePip label={String(liveMembers.length)} /> : null}
+      </div>
+
+      <div className="mt-2 flex flex-wrap items-center gap-2">
         {community.owner_name && role !== "owner" ? (
           <StatusBadge>{t("communityPage.owner", { name: community.owner_name })}</StatusBadge>
         ) : null}
@@ -177,16 +185,12 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
             {communityRoleLabel[role]}
           </StatusBadge>
         ) : null}
-        {liveMembers.length ? (
-          <StatusBadge tone="live">
-            {t("communityPage.liveNow", { count: liveMembers.length })}
-          </StatusBadge>
-        ) : null}
       </div>
 
       <div className="mt-3">
         <CommunityActions communityId={community.id} compact />
       </div>
+
 
       {/* ---------- Next up ---------- */}
       {nextUp ? (
