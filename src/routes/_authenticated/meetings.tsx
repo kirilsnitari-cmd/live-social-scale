@@ -198,7 +198,7 @@ function MeetingsPage() {
   };
 
   return (
-    <AppShell title={t("agendaEventCard.k1")} subtitle={t("meetings.k12")}>
+    <AppShell title={t("meetings.plansTitle")} subtitle={t("meetings.k12")}>
       {inbox.isLoading || agenda.isLoading ? (
         <Section title={t("meetings.k13")}>
           <div className="space-y-2">

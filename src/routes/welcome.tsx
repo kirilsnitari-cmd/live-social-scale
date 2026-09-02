@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { safePath } from "@/lib/safe-path";
 import { useEffect } from "react";
-import { ArrowRight, Handshake, MapPin, Radio, ShieldCheck, Sparkles, Users } from "lucide-react";
+import { ArrowRight, Handshake, Radio, ShieldCheck, Sparkles, Users } from "lucide-react";
 
 import { BrandLockup } from "@/components/brand/BrandMark";
 import { DemoMap } from "@/components/welcome/DemoMap";
@@ -11,6 +11,8 @@ import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/useAuth";
 import { useI18n, type TranslateFn, translate, getLocale } from "@/i18n";
 import { legalDocument } from "@/lib/legal-content";
+import { markWelcomeSeen } from "@/lib/first-visit";
+import { InstallCta } from "@/components/settings/InstallApp";
 
 
 export const Route = createFileRoute("/welcome")({
@@ -93,6 +95,29 @@ function WelcomePage() {
         <p className="mt-2 text-center text-[0.7rem] text-muted-foreground">{t("ui.k6")}</p>
       </div>
 
+      {/* Above-the-fold actions — Explore must be reachable without scrolling. */}
+      <div className="mt-5 flex flex-col gap-2.5">
+        <Button
+          variant="live"
+          size="lg"
+          className="w-full"
+          onClick={() => {
+            markWelcomeSeen();
+            void navigate({ to: "/" });
+          }}
+        >
+          {t("welcome.exploreCta")}
+          <ArrowRight className="size-4" />
+        </Button>
+        <InstallCta className="w-full" />
+        <Link
+          to="/auth"
+          search={{ redirect: target }}
+          className="text-center text-xs font-medium text-muted-foreground"
+        >
+          {t("welcome.signInPrompt")}
+        </Link>
+      </div>
       {/* Concise highlight rows — a consumer app, not a feature-card landing page. */}
       <section className="mt-6 divide-y divide-border">
         {highlights(t).map((item) => (
@@ -111,19 +136,7 @@ function WelcomePage() {
         ))}
       </section>
 
-      <div className="mt-7 flex flex-col gap-3">
-        <Button variant="live" size="lg" className="w-full" asChild>
-          <Link to="/auth" search={{ redirect: target }}>
-            {t("ui.k7")}
-            <ArrowRight className="size-4" />
-          </Link>
-        </Button>
-        <Button variant="glass" size="lg" className="w-full" asChild>
-          <Link to="/">
-            <MapPin className="size-4 text-social" />
-            {t("ui.k8")}
-          </Link>
-        </Button>
+      <div className="mt-6 flex flex-col gap-3">
         <p className="flex items-center justify-center gap-1.5 text-center text-[0.7rem] text-muted-foreground">
           <ShieldCheck className="size-3.5" aria-hidden />
           {t("ui.k9")}
@@ -139,7 +152,7 @@ function WelcomePage() {
             {legalDocument("guidelines", locale).title}
           </Link>
         </p>
-
+      </div>
       </div>
     </div>
   );
