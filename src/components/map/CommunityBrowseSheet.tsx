@@ -288,7 +288,7 @@ export function CommunityBrowseSheet({
             </div>
           ))
         ) : (
-          <div className="rounded-2xl border border-border/60 bg-card/70 p-4 text-center">
+          <div className="shadow-card rounded-2xl bg-card p-4 text-center">
             <p className="text-sm font-semibold">{t("map.browseEmptyTitle")}</p>
             <p className="mt-1 text-xs text-muted-foreground">{t("map.browseEmptyBody")}</p>
             <Button size="sm" className="mt-3" onClick={() => openCreate("community")}>
