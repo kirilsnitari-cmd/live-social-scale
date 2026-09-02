@@ -13,7 +13,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
-import { supersededReminderIds } from "@/lib/notification-triage";
+import { hiddenReminderIds } from "@/lib/notification-triage";
+import { useNotificationEntities } from "@/lib/notification-display";
 import { lazyLabels, tSys } from "@/i18n";
 
 export type NotificationKind = Database["public"]["Enums"]["notification_kind"];
@@ -75,14 +76,16 @@ export function useNotifications(userId: string | null | undefined) {
  * Unread badge for the tab bar / header bell.
  *
  * Counts only notifications the user can actually still see in the Notification
- * Center: superseded reminder stages are hidden from presentation, so they must
- * not inflate the badge either. One lifecycle = at most one unread.
+ * Center: reminder lifecycle rows that are superseded OR whose event has ended
+ * are hidden from presentation, so they must not inflate the badge either. One
+ * lifecycle = at most one unread, and only while the event is still ahead.
  */
 export function useUnreadCount(userId: string | null | undefined) {
   const notifications = useNotifications(userId);
   const items = notifications.data ?? [];
-  const superseded = supersededReminderIds(items);
-  return items.filter((n) => !n.read_at && !superseded.has(n.id)).length;
+  const entities = useNotificationEntities(items);
+  const hidden = hiddenReminderIds(items, entities.data);
+  return items.filter((n) => !n.read_at && !hidden.has(n.id)).length;
 }
 
 export function useMarkNotificationsRead(userId: string | null | undefined) {

@@ -129,6 +129,31 @@ export function supersededReminderIds(items: AppNotification[]): Set<string> {
 }
 
 /**
+ * Reminder lifecycle rows that must NOT be presented anywhere in the
+ * Notification Center: superseded stages AND stages whose event has already
+ * ended (or whose event can no longer be resolved). Expired reminders never
+ * fall back into Updates or Earlier — the whole lifecycle disappears once the
+ * event is over. The bell unread count uses this same set so the badge matches
+ * exactly what the user can see.
+ *
+ * Durable `notifications` rows are never touched — this is presentation-only.
+ */
+export function hiddenReminderIds(
+  items: AppNotification[],
+  entities: NotificationEntities | undefined,
+  now = Date.now(),
+): Set<string> {
+  const hidden = new Set<string>();
+  for (const id of supersededReminderIds(items)) hidden.add(id);
+  for (const item of items) {
+    if (item.kind !== "event_reminder") continue;
+    if (hidden.has(item.id)) continue;
+    if (!reminderIsCurrent(item, entities, now)) hidden.add(item.id);
+  }
+  return hidden;
+}
+
+/**
  * Split the visible history into the four presentation buckets.
  * `items` is expected newest-first (the query already orders that way).
  */
@@ -143,22 +168,19 @@ export function triageNotifications(
   const updates: AppNotification[] = [];
   const earlier: AppNotification[] = [];
 
-  // Superseded stages are hidden everywhere; the surviving stage stays visible
-  // (Reminders while the event is still ahead, otherwise plain history) so the
-  // bell count and the visible rows describe the same truth.
-  const superseded = supersededReminderIds(items);
+  // Reminder lifecycle rows that are superseded or whose event has ended are
+  // hidden everywhere — they must never fall back into Updates or Earlier.
+  const hidden = hiddenReminderIds(items, entities, now);
 
   for (const item of items) {
+    if (item.kind === "event_reminder" && hidden.has(item.id)) continue;
     if (isStillActionable(item, state)) {
       important.push(item);
       continue;
     }
     if (item.kind === "event_reminder") {
-      if (superseded.has(item.id)) continue;
-      if (reminderIsCurrent(item, entities, now)) {
-        reminders.push(item);
-        continue;
-      }
+      reminders.push(item);
+      continue;
     }
     const fresh = now - new Date(item.created_at).getTime() < RECENT_UPDATE_WINDOW_MS;
     (fresh ? updates : earlier).push(item);
