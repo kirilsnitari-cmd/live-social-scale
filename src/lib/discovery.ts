@@ -13,7 +13,7 @@ import { eventPhase, type EventPhase } from "@/lib/agenda";
 import { CITY_DISCOVERY_OR, isActiveEvent, notEndedOrFilter } from "@/lib/event-scope";
 import { cityOrFilter, type CityScope } from "@/lib/city-scope";
 import { resolveAvatars } from "@/lib/avatar";
-import { cityBoundingBox, isWithinCityView } from "@/lib/geo";
+import { cityBoundingBox, distanceMeters, isWithinCityView } from "@/lib/geo";
 import { policy } from "@/lib/policy";
 import { eventCoverSrc, fetchEventCommunities } from "@/lib/event-community";
 
@@ -25,11 +25,15 @@ export type DiscoveryEvent = {
   starts_at: string;
   ends_at: string | null;
   community_id: string | null;
+  /** Real coordinates only — never invented (used for distance ranking). */
+  lat: number | null;
+  lng: number | null;
   /** Signed, renderable cover (event cover, community cover as fallback). */
   cover_src: string | null;
   going: number;
   phase: EventPhase;
 };
+
 
 export const discoveryKey = (scope: CityScope | null) => [
   "discovery",
@@ -49,7 +53,10 @@ export function useCityEvents(scope: CityScope | null) {
     queryFn: async (): Promise<DiscoveryEvent[]> => {
       let query = supabase
         .from("events")
-        .select("id, name, place, city, starts_at, ends_at, status, community_id, cover_url")
+        .select(
+          "id, name, place, city, starts_at, ends_at, status, community_id, cover_url, lat, lng",
+        )
+
         .eq("visibility", "public")
         .eq("status", "active")
         // Community-only events stay inside their community and never reach
@@ -172,4 +179,91 @@ export function bucketEvents(events: DiscoveryEvent[], now = Date.now()) {
   }
 
   return { now: nowList, today, week };
+}
+
+/**
+ * Live people in the city, as *intentions* — never as a people directory.
+ *
+ * Scope is identical to the global map layer: global Live only
+ * (`community_id IS NULL`), still active, inside the city box, and read through
+ * the approximate coordinates only. Community Live never leaves its community,
+ * and hidden profiles are already filtered by RLS on `live_statuses`.
+ */
+export type DiscoveryLivePerson = {
+  /** Live status id (never a stable person handle). */
+  id: string;
+  userId: string;
+  name: string | null;
+  avatar: string | null;
+  intention: string;
+  category: string | null;
+  interests: string[];
+  startedAt: string;
+  /** Approximate distance from the city/viewer centre, when known. */
+  distanceM: number | null;
+};
+
+export function useCityLivePeople(
+  scope: CityScope | null,
+  center?: { lat: number; lng: number },
+) {
+  return useQuery({
+    queryKey: [
+      "discovery",
+      "live-people",
+      scope?.canonical ?? null,
+      center ? Math.round(center.lat * 100) / 100 : null,
+      center ? Math.round(center.lng * 100) / 100 : null,
+    ],
+    staleTime: 20_000,
+    queryFn: async (): Promise<DiscoveryLivePerson[]> => {
+      const box = center ? cityBoundingBox(center, policy.map.cityRadiusM) : null;
+      let query = supabase
+        .from("live_statuses")
+        .select("id, user_id, intention, category, approx_lat, approx_lng, started_at")
+        .is("community_id", null)
+        .eq("is_active", true)
+        .gt("expires_at", new Date().toISOString());
+      if (box)
+        query = query
+          .gte("approx_lat", box.minLat)
+          .lte("approx_lat", box.maxLat)
+          .gte("approx_lng", box.minLng)
+          .lte("approx_lng", box.maxLng);
+      const { data, error } = await query.order("created_at", { ascending: false }).limit(40);
+      if (error) throw error;
+
+      const rows = (data ?? []).filter((row) => row.approx_lat != null && row.approx_lng != null);
+      if (!rows.length) return [];
+
+      const { data: profiles } = await supabase
+        .from("profiles")
+        .select("id, display_name, avatar_url, interests")
+        .in("id", [...new Set(rows.map((row) => row.user_id))]);
+      const byId = new Map((profiles ?? []).map((row) => [row.id, row] as const));
+      const avatars = await resolveAvatars((profiles ?? []).map((row) => row.avatar_url));
+
+      return rows.map((row) => {
+        const profile = byId.get(row.user_id);
+        return {
+          id: row.id,
+          userId: row.user_id,
+          name: profile?.display_name ?? null,
+          avatar: (profile?.avatar_url ? avatars.get(profile.avatar_url) : null) ?? null,
+          intention: String(row.intention ?? ""),
+          category: row.category ?? null,
+          interests: profile?.interests ?? [],
+          startedAt: row.started_at,
+          distanceM: center
+            ? Math.round(
+                distanceMeters(
+                  { lat: row.approx_lat as number, lng: row.approx_lng as number },
+                  center,
+                ),
+              )
+            : null,
+        };
+      });
+    },
+  });
 }

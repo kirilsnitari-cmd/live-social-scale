@@ -168,3 +168,33 @@ export function useRealtimeCityCommunities() {
     };
   }, [queryClient]);
 }
+
+/**
+ * Discover, live.
+ *
+ * Discover ranks three scoped sources (city events, global Live, city
+ * communities). One channel invalidates exactly those query prefixes, so a new
+ * Live appears, an ended Live disappears and a new/cancelled city event moves
+ * without a refresh. Payloads are discarded: every query re-runs under the
+ * viewer's own privileges, so nothing protected is streamed.
+ */
+export function useRealtimeDiscover() {
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    const invalidate = () => {
+      void queryClient.invalidateQueries({ queryKey: ["discovery"] });
+      void queryClient.invalidateQueries({ queryKey: ["communities", "browse"] });
+    };
+
+    const channel = supabase
+      .channel("realtime-discover")
+      .on("postgres_changes", { event: "*", schema: "public", table: "live_statuses" }, invalidate)
+      .on("postgres_changes", { event: "*", schema: "public", table: "events" }, invalidate)
+      .subscribe();
+
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [queryClient]);
+}
