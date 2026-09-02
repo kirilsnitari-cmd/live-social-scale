@@ -42,7 +42,6 @@ function paintBasemap(map: MapboxMap) {
   };
   const set = paint;
 
-
   for (const layer of layers) {
     const id = layer.id;
     const type = layer.type;
@@ -76,10 +75,8 @@ function paintBasemap(map: MapboxMap) {
       paint(id, "text-color", primary ? BASEMAP.label : BASEMAP.labelSecondary);
       paint(id, "text-halo-color", BASEMAP.labelHalo);
     }
-
   }
 }
-
 
 export type MapApi = {
   locate: () => void;
