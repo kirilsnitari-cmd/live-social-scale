@@ -1,9 +1,11 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
 
 import { SimulatorPanel } from "@/components/dev/SimulatorPanel";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { LiveMap } from "@/components/map/LiveMap";
 import { InstallBanner } from "@/components/settings/InstallApp";
+import { hasSeenWelcome } from "@/lib/first-visit";
 import { PUBLIC_SITE_URL, universalOgImageMeta } from "@/lib/share";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -63,7 +65,17 @@ export const Route = createFileRoute("/")({
 
 function MapHome() {
   // `community` switches the single map component into Community mode.
-  const { live, community, cname, layer } = Route.useSearch();
+  const { live, community, cname, layer, ref } = Route.useSearch();
+  const navigate = useNavigate();
+
+  // First-visit cover: a brand-new visitor lands on the existing Welcome page.
+  // Any intentful deep link (live pin, community, referral) opens directly.
+  const deepLink = Boolean(live || community || ref);
+  useEffect(() => {
+    if (deepLink || hasSeenWelcome()) return;
+    void navigate({ to: "/welcome", replace: true });
+  }, [deepLink, navigate]);
+
   const initialLayer = (
     ["all", "now", "people", "events", "communities", "places"] as const
   ).includes(layer as "all")
