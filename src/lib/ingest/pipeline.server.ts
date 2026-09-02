@@ -16,6 +16,9 @@ import type { Database } from "@/integrations/supabase/types";
 import { limassolMunicipalityAdapter } from "./adapters/limassol-municipality.server";
 import { visitCyprusAdapter } from "./adapters/visit-cyprus.server";
 import { ticketmasterAdapter } from "./adapters/ticketmaster.server";
+import { limassolMarinaAdapter } from "./adapters/limassol-marina.server";
+import { limassolAgoraAdapter } from "./adapters/limassol-agora.server";
+import { keshLimassolAdapter } from "./adapters/kesh-limassol.server";
 import {
   fingerprintOf,
   isLikelyDuplicate,
@@ -23,6 +26,7 @@ import {
   rejectReason,
 } from "./normalize.server";
 import { geocodeCached, geocodeQuery } from "./geocode.server";
+import { verifiedVenue } from "./venues.server";
 import {
   SOURCE_AUTHORITY,
   type ExternalEventAdapter,
@@ -39,6 +43,9 @@ const ADAPTERS: ExternalEventAdapter[] = [
   limassolMunicipalityAdapter,
   visitCyprusAdapter,
   ticketmasterAdapter,
+  limassolMarinaAdapter,
+  limassolAgoraAdapter,
+  keshLimassolAdapter,
 ];
 
 export type SourceReport = {
@@ -196,6 +203,15 @@ export async function runIngestion(admin: Admin): Promise<IngestionResult> {
     if (report) report.deduped += group.refs.length - 1;
 
     const candidate = group.primary;
+    // Verified venue registry first — no network call, no guessing.
+    if (candidate.latitude == null || candidate.longitude == null) {
+      const known = verifiedVenue(candidate.venueName);
+      if (known) {
+        candidate.latitude = known.lat;
+        candidate.longitude = known.lng;
+        candidate.address ??= known.address;
+      }
+    }
     if (candidate.latitude == null || candidate.longitude == null) {
       const query = geocodeQuery({
         venueName: candidate.venueName,
@@ -288,7 +304,8 @@ export async function runIngestion(admin: Admin): Promise<IngestionResult> {
   if (healthySources.length) {
     const { data } = await admin
       .from("external_events")
-      .update({ status: "removed", is_published: false, updated_at: new Date().toISOString() })
+      // "stale" is the allowed retired state; the row is kept, just unpublished.
+      .update({ status: "stale", is_published: false, updated_at: new Date().toISOString() })
       .in("source", healthySources)
       .eq("status", "active")
       .gt("starts_at", fromIso)

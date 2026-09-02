@@ -9,6 +9,9 @@
 const ALLOWED_HOSTS = new Set([
   "www.limassol.org.cy",
   "www.visitcyprus.com",
+  "www.limassolmarina.com",
+  "www.limassolagora.com",
+  "www.keshlimassol.com",
   "app.ticketmaster.com",
   "api.mapbox.com",
 ]);
