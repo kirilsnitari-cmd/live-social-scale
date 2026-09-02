@@ -233,7 +233,22 @@ export function isLikelyDuplicate(
 
   if (sameVenue && similarity >= 0.55) return true;
   if (closeCoords && similarity >= 0.7) return true;
+  // A ticketing/aggregator listing often carries only the short brand title
+  // ("KESH XL") of the organiser's full one. Same venue + same hour + one title
+  // fully contained in the other is the same real event, not two markers.
+  if ((sameVenue || closeCoords) && titleContains(a.title, b.title)) return true;
   return false;
+}
+
+const MIN_CONTAINED_TITLE_CHARS = 6;
+
+/** True when the shorter normalized title is a whole-token substring of the longer. */
+export function titleContains(a: string, b: string): boolean {
+  const left = titleKey(a);
+  const right = titleKey(b);
+  const [short, long] = left.length <= right.length ? [left, right] : [right, left];
+  if (short.length < MIN_CONTAINED_TITLE_CHARS) return false;
+  return long === short || long.startsWith(`${short} `) || long.includes(` ${short} `) || long.endsWith(` ${short}`);
 }
 
 /* --------------------------------------------------------- limassol scope -- */
