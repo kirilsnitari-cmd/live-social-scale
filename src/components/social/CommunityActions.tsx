@@ -156,22 +156,14 @@ export function CommunityActions({
         </div>
       ) : null}
 
-      {data.isOwner ? (
-        <Button variant="glass" size={compact ? "sm" : "default"} className="w-full" disabled>
-          <Check className="size-4 text-social" />
-          {t("access.ctaOwner")}
-        </Button>
-      ) : data.mine === "member" ? (
-        <div className="flex gap-2">
-          <Button
-            variant="glass"
-            size={compact ? "sm" : "default"}
-            className="flex-1"
-            disabled
-          >
-            <Check className="size-4 text-social" />
-            {t("access.ctaMember")}
-          </Button>
+      {/*
+        Status is NOT an action. A community page already shows Owner / Host /
+        Member as a badge, so a full-width disabled "You manage" button below it
+        would be the same sentence twice. Owners get no CTA at all; a member
+        keeps only the destructive Leave, behind the overflow.
+      */}
+      {data.isOwner ? null : data.mine === "member" ? (
+        <div className="flex justify-end">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="glass" size="icon" aria-label={t("communityActions.k5")}>
@@ -221,7 +213,11 @@ export function CommunityActions({
         </Button>
       )}
 
-      {data.isOwner && data.requests.length ? (
+      {/*
+        Request management is a management surface, never a discovery card: a
+        map/Discover community card must not expand into Accept/Decline rows.
+      */}
+      {!compact && data.isOwner && data.requests.length ? (
         <div className="glass space-y-2 rounded-2xl p-3">
           <p className="text-[0.68rem] font-semibold">{t("communityActions.k15")}</p>
           {data.requests.map((request) => (

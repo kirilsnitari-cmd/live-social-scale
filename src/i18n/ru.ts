@@ -364,6 +364,8 @@ export const ru: Translations<Dictionary> = {
     failed: "Не удалось поделиться Live-статусом. Попробуйте снова.",
   },
   shareCommunity: {
+    link: "Скопировать ссылку",
+    qr: "Показать QR-код",
     joinLine: "Присоединяйтесь к «{title}» в LiveSocial",
     members: "{count} участников",
     action: "Поделиться",

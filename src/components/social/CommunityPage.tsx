@@ -32,10 +32,9 @@ import { CommunityActions } from "@/components/social/CommunityActions";
 import { CommunityAnnouncements } from "@/components/social/CommunityAnnouncements";
 import { CommunityNotificationsSheet } from "@/components/social/CommunityNotificationsSheet";
 import { CommunityMembersSheet } from "@/components/social/CommunityMembersSheet";
-import { CommunityQRSheet } from "@/components/social/CommunityQRSheet";
+import { CommunityShareMenu } from "@/components/social/CommunityShareMenu";
 import { CommunityAccessSheet } from "@/components/social/CommunityAccessSheet";
 import { CommunityInviteSheet } from "@/components/social/CommunityInviteSheet";
-import { ShareCommunityButton } from "@/components/social/ShareCommunityButton";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -109,6 +108,8 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
         city: event.city,
         starts_at: event.starts_at,
         going: goingByEvent.get(event.id) ?? null,
+        // Real imagery only: the event cover, else the community's own cover.
+        cover_src: event.cover_src ?? community.cover_src ?? null,
       }))
     : community.upcoming.map((event) => ({
         id: event.id,
@@ -117,6 +118,7 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
         city: event.city,
         starts_at: event.starts_at,
         going: event.going as number | null,
+        cover_src: community.cover_src ?? null,
       }));
   // Same reason: the live member count for a private community only arrives
   // through the authorized detail query.
@@ -132,8 +134,7 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
         </Link>
         <div className="flex items-center gap-2">
           <NotificationBell />
-          <CommunityQRSheet community={community} />
-          <ShareCommunityButton community={community} withLabel={false} />
+          <CommunityShareMenu community={community} />
         </div>
       </header>
 
@@ -199,7 +200,9 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
           <Link to="/event/$eventId" params={{ eventId: nextUp.id }} className="block">
             <GlassCard className="border-social/30 hover:border-social/50 p-3 transition-colors duration-300">
               <EntityRow
-                media={<EntityThumb kind="event" accent="social" size="lg" />}
+                media={
+                  <EntityThumb src={nextUp.cover_src} kind="event" accent="social" size="lg" />
+                }
                 title={nextUp.name}
                 meta={
                   <>
@@ -234,11 +237,8 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
       >
         <div className="space-y-2.5">
           {liveMembers.length ? (
-            <Link
-              to="/"
-              search={{ community: community.id, cname: community.name }}
-              className="glass flex items-center gap-3 rounded-2xl p-3"
-            >
+            // Presentation only — "View on map" below is the single entry point.
+            <div className="glass flex items-center gap-3 rounded-2xl p-3">
               <AvatarStack
                 people={liveMembers.slice(0, 6).map((member) => ({
                   key: member.id,
@@ -252,7 +252,7 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
                 {liveMembers.length === 1 ? liveMembers[0].title : null}
               </span>
               <LivePip label={String(liveMembers.length)} />
-            </Link>
+            </div>
           ) : live.isLoading ? (
             <Skeleton className="h-14 w-full rounded-2xl" />
           ) : (
@@ -295,7 +295,7 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
             >
               <GlassCard className="hover:border-social/40 p-3 transition-colors duration-300">
                 <EntityRow
-                  media={<EntityThumb kind="event" accent="social" />}
+                  media={<EntityThumb src={event.cover_src} kind="event" accent="social" />}
                   title={event.name}
                   meta={
                     <>

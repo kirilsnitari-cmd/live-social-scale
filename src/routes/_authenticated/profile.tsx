@@ -53,7 +53,9 @@ import { LiveStatusCard } from "@/components/settings/LiveStatusCard";
 
 import { shareApp } from "@/lib/share";
 import { toast } from "sonner";
-import { useMyEvents } from "@/lib/participation";
+import { eventState, useAgenda } from "@/lib/agenda";
+import { CommunityLink } from "@/lib/community-link";
+import { useReferralCode } from "@/lib/referral";
 import { relationLabel, useMyCommunityCollection } from "@/lib/my-communities";
 import { useRealtimeMyMemberships } from "@/lib/realtime";
 import { categoryLabel } from "@/config/liveActivities";
@@ -196,14 +198,8 @@ function ProfilePage() {
  */
 function ProfileMenu({ onSignOut }: { onSignOut: () => void }) {
   const { t } = useI18n();
-  const referral = useQuery({
-    queryKey: ["referral-code", "profile-menu"],
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc("get_my_referral_code");
-      if (error) throw error;
-      return (data as string | null) ?? null;
-    },
-  });
+  // One canonical referral query, shared with Settings.
+  const referral = useReferralCode();
 
   return (
     <DropdownMenu>
@@ -362,9 +358,9 @@ function MyCommunities({ userId }: { userId?: string }) {
   return (
     <div className="space-y-2">
       {shown.map((row) => (
-        <CommunityRowLink key={row.id} row={row}>
+        <CommunityLink key={row.id} community={row} className={COMMUNITY_ROW_CLASS}>
           <EntityRow
-            media={<EntityThumb kind="community" accent="violet" size="sm" />}
+            media={<EntityThumb src={row.cover_src} kind="community" accent="violet" size="sm" />}
             title={row.name}
             meta={[
               categoryLabel(row.category) || t("createSheet.k6"),
@@ -378,7 +374,7 @@ function MyCommunities({ userId }: { userId?: string }) {
               </span>
             }
           />
-        </CommunityRowLink>
+        </CommunityLink>
       ))}
       {communities.data.length > shown.length ? (
         <ViewAll to="/my-communities" label={t("profile.k26")} />
@@ -388,31 +384,22 @@ function MyCommunities({ userId }: { userId?: string }) {
 }
 
 /** The whole row is the tap target — these are already my communities. */
-function CommunityRowLink({
-  row,
-  children,
-}: {
-  row: { id: string; slug: string | null };
-  children: React.ReactNode;
-}) {
-  const className = "glass block rounded-2xl p-3 transition-colors duration-200";
-  return row.slug ? (
-    <Link to="/c/$slug" params={{ slug: row.slug }} className={className}>
-      {children}
-    </Link>
-  ) : (
-    <Link to="/community/$communityId" params={{ communityId: row.id }} className={className}>
-      {children}
-    </Link>
-  );
-}
+const COMMUNITY_ROW_CLASS = "glass block rounded-2xl p-3 press transition-colors duration-200";
 
-/** Events the user is going to or marked as interesting. */
+/**
+ * Events the user hosts or joined — derived from the canonical agenda source,
+ * so the preview carries the same real imagery (event cover, community cover
+ * fallback) and the same active-event semantics as the schedule screen.
+ */
 function MyEvents({ userId }: { userId?: string }) {
   const { t } = useI18n();
-  const events = useMyEvents(userId);
+  const agenda = useAgenda(userId);
+  const upcoming = (agenda.data ?? []).filter((event) => {
+    const state = eventState(event);
+    return state !== "finished" && state !== "cancelled";
+  });
 
-  if (!events.data?.length) {
+  if (!upcoming.length) {
     return (
       <EmptyState
         title={t("profile.k20")}
@@ -431,53 +418,47 @@ function MyEvents({ userId }: { userId?: string }) {
     );
   }
 
-  const shown = events.data.slice(0, 3);
+  const shown = upcoming.slice(0, 3);
 
   return (
     <div className="space-y-2">
-      {shown.map((row) => {
-        const event = row.event as {
-          id: string;
-          name: string;
-          place: string;
-          city: string | null;
-          starts_at: string;
-        } | null;
-        if (!event) return null;
-        return (
-          <Link
-            key={event.id}
-            to="/event/$eventId"
-            params={{ eventId: event.id }}
-            className="glass block rounded-2xl p-3"
-          >
-            <EntityRow
-              media={<EntityThumb kind="event" accent="social" size="sm" />}
-              title={event.name}
-              meta={
-                <>
-                  <span className="text-foreground/80 font-medium">
-                    {new Date(event.starts_at).toLocaleString(systemIntlLocale(), {
-                      day: "numeric",
-                      month: "short",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
-                  </span>
-                  {[event.place, event.city].filter(Boolean).length
-                    ? ` · ${[event.place, event.city].filter(Boolean).join(" · ")}`
-                    : null}
-                </>
-              }
-              right={
-                <span className="text-[0.65rem] font-semibold text-muted-foreground">
-                  {row.status === "going" ? t("profile.k22") : t("agendaEventCard.k7")}
+      {shown.map((event) => (
+        <Link
+          key={event.id}
+          to="/event/$eventId"
+          params={{ eventId: event.id }}
+          className="glass press block rounded-2xl p-3"
+        >
+          <EntityRow
+            media={<EntityThumb src={event.cover_src} kind="event" accent="social" size="sm" />}
+            title={event.name}
+            meta={
+              <>
+                <span className="text-foreground/80 font-medium">
+                  {new Date(event.starts_at).toLocaleString(systemIntlLocale(), {
+                    day: "numeric",
+                    month: "short",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
                 </span>
-              }
-            />
-          </Link>
-        );
-      })}
+                {[event.place, event.city].filter(Boolean).length
+                  ? ` · ${[event.place, event.city].filter(Boolean).join(" · ")}`
+                  : null}
+              </>
+            }
+            right={
+              <span className="text-[0.65rem] font-semibold text-muted-foreground">
+                {event.isHost
+                  ? t("communityMembersSheet.k4")
+                  : event.mine === "going"
+                    ? t("profile.k22")
+                    : t("agendaEventCard.k7")}
+              </span>
+            }
+          />
+        </Link>
+      ))}
       <ViewAll to="/meetings" label={t("profile.openSchedule")} />
     </div>
   );

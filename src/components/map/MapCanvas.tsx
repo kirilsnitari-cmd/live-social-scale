@@ -42,7 +42,6 @@ function paintBasemap(map: MapboxMap) {
   };
   const set = paint;
 
-
   for (const layer of layers) {
     const id = layer.id;
     const type = layer.type;
@@ -76,10 +75,8 @@ function paintBasemap(map: MapboxMap) {
       paint(id, "text-color", primary ? BASEMAP.label : BASEMAP.labelSecondary);
       paint(id, "text-halo-color", BASEMAP.labelHalo);
     }
-
   }
 }
-
 
 export type MapApi = {
   locate: () => void;
@@ -113,16 +110,13 @@ function buildElement(marker: MapMarker, isFocus: boolean) {
   el.setAttribute("aria-label", marker.title);
   el.className = `ls-marker ls-marker--${marker.kind} ${isFocus ? "ls-marker--new" : ""} ${
     marker.pending ? "ls-marker--pending" : ""
-  } ${marker.emphasis ? `ls-marker--${marker.emphasis}` : ""}`;
-  // Semantic accents: LIVE = pink, Community = violet, Event/Place = social blue.
-  el.style.setProperty(
-    "--accent",
-    marker.kind === "community"
-      ? "var(--violet)"
-      : marker.accent === "live"
-        ? "var(--live)"
-        : "var(--social)",
-  );
+  } ${marker.emphasis ? `ls-marker--${marker.emphasis}` : ""} ${
+    // Identity colour (community = violet, place = mint, ...) belongs to the
+    // category class in CSS. Only the *energy* dimension is decided here, as a
+    // class — an inline `--accent` used to win over every category rule, which
+    // is why places and events all rendered social blue.
+    marker.accent === "live" ? "ls-marker--energy-live" : ""
+  }`;
 
   if (marker.kind === "person") {
     const initials = marker.title.slice(0, 2).toUpperCase();

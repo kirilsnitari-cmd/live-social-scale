@@ -33,7 +33,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { eventState, useAgenda, useNowTick } from "@/lib/agenda";
 import { useCity } from "@/lib/city";
 import { cityScope, cityScopeLabel } from "@/lib/city-scope";
+import { useCityCommunityBrowse } from "@/lib/community-browse";
+import { CommunityLink } from "@/lib/community-link";
 import { type OverviewCommunity, useMyCommunitiesOverview } from "@/lib/community-live";
+import { useVerifiedPlaces } from "@/lib/places";
 import {
   bucketEvents,
   useCityEvents,
@@ -68,43 +71,6 @@ export const Route = createFileRoute("/communities")({
   component: OverviewPage,
 });
 
-/** One link target for both slugged and legacy communities. */
-function CommunityLink({
-  community,
-  className,
-  children,
-}: {
-  community: { id: string; slug?: string | null };
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return community.slug ? (
-    <Link to="/c/$slug" params={{ slug: community.slug }} className={className}>
-      {children}
-    </Link>
-  ) : (
-    <Link to="/community/$communityId" params={{ communityId: community.id }} className={className}>
-      {children}
-    </Link>
-  );
-}
-
-/** Safe teaser row returned by `discover_communities`. */
-type DiscoverableCommunity = {
-  id: string;
-  slug: string | null;
-  name: string;
-  description: string | null;
-  category: string | null;
-  city: string | null;
-  /** Optional cover, used to make discovery cards image-led. */
-  cover_url: string | null;
-
-  member_count: number;
-  join_policy: string;
-  discoverability: string;
-};
-
 function MyCommunityCard({ community }: { community: OverviewCommunity }) {
   const { locale, t } = useI18n();
   const manages = community.relation === "owner" || community.relation === "host";
@@ -116,7 +82,7 @@ function MyCommunityCard({ community }: { community: OverviewCommunity }) {
           community={community}
           className="flex min-w-0 flex-1 items-center gap-3 text-left"
         >
-          <EntityThumb src={community.cover_url} kind="community" accent="violet" />
+          <EntityThumb src={community.cover_src} kind="community" accent="violet" />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-semibold">{community.name}</span>
             <span className="mt-0.5 block truncate text-xs text-muted-foreground">
@@ -153,7 +119,6 @@ function MyCommunityCard({ community }: { community: OverviewCommunity }) {
         </div>
       </div>
 
-
       {/* The community list is about the next real-world thing, not admin tools. */}
       {community.next ? (
         <CommunityLink community={community} className="block">
@@ -184,9 +149,7 @@ function DiscoveryEventCard({ event, accent }: { event: DiscoveryEvent; accent?:
         )}
       >
         <EntityRow
-          media={
-            <EntityThumb src={event.cover_src} kind="event" accent="social" size="lg" />
-          }
+          media={<EntityThumb src={event.cover_src} kind="event" accent="social" size="lg" />}
           title={event.name}
           badge={
             event.phase === "live" ? (
@@ -220,7 +183,6 @@ function DiscoveryEventCard({ event, accent }: { event: DiscoveryEvent; accent?:
     </Link>
   );
 }
-
 
 /** Content-type axis of city discovery. */
 type ContentKind = "all" | "events" | "communities" | "places";
@@ -272,17 +234,7 @@ function OverviewPage() {
   // Discovery reads a definer RPC that only ever returns communities marked
   // "visible in city", with safe teaser fields. A link-only community never
   // appears here, whatever its join policy is.
-  const communities = useQuery({
-    queryKey: ["communities", "public", scope?.canonical ?? null],
-    queryFn: async (): Promise<DiscoverableCommunity[]> => {
-      const { data, error } = await supabase.rpc("discover_communities", {
-        _cities: scope ? scope.aliases : undefined,
-        _limit: 30,
-      });
-      if (error) throw error;
-      return (data as unknown as DiscoverableCommunity[]) ?? [];
-    },
-  });
+  const communities = useCityCommunityBrowse(city?.name, true);
 
   // Newly created communities must appear without a manual refresh.
   useRealtimeCityCommunities();
@@ -323,21 +275,7 @@ function OverviewPage() {
 
   // Places reuse the same cache entry as the dedicated Places screen.
   const cityName = city?.name?.trim() || null;
-  const places = useQuery({
-    queryKey: ["places", "verified", cityName],
-    enabled: kind === "places",
-    queryFn: async () => {
-      let query = supabase
-        .from("places")
-        .select("id, name, category, address, city, opening_hours, phone, website, photos")
-        .eq("status", "approved")
-        .limit(30);
-      if (cityName) query = query.ilike("city", cityName);
-      const { data, error } = await query;
-      if (error) throw error;
-      return data;
-    },
-  });
+  const places = useVerifiedPlaces(cityName, kind === "places");
 
   return (
     <AppShell
@@ -402,7 +340,6 @@ function OverviewPage() {
                         : "chip-neutral"
                   : "border-border/60 text-muted-foreground hover:text-foreground",
               )}
-
             >
               {item.label}
             </button>
@@ -544,7 +481,7 @@ function OverviewPage() {
                         community={community}
                         className="flex min-w-0 flex-1 items-center gap-3 text-left"
                       >
-                        <EntityThumb src={community.cover_url} kind="community" accent="violet" />
+                        <EntityThumb src={community.cover_src} kind="community" accent="violet" />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-semibold">
                             {community.name}
@@ -589,7 +526,6 @@ function OverviewPage() {
                       </div>
                     </div>
                   </GlassCard>
-
                 ))}
 
                 {kind === "all" && cityList.length > 3 ? (

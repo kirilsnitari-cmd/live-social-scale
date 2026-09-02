@@ -15,6 +15,7 @@ import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
+import { resolveAvatars } from "@/lib/avatar";
 import { cityScope } from "@/lib/city-scope";
 import { useMyCommunitiesOverview } from "@/lib/community-live";
 
@@ -25,6 +26,8 @@ export type BrowseCommunity = {
   category: string | null;
   city: string | null;
   cover_url: string | null;
+  /** Signed, renderable cover — covers live in a private bucket. */
+  cover_src: string | null;
   description: string | null;
   member_count: number;
   join_policy: string;
@@ -75,6 +78,7 @@ export function useCityCommunityBrowse(cityName: string | null | undefined, enab
       });
       if (error) throw error;
       const rows = (data as unknown as DiscoverRow[]) ?? [];
+      const covers = await resolveAvatars(rows.map((row) => row.cover_url));
       return rows
         .map((row) => ({
           id: row.id,
@@ -83,6 +87,7 @@ export function useCityCommunityBrowse(cityName: string | null | undefined, enab
           category: row.category,
           city: row.city,
           cover_url: row.cover_url,
+          cover_src: (row.cover_url ? covers.get(row.cover_url) : null) ?? null,
           description: row.description,
           member_count: row.member_count,
           join_policy: row.join_policy,
@@ -110,6 +115,7 @@ export function useMyCommunityBrowse(userId: string | null | undefined, enabled:
         category: row.category,
         city: row.city,
         cover_url: row.cover_url,
+        cover_src: row.cover_src ?? null,
         description: null,
         member_count: row.member_count,
         join_policy: "open",

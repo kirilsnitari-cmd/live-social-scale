@@ -9,11 +9,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
 import { resolveAvatars } from "@/lib/avatar";
-import {
-  myCommunitiesOverviewKey,
-  myCommunityChoicesKey,
-  myManagedCommunitiesKey,
-} from "@/lib/community-keys";
+import { myCommunitiesOverviewKey, myManagedCommunitiesKey } from "@/lib/community-keys";
 import { isActiveEvent, notEndedOrFilter } from "@/lib/event-scope";
 import type { MapMarker } from "@/lib/geo";
 import { tSys } from "@/i18n";
@@ -89,6 +85,10 @@ export type CommunityEventRow = {
   capacity: number | null;
   lat: number | null;
   lng: number | null;
+  /** Raw stored cover — storage operations only. */
+  cover_url: string | null;
+  /** Renderable event cover; the community cover is the caller's fallback. */
+  cover_src: string | null;
 };
 
 /** Upcoming (and currently running) events attached to this community. */
@@ -99,7 +99,9 @@ export function useCommunityEvents(communityId: string | null | undefined) {
     queryFn: async (): Promise<CommunityEventRow[]> => {
       const { data, error } = await supabase
         .from("events")
-        .select("id, name, place, city, starts_at, ends_at, capacity, lat, lng, status")
+        .select(
+          "id, name, place, city, starts_at, ends_at, capacity, lat, lng, cover_url, status",
+        )
         .eq("community_id", communityId!)
         .eq("status", "active")
         // Upcoming *or* currently running, using the shared fallback-duration
@@ -109,41 +111,17 @@ export function useCommunityEvents(communityId: string | null | undefined) {
         .limit(10);
       if (error) throw error;
       // Cancelled/ended rows are never part of the active schedule.
-      return ((data ?? []) as CommunityEventRow[]).filter((row) => isActiveEvent(row));
+      const rows = (data ?? []).filter((row) => isActiveEvent(row));
+      // One batched signing pass — real event imagery, never a raw path.
+      const covers = await resolveAvatars(rows.map((row) => row.cover_url));
+      return rows.map((row) => ({
+        ...(row as Omit<CommunityEventRow, "cover_src">),
+        cover_src: (row.cover_url ? covers.get(row.cover_url) : null) ?? null,
+      }));
     },
   });
 }
 
-export type MyCommunity = { id: string; name: string; category: string | null };
-
-/** Communities the signed-in user can publish a live status into (picker). */
-export function useMyCommunities(userId: string | null | undefined) {
-  return useQuery({
-    queryKey: myCommunityChoicesKey(userId),
-    enabled: Boolean(userId),
-    staleTime: 60_000,
-    queryFn: async (): Promise<MyCommunity[]> => {
-      const [memberships, owned] = await Promise.all([
-        supabase
-          .from("community_members")
-          .select("community_id, status")
-          .eq("user_id", userId!)
-          .eq("status", "member"),
-        supabase.from("communities").select("id, name, category").eq("owner_id", userId!),
-      ]);
-
-      const ids = (memberships.data ?? []).map((r) => r.community_id);
-      const joined = ids.length
-        ? ((await supabase.from("communities").select("id, name, category").in("id", ids)).data ??
-          [])
-        : [];
-
-      const byId = new Map<string, MyCommunity>();
-      for (const row of [...(owned.data ?? []), ...joined]) byId.set(row.id, row as MyCommunity);
-      return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));
-    },
-  });
-}
 
 export type OverviewCommunity = {
   id: string;
@@ -151,7 +129,10 @@ export type OverviewCommunity = {
   slug: string | null;
   category: string | null;
   city: string | null;
+  /** Raw stored cover — storage operations only. */
   cover_url: string | null;
+  /** Renderable, signed cover URL. */
+  cover_src: string | null;
   visibility: string;
   member_count: number;
   /** Optional real map anchor — never invented. */
@@ -200,10 +181,15 @@ export function useMyCommunitiesOverview(userId: string | null | undefined) {
         ? ((await supabase.from("communities").select(columns).in("id", memberIds)).data ?? [])
         : [];
 
-      for (const row of [...(owned.data ?? []), ...joinedRows]) {
+      const allRows = [...(owned.data ?? []), ...joinedRows];
+      // Batched cover signing: no per-card request waterfall.
+      const covers = await resolveAvatars(allRows.map((row) => row.cover_url));
+
+      for (const row of allRows) {
         const isOwned = (owned.data ?? []).some((o) => o.id === row.id);
         rows.set(row.id, {
-          ...(row as Omit<OverviewCommunity, "relation" | "next">),
+          ...(row as Omit<OverviewCommunity, "relation" | "next" | "cover_src">),
+          cover_src: (row.cover_url ? covers.get(row.cover_url) : null) ?? null,
           relation: isOwned ? "owner" : (relationById.get(row.id) ?? "member"),
           next: null,
         });

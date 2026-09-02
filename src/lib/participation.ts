@@ -9,10 +9,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
-import { isActiveEvent, notEndedOrFilter } from "@/lib/event-scope";
 import { resolveAvatar, resolveAvatars } from "@/lib/avatar";
 import { fetchEventCommunities, eventCoverSrc, type EventCommunity } from "@/lib/event-community";
-import { myCommunityMembershipsKey, myEventsKey } from "@/lib/community-keys";
 import { tSys } from "@/i18n";
 
 export type EventAttendance = "going" | "interested" | null;
@@ -375,94 +373,6 @@ export function useRespondCommunityRequest(
       void queryClient.invalidateQueries({ queryKey: key });
       void queryClient.invalidateQueries({ queryKey: ["community", communityId ?? null] });
       void queryClient.invalidateQueries({ queryKey: ["communities"] });
-    },
-  });
-}
-
-export type MyCommunityMembership = {
-  status: string;
-  role: string;
-  created_at: string;
-  community: {
-    id: string;
-    name: string;
-    category: string | null;
-    member_count: number;
-    visibility: string;
-  } | null;
-};
-
-/**
- * Communities the signed-in user belongs to — used by the profile screen.
- *
- * Ordering is relationship recency (`community_members.created_at` desc) so a
- * community that was just created, joined, approved or accepted through a
- * secure invite is always first. Owned communities need no separate query:
- * the owner membership row is written by the `tg_community_owner_member`
- * trigger, so ownership participates in the same ordered list without
- * duplicating rows.
- *
- * Only live relationships are returned. Anything the current access model
- * treats as ended (declined/rejected/removed/left/banned/revoked) is dropped,
- * while `pending` stays so "Request sent" remains visible.
- */
-export function useMyCommunities(userId: string | null | undefined) {
-  return useQuery({
-    queryKey: myCommunityMembershipsKey(userId),
-    enabled: Boolean(userId),
-    queryFn: async (): Promise<MyCommunityMembership[]> => {
-      const { data, error } = await supabase
-        .from("community_members")
-        .select(
-          "status, role, created_at, community:communities(id, name, category, member_count, visibility)",
-        )
-        .eq("user_id", userId!)
-        .in("status", ["member", "pending"])
-        .order("created_at", { ascending: false });
-      if (error) throw error;
-      return (data ?? []) as MyCommunityMembership[];
-    },
-  });
-}
-
-export type MyEventParticipation = {
-  status: string;
-  event: {
-    id: string;
-    name: string;
-    place: string;
-    city: string | null;
-    starts_at: string;
-    ends_at: string | null;
-    status: string;
-  } | null;
-};
-
-/**
- * Events the signed-in user is going to or interested in.
- *
- * Deterministic and honest about "upcoming": cancelled events and events that
- * already started in the past are filtered out at the database level, and the
- * remainder is ordered by start time so the soonest participation is first.
- */
-export function useMyEvents(userId: string | null | undefined) {
-  return useQuery({
-    queryKey: myEventsKey(userId),
-    enabled: Boolean(userId),
-    queryFn: async (): Promise<MyEventParticipation[]> => {
-      const { data, error } = await supabase
-        .from("event_participants")
-        .select("status, event:events!inner(id, name, place, city, starts_at, ends_at, status)")
-        .eq("user_id", userId!)
-        .eq("event.status", "active")
-        // Shared active-discovery semantics: a running event stays in the list
-        // until its effective end (fallback duration when `ends_at` is null).
-        .or(notEndedOrFilter(), { referencedTable: "events" })
-        .order("starts_at", { ascending: true, referencedTable: "events" });
-      if (error) throw error;
-      return ((data ?? []) as MyEventParticipation[]).filter((row) =>
-        row.event ? isActiveEvent(row.event) : false,
-      );
     },
   });
 }
