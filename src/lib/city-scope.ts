@@ -21,20 +21,70 @@ type CityGroup = {
 };
 
 /**
- * Alias groups. The first entry of `aliases` is the canonical query name; every
- * other entry is a locality that belongs to the same discovery city.
+ * Alias groups. `synonyms` are other names for the city itself, `neighborhoods`
+ * are localities inside it; both are matched by city-scoped discovery queries.
  * Comparison is accent-insensitive, case-insensitive and comma-free.
  */
 const groups: CityGroup[] = [
   {
     canonical: "Limassol",
-    synonyms: ["limassol", "lemesos", "λεμεσός", "λεμεσος", "лимассол", "лимасол", "limassol district"],
-    neighborhoods: ["agios tychonas", "agios tychon", "άγιος τύχωνας", "αγιος τυχωνας", "агиос тихонас", "агиос тихон", "agios stylianos", "άγιος στυλιανός", "αγιος στυλιανος", "агиос стилианос", "germasogeia", "yermasoyia", "гермасойя", "гермасогия", "mouttagiaka", "муттаяка", "potamos germasogeias", "mesa geitonia", "меса гитония", "kato polemidia", "като полемидия", "agios athanasios", "агиос афанасиос", "ypsonas", "ипсонас", "zakaki", "закаки", "erimi", "parekklisia", "pyrgos", "pissouri"],
+    synonyms: [
+      "limassol",
+      "lemesos",
+      "λεμεσός",
+      "λεμεσος",
+      "лимассол",
+      "лимасол",
+      "limassol district",
+    ],
+    neighborhoods: [
+      "agios tychonas",
+      "agios tychon",
+      "άγιος τύχωνας",
+      "αγιος τυχωνας",
+      "агиос тихонас",
+      "агиос тихон",
+      "agios stylianos",
+      "άγιος στυλιανός",
+      "αγιος στυλιανος",
+      "агиос стилианос",
+      "germasogeia",
+      "yermasoyia",
+      "гермасойя",
+      "гермасогия",
+      "mouttagiaka",
+      "муттаяка",
+      "potamos germasogeias",
+      "mesa geitonia",
+      "меса гитония",
+      "kato polemidia",
+      "като полемидия",
+      "agios athanasios",
+      "агиос афанасиос",
+      "ypsonas",
+      "ипсонас",
+      "zakaki",
+      "закаки",
+      "erimi",
+      "parekklisia",
+      "pyrgos",
+      "pissouri",
+    ],
   },
   {
     canonical: "Nicosia",
     synonyms: ["nicosia", "lefkosia", "λευκωσία", "λευκωσια", "никосия", "лефкосия"],
-    neighborhoods: ["strovolos", "строволос", "lakatamia", "aglantzia", "engomi", "энгоми", "latsia", "dali", "geri"],
+    neighborhoods: [
+      "strovolos",
+      "строволос",
+      "lakatamia",
+      "aglantzia",
+      "engomi",
+      "энгоми",
+      "latsia",
+      "dali",
+      "geri",
+    ],
   },
   {
     canonical: "Larnaca",
@@ -44,7 +94,15 @@ const groups: CityGroup[] = [
   {
     canonical: "Paphos",
     synonyms: ["paphos", "pafos", "πάφος", "παφος", "пафос"],
-    neighborhoods: ["geroskipou", "yeroskipou", "chloraka", "kissonerga", "peyia", "pegeia", "polis chrysochous"],
+    neighborhoods: [
+      "geroskipou",
+      "yeroskipou",
+      "chloraka",
+      "kissonerga",
+      "peyia",
+      "pegeia",
+      "polis chrysochous",
+    ],
   },
   {
     canonical: "Ayia Napa",

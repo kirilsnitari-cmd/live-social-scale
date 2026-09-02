@@ -487,7 +487,9 @@ function OverviewPage() {
           {/* ---------- Today ---------- */}
           {showEvents && buckets.today.length ? (
             <Section
-              title={scopeLabel ? t("communities.eventsIn", { city: scopeLabel }) : t("communities.k23")}
+              title={
+                scopeLabel ? t("communities.eventsIn", { city: scopeLabel }) : t("communities.k23")
+              }
               hint={t("communities.k23")}
             >
               <div className="grid gap-3">
