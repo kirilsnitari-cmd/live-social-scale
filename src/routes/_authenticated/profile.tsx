@@ -360,38 +360,20 @@ function MyCommunities({ userId }: { userId?: string }) {
   return (
     <div className="space-y-2">
       {shown.map((row) => (
-        <GlassCard key={row.id} className="flex items-center justify-between gap-3">
-          {row.slug ? (
-            <Link to="/c/$slug" params={{ slug: row.slug }} className="min-w-0 flex-1">
-              <p className="flex items-center gap-1 text-sm font-semibold">
-                <span className="truncate">{row.name}</span>
-                <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-              </p>
-              <p className="truncate text-xs text-muted-foreground">
-                {categoryLabel(row.category) || t("createSheet.k6")} ·{" "}
-                {memberCountLabel(row.member_count, locale)}
-              </p>
-            </Link>
-          ) : (
-            <Link
-              to="/community/$communityId"
-              params={{ communityId: row.id }}
-              className="min-w-0 flex-1"
-            >
-              <p className="flex items-center gap-1 text-sm font-semibold">
-                <span className="truncate">{row.name}</span>
-                <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-              </p>
-              <p className="truncate text-xs text-muted-foreground">
-                {categoryLabel(row.category) || t("createSheet.k6")} ·{" "}
-                {memberCountLabel(row.member_count, locale)}
-              </p>
-            </Link>
-          )}
-          <span className="glass shrink-0 rounded-full px-2.5 py-1 text-[0.65rem] text-muted-foreground">
-            {relationLabel(row.relation, t)}
-          </span>
-        </GlassCard>
+        <CommunityRowLink key={row.id} row={row}>
+          <EntityRow
+            media={<EntityThumb kind="community" accent="violet" size="sm" />}
+            title={row.name}
+            meta={[categoryLabel(row.category) || t("createSheet.k6"), memberCountLabel(row.member_count, locale)]
+              .filter(Boolean)
+              .join(" · ")}
+            right={
+              <span className="text-[0.65rem] font-semibold text-muted-foreground">
+                {relationLabel(row.relation, t)}
+              </span>
+            }
+          />
+        </CommunityRowLink>
       ))}
       {communities.data.length > shown.length ? (
         <ViewAll to="/my-communities" label={t("profile.k26")} />
@@ -399,6 +381,27 @@ function MyCommunities({ userId }: { userId?: string }) {
     </div>
   );
 }
+
+/** The whole row is the tap target — these are already my communities. */
+function CommunityRowLink({
+  row,
+  children,
+}: {
+  row: { id: string; slug: string | null };
+  children: React.ReactNode;
+}) {
+  const className = "glass block rounded-2xl p-3 transition-colors duration-200";
+  return row.slug ? (
+    <Link to="/c/$slug" params={{ slug: row.slug }} className={className}>
+      {children}
+    </Link>
+  ) : (
+    <Link to="/community/$communityId" params={{ communityId: row.id }} className={className}>
+      {children}
+    </Link>
+  );
+}
+
 
 /** Events the user is going to or marked as interesting. */
 function MyEvents({ userId }: { userId?: string }) {
