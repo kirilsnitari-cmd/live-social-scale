@@ -219,6 +219,9 @@ function OverviewPage() {
   const scope = cityScope(city?.name);
   const scopeLabel = cityScopeLabel(scope);
   const [tab, setTab] = useState<"me" | "city">(user ? "me" : "city");
+  // Content type is a separate axis from scope: "In the city" says whose world,
+  // this says what kind of thing the user came to browse.
+  const [kind, setKind] = useState<ContentKind>("all");
 
   // Time-based labels flip on their own; no refresh, no stale t("communities.k6").
   useNowTick();
@@ -334,6 +337,41 @@ function OverviewPage() {
           </button>
         ))}
       </div>
+
+      {/* Content-type filters — only in city discovery, where browsing by type
+          is the question a new user actually asks. */}
+      {tab === "city" ? (
+        <div
+          className="-mx-1 mb-2 flex gap-1.5 overflow-x-auto px-1 pb-1"
+          role="tablist"
+          aria-label={t("communities.contentFilter")}
+        >
+          {(
+            [
+              { id: "all", label: t("communities.filterAll") },
+              { id: "events", label: t("communities.filterEvents") },
+              { id: "communities", label: t("communities.filterCommunities") },
+              { id: "places", label: t("communities.filterPlaces") },
+            ] as const
+          ).map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={kind === item.id}
+              onClick={() => setKind(item.id)}
+              className={cn(
+                "shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors",
+                kind === item.id
+                  ? "chip-selected border-transparent"
+                  : "border-border/60 text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
 
       {tab === "me" ? (
         <>
