@@ -1,22 +1,14 @@
-import {
-  lazy,
-  Suspense,
-  useCallback,
-  useDeferredValue,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { lazy, Suspense, useCallback, useMemo, useRef, useState } from "react";
 import { ClientOnly, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronDown, Locate, Loader2, Radio, Search, X } from "lucide-react";
+import { ChevronDown, Locate, Loader2, Radio, Search } from "lucide-react";
 
 import { BrandMark } from "@/components/brand/BrandMark";
 import { NotificationBell } from "@/components/layout/NotificationBell";
-import { Button } from "@/components/ui/button";
 
 import { MarkerSheet } from "@/components/map/MarkerSheet";
+import { GlobalSearchSheet } from "@/components/map/GlobalSearchSheet";
+import type { SearchHit } from "@/lib/global-search";
 import { CommunityBrowseSheet } from "@/components/map/CommunityBrowseSheet";
 import {
   useCityCommunityBrowse,
@@ -120,7 +112,6 @@ export function LiveMap({
   // Sub-filter of the Events layer: all / live now / starting soon / upcoming.
   const [eventStatus, setEventStatus] = useState<"all" | "live" | "soon" | "upcoming">("all");
   const [searchOpen, setSearchOpen] = useState(false);
-  const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<MapMarker | null>(null);
   const [cityPickerOpen, setCityPickerOpen] = useState(false);
   // Communities browse mode: the map stays visible, a sheet browses the list.
@@ -389,10 +380,6 @@ export function LiveMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data.data, focusId, center, city, communityId, demoMode, nowTick]);
 
-  // Typing must not block the main thread: filtering (and therefore the marker
-  // layer update) runs on a deferred copy of the query.
-  const deferredQuery = useDeferredValue(query);
-
   const visible = useMemo(() => {
     const kindByLayer: Record<"people" | "places" | "events" | "communities", MapMarker["kind"]> = {
       people: "person",
@@ -400,7 +387,6 @@ export function LiveMap({
       events: "event",
       communities: "community",
     };
-    const needle = deferredQuery.trim().toLowerCase();
     const now = Date.now();
 
     const pool = layer === "communities" ? communityMarkers : markers;
@@ -422,17 +408,9 @@ export function LiveMap({
         const phase = m.emphasis ?? "upcoming";
         if (phase !== eventStatus) return false;
       }
-      if (!needle) return true;
-      return [m.title, m.activity, m.intention, ...(m.interests ?? [])]
-        .filter(Boolean)
-        .some((value) => String(value).toLowerCase().includes(needle));
+      return true;
     });
-  }, [layer, eventStatus, markers, communityMarkers, deferredQuery]);
-
-  const results = useMemo(
-    () => (deferredQuery.trim() ? visible.slice(0, 6) : []),
-    [deferredQuery, visible],
-  );
+  }, [layer, eventStatus, markers, communityMarkers]);
 
   // No automatic geolocation: the app is fully browsable without permission.
   // The city comes from a manual pick or from an explicit "use my location".
@@ -454,7 +432,6 @@ export function LiveMap({
     apiRef.current?.flyTo(marker.lat, marker.lng, 15.5);
     setSelected(marker);
     setSearchOpen(false);
-    setQuery("");
   }, []);
 
   return (
