@@ -4,7 +4,7 @@
  * quality gate, and cross-source dedupe. Fixtures are trimmed real payload
  * shapes, so no test touches the network.
  */
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import {
   fingerprintOf,
   isLikelyDuplicate,
