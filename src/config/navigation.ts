@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { CalendarCheck, CalendarHeart, Map, User } from "lucide-react";
+import { CalendarCheck, CalendarHeart, Compass, Map, User } from "lucide-react";
 
 export type NavItem = {
   to: string;
@@ -12,13 +12,13 @@ export type NavItem = {
 };
 
 /**
- * Single navigation registry. The Map is the home and the only exploration
- * surface, so Discover is intentionally NOT a root destination here. New modules register here and appear
- * in the bottom tab bar without touching the shell.
- * The center Live action is rendered separately (see BottomNav).
+ * Single navigation registry — canonical five-slot bar:
+ * Map · Discover · + · Meetings · Profile. The center "+" is rendered by
+ * BottomNav as the emphasized middle slot (not a separate floating FAB).
  */
 export const primaryNav: NavItem[] = [
   { to: "/", labelKey: "nav.map", icon: Map, accent: "social" },
+  { to: "/communities", labelKey: "nav.discover", icon: Compass, accent: "social" },
   {
     to: "/meetings",
     labelKey: "nav.meetings",
@@ -28,6 +28,7 @@ export const primaryNav: NavItem[] = [
   },
   { to: "/profile", labelKey: "nav.profile", icon: User, accent: "live", requiresAuth: true },
 ];
+
 
 /** Center "+" action — entry point into the Live Status flow. */
 export const liveAction = {

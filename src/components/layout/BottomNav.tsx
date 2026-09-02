@@ -93,32 +93,36 @@ export function BottomNav() {
         aria-label={t("bottomNav.k1")}
         className="fixed inset-x-0 bottom-0 z-50 mx-auto w-full max-w-lg px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
       >
-        {/* The create "+" is NOT a navigation slot: it is docked into the nav's
-            top edge at exact horizontal centre, overlapping by ~50% of its
-            height so it grows out of the dock rather than floating free. The
-            three destinations keep perfect thirds and are never pushed. */}
-        <button
-          type="button"
-          onClick={() => openMenu(mapContext)}
-          aria-label={t("bottomNav.k2")}
-          aria-haspopup="dialog"
-          aria-expanded={createOpen}
-          className="bg-gradient-live glow-brand press-fab ring-background/80 absolute bottom-[calc(100%_-_1.75rem)] left-1/2 z-10 grid size-14 -translate-x-1/2 place-items-center rounded-full ring-2"
-        >
-          <Plus
-            className={cn(
-              "text-live-foreground size-6 drop-shadow-sm transition-transform duration-300",
-              createOpen && "rotate-45",
-            )}
-            strokeWidth={2.6}
-            aria-hidden
-          />
-        </button>
-
+        {/* Canonical five slots: Map · Discover · + · Meetings · Profile.
+            The "+" is the emphasized MIDDLE SLOT of the same component — it is
+            lifted only ~10px above the icon baseline and stays inside the bar. */}
         <div className="surface-nav rounded-3xl px-1.5 py-1.5">
-          <ul className="grid grid-cols-3 items-stretch">{primaryNav.map(renderItem)}</ul>
+          <ul className="grid grid-cols-5 items-stretch">
+            {primaryNav.slice(0, 2).map(renderItem)}
+            <li className="flex items-start justify-center">
+              <button
+                type="button"
+                onClick={() => openMenu(mapContext)}
+                aria-label={t("bottomNav.k2")}
+                aria-haspopup="dialog"
+                aria-expanded={createOpen}
+                className="bg-gradient-live press-fab ring-background/70 -mt-2.5 grid size-12 shrink-0 place-items-center rounded-2xl ring-2 shadow-[0_6px_16px_-6px_color-mix(in_oklab,var(--live)_55%,transparent)]"
+              >
+                <Plus
+                  className={cn(
+                    "text-live-foreground size-6 transition-transform duration-300",
+                    createOpen && "rotate-45",
+                  )}
+                  strokeWidth={2.6}
+                  aria-hidden
+                />
+              </button>
+            </li>
+            {primaryNav.slice(2).map(renderItem)}
+          </ul>
         </div>
       </nav>
+
 
 
       <CreateSheet
