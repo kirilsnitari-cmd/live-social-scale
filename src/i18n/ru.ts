@@ -254,7 +254,7 @@ export const ru: Translations<Dictionary> = {
     joinQ: "Кто может вступить?",
     visibleInCity: "Видно в городе",
     onlyByLink: "Только по ссылке",
-    joinOpen: "Любой",
+    joinOpen: "Открытое сообщество",
     joinApproval: "После одобрения",
     joinInvite: "Только по приглашению",
     manageTitle: "Настройки доступа",

@@ -109,15 +109,17 @@ export function CommunityActions({
   const inviteOnly = access.joinPolicy === "invite_only";
   // Owners and members already read their standing on the CTA below — repeating
   // it above would be the same sentence twice on one card.
+  // Open communities say everything through the Join CTA — an extra
+  // "open community" line above it is noise on a discovery card.
   const status =
-    data.isOwner || data.mine === "member"
+    data.isOwner || data.mine === "member" || access.joinPolicy === "open"
       ? null
       : data.mine === "pending"
         ? t("communityActions.k1")
         : joinPolicyLabel[access.joinPolicy];
 
   return (
-    <div className={cn("space-y-3", className)}>
+    <div className={cn(compact ? "space-y-2" : "space-y-3", className)}>
       {status ? <p className="text-[0.68rem] text-muted-foreground">{status}</p> : null}
 
       {!compact ? (
