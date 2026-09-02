@@ -157,24 +157,68 @@
     color-mix(in oklab, var(--violet) 70%, var(--social))
   );
   --gradient-surface: linear-gradient(160deg, oklch(1 0 0 / 92%), oklch(1 0 0 / 80%));
-  /* Ambient brand depth: large, very low-opacity light behind translucent
-     white surfaces. Pink-violet aura in the upper social area, electric-blue
-     depth toward the map / navigation. Felt more than seen. */
+  /* Ambient Mediterranean atmosphere: very large, soft colour fields behind
+     the content. Visible as colour in a screenshot (7–12%), never a
+     full-screen rainbow. Pink+lilac up top (social), aqua/blue low (map). */
   --gradient-aurora:
     radial-gradient(
-      72% 46% at 6% -6%,
-      color-mix(in oklab, var(--live) 11%, transparent),
-      transparent 68%
-    ),
-    radial-gradient(
-      64% 42% at 100% 4%,
-      color-mix(in oklab, var(--violet) 10%, transparent),
+      78% 48% at 4% -8%,
+      color-mix(in oklab, var(--live) 13%, transparent),
       transparent 70%
     ),
     radial-gradient(
-      96% 42% at 50% 108%,
-      color-mix(in oklab, var(--social) 10%, transparent),
+      70% 44% at 100% -2%,
+      color-mix(in oklab, var(--violet) 12%, transparent),
       transparent 72%
+    ),
+    radial-gradient(
+      64% 34% at 88% 44%,
+      color-mix(in oklab, var(--peach) 10%, transparent),
+      transparent 74%
+    ),
+    radial-gradient(
+      100% 46% at 46% 106%,
+      color-mix(in oklab, var(--aqua) 16%, transparent),
+      transparent 74%
+    ),
+    radial-gradient(
+      86% 40% at 8% 84%,
+      color-mix(in oklab, var(--social) 11%, transparent),
+      transparent 74%
+    );
+  /* Warm social atmosphere for identity surfaces (Profile hero, welcome). */
+  --gradient-aurora-warm:
+    radial-gradient(
+      86% 52% at 12% -10%,
+      color-mix(in oklab, var(--live) 17%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      74% 46% at 96% 2%,
+      color-mix(in oklab, var(--lilac) 62%, transparent),
+      transparent 74%
+    ),
+    radial-gradient(
+      70% 40% at 62% 76%,
+      color-mix(in oklab, var(--peach) 13%, transparent),
+      transparent 76%
+    );
+  /* Cool discovery atmosphere behind the map chrome and place surfaces. */
+  --gradient-aurora-cool:
+    radial-gradient(
+      82% 48% at 6% -8%,
+      color-mix(in oklab, var(--social) 14%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      78% 46% at 98% 92%,
+      color-mix(in oklab, var(--aqua) 20%, transparent),
+      transparent 74%
+    ),
+    radial-gradient(
+      64% 36% at 44% 40%,
+      color-mix(in oklab, var(--violet) 9%, transparent),
+      transparent 76%
     );
   --shadow-glow-live: 0 10px 26px -12px color-mix(in oklab, var(--live) 55%, transparent);
   --shadow-glow-social: 0 10px 26px -12px color-mix(in oklab, var(--social) 55%, transparent);
