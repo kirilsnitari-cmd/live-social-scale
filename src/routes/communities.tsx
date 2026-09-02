@@ -513,7 +513,7 @@ function OverviewPage() {
             >
               <div className="grid gap-3">
                 {(kind === "all" ? cityList.slice(0, 3) : cityList).map((community) => (
-                  <GlassCard key={community.id} className="space-y-3">
+                  <GlassCard key={community.id} className="space-y-2">
                     <div className="flex items-start justify-between gap-3">
                       <CommunityLink community={community} className="min-w-0 flex-1 text-left">
                         <p className="flex items-center gap-1 text-sm font-semibold">
@@ -523,7 +523,7 @@ function OverviewPage() {
                             aria-hidden
                           />
                         </p>
-                        <p className="mt-1 text-xs text-muted-foreground">
+                        <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
                           {community.description ??
                             categoryLabel(community.category) ??
                             t("communities.k27")}
