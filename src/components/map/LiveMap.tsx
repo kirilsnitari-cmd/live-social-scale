@@ -17,6 +17,12 @@ import { NotificationBell } from "@/components/layout/NotificationBell";
 import { Button } from "@/components/ui/button";
 
 import { MarkerSheet } from "@/components/map/MarkerSheet";
+import { CommunityBrowseSheet } from "@/components/map/CommunityBrowseSheet";
+import {
+  useCityCommunityBrowse,
+  useMyCommunityBrowse,
+  type BrowseCommunity,
+} from "@/lib/community-browse";
 import type { MapApi } from "@/components/map/MapCanvas";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -51,13 +57,14 @@ const MapCanvas = lazy(() => import("@/components/map/MapCanvas"));
  * discovery lives in Overview; communities still appear here as attribution on
  * their events and on their members' live intents.
  */
-type LayerId = "all" | "now" | "people" | "events" | "places";
+type LayerId = "all" | "now" | "people" | "events" | "communities" | "places";
 
 const layers: { id: LayerId; labelKey: string; accent: "live" | "social" }[] = [
   { id: "all", labelKey: "map.layerAll", accent: "social" },
   { id: "now", labelKey: "map.layerNow", accent: "live" },
   { id: "people", labelKey: "map.layerPeople", accent: "live" },
   { id: "events", labelKey: "map.layerEvents", accent: "live" },
+  { id: "communities", labelKey: "map.layerCommunities", accent: "social" },
   { id: "places", labelKey: "map.layerPlaces", accent: "social" },
 ];
 
@@ -99,6 +106,9 @@ export function LiveMap({
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<MapMarker | null>(null);
   const [cityPickerOpen, setCityPickerOpen] = useState(false);
+  // Communities browse mode: the map stays visible, a sheet browses the list.
+  const [browseScope, setBrowseScope] = useState<"mine" | "city">("city");
+  const [focusedCommunity, setFocusedCommunity] = useState<string | null>(null);
   const { t } = useI18n();
   const { city, status, center, zoom } = useCity();
   // One human-readable canonical city name — never "Limassol · Lemesos".
@@ -112,6 +122,38 @@ export function LiveMap({
   const nowTick = useNowTick();
   // Live/event state changes arrive without a manual refresh.
   useRealtimeMap();
+
+  const browsing = layer === "communities" && !communityId;
+  const cityBrowse = useCityCommunityBrowse(city?.name, browsing && browseScope === "city");
+  const myBrowse = useMyCommunityBrowse(user?.id, browsing && browseScope === "mine");
+  const browseList = browseScope === "mine" ? myBrowse.list : (cityBrowse.data ?? []);
+  const browseLoading = browseScope === "mine" ? myBrowse.isLoading : cityBrowse.isLoading;
+
+  /**
+   * Communities reach the map ONLY through a real anchor they already store.
+   * A community with city-level information only stays in the browse sheet.
+   */
+  const communityMarkers = useMemo<MapMarker[]>(
+    () =>
+      browseList
+        .filter((row) => row.lat != null && row.lng != null)
+        .filter((row) => (city ? isWithinCityView({ lat: row.lat!, lng: row.lng! }, center) : true))
+        .map((row) => ({
+          id: row.id,
+          kind: "community" as const,
+          title: row.name,
+          activity: row.category ? categoryLabel(row.category) : t("map.layerCommunities"),
+          intention: row.city ?? "",
+          accent: "social" as const,
+          slug: row.slug,
+          communityId: row.id,
+          communityName: row.name,
+          communitySlug: row.slug,
+          lat: row.lat as number,
+          lng: row.lng as number,
+        })),
+    [browseList, city, center, t],
+  );
 
   const data = useQuery({
     // The city is part of the key: switching cities never reuses another city's markers.
@@ -335,15 +377,17 @@ export function LiveMap({
   const deferredQuery = useDeferredValue(query);
 
   const visible = useMemo(() => {
-    const kindByLayer: Record<"people" | "places" | "events", MapMarker["kind"]> = {
+    const kindByLayer: Record<"people" | "places" | "events" | "communities", MapMarker["kind"]> = {
       people: "person",
       places: "place",
       events: "event",
+      communities: "community",
     };
     const needle = deferredQuery.trim().toLowerCase();
     const now = Date.now();
 
-    return markers.filter((m) => {
+    const pool = layer === "communities" ? communityMarkers : markers;
+    return pool.filter((m) => {
       if (layer !== "all" && layer !== "now" && m.kind !== kindByLayer[layer]) return false;
       // "Now" is the live cut of the map: people in the air and events running
       // or about to start. Static venues are never "now".
@@ -366,7 +410,7 @@ export function LiveMap({
         .filter(Boolean)
         .some((value) => String(value).toLowerCase().includes(needle));
     });
-  }, [layer, eventStatus, markers, deferredQuery]);
+  }, [layer, eventStatus, markers, communityMarkers, deferredQuery]);
 
   const results = useMemo(
     () => (deferredQuery.trim() ? visible.slice(0, 6) : []),
@@ -405,7 +449,13 @@ export function LiveMap({
             markers={visible}
             focusId={focusId ?? null}
             selectedId={selected?.id ?? null}
-            onSelect={setSelected}
+            onSelect={(marker) => {
+              if (marker.kind === "community") {
+                setFocusedCommunity(marker.id);
+                return;
+              }
+              setSelected(marker);
+            }}
             onReady={handleReady}
             onUserPosition={setOrigin}
             initialCenter={center}
@@ -603,7 +653,7 @@ export function LiveMap({
       </div>
 
       {/* Empty city: an opportunity, never a dead screen — and never while searching. */}
-      {!data.isLoading && visible.length === 0 && !query.trim() ? (
+      {!data.isLoading && visible.length === 0 && !query.trim() && !browsing ? (
         <div className="pointer-events-auto absolute inset-x-4 top-1/2 -translate-y-1/2">
           {communityId ? (
             /* Community context: no city-wide onboarding here, just a calm state. */
@@ -623,7 +673,10 @@ export function LiveMap({
         aria-label={t("map.recenter")}
         aria-pressed={Boolean(origin)}
         onClick={() => void recenter()}
-        className="glass absolute right-3 bottom-40 grid size-11 place-items-center rounded-2xl transition-transform duration-200 active:scale-95"
+        className={cn(
+          "glass absolute right-3 grid size-11 place-items-center rounded-2xl transition-transform duration-200 active:scale-95",
+          browsing ? "top-44" : "bottom-40",
+        )}
       >
         <Locate
           className={cn("size-4", origin ? "text-social" : "text-muted-foreground")}
@@ -632,6 +685,24 @@ export function LiveMap({
       </button>
 
       {/* Live/meeting activity surfaces here while the map is the visible screen. */}
+
+      {browsing ? (
+        <CommunityBrowseSheet
+          scope={browseScope}
+          onScopeChange={(next) => {
+            setBrowseScope(next);
+            setFocusedCommunity(null);
+          }}
+          communities={browseList}
+          loading={browseLoading}
+          selectedId={focusedCommunity}
+          onFocus={(community: BrowseCommunity) => {
+            if (community.lat == null || community.lng == null) return;
+            setFocusedCommunity(community.id);
+            apiRef.current?.flyTo(community.lat, community.lng, 14.5);
+          }}
+        />
+      ) : null}
 
       <MarkerSheet
         marker={selected}

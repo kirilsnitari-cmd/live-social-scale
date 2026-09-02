@@ -541,6 +541,11 @@
   animation-duration: 2.2s;
   opacity: 0.4;
 }
+/* Community = violet in the semantic accent system. */
+.ls-marker--community {
+  --accent: var(--violet);
+}
+
 .ls-marker--live {
   transform: scale(1.12);
 }
