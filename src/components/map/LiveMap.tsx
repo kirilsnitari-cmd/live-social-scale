@@ -472,8 +472,14 @@ export function LiveMap({
         </Suspense>
       </ClientOnly>
 
-      {/* Top controls */}
-      <div className="pointer-events-none absolute inset-x-3 top-[max(0.75rem,env(safe-area-inset-top))] space-y-2">
+      {/* Top controls. Hidden while the search overlay owns the top of the
+          screen, so the two never stack on top of each other. */}
+      <div
+        className={cn(
+          "pointer-events-none absolute inset-x-3 top-[max(0.75rem,env(safe-area-inset-top))] space-y-2",
+          searchOpen && "invisible",
+        )}
+      >
         <div className="surface-float pointer-events-auto flex items-center gap-3 rounded-3xl px-4 py-3 transition-all duration-200">
           <BrandMark className="size-7" alt="" />
           <button
