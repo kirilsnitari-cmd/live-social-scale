@@ -245,6 +245,13 @@
   box-shadow: var(--shadow-card);
 }
 
+/* LEVEL 1 content that already sits inside floating chrome (browse sheets,
+   overlays): tone and shadow separate it — no second hairline is drawn. */
+@utility card-quiet {
+  background-color: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
 @utility row-group {
   overflow: hidden;
   background-color: var(--surface);
