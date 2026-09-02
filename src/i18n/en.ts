@@ -361,6 +361,8 @@ export const en = {
     failed: "Could not share this live status. Try again.",
   },
   shareCommunity: {
+    link: "Share link",
+    qr: "Show QR code",
     joinLine: "Join {title} on LiveSocial",
     members: "{count} members",
     action: "Share",
