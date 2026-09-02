@@ -16,6 +16,8 @@ import { useI18n } from "@/i18n";
 import { lovable } from "@/integrations/lovable/index";
 import { supabase } from "@/integrations/supabase/client";
 import { authErrorMessage } from "@/lib/auth-errors";
+import { legalDocument } from "@/lib/legal-content";
+
 
 const searchSchema = z.object({
   redirect: z.string().optional(),
@@ -54,7 +56,7 @@ function AuthPage() {
   const { redirect, mode } = Route.useSearch();
   const { session, loading } = useSession();
   const signOutFully = useSignOut();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
 
   const [screen, setScreen] = useState<Screen>(mode === "forgot" ? "forgot" : "form");
   const [email, setEmail] = useState("");
@@ -445,6 +447,15 @@ function AuthPage() {
           {t("auth.howItWorks")}
         </Link>
       </p>
+      <p className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-xs text-muted-foreground">
+        <Link to="/privacy" className="text-social">
+          {legalDocument("privacy", locale).title}
+        </Link>
+        <Link to="/terms" className="text-social">
+          {legalDocument("terms", locale).title}
+        </Link>
+      </p>
+
     </div>
   );
 }

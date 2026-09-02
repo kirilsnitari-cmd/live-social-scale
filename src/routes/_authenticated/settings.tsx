@@ -3,7 +3,7 @@
  * installation, and sign-out. Profile stays about the person.
  */
 import { useState } from "react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { LogOut, Pencil, Share2 } from "lucide-react";
 import { toast } from "sonner";
@@ -23,6 +23,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useCity } from "@/lib/city";
 import { useReferralCode } from "@/lib/referral";
 import { shareApp } from "@/lib/share";
+import { legalDocument, legalMeta } from "@/lib/legal-content";
+
 
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({
@@ -46,7 +48,7 @@ export const Route = createFileRoute("/_authenticated/settings")({
 });
 
 function SettingsPage() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { user, profile, signOut } = useAuth();
   const { city } = useCity();
   const navigate = useNavigate();
@@ -185,7 +187,26 @@ function SettingsPage() {
         <PhonePushSection />
       </Section>
 
+      <Section title={locale === "ru" ? "Правовая информация" : "Legal"}>
+        <RowGroup>
+          {(["privacy", "terms", "guidelines"] as const).map((doc) => (
+            <UtilityRow
+              key={doc}
+              title={legalDocument(doc, locale).title}
+              action={
+                <Button variant="glass" size="sm" asChild>
+                  <Link to={legalMeta[doc].path as "/privacy"}>
+                    {locale === "ru" ? "Открыть" : "Open"}
+                  </Link>
+                </Button>
+              }
+            />
+          ))}
+        </RowGroup>
+      </Section>
+
       <Section title={t("settings.session")}>
+
         <Button
           variant="glass"
           className="w-full"
