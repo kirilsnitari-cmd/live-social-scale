@@ -139,10 +139,7 @@ function ProfilePage() {
         {profile?.interests?.length ? (
           <div className="flex flex-wrap gap-1.5">
             {profile.interests.map((id) => (
-              <span
-                key={id}
-                className="chip-neutral rounded-full px-2.5 py-1 text-[0.65rem]"
-              >
+              <span key={id} className="chip-neutral rounded-full px-2.5 py-1 text-[0.65rem]">
                 {interestLabel(id)}
               </span>
             ))}

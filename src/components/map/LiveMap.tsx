@@ -518,7 +518,6 @@ export function LiveMap({
           </button>
         </div>
 
-
         {/* Community context bar. Creation stays in the central "+" (which is
             already preset to this community), so no create actions are repeated
             here — only the context itself and one clear escape. */}
