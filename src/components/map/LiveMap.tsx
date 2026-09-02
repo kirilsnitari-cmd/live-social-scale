@@ -580,7 +580,7 @@ export function LiveMap({
                 onClick={() => setLayer(item.id)}
                 className={cn(
                   "press shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-200",
-                  layer === item.id ? layerChip[item.id] : "chip-idle",
+                  layer === item.id ? layerChip[item.id] : layerChipIdle[item.id],
                 )}
               >
                 {t(item.labelKey)}
