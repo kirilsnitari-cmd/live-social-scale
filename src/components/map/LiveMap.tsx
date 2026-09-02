@@ -25,6 +25,7 @@ import { EmptyCityState } from "@/components/city/EmptyCityState";
 import { useI18n } from "@/i18n";
 import { useCity } from "@/lib/city";
 import { cityScope } from "@/lib/city-scope";
+import { useCityExternalEvents } from "@/lib/external-events";
 import { eventEndsAtMs, eventPhase, useNowTick } from "@/lib/agenda";
 import { cityBoundingBox, isWithinCityView, makeDemoMarkers, type MapMarker } from "@/lib/geo";
 import {
@@ -135,6 +136,9 @@ export function LiveMap({
   const { city, status, center, zoom } = useCity();
   // One human-readable canonical city name — never "Limassol · Lemesos".
   const cityLabel = cityScope(city?.name)?.canonical ?? city?.name ?? null;
+  // Imported public city events (municipality, tourism board, ticketing).
+  // Community mode is member activity only, so they are city-scope only.
+  const externalEvents = useCityExternalEvents(cityScope(city?.name), !communityId);
   const [origin, setOrigin] = useState<{ lat: number; lng: number } | null>(null);
   const apiRef = useRef<MapApi | null>(null);
   const { user } = useAuth();
@@ -376,9 +380,35 @@ export function LiveMap({
         };
       });
 
+    // Imported listings only reach the map with trusted or geocoded coordinates —
+    // an approximate city centre is never used as a position.
+    const imported: MapMarker[] = communityId
+      ? []
+      : (externalEvents.data ?? [])
+          .filter((row) => row.lat != null && row.lng != null)
+          .map((row) => ({
+            id: row.id,
+            kind: "external" as const,
+            title: row.title,
+            activity: t("external.badge"),
+            intention:
+              [row.venueName, row.city].filter(Boolean).join(" · ") || t("liveMap.k4"),
+            accent: "social" as const,
+            image: row.imageUrl,
+            emphasis:
+              row.phase === "live"
+                ? ("live" as const)
+                : row.phase === "soon"
+                  ? ("soon" as const)
+                  : undefined,
+            externalSource: row.source,
+            lat: row.lat as number,
+            lng: row.lng as number,
+          }));
+
     // The demo layer only exists in demo mode; a real empty city must look empty.
     const demo = demoMode ? makeDemoMarkers(center) : [];
-    const real = [...live, ...spots, ...happenings];
+    const real = [...live, ...spots, ...happenings, ...imported];
     // Geographic scoping: only entities that really sit in the current city view.
     // Community mode is scoped by community_id, so it is not limited by the city.
     // Without a known city the map is still fully browsable: everything the
@@ -392,7 +422,8 @@ export function LiveMap({
     return [...demo, ...scoped];
     // `nowTick` is a dependency on purpose: it re-derives event phases on time.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data.data, focusId, center, city, communityId, demoMode, nowTick]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data.data, externalEvents.data, focusId, center, city, communityId, demoMode, nowTick]);
 
   const visible = useMemo(() => {
     const kindByLayer: Record<"people" | "places" | "events" | "communities", MapMarker["kind"]> = {
@@ -405,13 +436,17 @@ export function LiveMap({
 
     const pool = layer === "communities" ? communityMarkers : markers;
     return pool.filter((m) => {
-      if (layer !== "all" && layer !== "now" && m.kind !== kindByLayer[layer]) return false;
+      // The Events layer is "things happening", regardless of who published
+      // them: member events and imported public events share it.
+      const layerKinds =
+        layer === "events" ? ["event", "external"] : [kindByLayer[layer as "people"]];
+      if (layer !== "all" && layer !== "now" && !layerKinds.includes(m.kind)) return false;
       // "Now" is the live cut of the map: people in the air and events running
       // or about to start. Static venues are never "now".
       if (layer === "now") {
         if (m.kind === "person") {
           if (!m.expiresAt || new Date(m.expiresAt).getTime() < now) return false;
-        } else if (m.kind === "event") {
+        } else if (m.kind === "event" || m.kind === "external") {
           if (m.emphasis !== "live" && m.emphasis !== "soon") return false;
         } else {
           return false;

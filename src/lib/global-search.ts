@@ -43,6 +43,8 @@ export type SearchHit = {
   lng: number | null;
   /** Present when the hit is genuinely live/now, so the row can signal it. */
   live?: boolean;
+  /** Imported public listing — opens `/x/{id}`, never the member event page. */
+  external?: boolean;
 };
 
 export type SearchResults = Record<SearchKind, SearchHit[]>;
@@ -114,6 +116,20 @@ export function useGlobalSearch({
         .limit(20);
       if (scope) eventReq = eventReq.limit(20);
 
+      // Imported public city events are part of "what's on", so they belong in
+      // the same Events group — flagged, so the row opens the external page.
+      const externalReq = supabase
+        .from("external_events")
+        .select(
+          "id, title, venue_name, city, starts_at, ends_at, lat, lng, source, source_image_url, category",
+        )
+        .eq("is_published", true)
+        .eq("status", "active")
+        .gte("starts_at", new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString())
+        .or(`title.ilike.${like},venue_name.ilike.${like},city.ilike.${like},address.ilike.${like}`)
+        .order("starts_at", { ascending: true })
+        .limit(12);
+
       const placeReq = supabase
         .from("places")
         .select("id, name, category, city, address, cover_url, lat, lng")
@@ -135,9 +151,10 @@ export function useGlobalSearch({
           .gte("approx_lng", box.minLng)
           .lte("approx_lng", box.maxLng);
 
-      const [communityRes, eventRes, placeRes, liveRes] = await Promise.all([
+      const [communityRes, eventRes, externalRes, placeRes, liveRes] = await Promise.all([
         communityReq,
         eventReq,
+        externalReq,
         placeReq,
         liveReq.limit(80),
       ]);
@@ -228,6 +245,33 @@ export function useGlobalSearch({
         };
       });
 
+      const externalHits: SearchHit[] = (externalRes.data ?? [])
+        .filter((row) => matches(needle, row.title, row.venue_name, row.city))
+        .slice(0, 6)
+        .map((row) => {
+          const phase = eventPhase(row as { starts_at: string; ends_at: string | null });
+          return {
+            kind: "event" as const,
+            id: row.id,
+            title: row.title,
+            subtitle: [
+              t("external.badge"),
+              new Date(row.starts_at).toLocaleString(undefined, {
+                day: "numeric",
+                month: "short",
+              }),
+              row.venue_name ?? row.city,
+            ]
+              .filter(Boolean)
+              .join(" · "),
+            image: row.source_image_url,
+            lat: row.lat,
+            lng: row.lng,
+            live: phase === "live",
+            external: true,
+          };
+        });
+
       const person: SearchHit[] = liveRows
         .map((row) => {
           const profile = profileById.get(row.user_id);
@@ -263,7 +307,9 @@ export function useGlobalSearch({
         lng: row.lng,
       }));
 
-      return { community, event, person, place };
+      // Member events first: LiveSocial activity is the product, imported
+      // listings are context.
+      return { community, event: [...event, ...externalHits], person, place };
     },
   });
 

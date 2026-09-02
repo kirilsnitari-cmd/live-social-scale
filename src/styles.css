@@ -931,6 +931,13 @@
 .ls-marker--person {
   --accent: var(--social);
 }
+/* Imported public city events: recognisably different from member events. */
+.ls-marker--external {
+  --accent: color-mix(in oklab, var(--mint) 45%, var(--social));
+}
+.ls-marker--external .ls-marker__pulse {
+  opacity: 0.12;
+}
 /* Energy overrides identity only for something genuinely live right now. */
 .ls-marker--energy-live {
   --accent: var(--live);

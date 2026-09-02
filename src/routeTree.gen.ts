@@ -21,6 +21,7 @@ import { Route as CommunitiesRouteImport } from './routes/communities'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as XExternalIdRouteImport } from './routes/x.$externalId'
 import { Route as EventEventIdRouteImport } from './routes/event.$eventId'
 import { Route as CommunityCommunityIdRouteImport } from './routes/community.$communityId'
 import { Route as CSlugRouteImport } from './routes/c.$slug'
@@ -35,6 +36,7 @@ import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } fr
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
 import { Route as InviteCommunityTokenRouteImport } from './routes/invite.community.$token'
 import { Route as ApiPublicPushDispatchRouteImport } from './routes/api/public/push-dispatch'
+import { Route as ApiPublicIngestExternalEventsRouteImport } from './routes/api/public/ingest-external-events'
 import { Route as AuthenticatedPersonPersonIdRouteImport } from './routes/_authenticated/person.$personId'
 import { Route as AuthenticatedMeetingConnectionIdRouteImport } from './routes/_authenticated/meeting.$connectionId'
 import { Route as AuthenticatedCoordinateConnectionIdRouteImport } from './routes/_authenticated/coordinate.$connectionId'
@@ -101,6 +103,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const XExternalIdRoute = XExternalIdRouteImport.update({
+  id: '/x/$externalId',
+  path: '/x/$externalId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EventEventIdRoute = EventEventIdRouteImport.update({
@@ -177,6 +184,12 @@ const ApiPublicPushDispatchRoute = ApiPublicPushDispatchRouteImport.update({
   path: '/api/public/push-dispatch',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicIngestExternalEventsRoute =
+  ApiPublicIngestExternalEventsRouteImport.update({
+    id: '/api/public/ingest-external-events',
+    path: '/api/public/ingest-external-events',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuthenticatedPersonPersonIdRoute =
   AuthenticatedPersonPersonIdRouteImport.update({
     id: '/person/$personId',
@@ -248,11 +261,13 @@ export interface FileRoutesByFullPath {
   '/c/$slug': typeof CSlugRoute
   '/community/$communityId': typeof CommunityCommunityIdRoute
   '/event/$eventId': typeof EventEventIdRoute
+  '/x/$externalId': typeof XExternalIdRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/coordinate/$connectionId': typeof AuthenticatedCoordinateConnectionIdRoute
   '/meeting/$connectionId': typeof AuthenticatedMeetingConnectionIdRoute
   '/person/$personId': typeof AuthenticatedPersonPersonIdRoute
+  '/api/public/ingest-external-events': typeof ApiPublicIngestExternalEventsRoute
   '/api/public/push-dispatch': typeof ApiPublicPushDispatchRoute
   '/invite/community/$token': typeof InviteCommunityTokenRoute
   '/api/public/community-card/$key': typeof ApiPublicCommunityCardKeyRoute
@@ -283,11 +298,13 @@ export interface FileRoutesByTo {
   '/c/$slug': typeof CSlugRoute
   '/community/$communityId': typeof CommunityCommunityIdRoute
   '/event/$eventId': typeof EventEventIdRoute
+  '/x/$externalId': typeof XExternalIdRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/coordinate/$connectionId': typeof AuthenticatedCoordinateConnectionIdRoute
   '/meeting/$connectionId': typeof AuthenticatedMeetingConnectionIdRoute
   '/person/$personId': typeof AuthenticatedPersonPersonIdRoute
+  '/api/public/ingest-external-events': typeof ApiPublicIngestExternalEventsRoute
   '/api/public/push-dispatch': typeof ApiPublicPushDispatchRoute
   '/invite/community/$token': typeof InviteCommunityTokenRoute
   '/api/public/community-card/$key': typeof ApiPublicCommunityCardKeyRoute
@@ -320,11 +337,13 @@ export interface FileRoutesById {
   '/c/$slug': typeof CSlugRoute
   '/community/$communityId': typeof CommunityCommunityIdRoute
   '/event/$eventId': typeof EventEventIdRoute
+  '/x/$externalId': typeof XExternalIdRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/_authenticated/coordinate/$connectionId': typeof AuthenticatedCoordinateConnectionIdRoute
   '/_authenticated/meeting/$connectionId': typeof AuthenticatedMeetingConnectionIdRoute
   '/_authenticated/person/$personId': typeof AuthenticatedPersonPersonIdRoute
+  '/api/public/ingest-external-events': typeof ApiPublicIngestExternalEventsRoute
   '/api/public/push-dispatch': typeof ApiPublicPushDispatchRoute
   '/invite/community/$token': typeof InviteCommunityTokenRoute
   '/api/public/community-card/$key': typeof ApiPublicCommunityCardKeyRoute
@@ -357,11 +376,13 @@ export interface FileRouteTypes {
     | '/c/$slug'
     | '/community/$communityId'
     | '/event/$eventId'
+    | '/x/$externalId'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/coordinate/$connectionId'
     | '/meeting/$connectionId'
     | '/person/$personId'
+    | '/api/public/ingest-external-events'
     | '/api/public/push-dispatch'
     | '/invite/community/$token'
     | '/api/public/community-card/$key'
@@ -392,11 +413,13 @@ export interface FileRouteTypes {
     | '/c/$slug'
     | '/community/$communityId'
     | '/event/$eventId'
+    | '/x/$externalId'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/coordinate/$connectionId'
     | '/meeting/$connectionId'
     | '/person/$personId'
+    | '/api/public/ingest-external-events'
     | '/api/public/push-dispatch'
     | '/invite/community/$token'
     | '/api/public/community-card/$key'
@@ -428,11 +451,13 @@ export interface FileRouteTypes {
     | '/c/$slug'
     | '/community/$communityId'
     | '/event/$eventId'
+    | '/x/$externalId'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/_authenticated/coordinate/$connectionId'
     | '/_authenticated/meeting/$connectionId'
     | '/_authenticated/person/$personId'
+    | '/api/public/ingest-external-events'
     | '/api/public/push-dispatch'
     | '/invite/community/$token'
     | '/api/public/community-card/$key'
@@ -458,8 +483,10 @@ export interface RootRouteChildren {
   CSlugRoute: typeof CSlugRoute
   CommunityCommunityIdRoute: typeof CommunityCommunityIdRoute
   EventEventIdRoute: typeof EventEventIdRoute
+  XExternalIdRoute: typeof XExternalIdRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
+  ApiPublicIngestExternalEventsRoute: typeof ApiPublicIngestExternalEventsRoute
   ApiPublicPushDispatchRoute: typeof ApiPublicPushDispatchRoute
   InviteCommunityTokenRoute: typeof InviteCommunityTokenRoute
   ApiPublicCommunityCardKeyRoute: typeof ApiPublicCommunityCardKeyRoute
@@ -551,6 +578,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/x/$externalId': {
+      id: '/x/$externalId'
+      path: '/x/$externalId'
+      fullPath: '/x/$externalId'
+      preLoaderRoute: typeof XExternalIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/event/$eventId': {
@@ -649,6 +683,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/push-dispatch'
       fullPath: '/api/public/push-dispatch'
       preLoaderRoute: typeof ApiPublicPushDispatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/ingest-external-events': {
+      id: '/api/public/ingest-external-events'
+      path: '/api/public/ingest-external-events'
+      fullPath: '/api/public/ingest-external-events'
+      preLoaderRoute: typeof ApiPublicIngestExternalEventsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/person/$personId': {
@@ -759,8 +800,10 @@ const rootRouteChildren: RootRouteChildren = {
   CSlugRoute: CSlugRoute,
   CommunityCommunityIdRoute: CommunityCommunityIdRoute,
   EventEventIdRoute: EventEventIdRoute,
+  XExternalIdRoute: XExternalIdRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
+  ApiPublicIngestExternalEventsRoute: ApiPublicIngestExternalEventsRoute,
   ApiPublicPushDispatchRoute: ApiPublicPushDispatchRoute,
   InviteCommunityTokenRoute: InviteCommunityTokenRoute,
   ApiPublicCommunityCardKeyRoute: ApiPublicCommunityCardKeyRoute,
