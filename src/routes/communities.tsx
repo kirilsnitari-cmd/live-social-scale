@@ -20,6 +20,8 @@ import { CalendarClock, CalendarDays, ChevronRight, Crown, Plus, Radio, Users } 
 import { AppShell } from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
 import { GlassCard, Section } from "@/components/ui/section";
+import { AvatarStack, EntityRow, EntityThumb, LivePip } from "@/components/ui/entity";
+
 import { StatusBadge } from "@/components/ui/status-badge";
 import { openCreate } from "@/components/create/create-store";
 import { EmptyCityState } from "@/components/city/EmptyCityState";
