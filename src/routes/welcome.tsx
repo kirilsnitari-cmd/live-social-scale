@@ -70,13 +70,6 @@ function WelcomePage() {
     <div className="mx-auto flex min-h-[100dvh] w-full max-w-lg flex-col px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
       <header className="flex items-center justify-between">
         <BrandLockup size="lg" />
-        <Link
-          to="/auth"
-          search={{ redirect: target }}
-          className="text-xs font-medium text-muted-foreground"
-        >
-          {t("ui.k1")}
-        </Link>
       </header>
 
       <section className="mt-4">
