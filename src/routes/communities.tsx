@@ -95,6 +95,9 @@ type DiscoverableCommunity = {
   description: string | null;
   category: string | null;
   city: string | null;
+  /** Optional cover, used to make discovery cards image-led. */
+  cover_url: string | null;
+
   member_count: number;
   join_policy: string;
   discoverability: string;
