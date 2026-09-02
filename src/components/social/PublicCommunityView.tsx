@@ -80,7 +80,7 @@ export function PublicCommunityView({
           <div className="mt-3 grid gap-1.5 text-sm text-muted-foreground">
             <span className="flex items-center gap-2">
               <Users className="text-social size-4" aria-hidden />
-              {t("communityPage.members", { count: community.member_count })}
+              {memberCountLabel(community.member_count, locale)}
             </span>
             {community.category ? (
               <span className="flex items-center gap-2">

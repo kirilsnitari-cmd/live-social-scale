@@ -113,7 +113,7 @@ function CommunityLine({
         <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
       </p>
       <p className="truncate text-xs text-muted-foreground">
-        {categoryLabel(category) || t("createSheet.k6")} · {t("labels.membersCount", { count })}
+        {categoryLabel(category) || t("createSheet.k6")} · {memberCountLabel(count, locale)}
       </p>
     </>
   );

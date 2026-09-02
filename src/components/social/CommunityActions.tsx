@@ -129,7 +129,7 @@ export function CommunityActions({
           >
             <Users className="size-3.5 text-social" aria-hidden />
             <span className="underline-offset-2 hover:underline">
-              {t("sys.membersCount", { count: data.member_count })}
+              {memberCountLabel(data.member_count, locale)}
             </span>
             {data.category ? <span>· {categoryLabel(data.category)}</span> : null}
             <ChevronRight className="size-3.5" aria-hidden />

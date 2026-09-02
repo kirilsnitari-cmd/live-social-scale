@@ -369,7 +369,7 @@ function MyCommunities({ userId }: { userId?: string }) {
               </p>
               <p className="truncate text-xs text-muted-foreground">
                 {categoryLabel(row.category) || t("createSheet.k6")} ·{" "}
-                {t("labels.membersCount", { count: row.member_count })}
+                {memberCountLabel(row.member_count, locale)}
               </p>
             </Link>
           ) : (
@@ -384,7 +384,7 @@ function MyCommunities({ userId }: { userId?: string }) {
               </p>
               <p className="truncate text-xs text-muted-foreground">
                 {categoryLabel(row.category) || t("createSheet.k6")} ·{" "}
-                {t("labels.membersCount", { count: row.member_count })}
+                {memberCountLabel(row.member_count, locale)}
               </p>
             </Link>
           )}

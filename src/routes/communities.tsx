@@ -531,7 +531,7 @@ function OverviewPage() {
                       </CommunityLink>
                       <div className="flex shrink-0 items-center gap-2">
                         <span className="bg-social/15 text-social rounded-full px-2.5 py-1 text-[0.65rem]">
-                          {t("labels.peopleCount", { count: community.member_count })}
+                          {memberCountLabel(community.member_count, locale)}
                         </span>
                         <ShareCommunityButton community={community} withLabel={false} size="icon" />
                       </div>
