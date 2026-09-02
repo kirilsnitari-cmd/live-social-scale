@@ -366,7 +366,10 @@ function MyCommunities({ userId }: { userId?: string }) {
           <EntityRow
             media={<EntityThumb kind="community" accent="violet" size="sm" />}
             title={row.name}
-            meta={[categoryLabel(row.category) || t("createSheet.k6"), memberCountLabel(row.member_count, locale)]
+            meta={[
+              categoryLabel(row.category) || t("createSheet.k6"),
+              memberCountLabel(row.member_count, locale),
+            ]
               .filter(Boolean)
               .join(" · ")}
             right={
@@ -403,7 +406,6 @@ function CommunityRowLink({
     </Link>
   );
 }
-
 
 /** Events the user is going to or marked as interesting. */
 function MyEvents({ userId }: { userId?: string }) {
@@ -475,7 +477,6 @@ function MyEvents({ userId }: { userId?: string }) {
             />
           </Link>
         );
-
       })}
       <ViewAll to="/meetings" label={t("profile.openSchedule")} />
     </div>

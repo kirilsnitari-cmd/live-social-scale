@@ -193,7 +193,6 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
         <CommunityActions communityId={community.id} compact />
       </div>
 
-
       {/* ---------- Next up ---------- */}
       {nextUp ? (
         <Section title={t("communityPage.k1")}>
@@ -370,7 +369,6 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
           <p className="text-sm text-muted-foreground">{t("ui.k43")}</p>
         )}
       </Section>
-
 
       {/* ---------- Announcements ---------- */}
       {/* Host broadcasts sit after the group's real-world life; the same row is

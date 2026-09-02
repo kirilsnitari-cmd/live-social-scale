@@ -26,7 +26,12 @@ export function LiveStatusCard({ userId }: { userId?: string }) {
           <span className="block font-semibold">{t("liveStatusCard.k4")}</span>
           <span className="block truncate text-xs text-muted-foreground">{t("ui.k91")}</span>
         </p>
-        <Button variant="gradient" size="sm" className="shrink-0" onClick={() => openCreate("live")}>
+        <Button
+          variant="gradient"
+          size="sm"
+          className="shrink-0"
+          onClick={() => openCreate("live")}
+        >
           <Radio className="size-4 shrink-0" aria-hidden />
           <span className="truncate">{t("ui.k92")}</span>
         </Button>
@@ -58,4 +63,3 @@ export function LiveStatusCard({ userId }: { userId?: string }) {
     </GlassCard>
   );
 }
-
