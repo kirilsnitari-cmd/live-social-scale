@@ -144,6 +144,13 @@ function ResultRow({ hit }: { hit: SearchHit }) {
       </Link>
     );
 
+  if (hit.kind === "event" && hit.external)
+    return (
+      <Link to="/x/$externalId" params={{ externalId: hit.id }} className={rowClass}>
+        {body}
+      </Link>
+    );
+
   if (hit.kind === "event")
     return (
       <Link to="/event/$eventId" params={{ eventId: hit.id }} className={rowClass}>

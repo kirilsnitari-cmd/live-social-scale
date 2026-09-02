@@ -38,6 +38,8 @@ import { EventActions } from "@/components/social/EventActions";
 import { CommunityActions } from "@/components/social/CommunityActions";
 import { PlaceDetails } from "@/components/business/PlaceDetails";
 import { DemoBadge } from "@/components/dev/DemoBadge";
+import { ExternalEventDetails } from "@/components/social/ExternalEventDetails";
+import { useExternalEvent } from "@/lib/external-events";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { openCreate } from "@/components/create/create-store";
 import { useAuth } from "@/hooks/useAuth";
@@ -54,6 +56,7 @@ const kindLabel = (t: TranslateFn): Record<MapMarker["kind"], string> => ({
   place: t("eventForm.k32"),
   community: t("createSheet.k6"),
   event: t("createSheet.k3"),
+  external: t("external.badge"),
 });
 
 /** How many interest chips fit before the compact "+N" summary. */
@@ -352,6 +355,10 @@ export function MarkerSheet({
               />
             ) : null}
 
+            {/* Imported listing: attribution and the official page, never a
+                fake host or RSVP. */}
+            {marker.kind === "external" ? <ExternalMarkerBody id={marker.id} /> : null}
+
             {marker.kind === "place" ? <PlaceDetails placeId={marker.id} /> : null}
 
             {marker.kind === "community" ? <CommunityActions communityId={marker.id} /> : null}
@@ -447,4 +454,11 @@ function SheetAction({
       {label}
     </button>
   );
+}
+
+/** External marker body — one query, then the shared honest detail block. */
+function ExternalMarkerBody({ id }: { id: string }) {
+  const { data, isLoading } = useExternalEvent(id);
+  if (isLoading || !data) return null;
+  return <ExternalEventDetails event={data} />;
 }

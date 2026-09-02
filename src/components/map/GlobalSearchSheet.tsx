@@ -202,6 +202,15 @@ function ResultRow({
         >
           {body}
         </Link>
+      ) : hit.kind === "event" && hit.external ? (
+        <Link
+          to="/x/$externalId"
+          params={{ externalId: hit.id }}
+          className={rowClass}
+          onClick={onClose}
+        >
+          {body}
+        </Link>
       ) : hit.kind === "event" ? (
         <Link
           to="/event/$eventId"
