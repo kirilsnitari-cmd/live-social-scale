@@ -19,18 +19,20 @@ const SOURCE_ID = "ls-points";
  * Applied by repainting the existing style layers — no custom style asset.
  */
 const BASEMAP = {
-  land: "#F8F7FB",
-  /* Sea must read as sea at a glance — the coastline is the strongest
-     orienting element on a coastal-city map. */
-  water: "#D5F1FA",
-  park: "#E3F3E8",
-  /* Dense greenery goes one step sager than general parks. */
-  forest: "#D6EBDC",
-  building: "#EDE9F4",
+  /* Pearl land with a faint lilac cast — never grey. */
+  land: "#F7F6FC",
+  /* Sea must read as Mediterranean aqua at a glance — the coastline is the
+     strongest orienting element on a coastal-city map. */
+  water: "#C7EDF7",
+  park: "#DDF2E6",
+  /* Dense greenery goes one step deeper than general parks. */
+  forest: "#CFEBD9",
+  building: "#EBE6F5",
   road: "#FFFFFF",
-  roadCasing: "#E4DDF0",
-  label: "#5B6170",
-  labelSecondary: "#98A0AD",
+  roadCasing: "#E6E0F2",
+  /* Labels stay quiet so markers own the attention. */
+  label: "#5E6474",
+  labelSecondary: "#9AA1AE",
   labelHalo: "#FFFFFF",
 } as const;
 
