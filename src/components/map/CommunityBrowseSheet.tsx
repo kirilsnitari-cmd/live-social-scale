@@ -236,7 +236,10 @@ export function CommunityBrowseSheet({
           else if (delta > 40) setSnap(order[Math.max(0, index - 1)]);
         }}
       >
-        <span className="mx-auto block h-1.5 w-10 rounded-full bg-muted-foreground/30" aria-hidden />
+        <span
+          className="mx-auto block h-1.5 w-10 rounded-full bg-muted-foreground/30"
+          aria-hidden
+        />
       </div>
 
       <div className="shrink-0 space-y-2 px-3 pb-2">
@@ -263,7 +266,10 @@ export function CommunityBrowseSheet({
         </div>
       </div>
 
-      <div ref={listRef} className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain px-3 pb-3">
+      <div
+        ref={listRef}
+        className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain px-3 pb-3"
+      >
         {loading ? (
           <>
             <Skeleton className="h-[4.5rem] w-full rounded-2xl" />
@@ -284,11 +290,7 @@ export function CommunityBrowseSheet({
           <div className="rounded-2xl border border-border/60 bg-card/70 p-4 text-center">
             <p className="text-sm font-semibold">{t("map.browseEmptyTitle")}</p>
             <p className="mt-1 text-xs text-muted-foreground">{t("map.browseEmptyBody")}</p>
-            <Button
-              size="sm"
-              className="mt-3"
-              onClick={() => openCreate("community")}
-            >
+            <Button size="sm" className="mt-3" onClick={() => openCreate("community")}>
               <Plus className="size-4" aria-hidden />
               {t("map.browseEmptyCta")}
             </Button>

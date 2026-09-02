@@ -200,7 +200,9 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
           <Link to="/event/$eventId" params={{ eventId: nextUp.id }} className="block">
             <GlassCard className="border-social/30 hover:border-social/50 p-3 transition-colors duration-300">
               <EntityRow
-                media={<EntityThumb src={nextUp.cover_src} kind="event" accent="social" size="lg" />}
+                media={
+                  <EntityThumb src={nextUp.cover_src} kind="event" accent="social" size="lg" />
+                }
                 title={nextUp.name}
                 meta={
                   <>
@@ -237,7 +239,6 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
           {liveMembers.length ? (
             // Presentation only — "View on map" below is the single entry point.
             <div className="glass flex items-center gap-3 rounded-2xl p-3">
-
               <AvatarStack
                 people={liveMembers.slice(0, 6).map((member) => ({
                   key: member.id,

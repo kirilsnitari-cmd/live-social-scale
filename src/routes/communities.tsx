@@ -119,7 +119,6 @@ function MyCommunityCard({ community }: { community: OverviewCommunity }) {
         </div>
       </div>
 
-
       {/* The community list is about the next real-world thing, not admin tools. */}
       {community.next ? (
         <CommunityLink community={community} className="block">
@@ -150,9 +149,7 @@ function DiscoveryEventCard({ event, accent }: { event: DiscoveryEvent; accent?:
         )}
       >
         <EntityRow
-          media={
-            <EntityThumb src={event.cover_src} kind="event" accent="social" size="lg" />
-          }
+          media={<EntityThumb src={event.cover_src} kind="event" accent="social" size="lg" />}
           title={event.name}
           badge={
             event.phase === "live" ? (
@@ -186,7 +183,6 @@ function DiscoveryEventCard({ event, accent }: { event: DiscoveryEvent; accent?:
     </Link>
   );
 }
-
 
 /** Content-type axis of city discovery. */
 type ContentKind = "all" | "events" | "communities" | "places";
@@ -344,7 +340,6 @@ function OverviewPage() {
                         : "chip-neutral"
                   : "border-border/60 text-muted-foreground hover:text-foreground",
               )}
-
             >
               {item.label}
             </button>
@@ -531,7 +526,6 @@ function OverviewPage() {
                       </div>
                     </div>
                   </GlassCard>
-
                 ))}
 
                 {kind === "all" && cityList.length > 3 ? (

@@ -269,7 +269,6 @@ export function CommunityActions({
         </div>
       ) : null}
 
-
       <CommunityMembersSheet
         communityId={communityId}
         open={membersOpen}
