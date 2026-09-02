@@ -46,7 +46,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, GlassCard, Section } from "@/components/ui/section";
 import { openCreate } from "@/components/create/create-store";
 import { useAuth } from "@/hooks/useAuth";
-import { useI18n, translate, getLocale, systemIntlLocale } from "@/i18n";
+import { useI18n, translate, getLocale, systemIntlLocale, memberCountLabel } from "@/i18n";
 import { LiveStatusCard } from "@/components/settings/LiveStatusCard";
 
 import { shareApp } from "@/lib/share";
@@ -332,7 +332,7 @@ function MyPlaces({ userId }: { userId?: string }) {
 
 /** Communities the user owns, hosts, joined, or requested to join. */
 function MyCommunities({ userId }: { userId?: string }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const communities = useMyCommunityCollection(userId);
 
   if (!communities.data?.length) {

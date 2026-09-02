@@ -20,7 +20,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useAcceptInvite, useInvitePeek } from "@/lib/community-invites";
 import { useRealtimeCommunity } from "@/lib/realtime";
 import { categoryLabel } from "@/config/liveActivities";
-import { useI18n, translate, getLocale } from "@/i18n";
+import { useI18n, translate, getLocale, memberCountLabel } from "@/i18n";
 
 export const Route = createFileRoute("/invite/community/$token")({
   head: () => ({
@@ -38,7 +38,7 @@ export const Route = createFileRoute("/invite/community/$token")({
 });
 
 function InviteLanding() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { token } = Route.useParams();
   const { session, user } = useAuth();
   const navigate = useNavigate();

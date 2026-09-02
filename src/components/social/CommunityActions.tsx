@@ -39,7 +39,7 @@ import {
   useRespondCommunityRequest,
 } from "@/lib/participation";
 import { cn } from "@/lib/utils";
-import { useI18n } from "@/i18n";
+import { useI18n, memberCountLabel } from "@/i18n";
 import { categoryLabel } from "@/config/liveActivities";
 import { communityAccess, joinPolicyLabel } from "@/lib/community-visibility";
 
@@ -67,7 +67,7 @@ export function CommunityActions({
   compact?: boolean;
   className?: string;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { user } = useAuth();
   const community = useCommunity(communityId, user?.id);
   const myMembership = useMyMembership(communityId, teaser ? user?.id : null);

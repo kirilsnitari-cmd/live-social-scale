@@ -43,7 +43,7 @@ import { useRealtimeCityCommunities } from "@/lib/realtime";
 
 import { formatShareWhen } from "@/lib/share";
 import { cn } from "@/lib/utils";
-import { useI18n, translate, getLocale } from "@/i18n";
+import { useI18n, translate, getLocale, memberCountLabel } from "@/i18n";
 import { categoryLabel } from "@/config/liveActivities";
 
 export const Route = createFileRoute("/communities")({
@@ -227,7 +227,7 @@ function SeeAllButton({ onClick, label }: { onClick: () => void; label: string }
 }
 
 function OverviewPage() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { user } = useAuth();
   // One global active city drives this list, exactly like the map — but a
   // suburb and its city are the same discovery world.

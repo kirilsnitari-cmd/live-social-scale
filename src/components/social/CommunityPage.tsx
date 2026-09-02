@@ -51,7 +51,7 @@ import { GlassCard, Section } from "@/components/ui/section";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useAuth } from "@/hooks/useAuth";
-import { useI18n } from "@/i18n";
+import { useI18n, memberCountLabel } from "@/i18n";
 import { useCommunityEvents, useCommunityLive } from "@/lib/community-live";
 import type { PublicCommunityCard } from "@/lib/community-share.functions";
 import { openCreate } from "@/components/create/create-store";
