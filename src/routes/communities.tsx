@@ -110,23 +110,27 @@ function MyCommunityCard({ community }: { community: OverviewCommunity }) {
   const manages = community.relation === "owner" || community.relation === "host";
 
   return (
-    <GlassCard className="space-y-3">
-      <div className="flex items-start justify-between gap-3">
-        <CommunityLink community={community} className="min-w-0 flex-1 text-left">
-          <p className="flex items-center gap-1 text-sm font-semibold">
-            <span className="truncate">{community.name}</span>
-            <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-          </p>
-          <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-            <span className="flex items-center gap-1">
-              <Users className="size-3" aria-hidden />
-              {community.member_count}
+    <GlassCard className="space-y-2.5 p-3">
+      <div className="flex items-center gap-3">
+        <CommunityLink
+          community={community}
+          className="flex min-w-0 flex-1 items-center gap-3 text-left"
+        >
+          <EntityThumb src={community.cover_url} kind="community" accent="violet" />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-semibold">{community.name}</span>
+            <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+              {[
+                categoryLabel(community.category),
+                community.city,
+                memberCountLabel(community.member_count, locale),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
             </span>
-            {community.category ? <span>{categoryLabel(community.category)}</span> : null}
-            {community.city ? <span>{community.city}</span> : null}
-          </p>
+          </span>
         </CommunityLink>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1">
           {/* Ownership is metadata — activity below is the headline. */}
           {manages ? (
             <span className="flex items-center gap-1 text-[0.65rem] text-muted-foreground">
@@ -140,9 +144,15 @@ function MyCommunityCard({ community }: { community: OverviewCommunity }) {
               {translate(getLocale(), "profile.k17")}
             </span>
           ) : null}
-          <ShareCommunityButton community={community} withLabel={false} size="icon" />
+          <ShareCommunityButton
+            community={community}
+            withLabel={false}
+            size="icon"
+            className="size-8 rounded-xl"
+          />
         </div>
       </div>
+
 
       {/* The community list is about the next real-world thing, not admin tools. */}
       {community.next ? (
