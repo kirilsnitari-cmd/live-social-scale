@@ -13,7 +13,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { getPublicCommunity } from "@/lib/community-share.functions";
 import { useCommunity } from "@/lib/participation";
 import { PUBLIC_SITE_URL, universalOgImageMeta } from "@/lib/share";
-import { useI18n, translate, getLocale } from "@/i18n";
+import { useI18n, translate, getLocale, memberCountLabel } from "@/i18n";
 
 export const Route = createFileRoute("/c/$slug")({
   loader: async ({ params }) => {

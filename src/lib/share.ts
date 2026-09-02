@@ -10,7 +10,7 @@
 
 import { toast } from "sonner";
 
-import { intlLocale, type Locale, type TranslateFn } from "@/i18n";
+import { intlLocale, memberCountLabel, type Locale, type TranslateFn } from "@/i18n";
 
 /** Canonical public origin — shared links must work outside the preview host. */
 export const PUBLIC_SITE_URL = "https://livesocial.app";
