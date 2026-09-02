@@ -10,12 +10,25 @@
  */
 
 /** Stable source ids. Also the authority order for cross-source dedupe. */
-export const EXTERNAL_SOURCES = ["limassol_municipality", "visit_cyprus", "ticketmaster"] as const;
+export const EXTERNAL_SOURCES = [
+  "limassol_marina",
+  "kesh_limassol",
+  "limassol_agora",
+  "limassol_municipality",
+  "visit_cyprus",
+  "ticketmaster",
+] as const;
 
 export type ExternalSource = (typeof EXTERNAL_SOURCES)[number];
 
-/** Official organiser first, tourism board next, ticketing provider last. */
+/**
+ * Venue/organiser first (they own the truth about their own programme), then
+ * municipality and tourism board, then ticketing aggregators.
+ */
 export const SOURCE_AUTHORITY: Record<ExternalSource, number> = {
+  limassol_marina: 6,
+  kesh_limassol: 5,
+  limassol_agora: 4,
   limassol_municipality: 3,
   visit_cyprus: 2,
   ticketmaster: 1,
@@ -23,6 +36,9 @@ export const SOURCE_AUTHORITY: Record<ExternalSource, number> = {
 
 /** Human attribution shown on cards and detail views ("Source: …"). */
 export const SOURCE_LABEL: Record<ExternalSource, string> = {
+  limassol_marina: "Limassol Marina",
+  kesh_limassol: "Kesh Limassol",
+  limassol_agora: "Limassol AGORA",
   limassol_municipality: "Limassol Municipality",
   visit_cyprus: "Visit Cyprus",
   ticketmaster: "Ticketmaster",
