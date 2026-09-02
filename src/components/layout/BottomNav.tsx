@@ -35,8 +35,9 @@ export function BottomNav() {
     presetCommunityName,
   } = useCreateLauncher();
 
-  const left = primaryNav.slice(0, 2);
-  const right = primaryNav.slice(2);
+  // Map on the left of the central "+", Meetings and Profile on the right.
+  const left = primaryNav.slice(0, 1);
+  const right = primaryNav.slice(1);
 
   const renderItem = (item: (typeof primaryNav)[number]) => {
     const active = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
