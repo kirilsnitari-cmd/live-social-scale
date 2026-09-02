@@ -106,7 +106,7 @@ function CommunityBrowseCard({
       ? { label: t("map.browseLiveNow", { count: community.liveNow }), tone: "live" as const }
       : community.nextEvent
         ? {
-            label: formatShareWhen(community.nextEvent.starts_at),
+            label: formatShareWhen(community.nextEvent.starts_at, locale),
             tone: "social" as const,
           }
         : null;
@@ -313,7 +313,7 @@ export function CommunityBrowseSheet({
             <Button
               size="sm"
               className="mt-3"
-              onClick={() => openCreate({ intent: "community" })}
+              onClick={() => openCreate("community")}
             >
               <Plus className="size-4" aria-hidden />
               {t("map.browseEmptyCta")}
