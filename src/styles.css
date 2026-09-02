@@ -378,14 +378,24 @@
   );
 }
 
-/* "All" is the absence of a category, so it selects in graphite, not in a hue. */
+/* "All" is not a category, so it selects in the restrained LiveSocial
+   violet-blue gradient rather than in black or in a single category hue. */
 @utility chip-neutral {
-  background-image: linear-gradient(
-    color-mix(in oklab, var(--foreground) 92%, var(--violet)),
-    color-mix(in oklab, var(--foreground) 92%, var(--violet))
-  );
-  color: var(--surface);
+  background-image: var(--gradient-brand-soft);
+  color: var(--live-foreground);
   border-color: transparent;
+  box-shadow: 0 6px 16px -10px color-mix(in oklab, var(--violet) 60%, transparent);
+}
+
+/* Unselected filter chip: near-white translucent, one very soft neutral
+   hairline, graphite text. No violet edge is repeated on inactive chips —
+   only the selected chip carries category identity. */
+@utility chip-idle {
+  background-color: color-mix(in oklab, var(--surface) 88%, transparent);
+  backdrop-filter: blur(calc(var(--blur-glass) - 6px));
+  border: 1px solid color-mix(in oklab, var(--foreground) 7%, transparent);
+  color: color-mix(in oklab, var(--foreground) 72%, var(--muted-foreground));
+  box-shadow: 0 1px 2px oklch(0.215 0.012 268 / 4%);
 }
 
 
