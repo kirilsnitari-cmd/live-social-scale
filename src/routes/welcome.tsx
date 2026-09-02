@@ -79,24 +79,24 @@ function WelcomePage() {
         </Link>
       </header>
 
-      <section className="mt-6">
+      <section className="mt-4">
         <span className="glass inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs text-muted-foreground">
           <Sparkles className="size-3.5 text-live" aria-hidden />
           {t("ui.k2")}
         </span>
-        <h1 className="mt-4 text-[2rem] leading-[1.1] font-bold">
+        <h1 className="mt-3 text-[1.75rem] leading-[1.12] font-bold">
           {t("ui.k3")} <span className="text-gradient-live">{t("welcome.k10")}</span> {t("ui.k4")}
         </h1>
         <p className="mt-3 text-sm text-muted-foreground">{t("ui.k5")}</p>
       </section>
 
-      <div className="mt-5">
+      <div className="mt-4">
         <DemoMap />
         <p className="mt-2 text-center text-[0.7rem] text-muted-foreground">{t("ui.k6")}</p>
       </div>
 
       {/* Above-the-fold actions — Explore must be reachable without scrolling. */}
-      <div className="mt-5 flex flex-col gap-2.5">
+      <div className="mt-4 flex flex-col gap-2.5">
         <Button
           variant="live"
           size="lg"
