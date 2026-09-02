@@ -21,33 +21,41 @@ export function LiveStatusCard({ userId }: { userId?: string }) {
 
   if (!status.data) {
     return (
-      <GlassCard className="flex items-center justify-between gap-3">
+      <GlassCard className="flex items-center justify-between gap-3 p-3">
         <p className="min-w-0 text-sm">
-          <span className="block font-medium">{t("liveStatusCard.k4")}</span>
-          <span className="block text-xs text-muted-foreground">{t("ui.k91")}</span>
+          <span className="block font-semibold">{t("liveStatusCard.k4")}</span>
+          <span className="block truncate text-xs text-muted-foreground">{t("ui.k91")}</span>
         </p>
-        <Button variant="gradient" size="sm" onClick={() => openCreate("live")}>
-          <Radio className="size-4" aria-hidden />
-          {t("ui.k92")}
+        <Button variant="gradient" size="sm" className="shrink-0" onClick={() => openCreate("live")}>
+          <Radio className="size-4 shrink-0" aria-hidden />
+          <span className="truncate">{t("ui.k92")}</span>
         </Button>
       </GlassCard>
     );
   }
 
   return (
-    <GlassCard className="flex items-center justify-between gap-3">
+    <GlassCard className="border-live/35 flex items-center justify-between gap-3 p-3">
       <p className="min-w-0 text-sm">
-        <span className="text-live block truncate font-medium">
+        <span className="text-live flex items-center gap-1.5 truncate font-semibold">
+          <span className="bg-live size-1.5 animate-pulse rounded-full" aria-hidden />
           {categoryLabel(status.data.category) || t("goLiveForm.k5")}
         </span>
         <span className="block truncate text-xs text-muted-foreground">
           {status.data.intention} · {remaining(status.data.expires_at)}
         </span>
       </p>
-      <Button variant="glass" size="sm" disabled={stop.isPending} onClick={() => stop.mutate()}>
-        <Square className="size-4" aria-hidden />
-        {t("ui.k93")}
+      <Button
+        variant="glass"
+        size="sm"
+        className="shrink-0"
+        disabled={stop.isPending}
+        onClick={() => stop.mutate()}
+      >
+        <Square className="size-4 shrink-0" aria-hidden />
+        <span className="truncate">{t("ui.k93")}</span>
       </Button>
     </GlassCard>
   );
 }
+
