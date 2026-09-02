@@ -9,7 +9,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { MapPin, Plus, Radio, Users } from "lucide-react";
+import { MapPin, Plus, Radio } from "lucide-react";
 
 import { AvatarStack, EntityThumb } from "@/components/ui/entity";
 import { CommunityActions } from "@/components/social/CommunityActions";
