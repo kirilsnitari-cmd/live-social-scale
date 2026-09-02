@@ -568,20 +568,29 @@ function OverviewPage() {
                           ) : null}
                         </span>
                       </CommunityLink>
-                      <ShareCommunityButton community={community} withLabel={false} size="icon" />
+                      {/* Actions stay a right-hand column: the card is about the
+                          community, not about a full-width button. */}
+                      <div className="flex w-[6.5rem] shrink-0 flex-col items-stretch gap-1.5">
+                        <CommunityActions
+                          communityId={community.id}
+                          compact
+                          teaser={{
+                            member_count: community.member_count,
+                            category: community.category,
+                            description: community.description,
+                            join_policy: community.join_policy,
+                            discoverability: community.discoverability,
+                          }}
+                        />
+                        <ShareCommunityButton
+                          community={community}
+                          withLabel={false}
+                          size="icon"
+                          className="mx-auto"
+                        />
+                      </div>
                     </div>
 
-                    <CommunityActions
-                      communityId={community.id}
-                      compact
-                      teaser={{
-                        member_count: community.member_count,
-                        category: community.category,
-                        description: community.description,
-                        join_policy: community.join_policy,
-                        discoverability: community.discoverability,
-                      }}
-                    />
                   </GlassCard>
                 ))}
 
