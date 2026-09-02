@@ -160,58 +160,55 @@ function MyCommunityCard({ community }: { community: OverviewCommunity }) {
   );
 }
 
-/** Compact discovery row: name, when, where, how many are going. */
+/** Image-led discovery card: photo, title, when, where, who is going. */
 function DiscoveryEventCard({ event, accent }: { event: DiscoveryEvent; accent?: boolean }) {
   const { locale, t } = useI18n();
   return (
     <Link to="/event/$eventId" params={{ eventId: event.id }} className="block">
       <GlassCard
         className={cn(
-          "space-y-1.5 transition-colors duration-300",
+          "p-3 transition-colors duration-300",
           accent ? "border-live/40 hover:border-live/60" : "hover:border-social/40",
         )}
       >
-        <div className="flex items-start justify-between gap-2">
-          <p className="flex min-w-0 items-center gap-2 text-sm font-semibold">
-            {/* A real cover always wins over a placeholder. */}
-            {event.cover_src ? (
-              <img
-                src={event.cover_src}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                className="size-12 shrink-0 rounded-xl object-cover"
-              />
-            ) : null}
-            <span className="truncate">{event.name}</span>
-            <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-          </p>
-          {event.phase === "live" ? (
-            <StatusBadge tone="live" className="glow-live border-live/60 bg-live/20 shrink-0">
-              <span className="bg-live size-1.5 animate-pulse rounded-full" aria-hidden />
-              {translate(getLocale(), "ui.k10")}
-            </StatusBadge>
-          ) : event.phase === "soon" ? (
-            <StatusBadge tone="live" className="shrink-0">
-              {translate(getLocale(), "communities.k6")}
-            </StatusBadge>
-          ) : null}
-        </div>
-        <p className="text-xs text-muted-foreground">{formatShareWhen(event.starts_at, locale)}</p>
-        {[event.place, event.city].filter(Boolean).length ? (
-          <p className="text-xs text-muted-foreground">
-            {[event.place, event.city].filter(Boolean).join(" · ")}
-          </p>
-        ) : null}
-        {event.going ? (
-          <p className="text-xs text-muted-foreground">
-            {t("communityPage.going", { count: event.going })}
-          </p>
-        ) : null}
+        <EntityRow
+          media={
+            <EntityThumb src={event.cover_src} kind="event" accent="social" size="lg" />
+          }
+          title={event.name}
+          badge={
+            event.phase === "live" ? (
+              <LivePip label={translate(getLocale(), "ui.k10")} />
+            ) : event.phase === "soon" ? (
+              <span className="text-live shrink-0 text-[0.62rem] font-semibold">
+                {translate(getLocale(), "communities.k6")}
+              </span>
+            ) : null
+          }
+          meta={
+            <>
+              <span className="text-foreground/80 font-medium">
+                {formatShareWhen(event.starts_at, locale)}
+              </span>
+              {[event.place, event.city].filter(Boolean).length
+                ? ` · ${[event.place, event.city].filter(Boolean).join(" · ")}`
+                : null}
+            </>
+          }
+          detail={
+            event.going ? (
+              <span className="text-xs text-muted-foreground">
+                {t("communityPage.going", { count: event.going })}
+              </span>
+            ) : null
+          }
+          right={<ChevronRight className="size-4 text-muted-foreground" aria-hidden />}
+        />
       </GlassCard>
     </Link>
   );
 }
+
 
 /** Content-type axis of city discovery. */
 type ContentKind = "all" | "events" | "communities" | "places";
