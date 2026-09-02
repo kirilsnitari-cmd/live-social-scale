@@ -286,6 +286,28 @@ function OverviewPage() {
 
   const loading = communities.isLoading || cityEvents.isLoading;
 
+  // Content-type filter: scope (me/city) answers "whose", this answers "what".
+  const showEvents = kind === "all" || kind === "events";
+  const showCommunities = kind === "all" || kind === "communities";
+
+  // Places reuse the same cache entry as the dedicated Places screen.
+  const cityName = city?.name?.trim() || null;
+  const places = useQuery({
+    queryKey: ["places", "verified", cityName],
+    enabled: kind === "places",
+    queryFn: async () => {
+      let query = supabase
+        .from("places")
+        .select("id, name, category, address, city, opening_hours, phone, website, photos")
+        .eq("status", "approved")
+        .limit(30);
+      if (cityName) query = query.ilike("city", cityName);
+      const { data, error } = await query;
+      if (error) throw error;
+      return data;
+    },
+  });
+
   return (
     <AppShell
       title={t("communities.k7")}
