@@ -102,7 +102,7 @@ export function BottomNav() {
           aria-label={t("bottomNav.k2")}
           aria-haspopup="dialog"
           aria-expanded={createOpen}
-          className="bg-gradient-live glow-brand press-fab ring-background/70 absolute -top-4 left-1/2 z-10 grid size-14 -translate-x-1/2 place-items-center rounded-full ring-4"
+          className="bg-gradient-live glow-brand press-fab ring-background/70 absolute bottom-[calc(100%+0.5rem)] left-1/2 z-10 grid size-14 -translate-x-1/2 place-items-center rounded-full ring-4"
         >
           <Plus
             className={cn(
