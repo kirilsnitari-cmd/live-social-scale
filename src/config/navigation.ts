@@ -6,8 +6,8 @@ export type NavItem = {
   /** i18n key — resolved at render time so the tab bar follows the locale. */
   labelKey: string;
   icon: LucideIcon;
-  /** Accent used for the active state — LIVE pink or SOCIAL blue. */
-  accent: "live" | "social";
+  /** Accent used for the active state — LIVE pink, community violet, social blue. */
+  accent: "live" | "social" | "violet";
   requiresAuth?: boolean;
 };
 
