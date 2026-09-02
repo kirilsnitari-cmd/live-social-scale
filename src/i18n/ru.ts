@@ -37,7 +37,7 @@ export const ru: Translations<Dictionary> = {
     pendingInvites: "Новых приглашений: {count}",
     map: "Карта",
     discover: "Обзор",
-    meetings: "Встречи",
+    meetings: "Планы",
     profile: "Профиль",
     goLive: "В эфир",
   },
@@ -915,7 +915,8 @@ export const ru: Translations<Dictionary> = {
     k11: "Место ещё не выбрано",
   },
   meetings: {
-    k1: "Встречи — LiveSocial",
+    plansTitle: "Планы",
+    k1: "Планы — LiveSocial",
     k2: "Подтверждённые встречи, приглашения на активности и новые приветы LiveSocial — путь от карты до встречи офлайн.",
     k3: "LiveSocial доводит знакомство до встречи в реальной жизни, а не до переписки.",
     k7: "Пользователь",

@@ -33,7 +33,7 @@ export const en = {
   nav: {
     map: "Map",
     discover: "Discover",
-    meetings: "Meetings",
+    meetings: "Plans",
     profile: "Profile",
     goLive: "Go live",
     pendingInvites: "New invitations: {count}",
@@ -831,6 +831,16 @@ export const en = {
     k13: "Install LiveSocial — a full-screen map.",
     k14: "Install LiveSocial",
     k15: 'Open the Chrome menu (⋮) and choose "Install app" or "Add to Home screen".',
+    homeScreenCta: "Add LiveSocial to Home Screen",
+    iosTitle: "Install LiveSocial on iPhone",
+    iosPath: "Safari → Share → Add to Home Screen",
+    iosLead: "Install LiveSocial so it opens like an app.",
+    iosWebApp: '"Open as Web App", if shown',
+    iosFinish: "Then open LiveSocial from the new Home Screen icon.",
+    desktopTitle: "Install LiveSocial",
+    desktopBody:
+      'Open your browser menu and choose "Install LiveSocial" or "Add to Home screen".',
+    gotIt: "Got it",
   },
   interactionActions: {
     k18: "Current plan kept",
@@ -910,7 +920,8 @@ export const en = {
     k11: "No place chosen yet",
   },
   meetings: {
-    k1: "Meetings — LiveSocial",
+    plansTitle: "Plans",
+    k1: "Plans — LiveSocial",
     k2: "Confirmed meetings, activity invitations and new hi's on LiveSocial — the path from the map to meeting offline.",
     k3: "LiveSocial takes an introduction to a real-life meeting, not to chatting.",
     k7: "User",
