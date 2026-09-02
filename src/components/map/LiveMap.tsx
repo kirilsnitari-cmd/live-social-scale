@@ -108,13 +108,16 @@ export function LiveMap({
   focusId,
   communityId = null,
   communityName = null,
+  initialLayer = "all",
 }: {
   focusId?: string | null;
+  /** Deep-linked starting layer, e.g. Discover's "See all" switching to Map. */
+  initialLayer?: LayerId;
   /** Community mode: only activity belonging to this community is shown. */
   communityId?: string | null;
   communityName?: string | null;
 }) {
-  const [layer, setLayer] = useState<LayerId>("all");
+  const [layer, setLayer] = useState<LayerId>(initialLayer);
   // Sub-filter of the Events layer: all / live now / starting soon / upcoming.
   const [eventStatus, setEventStatus] = useState<"all" | "live" | "soon" | "upcoming">("all");
   const [searchOpen, setSearchOpen] = useState(false);
