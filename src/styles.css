@@ -662,11 +662,13 @@
   display: none !important;
 }
 
+/* Map controls belong to the same LEVEL 2 chrome family as the header/nav. */
 .mapboxgl-ctrl-group {
-  background: color-mix(in oklab, var(--card) 82%, transparent) !important;
-  border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
-  backdrop-filter: blur(12px);
-  border-radius: 14px !important;
+  background: color-mix(in oklab, var(--card) 78%, transparent) !important;
+  border: 1px solid color-mix(in oklab, var(--foreground) 7%, transparent);
+  backdrop-filter: blur(var(--blur-glass)) saturate(150%);
+  border-radius: 16px !important;
+  box-shadow: var(--shadow-float);
   overflow: hidden;
 }
 .mapboxgl-ctrl-group button + button {
