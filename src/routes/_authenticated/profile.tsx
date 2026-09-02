@@ -443,27 +443,39 @@ function MyEvents({ userId }: { userId?: string }) {
         } | null;
         if (!event) return null;
         return (
-          <GlassCard key={event.id} className="flex items-center justify-between gap-3">
-            <Link to="/event/$eventId" params={{ eventId: event.id }} className="min-w-0 flex-1">
-              <p className="flex items-center gap-1 text-sm font-semibold">
-                <span className="truncate">{event.name}</span>
-                <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-              </p>
-              <p className="truncate text-xs text-muted-foreground">
-                {[event.place, event.city].filter(Boolean).join(" · ")} ·{" "}
-                {new Date(event.starts_at).toLocaleString(systemIntlLocale(), {
-                  day: "numeric",
-                  month: "short",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}
-              </p>
-            </Link>
-            <span className="glass shrink-0 rounded-full px-2.5 py-1 text-[0.65rem] text-muted-foreground">
-              {row.status === "going" ? t("profile.k22") : t("agendaEventCard.k7")}
-            </span>
-          </GlassCard>
+          <Link
+            key={event.id}
+            to="/event/$eventId"
+            params={{ eventId: event.id }}
+            className="glass block rounded-2xl p-3"
+          >
+            <EntityRow
+              media={<EntityThumb kind="event" accent="social" size="sm" />}
+              title={event.name}
+              meta={
+                <>
+                  <span className="text-foreground/80 font-medium">
+                    {new Date(event.starts_at).toLocaleString(systemIntlLocale(), {
+                      day: "numeric",
+                      month: "short",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </span>
+                  {[event.place, event.city].filter(Boolean).length
+                    ? ` · ${[event.place, event.city].filter(Boolean).join(" · ")}`
+                    : null}
+                </>
+              }
+              right={
+                <span className="text-[0.65rem] font-semibold text-muted-foreground">
+                  {row.status === "going" ? t("profile.k22") : t("agendaEventCard.k7")}
+                </span>
+              }
+            />
+          </Link>
         );
+
       })}
       <ViewAll to="/meetings" label={t("profile.openSchedule")} />
     </div>
