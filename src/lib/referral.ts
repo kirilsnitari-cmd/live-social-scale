@@ -7,6 +7,8 @@
  * self-referrals and never overwrites an existing attribution.
  */
 
+import { useQuery } from "@tanstack/react-query";
+
 import { supabase } from "@/integrations/supabase/client";
 
 const STORAGE_KEY = "ls.ref";
@@ -64,4 +66,27 @@ export async function claimStoredReferral() {
     return;
   }
   clearStoredReferral();
+}
+
+/**
+ * The caller's own stable invite code — ONE canonical query for every surface
+ * (Profile overflow, Settings). Read through a security-definer RPC that never
+ * returns another user's code. `staleTime: Infinity`: the code never changes.
+ */
+export function useReferralCode(userId?: string | null) {
+  return useQuery({
+    queryKey: ["referral-code", userId ?? null],
+    enabled: userId === undefined ? true : Boolean(userId),
+    staleTime: Infinity,
+    retry: 1,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("get_my_referral_code");
+      if (error) throw error;
+      const code = typeof data === "string" ? data.trim() : "";
+      // No code means the share link would silently degrade to the generic
+      // homepage URL — treat it as a failure instead.
+      if (!code) throw new Error("referral-code-missing");
+      return code;
+    },
+  });
 }

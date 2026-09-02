@@ -4,7 +4,7 @@
  */
 import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { LogOut, Pencil, Share2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -21,6 +21,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useI18n, translate, getLocale } from "@/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { useCity } from "@/lib/city";
+import { useReferralCode } from "@/lib/referral";
 import { shareApp } from "@/lib/share";
 
 export const Route = createFileRoute("/_authenticated/settings")({
@@ -56,21 +57,7 @@ function SettingsPage() {
   // Personal, stable invite code. Read through a security-definer RPC that
   // only ever returns the caller's own code — profiles.referral_code is not
   // part of the authenticated column whitelist and never will be.
-  const referral = useQuery({
-    queryKey: ["referral-code", user?.id],
-    enabled: Boolean(user?.id),
-    staleTime: Infinity,
-    retry: 1,
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc("get_my_referral_code");
-      if (error) throw error;
-      const code = typeof data === "string" ? data.trim() : "";
-      // No code means the share link would silently degrade to the generic
-      // homepage URL — treat it as a failure instead.
-      if (!code) throw new Error("referral-code-missing");
-      return code;
-    },
-  });
+  const referral = useReferralCode(user?.id);
   const privacy = useMutation({
     mutationFn: async (hidden: boolean) => {
       const { error } = await supabase

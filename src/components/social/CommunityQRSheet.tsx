@@ -21,9 +21,28 @@ import { Button } from "@/components/ui/button";
 import { communityShareUrl, type ShareableCommunity } from "@/lib/share";
 import { useI18n } from "@/i18n";
 
-export function CommunityQRSheet({ community }: { community: ShareableCommunity }) {
+/**
+ * The QR lives INSIDE the one Share action, so it can be driven from outside
+ * (controlled) or keep its own trigger where a standalone button still makes
+ * sense.
+ */
+export function CommunityQRSheet({
+  community,
+  open: controlledOpen,
+  onOpenChange,
+}: {
+  community: ShareableCommunity;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}) {
   const { t } = useI18n();
-  const [open, setOpen] = useState(false);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const controlled = controlledOpen !== undefined;
+  const open = controlled ? controlledOpen : uncontrolledOpen;
+  const setOpen = (next: boolean) => {
+    if (!controlled) setUncontrolledOpen(next);
+    onOpenChange?.(next);
+  };
   const [dataUrl, setDataUrl] = useState<string | null>(null);
   const url = communityShareUrl(community);
 
@@ -46,11 +65,13 @@ export function CommunityQRSheet({ community }: { community: ShareableCommunity 
 
   return (
     <Drawer open={open} onOpenChange={setOpen}>
-      <DrawerTrigger asChild>
-        <Button variant="glass" size="icon" aria-label={t("communityQRSheet.k1")}>
-          <QrCode className="size-4" aria-hidden />
-        </Button>
-      </DrawerTrigger>
+      {controlled ? null : (
+        <DrawerTrigger asChild>
+          <Button variant="glass" size="icon" aria-label={t("communityQRSheet.k1")}>
+            <QrCode className="size-4" aria-hidden />
+          </Button>
+        </DrawerTrigger>
+      )}
       <DrawerContent className="glass mx-auto max-w-lg rounded-t-[2rem] border-border px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         <DrawerHeader className="px-0 text-left">
           <DrawerTitle className="text-base">{community.name}</DrawerTitle>

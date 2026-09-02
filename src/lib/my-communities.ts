@@ -8,12 +8,17 @@
  * UNION membership, deduped, roles preserved, pending requests included, and
  * ended relationships (left / removed / declined) excluded.
  *
+ * Imagery follows the same rule as avatars: `cover_url` is the raw stored value
+ * (private storage path or external URL) and `cover_src` is the only value a
+ * component may put into an `<img>`. Covers are resolved in ONE batch per query.
+ *
  * The key stays under the `"communities"` prefix so existing targeted and
  * realtime invalidations keep refreshing it without new plumbing.
  */
 import { useQuery } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
+import { resolveAvatars } from "@/lib/avatar";
 
 export type MyCommunityRelation = "owner" | "host" | "admin" | "member" | "pending";
 
@@ -24,6 +29,10 @@ export type MyCommunityRow = {
   category: string | null;
   member_count: number;
   relation: MyCommunityRelation;
+  /** Raw stored cover — for storage operations only, never for `<img src>`. */
+  cover_url: string | null;
+  /** Renderable, signed cover URL. */
+  cover_src: string | null;
   /** Ownership/membership start, newest first — deterministic ordering. */
   since: string;
 };
@@ -35,7 +44,7 @@ export const myCommunityCollectionKey = (userId: string | null | undefined) => [
   userId ?? null,
 ];
 
-const COLUMNS = "id, name, slug, category, member_count, created_at";
+const COLUMNS = "id, name, slug, category, member_count, cover_url, created_at";
 
 export function useMyCommunityCollection(userId: string | null | undefined) {
   return useQuery({
@@ -60,6 +69,10 @@ export function useMyCommunityCollection(userId: string | null | undefined) {
         ? ((await supabase.from("communities").select(COLUMNS).in("id", memberIds)).data ?? [])
         : [];
 
+      const rows = [...(owned.data ?? []), ...joined];
+      // One batched signing pass for every cover in this collection.
+      const covers = await resolveAvatars(rows.map((row) => row.cover_url));
+
       const ownedIds = new Set((owned.data ?? []).map((c) => c.id));
       const byId = new Map<string, MyCommunityRow>();
 
@@ -74,7 +87,7 @@ export function useMyCommunityCollection(userId: string | null | undefined) {
                 ? "admin"
                 : "member";
 
-      for (const row of [...(owned.data ?? []), ...joined]) {
+      for (const row of rows) {
         const membership = membershipRows.find((m) => m.community_id === row.id);
         // Ownership always wins over whatever the membership row says.
         const relation = ownedIds.has(row.id)
@@ -87,6 +100,8 @@ export function useMyCommunityCollection(userId: string | null | undefined) {
           category: row.category ?? null,
           member_count: row.member_count,
           relation,
+          cover_url: row.cover_url ?? null,
+          cover_src: (row.cover_url ? covers.get(row.cover_url) : null) ?? null,
           since: membership?.created_at ?? row.created_at,
         });
       }
