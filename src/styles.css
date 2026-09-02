@@ -280,37 +280,50 @@
 /*
  * Semantic selected chips. Smaller category filters carry their own meaning
  * through a soft tinted background instead of repeating the brand gradient.
+ * The tint is painted as a background-image so it also reads correctly on
+ * translucent glass chips, whose own background-color would otherwise win.
  */
 @utility chip-live {
-  background-color: color-mix(in oklab, var(--live) 14%, var(--surface));
+  background-image: linear-gradient(
+    color-mix(in oklab, var(--live) 14%, var(--surface)),
+    color-mix(in oklab, var(--live) 14%, var(--surface))
+  );
   color: color-mix(in oklab, var(--live) 78%, black);
   border-color: color-mix(in oklab, var(--live) 32%, transparent);
 }
 
 @utility chip-violet {
-  background-color: color-mix(in oklab, var(--violet) 14%, var(--surface));
+  background-image: linear-gradient(
+    color-mix(in oklab, var(--violet) 14%, var(--surface)),
+    color-mix(in oklab, var(--violet) 14%, var(--surface))
+  );
   color: color-mix(in oklab, var(--violet) 82%, black);
   border-color: color-mix(in oklab, var(--violet) 32%, transparent);
 }
 
 @utility chip-social {
-  background-color: color-mix(in oklab, var(--social) 16%, var(--surface));
+  background-image: linear-gradient(
+    color-mix(in oklab, var(--social) 16%, var(--surface)),
+    color-mix(in oklab, var(--social) 16%, var(--surface))
+  );
   color: color-mix(in oklab, var(--social) 72%, black);
   border-color: color-mix(in oklab, var(--social) 34%, transparent);
 }
 
 @utility chip-mint {
-  background-color: color-mix(in oklab, var(--mint) 16%, var(--surface));
+  background-image: linear-gradient(
+    color-mix(in oklab, var(--mint) 16%, var(--surface)),
+    color-mix(in oklab, var(--mint) 16%, var(--surface))
+  );
   color: color-mix(in oklab, var(--mint) 66%, black);
   border-color: color-mix(in oklab, var(--mint) 34%, transparent);
 }
 
 /* Events sit between community and discovery: violet-blue. */
 @utility chip-event {
-  background-color: color-mix(
-    in oklab,
-    color-mix(in oklab, var(--violet) 60%, var(--social)) 15%,
-    var(--surface)
+  background-image: linear-gradient(
+    color-mix(in oklab, color-mix(in oklab, var(--violet) 60%, var(--social)) 15%, var(--surface)),
+    color-mix(in oklab, color-mix(in oklab, var(--violet) 60%, var(--social)) 15%, var(--surface))
   );
   color: color-mix(in oklab, color-mix(in oklab, var(--violet) 60%, var(--social)) 78%, black);
   border-color: color-mix(
@@ -322,10 +335,14 @@
 
 /* "All" is the absence of a category, so it selects in graphite, not in a hue. */
 @utility chip-neutral {
-  background-color: color-mix(in oklab, var(--foreground) 92%, var(--violet));
+  background-image: linear-gradient(
+    color-mix(in oklab, var(--foreground) 92%, var(--violet)),
+    color-mix(in oklab, var(--foreground) 92%, var(--violet))
+  );
   color: var(--surface);
   border-color: transparent;
 }
+
 
 
 @utility glow-brand {
