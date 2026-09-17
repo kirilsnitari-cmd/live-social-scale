@@ -53,9 +53,8 @@ export async function runInstallPrompt(): Promise<InstallOutcome> {
   const event = promptEvent;
   if (!event) return "unavailable";
   try {
-    const choice = event.userChoice;
     await event.prompt();
-    const { outcome } = await choice;
+    const { outcome } = await event.userChoice;
     if (outcome === "accepted") installedByPrompt = true;
     // Chrome allows a captured event to be used only once.
     promptEvent = null;
