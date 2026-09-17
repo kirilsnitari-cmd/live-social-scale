@@ -3,10 +3,9 @@ import { z } from "zod";
 
 import { safePath } from "@/lib/safe-path";
 import { useEffect } from "react";
-import { ArrowRight, Handshake, Radio, ShieldCheck, Sparkles, Users } from "lucide-react";
+import { ArrowRight, ShieldCheck } from "lucide-react";
 
-import { BrandLockup } from "@/components/brand/BrandMark";
-import { DemoMap } from "@/components/welcome/DemoMap";
+import { BrandMark } from "@/components/brand/BrandMark";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/useAuth";
 import { useI18n, type TranslateFn, translate, getLocale } from "@/i18n";
@@ -29,31 +28,12 @@ export const Route = createFileRoute("/welcome")({
         property: "og:description",
         content: translate(getLocale(), "welcome.k3"),
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: WelcomePage,
 });
-
-const highlights = (t: TranslateFn) => [
-  {
-    icon: Radio,
-    accent: "live" as const,
-    title: t("welcome.k4"),
-    text: t("welcome.k5"),
-  },
-  {
-    icon: Users,
-    accent: "social" as const,
-    title: t("demoMap.k2"),
-    text: t("welcome.k7"),
-  },
-  {
-    icon: Handshake,
-    accent: "live" as const,
-    title: t("welcome.k8"),
-    text: t("welcome.k9"),
-  },
-];
 
 function WelcomePage() {
   const { t, locale } = useI18n();
@@ -67,74 +47,68 @@ function WelcomePage() {
   }, [loading, session, navigate, target]);
 
   return (
-    <div className="mx-auto flex min-h-[100dvh] w-full max-w-lg flex-col px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-      <header className="flex items-center justify-between">
-        <BrandLockup size="lg" />
-      </header>
-
-      <section className="mt-4">
-        <span className="glass inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs text-muted-foreground">
-          <Sparkles className="size-3.5 text-live" aria-hidden />
-          {t("ui.k2")}
-        </span>
-        <h1 className="mt-3 text-[1.75rem] leading-[1.12] font-bold">
-          {t("ui.k3")} <span className="text-gradient-live">{t("welcome.k10")}</span> {t("ui.k4")}
-        </h1>
-        <p className="mt-3 text-sm text-muted-foreground">{t("ui.k5")}</p>
-      </section>
-
-      <div className="mt-4">
-        <DemoMap />
-        <p className="mt-2 text-center text-[0.7rem] text-muted-foreground">{t("ui.k6")}</p>
+    <div className="welcome-night relative mx-auto flex h-[100dvh] min-h-[36rem] w-full max-w-lg flex-col overflow-hidden px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div className="welcome-city" aria-hidden>
+        <span className="welcome-route welcome-route-a" />
+        <span className="welcome-route welcome-route-b" />
+        <span className="welcome-coast" />
+        <span className="welcome-point welcome-point-live" />
+        <span className="welcome-point welcome-point-orange" />
+        <span className="welcome-point welcome-point-violet" />
+        <span className="welcome-point welcome-point-coral" />
+        <span className="welcome-point welcome-point-small" />
       </div>
 
-      {/* Above-the-fold actions — Explore must be reachable without scrolling. */}
-      <div className="mt-4 flex flex-col gap-2.5">
+      <main className="relative z-10 flex min-h-0 flex-1 flex-col items-center justify-center text-center">
+        <div className="welcome-logo-float">
+          <BrandMark className="size-24 sm:size-28" glow />
+        </div>
+        <p className="mt-3 font-display text-xl font-semibold text-night-foreground">LiveSocial</p>
+
+        <section className="mt-8 max-w-sm">
+          <h1 className="text-[2rem] leading-[1.08] font-bold sm:text-[2.25rem]">
+            {t("welcome.heroTitle")}
+          </h1>
+          <p className="mx-auto mt-4 max-w-xs text-[0.95rem] leading-relaxed text-night-muted">
+            {t("welcome.heroText")}
+          </p>
+        </section>
+
+        <div className="mt-7 flex w-full flex-col gap-3">
         <Button
-          variant="live"
+          variant="gradient"
           size="lg"
-          className="w-full"
+          className="welcome-primary-cta h-14 w-full text-base"
           onClick={() => {
             markWelcomeSeen();
             void navigate({ to: "/" });
           }}
         >
-          {t("welcome.exploreCta")}
-          <ArrowRight className="size-4" />
+          {t("welcome.exploreCity")}
+          <ArrowRight className="size-5" />
         </Button>
-        <InstallCta className="w-full" />
+        <Button variant="glass" size="lg" className="h-13 w-full" asChild>
+          <Link to="/auth" search={{ redirect: target, mode: "signup" }}>
+            {t("welcome.createAccount")}
+          </Link>
+        </Button>
         <Link
           to="/auth"
           search={{ redirect: target }}
-          className="text-center text-xs font-medium text-muted-foreground"
+          className="py-1 text-center text-xs font-medium text-night-muted transition-colors hover:text-night-foreground"
         >
           {t("welcome.signInPrompt")}
         </Link>
       </div>
-      {/* Concise highlight rows — a consumer app, not a feature-card landing page. */}
-      <section className="mt-6 divide-y divide-border">
-        {highlights(t).map((item) => (
-          <div key={item.title} className="flex items-start gap-3 py-3">
-            <item.icon
-              className={`mt-0.5 size-4 shrink-0 ${
-                item.accent === "live" ? "text-live" : "text-social"
-              }`}
-              aria-hidden
-            />
-            <p className="text-sm">
-              <span className="font-semibold">{item.title}</span>
-              <span className="text-muted-foreground"> — {item.text}</span>
-            </p>
-          </div>
-        ))}
-      </section>
-
-      <div className="mt-6 flex flex-col gap-3">
-        <p className="flex items-center justify-center gap-1.5 text-center text-[0.7rem] text-muted-foreground">
-          <ShieldCheck className="size-3.5" aria-hidden />
-          {t("ui.k9")}
+        <p className="mt-3 flex items-center justify-center gap-2 text-xs text-night-muted">
+          <ShieldCheck className="size-4 text-soft-blue" aria-hidden />
+          {t("welcome.reassurance")}
         </p>
-        <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-[0.7rem] text-muted-foreground">
+      </main>
+
+      <footer className="relative z-10 mt-2 shrink-0">
+        <InstallCta variant="glass" size="sm" className="mx-auto flex border-transparent bg-transparent text-night-muted shadow-none" />
+        <p className="mt-1 flex flex-wrap items-center justify-center gap-x-3 text-center text-[0.62rem] text-night-muted">
           <Link to="/privacy" className="text-social">
             {legalDocument("privacy", locale).title}
           </Link>
@@ -145,8 +119,7 @@ function WelcomePage() {
             {legalDocument("guidelines", locale).title}
           </Link>
         </p>
-      </div>
-
+      </footer>
     </div>
   );
 }

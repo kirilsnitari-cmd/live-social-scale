@@ -1068,6 +1068,11 @@ export const en = {
   },
   welcome: {
     exploreCta: "Explore LiveSocial",
+    exploreCity: "Explore the city",
+    createAccount: "Create an account",
+    heroTitle: "Something is happening near you.",
+    heroText: "Discover people, places and moments worth leaving home for.",
+    reassurance: "You stay in control of what you share.",
     signInPrompt: "Already with us? Sign in",
     k1: "LiveSocial — live intents near you",
     k2: "LiveSocial shows what's happening around you right now: people, communities, events and places on a live map. Start in 30 seconds.",
