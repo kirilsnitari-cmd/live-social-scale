@@ -134,7 +134,7 @@ export function PosterImportForm({
         endsAt: toLocal(payload.date, payload.end_time),
         sourceUrl: payload.source_url ?? undefined,
         cover: file,
-        coverPreview: preview,
+        coverPreview: image,
       });
       toast.success(text.ready);
     } catch (error) {
