@@ -18,6 +18,11 @@ import { useAuth } from "@/hooks/useAuth";
 import { getLocale } from "@/i18n";
 import { userMessage } from "@/lib/errors";
 import { getExternalSyncStatus, runExternalSyncNow } from "@/lib/external-sync.functions";
+import {
+  SOURCE_COVERAGE,
+  type SourceCoverage,
+  type SourceCoverageStatus,
+} from "@/lib/ingest/source-catalog";
 
 function when(value: string | null | undefined, locale: string): string {
   if (!value) return locale === "ru" ? "нет данных" : "no data";
@@ -27,6 +32,33 @@ function when(value: string | null | undefined, locale: string): string {
     hour: "2-digit",
     minute: "2-digit",
   });
+}
+
+const STATUS_LABEL: Record<SourceCoverageStatus, { ru: string; en: string }> = {
+  active: { ru: "активен", en: "active" },
+  incomplete: { ru: "неполный", en: "incomplete" },
+  blocked: { ru: "заблокирован", en: "blocked" },
+  missing_api_key: { ru: "нет ключа API", en: "missing API key" },
+};
+
+const STATUS_STYLE: Record<SourceCoverageStatus, string> = {
+  active: "bg-primary/15 text-primary",
+  incomplete: "bg-muted text-muted-foreground",
+  blocked: "bg-destructive/15 text-destructive",
+  missing_api_key: "bg-destructive/15 text-destructive",
+};
+
+/** Declared capability, corrected by what the last run actually reported. */
+function effectiveStatus(
+  row: SourceCoverage,
+  error: string | null,
+  runStatus: string | null,
+): SourceCoverageStatus {
+  if (error && /api[_ ]?key/i.test(error)) return "missing_api_key";
+  if (error && /\b403\b|forbidden/i.test(error)) return "blocked";
+  if (row.status !== "active") return row.status;
+  if (error || runStatus === "error") return "incomplete";
+  return "active";
 }
 
 export function EventSyncSection() {
@@ -126,6 +158,54 @@ export function EventSyncSection() {
             </ul>
           </div>
         ) : null}
+
+        <div className="mt-5 space-y-2 text-xs">
+          <p className="font-medium">{ru ? "Покрытие источников" : "Source coverage"}</p>
+          <ul className="space-y-2">
+            {SOURCE_COVERAGE.map((row) => {
+              const run = status.data?.sources?.find((item) => item.source === row.source);
+              const effective = effectiveStatus(row, run?.error ?? null, run?.runStatus ?? null);
+              return (
+                <li key={row.source} className="rounded-xl border border-border/60 p-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="truncate font-medium text-foreground">{row.label}</p>
+                      <a
+                        href={row.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="block truncate text-muted-foreground underline"
+                      >
+                        {row.url}
+                      </a>
+                    </div>
+                    <span className={`shrink-0 rounded-full px-2 py-0.5 ${STATUS_STYLE[effective]}`}>
+                      {STATUS_LABEL[effective][ru ? "ru" : "en"]}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-muted-foreground">
+                    {ru ? "Попытка: " : "Attempt: "}
+                    {when(run?.lastAttemptAt, locale)} · {ru ? "успех: " : "success: "}
+                    {when(run?.lastSuccessAt, locale)}
+                  </p>
+                  <p className="text-muted-foreground">
+                    {ru ? "получено" : "fetched"} {run?.fetched ?? 0} · {ru ? "создано" : "created"}{" "}
+                    {run?.created ?? 0} · {ru ? "обновлено" : "updated"} {run?.updated ?? 0} ·{" "}
+                    {ru ? "отклонено" : "rejected"} {run?.rejected ?? 0}
+                  </p>
+                  {run?.error ? (
+                    <p className="mt-1 break-words text-destructive">{run.error}</p>
+                  ) : null}
+                  <p className="mt-1 break-words text-muted-foreground">
+                    {ru ? "Дальше: " : "Next: "}
+                    {ru ? row.nextActionRu : row.nextActionEn}
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
 
         {status.data?.rejections?.length ? (
           <div className="mt-4 space-y-1 text-xs">

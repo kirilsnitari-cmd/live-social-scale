@@ -16,20 +16,14 @@ type VenueConfig = {
   defaultVenue: string;
 };
 
+/**
+ * ETKO and City of Dreams have their own adapters (their programme is not in
+ * JSON-LD on the listing page). SoldOut Ticket Box blocks automated requests
+ * (HTTP 403) and is deliberately not fetched at all — see `source-catalog`.
+ */
 const configs: VenueConfig[] = [
-  { source: "etko", url: "https://etkocyprus.com/events", defaultVenue: "ETKO" },
-  {
-    source: "city_of_dreams",
-    url: "https://www.cityofdreamsmed.com.cy/en/whatson",
-    defaultVenue: "City of Dreams Mediterranean",
-  },
   { source: "pattihio", url: "https://www.pattihio.com.cy/", defaultVenue: "Pattihio Theatre" },
   { source: "rialto", url: "https://www.rialto.com.cy/?lang=EN", defaultVenue: "Rialto Theatre" },
-  {
-    source: "soldout_tickets",
-    url: "https://www.soldoutticketbox.com/en/events",
-    defaultVenue: "Limassol",
-  },
 ];
 
 function decodeHtml(value: string) {
@@ -115,7 +109,8 @@ function addressOf(location: unknown): { venue: string | null; address: string |
   };
 }
 
-function candidate(config: VenueConfig, event: Json) {
+/** Reusable schema.org Event → candidate mapper (also used by the ETKO adapter). */
+export function candidate(config: VenueConfig, event: Json) {
   const title = text(event.name);
   const startsAt = iso(event.startDate);
   const url = text(event.url) ?? text(event["@id"]);
