@@ -106,11 +106,62 @@ export function EventForm({
   const fileRef = useRef<HTMLInputElement>(null);
   const [publishedId, setPublishedId] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
+  /** Optional AI helper inside this flow — never a separate creation type. */
+  const [posterOpen, setPosterOpen] = useState(false);
+  /** Fields an AI extraction left empty; highlighted until the person fills them. */
+  const [unconfirmed, setUnconfirmed] = useState<Set<string>>(new Set());
 
   const managed = useManagedCommunities(user?.id);
   const managedList = managed.data ?? [];
   const selectedCommunity = managedList.find((c) => c.id === communityId) ?? null;
   const canPublishToCommunity = !communityId || Boolean(selectedCommunity);
+  /** This community's policy sends my event to moderation instead of publishing. */
+  const needsReview = Boolean(selectedCommunity?.needsReview);
+  const ru = getLocale().startsWith("ru");
+  const reviewCopy = ru
+    ? {
+        badge: "На модерацию",
+        hint: "Событие отправится модераторам сообщества и появится на карте и в обзоре после одобрения.",
+        submit: "Отправить на модерацию",
+        sent: "Событие отправлено на модерацию.",
+        scan: "Распознать афишу",
+        scanHint: "Загрузите афишу, чтобы заполнить данные события",
+        scanClose: "Скрыть распознавание",
+        needsConfirm: "Проверьте это поле",
+      }
+    : {
+        badge: "For review",
+        hint: "This event goes to the community moderators and appears on Map and Overview once approved.",
+        submit: "Send for review",
+        sent: "Event sent for review.",
+        scan: "Scan poster with AI",
+        scanHint: "Upload a poster to prefill event details",
+        scanClose: "Hide poster scanning",
+        needsConfirm: "Please confirm this field",
+      };
+
+  /** Apply an AI extraction as a prefill only; unclear fields stay empty. */
+  const applyDraft = (draft: ImportedEventDraft) => {
+    const missing = new Set<string>();
+    if (draft.name.trim()) setName(draft.name.trim());
+    else missing.add("name");
+    if (draft.description.trim()) setDescription(draft.description.trim());
+    if (draft.place.trim()) {
+      setPlace(draft.place.trim());
+      setCoords(null);
+      setCoordsLabel(null);
+    } else missing.add("place");
+    if (draft.startsAt) {
+      setStartsAt(draft.startsAt);
+      setEndsAt(draft.endsAt || endForNewStart("", "", draft.startsAt));
+    } else {
+      missing.add("startsAt");
+    }
+    if (draft.cover) setCover(draft.cover);
+    if (draft.coverPreview) setCoverPreview(draft.coverPreview);
+    setUnconfirmed(missing);
+    setPosterOpen(false);
+  };
 
   /**
    * Preset guard. A community context can arrive from a deep link or from a
