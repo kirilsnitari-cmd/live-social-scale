@@ -20,25 +20,50 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer";
 import { supabase } from "@/integrations/supabase/client";
-import { useI18n } from "@/i18n";
+import { getLocale, useI18n } from "@/i18n";
 import { useRouter } from "@tanstack/react-router";
 import type { Discoverability, JoinPolicy } from "@/lib/community-visibility";
+import type { EventPublishPolicy } from "@/lib/community-publishing";
+
+/** Copy for the publishing-permission control (RU/EN, same tone as access). */
+function publishCopy() {
+  const ru = getLocale().startsWith("ru");
+  return ru
+    ? {
+        question: "Кто может публиковать события?",
+        managers: "Владелец и модераторы",
+        approved: "Одобренные участники",
+        all: "Все участники — с модерацией",
+        hint: "Заявки участников попадают на модерацию и не видны на карте и в обзоре до одобрения.",
+      }
+    : {
+        question: "Who can publish events?",
+        managers: "Owner and moderators",
+        approved: "Approved members",
+        all: "All members — with moderation",
+        hint: "Member submissions go to moderation and stay hidden from Map and Overview until approved.",
+      };
+}
 
 export function CommunityAccessSheet({
   communityId,
   discoverability,
   joinPolicy,
+  publishPolicy,
 }: {
   communityId: string;
   discoverability: Discoverability;
   joinPolicy: JoinPolicy;
+  publishPolicy: EventPublishPolicy;
 }) {
   const { t } = useI18n();
   const router = useRouter();
   const queryClient = useQueryClient();
+  const publish = publishCopy();
   const [open, setOpen] = useState(false);
   const [find, setFind] = useState<Discoverability>(discoverability);
   const [join, setJoin] = useState<JoinPolicy>(joinPolicy);
+  const [policy, setPolicy] = useState<EventPublishPolicy>(publishPolicy);
 
   const save = useMutation({
     mutationFn: async () => {
