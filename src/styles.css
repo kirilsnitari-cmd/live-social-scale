@@ -6,9 +6,8 @@
 
 /*
  * LiveSocial — design system.
- * Light-first consumer UI: white surfaces, subtle borders, soft shadows and a
- * pink → violet → blue accent system reserved for LIVE states, primary CTAs and
- * selected controls. All colors are oklch tokens; never hardcode in components.
+ * LiveSocial After Dark: a warm nightlife canvas with dark elevated surfaces,
+ * cream feature cards and a restrained purple → coral energy system.
  */
 
 @theme inline {
@@ -59,6 +58,9 @@
   --color-deep-purple: var(--deep-purple);
   --color-event-orange: var(--event-orange);
   --color-soft-blue: var(--soft-blue);
+  --color-night-surface: var(--night-surface);
+  --color-cream: var(--cream);
+  --color-cream-foreground: var(--cream-foreground);
   --color-mint: var(--mint);
   --color-mint-foreground: var(--mint-foreground);
   --color-social: var(--social);
@@ -96,15 +98,15 @@
 :root {
   --radius: 1.125rem; /* 18px — premium rounded corners */
 
-  /* #F8F8FB canvas, pure white content surfaces */
-  --background: oklch(0.979 0.003 285);
-  --foreground: oklch(0.222 0.017 268); /* #171923 graphite */
-  --surface: oklch(1 0 0);
-  --surface-foreground: oklch(0.222 0.017 268);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.222 0.017 268);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.222 0.017 268);
+  /* LiveSocial After Dark — exact requested palette. */
+  --background: oklch(0.205 0.047 277); /* #11152E */
+  --foreground: oklch(0.94 0.018 280);
+  --surface: oklch(0.244 0.052 276); /* #181D3D */
+  --surface-foreground: oklch(0.94 0.018 280);
+  --card: oklch(0.244 0.052 276);
+  --card-foreground: oklch(0.94 0.018 280);
+  --popover: oklch(0.244 0.052 276);
+  --popover-foreground: oklch(0.94 0.018 280);
 
   /* Category identity: LIVE pink, Community violet, People blue, Places mint,
      plus the Mediterranean support hues (aqua, peach, sun, lilac). */
@@ -129,6 +131,7 @@
   --copilot: oklch(0.982 0.014 59); /* warm cream, close to #FFF8F3 */
   /* Neon Sunset / Nightlife City — exact requested palette, scoped to Map. */
   --night-indigo: oklch(0.205 0.047 277); /* #11152E */
+  --night-surface: oklch(0.244 0.052 276); /* #181D3D */
   --deep-purple: oklch(0.31 0.115 291); /* #33206B */
   --violet: oklch(0.59 0.194 291); /* #7657E8 */
   --coral: oklch(0.692 0.202 29); /* #FF6757 */
@@ -138,6 +141,8 @@
   --soft-blue: oklch(0.79 0.13 232); /* #63C7FF */
   --night-foreground: oklch(0.97 0.014 285);
   --night-muted: oklch(0.75 0.035 280);
+  --cream: oklch(0.978 0.02 65); /* #FFF4EA */
+  --cream-foreground: oklch(0.25 0.035 257); /* #172033 */
 
   /* Ordinary primary CTAs use a solid brand violet; the pink→blue gradient is
      reserved for the central "+", LIVE and selected high-energy moments. */
@@ -145,15 +150,15 @@
   --brand-foreground: oklch(1 0 0);
   --primary: var(--brand);
   --primary-foreground: var(--brand-foreground);
-  --secondary: oklch(0.966 0.005 290);
-  --secondary-foreground: oklch(0.222 0.017 268);
+  --secondary: oklch(0.285 0.064 282);
+  --secondary-foreground: oklch(0.94 0.018 280);
 
   /* Muted surfaces carry a faint lilac cast so nothing reads as dead grey. */
-  --muted: oklch(0.964 0.008 292);
-  --muted-foreground: oklch(0.573 0.019 268); /* #707483 */
-  --muted-foreground-soft: oklch(0.715 0.016 268);
-  --accent: oklch(0.955 0.022 292);
-  --accent-foreground: oklch(0.34 0.14 288);
+  --muted: oklch(0.29 0.05 278);
+  --muted-foreground: oklch(0.76 0.035 277); /* #AEB4D0 */
+  --muted-foreground-soft: oklch(0.64 0.03 277);
+  --accent: oklch(0.34 0.085 289);
+  --accent-foreground: oklch(0.96 0.016 280);
 
   --destructive: oklch(0.58 0.216 26);
   --destructive-foreground: oklch(1 0 0);
@@ -164,8 +169,8 @@
 
   /* Hairlines are deliberately faint: separation comes from tone and shadow,
      not from outlining every surface. */
-  --border: oklch(0.932 0.003 265);
-  --input: oklch(0.205 0.014 268 / 12%);
+  --border: oklch(0.9 0.025 280 / 14%);
+  --input: oklch(0.9 0.025 280 / 18%);
   --ring: oklch(0.635 0.238 5 / 45%);
 
   /* Expressive system: pink → violet → blue */
@@ -179,34 +184,34 @@
     color-mix(in oklab, var(--violet) 88%, var(--live)),
     color-mix(in oklab, var(--violet) 70%, var(--social))
   );
-  --gradient-surface: linear-gradient(160deg, oklch(1 0 0 / 92%), oklch(1 0 0 / 80%));
+  --gradient-surface: linear-gradient(160deg, color-mix(in oklab, var(--surface) 96%, var(--violet)), var(--surface));
   /* Ambient Mediterranean atmosphere: very large, soft colour fields behind
      the content. Visible as colour in a screenshot (7–12%), never a
      full-screen rainbow. Pink+lilac up top (social), aqua/blue low (map). */
   --gradient-aurora:
     radial-gradient(
       78% 48% at 4% -8%,
-      color-mix(in oklab, var(--live) 13%, transparent),
+      color-mix(in oklab, var(--live) 14%, transparent),
       transparent 70%
     ),
     radial-gradient(
       70% 44% at 100% -2%,
-      color-mix(in oklab, var(--violet) 12%, transparent),
+      color-mix(in oklab, var(--violet) 17%, transparent),
       transparent 72%
     ),
     radial-gradient(
       64% 34% at 88% 44%,
-      color-mix(in oklab, var(--peach) 10%, transparent),
+      color-mix(in oklab, var(--coral) 10%, transparent),
       transparent 74%
     ),
     radial-gradient(
       100% 46% at 46% 106%,
-      color-mix(in oklab, var(--aqua) 16%, transparent),
+      color-mix(in oklab, var(--soft-blue) 10%, transparent),
       transparent 74%
     ),
     radial-gradient(
       86% 40% at 8% 84%,
-      color-mix(in oklab, var(--social) 11%, transparent),
+      color-mix(in oklab, var(--event-orange) 7%, transparent),
       transparent 74%
     );
   /* Warm social atmosphere for identity surfaces (Profile hero, welcome). */
@@ -267,10 +272,8 @@
   --transition-smooth: 380ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* The product is light-first; .dark stays defined so shadcn primitives keep
-   working if a dark surface is ever needed locally. */
 .dark {
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 @layer base {
@@ -290,6 +293,7 @@
     font-family: var(--font-sans);
     font-feature-settings: "ss01", "cv01";
     overscroll-behavior-y: none;
+    color-scheme: dark;
   }
 
   h1 {
@@ -315,8 +319,8 @@
  * `surface-float` / `surface-nav`.
  */
 @utility glass {
-  background-color: var(--surface);
-  border: 1px solid var(--border);
+  background-color: color-mix(in oklab, var(--surface) 92%, transparent);
+  border: 1px solid color-mix(in oklab, var(--night-foreground) 12%, transparent);
   box-shadow: var(--shadow-card);
 }
 
@@ -328,8 +332,8 @@
  *   hero-scrim    → A. hero image legibility scrim
  */
 @utility surface-card {
-  background-color: var(--surface);
-  border: 1px solid var(--border);
+  background-color: color-mix(in oklab, var(--surface) 96%, transparent);
+  border: 1px solid color-mix(in oklab, var(--night-foreground) 11%, transparent);
   box-shadow: var(--shadow-card);
 }
 
@@ -343,7 +347,7 @@
 @utility row-group {
   overflow: hidden;
   background-color: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid color-mix(in oklab, var(--night-foreground) 11%, transparent);
   box-shadow: var(--shadow-card);
   & > * + * {
     border-top: 1px solid var(--border);
@@ -380,18 +384,18 @@
 /* LEVEL 2 — floating chrome above the canvas: translucent, blurred, lifted,
    with a restrained violet/blue edge light. Clearly above LEVEL 1 content. */
 @utility surface-float {
-  background-color: color-mix(in oklab, var(--surface) 78%, transparent);
+  background-color: color-mix(in oklab, var(--night-indigo) 78%, transparent);
   backdrop-filter: blur(var(--blur-glass)) saturate(150%);
-  border: 1px solid color-mix(in oklab, var(--border) 82%, var(--violet) 18%);
+  border: 1px solid color-mix(in oklab, var(--night-foreground) 13%, transparent);
   box-shadow: var(--shadow-float);
 }
 
 /* The bottom navigation is the most persistent floating surface: same glass,
    but lifted with a soft upward shadow instead of a drop shadow. */
 @utility surface-nav {
-  background-color: color-mix(in oklab, var(--surface) 86%, transparent);
+  background-color: color-mix(in oklab, var(--night-indigo) 88%, transparent);
   backdrop-filter: blur(calc(var(--blur-glass) + 6px)) saturate(150%);
-  border: 1px solid color-mix(in oklab, var(--border) 86%, var(--social) 14%);
+  border: 1px solid color-mix(in oklab, var(--night-foreground) 12%, transparent);
   box-shadow: var(--shadow-nav);
 }
 
@@ -429,6 +433,51 @@
    body background and therefore cannot inherit the aurora. */
 @utility ambient-brand {
   background-image: var(--gradient-aurora);
+}
+
+@utility after-dark {
+  background-color: var(--night-indigo);
+  color: var(--night-foreground);
+  background-image:
+    radial-gradient(90% 42% at 4% -4%, color-mix(in oklab, var(--violet) 18%, transparent), transparent 72%),
+    radial-gradient(72% 36% at 104% 18%, color-mix(in oklab, var(--coral) 12%, transparent), transparent 74%),
+    linear-gradient(var(--night-indigo), var(--night-indigo));
+}
+
+@utility cream-card {
+  background-color: var(--cream);
+  color: var(--cream-foreground);
+  border: 1px solid color-mix(in oklab, var(--coral) 15%, transparent);
+  box-shadow: var(--shadow-night-card);
+  & .text-muted-foreground { color: color-mix(in oklab, var(--cream-foreground) 68%, transparent); }
+  & .text-foreground\/80 { color: color-mix(in oklab, var(--cream-foreground) 82%, transparent); }
+}
+
+@utility night-panel {
+  background-color: color-mix(in oklab, var(--night-surface) 94%, transparent);
+  border: 1px solid color-mix(in oklab, var(--night-foreground) 11%, transparent);
+  box-shadow: 0 18px 44px -28px color-mix(in oklab, var(--violet) 55%, transparent);
+}
+
+@utility night-input {
+  background-color: color-mix(in oklab, var(--night-surface) 88%, transparent);
+  border-color: color-mix(in oklab, var(--night-foreground) 16%, transparent);
+  color: var(--night-foreground);
+}
+
+@utility profile-cover {
+  background:
+    radial-gradient(90% 110% at 12% -10%, color-mix(in oklab, var(--coral) 28%, transparent), transparent 58%),
+    radial-gradient(90% 110% at 100% 18%, color-mix(in oklab, var(--violet) 44%, transparent), transparent 64%),
+    var(--night-surface);
+  border: 1px solid color-mix(in oklab, var(--night-foreground) 12%, transparent);
+  box-shadow: 0 24px 54px -32px color-mix(in oklab, var(--coral) 60%, transparent);
+}
+
+@utility live-action-card {
+  background: linear-gradient(135deg, color-mix(in oklab, var(--live) 28%, var(--night-surface)), color-mix(in oklab, var(--coral) 22%, var(--night-surface)));
+  border: 1px solid color-mix(in oklab, var(--live) 40%, transparent);
+  box-shadow: 0 16px 34px -22px color-mix(in oklab, var(--live) 72%, transparent);
 }
 
 /* Neon Sunset map chrome stays local to the map screen; the rest of the app
