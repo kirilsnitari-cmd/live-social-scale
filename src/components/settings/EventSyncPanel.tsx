@@ -18,6 +18,11 @@ import { useAuth } from "@/hooks/useAuth";
 import { getLocale } from "@/i18n";
 import { userMessage } from "@/lib/errors";
 import { getExternalSyncStatus, runExternalSyncNow } from "@/lib/external-sync.functions";
+import {
+  SOURCE_COVERAGE,
+  type SourceCoverage,
+  type SourceCoverageStatus,
+} from "@/lib/ingest/source-catalog";
 
 function when(value: string | null | undefined, locale: string): string {
   if (!value) return locale === "ru" ? "нет данных" : "no data";
@@ -27,6 +32,33 @@ function when(value: string | null | undefined, locale: string): string {
     hour: "2-digit",
     minute: "2-digit",
   });
+}
+
+const STATUS_LABEL: Record<SourceCoverageStatus, { ru: string; en: string }> = {
+  active: { ru: "активен", en: "active" },
+  incomplete: { ru: "неполный", en: "incomplete" },
+  blocked: { ru: "заблокирован", en: "blocked" },
+  missing_api_key: { ru: "нет ключа API", en: "missing API key" },
+};
+
+const STATUS_STYLE: Record<SourceCoverageStatus, string> = {
+  active: "bg-primary/15 text-primary",
+  incomplete: "bg-muted text-muted-foreground",
+  blocked: "bg-destructive/15 text-destructive",
+  missing_api_key: "bg-destructive/15 text-destructive",
+};
+
+/** Declared capability, corrected by what the last run actually reported. */
+function effectiveStatus(
+  row: SourceCoverage,
+  error: string | null,
+  runStatus: string | null,
+): SourceCoverageStatus {
+  if (error && /api[_ ]?key/i.test(error)) return "missing_api_key";
+  if (error && /\b403\b|forbidden/i.test(error)) return "blocked";
+  if (row.status !== "active") return row.status;
+  if (error || runStatus === "error") return "incomplete";
+  return "active";
 }
 
 export function EventSyncSection() {
