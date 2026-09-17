@@ -177,6 +177,9 @@ export const ru: Translations<Dictionary> = {
     liveNow: "Сейчас в эфире",
   },
   map: {
+    zoomControls: "Управление масштабом карты",
+    zoomIn: "Приблизить",
+    zoomOut: "Отдалить",
     cityScope: "Весь город",
     communityScope: "Сообщество",
     communityActivity: "Активность сообщества",

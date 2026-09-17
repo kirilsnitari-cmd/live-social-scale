@@ -85,6 +85,8 @@ function paintBasemap(map: MapboxMap) {
 export type MapApi = {
   locate: () => void;
   flyTo: (lat: number, lng: number, zoom?: number) => void;
+  zoomIn: () => void;
+  zoomOut: () => void;
 };
 
 type Props = {
@@ -222,15 +224,6 @@ function MapCanvas({
     map.scrollZoom.setWheelZoomRate(1 / 250);
 
     map.addControl(new mapboxgl.AttributionControl({ compact: true }), "bottom-left");
-    // Mobile users pinch to zoom — the +/- pair only competes with the bottom
-    // navigation there. Desktop keeps it, grouped above the locate button.
-    const isTouchOnly =
-      typeof window !== "undefined" &&
-      window.matchMedia("(pointer: coarse), (max-width: 767px)").matches;
-    if (!isTouchOnly) {
-      map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), "bottom-right");
-    }
-
     // One action = one control. The app owns the visible locate button, so the
     // Mapbox control is kept purely as the engine for the user dot / accuracy
     // circle and its own button is removed from the DOM.
@@ -389,6 +382,8 @@ function MapCanvas({
       locate: () => geolocateRef.current?.trigger(),
       flyTo: (lat, lng, zoom = 15) =>
         map.flyTo({ center: [lng, lat], zoom, duration: 1100, essential: true, curve: 1.5 }),
+      zoomIn: () => map.zoomIn({ duration: 250 }),
+      zoomOut: () => map.zoomOut({ duration: 250 }),
     });
 
     return () => {

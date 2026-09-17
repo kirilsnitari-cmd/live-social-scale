@@ -174,6 +174,9 @@ export const en = {
     liveNow: "Live now",
   },
   map: {
+    zoomControls: "Map zoom controls",
+    zoomIn: "Zoom in",
+    zoomOut: "Zoom out",
     cityScope: "Whole city",
     communityScope: "Community",
     communityActivity: "Community activity",
