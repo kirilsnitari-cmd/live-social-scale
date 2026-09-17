@@ -73,6 +73,32 @@ export function CommunityAccessSheet({
         </DrawerHeader>
         <div className="space-y-4 pb-2">
           <AccessChoices find={find} join={join} onFind={setFind} onJoin={setJoin} />
+          {/* Publishing permission: default stays owner + moderators only. */}
+          <Field label={publish.question} hint={publish.hint}>
+            <div className="flex flex-wrap gap-2">
+              <Chip
+                accent="social"
+                active={policy === "managers_only"}
+                onClick={() => setPolicy("managers_only")}
+              >
+                {publish.managers}
+              </Chip>
+              <Chip
+                accent="social"
+                active={policy === "approved_members"}
+                onClick={() => setPolicy("approved_members")}
+              >
+                {publish.approved}
+              </Chip>
+              <Chip
+                accent="social"
+                active={policy === "all_members_moderated"}
+                onClick={() => setPolicy("all_members_moderated")}
+              >
+                {publish.all}
+              </Chip>
+            </div>
+          </Field>
           <Button
             variant="social"
             className="w-full"
