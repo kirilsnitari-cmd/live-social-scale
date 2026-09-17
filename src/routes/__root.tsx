@@ -86,7 +86,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         name: "description",
         content: translate(getLocale(), "root.k1"),
       },
-      { name: "theme-color", content: "#FFFFFF" },
+      { name: "theme-color", content: "#11152E" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
       { name: "apple-mobile-web-app-title", content: "LiveSocial" },
