@@ -1,6 +1,8 @@
 import { QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
+// Capture beforeinstallprompt at client entry, before React hydrates.
+import "./lib/install-prompt";
 
 export const getRouter = () => {
   const queryClient = new QueryClient({
