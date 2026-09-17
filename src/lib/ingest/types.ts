@@ -17,6 +17,11 @@ export const EXTERNAL_SOURCES = [
   "limassol_municipality",
   "visit_cyprus",
   "ticketmaster",
+  "etko",
+  "city_of_dreams",
+  "pattihio",
+  "rialto",
+  "soldout_tickets",
 ] as const;
 
 export type ExternalSource = (typeof EXTERNAL_SOURCES)[number];
@@ -32,6 +37,11 @@ export const SOURCE_AUTHORITY: Record<ExternalSource, number> = {
   limassol_municipality: 3,
   visit_cyprus: 2,
   ticketmaster: 1,
+  etko: 7,
+  city_of_dreams: 7,
+  pattihio: 7,
+  rialto: 7,
+  soldout_tickets: 2,
 };
 
 /** Human attribution shown on cards and detail views ("Source: …"). */
@@ -42,6 +52,11 @@ export const SOURCE_LABEL: Record<ExternalSource, string> = {
   limassol_municipality: "Limassol Municipality",
   visit_cyprus: "Visit Cyprus",
   ticketmaster: "Ticketmaster",
+  etko: "ETKO",
+  city_of_dreams: "City of Dreams Mediterranean",
+  pattihio: "Pattihio Theatre",
+  rialto: "Rialto Theatre",
+  soldout_tickets: "SoldOut Tickets",
 };
 
 /** Cyprus event times are always local wall-clock in this zone. */
