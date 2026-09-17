@@ -6,7 +6,7 @@
  * say where the information comes from and link to the official page. The only
  * shared surfaces are discovery ones: Map, Discover and Search.
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
 import { cityOrFilter, type CityScope } from "@/lib/city-scope";
@@ -33,11 +33,15 @@ export type ExternalEvent = {
   priceMax: number | null;
   currency: string | null;
   isFree: boolean | null;
+  interestedCount: number;
+  goingCount: number;
   phase: EventPhase;
 };
 
+export type ExternalEventIntent = "interested" | "going" | null;
+
 const SELECT =
-  "id, source, source_url, title, description, starts_at, ends_at, is_all_day, venue_name, address, city, lat, lng, category, source_image_url, price_min, price_max, currency, is_free";
+  "id, source, source_url, title, description, starts_at, ends_at, is_all_day, venue_name, address, city, lat, lng, category, source_image_url, price_min, price_max, currency, is_free, interested_count, going_count";
 
 type Row = {
   id: string;
@@ -59,6 +63,8 @@ type Row = {
   price_max: number | null;
   currency: string | null;
   is_free: boolean | null;
+  interested_count: number;
+  going_count: number;
 };
 
 export function toExternalEvent(row: Row): ExternalEvent {
@@ -82,8 +88,64 @@ export function toExternalEvent(row: Row): ExternalEvent {
     priceMax: row.price_max == null ? null : Number(row.price_max),
     currency: row.currency,
     isFree: row.is_free,
+    interestedCount: row.interested_count,
+    goingCount: row.going_count,
     phase: eventPhase({ starts_at: row.starts_at, ends_at: row.ends_at }),
   };
+}
+
+export function useExternalEventIntent(eventId: string | null, userId: string | null) {
+  return useQuery({
+    queryKey: ["external-event-intent", eventId, userId],
+    enabled: Boolean(eventId && userId),
+    queryFn: async (): Promise<ExternalEventIntent> => {
+      const { data, error } = await supabase
+        .from("external_event_intents")
+        .select("status")
+        .eq("external_event_id", eventId as string)
+        .eq("user_id", userId as string)
+        .maybeSingle();
+      if (error) throw error;
+      return (data?.status as ExternalEventIntent) ?? null;
+    },
+  });
+}
+
+export function useSetExternalEventIntent(event: ExternalEvent, userId: string | null) {
+  const queryClient = useQueryClient();
+  const key = ["external-event-intent", event.id, userId];
+
+  return useMutation({
+    mutationFn: async (next: ExternalEventIntent) => {
+      if (!userId) throw new Error("Authentication required");
+      if (next === null) {
+        const { error } = await supabase
+          .from("external_event_intents")
+          .delete()
+          .eq("external_event_id", event.id)
+          .eq("user_id", userId);
+        if (error) throw error;
+        return null;
+      }
+      const { error } = await supabase.from("external_event_intents").upsert(
+        { external_event_id: event.id, user_id: userId, status: next },
+        { onConflict: "external_event_id,user_id" },
+      );
+      if (error) throw error;
+      return next;
+    },
+    onMutate: async (next) => {
+      await queryClient.cancelQueries({ queryKey: key });
+      const previous = queryClient.getQueryData<ExternalEventIntent>(key) ?? null;
+      queryClient.setQueryData(key, next);
+      return { previous };
+    },
+    onError: (_error, _next, context) => queryClient.setQueryData(key, context?.previous ?? null),
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: key });
+      void queryClient.invalidateQueries({ queryKey: ["external-events"] });
+    },
+  });
 }
 
 export const externalEventsKey = (scope: CityScope | null) => [

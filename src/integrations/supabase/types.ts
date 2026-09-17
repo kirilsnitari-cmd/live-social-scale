@@ -617,6 +617,48 @@ export type Database = {
           },
         ]
       }
+      external_event_intents: {
+        Row: {
+          created_at: string
+          external_event_id: string
+          id: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          external_event_id: string
+          id?: string
+          status: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          external_event_id?: string
+          id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "external_event_intents_external_event_id_fkey"
+            columns: ["external_event_id"]
+            isOneToOne: false
+            referencedRelation: "external_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "external_event_intents_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       external_events: {
         Row: {
           address: string | null
@@ -628,8 +670,10 @@ export type Database = {
           ends_at: string | null
           fingerprint: string
           first_seen_at: string
+          going_count: number
           id: string
           import_confidence: number
+          interested_count: number
           is_all_day: boolean
           is_free: boolean | null
           is_published: boolean
@@ -661,8 +705,10 @@ export type Database = {
           ends_at?: string | null
           fingerprint: string
           first_seen_at?: string
+          going_count?: number
           id?: string
           import_confidence?: number
+          interested_count?: number
           is_all_day?: boolean
           is_free?: boolean | null
           is_published?: boolean
@@ -694,8 +740,10 @@ export type Database = {
           ends_at?: string | null
           fingerprint?: string
           first_seen_at?: string
+          going_count?: number
           id?: string
           import_confidence?: number
+          interested_count?: number
           is_all_day?: boolean
           is_free?: boolean | null
           is_published?: boolean

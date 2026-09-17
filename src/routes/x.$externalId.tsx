@@ -72,7 +72,7 @@ function ExternalEventRoute() {
   const { row } = Route.useLoaderData();
   if (!row) return <Missing />;
   return (
-    <main className="mx-auto max-w-md px-4 py-6">
+    <main className="mx-auto min-h-[100dvh] w-full max-w-md overflow-x-hidden px-4 py-6">
       <ExternalEventDetails event={toExternalEvent(row)} />
     </main>
   );

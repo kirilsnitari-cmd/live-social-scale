@@ -42,11 +42,13 @@ export function DiscoverSearch({
   onQueryChange,
   cityName,
   center,
+  onExternalOpen,
 }: {
   query: string;
   onQueryChange: (value: string) => void;
   cityName?: string | null;
   center?: { lat: number; lng: number } | null;
+  onExternalOpen?: (id: string) => void;
 }) {
   const { t, locale } = useI18n();
   const { user } = useAuth();
@@ -89,7 +91,11 @@ export function DiscoverSearch({
                 </h2>
                 <div className="space-y-0.5">
                   {group.hits.map((hit) => (
-                    <ResultRow key={`${hit.kind}-${hit.id}`} hit={hit} />
+                    <ResultRow
+                      key={`${hit.kind}-${hit.id}`}
+                      hit={hit}
+                      onExternalOpen={onExternalOpen}
+                    />
                   ))}
                 </div>
               </section>
@@ -111,7 +117,7 @@ export function DiscoverSearch({
 }
 
 /** One row, one destination. People stay approximate: they open the map layer. */
-function ResultRow({ hit }: { hit: SearchHit }) {
+function ResultRow({ hit, onExternalOpen }: { hit: SearchHit; onExternalOpen?: (id: string) => void }) {
   const body = (
     <span className="flex min-w-0 flex-1 items-center gap-3">
       <EntityThumb
@@ -145,7 +151,15 @@ function ResultRow({ hit }: { hit: SearchHit }) {
     );
 
   if (hit.kind === "event" && hit.external)
-    return (
+    return onExternalOpen ? (
+      <button
+        type="button"
+        className={`${rowClass} w-full`}
+        onClick={() => onExternalOpen(hit.id)}
+      >
+        {body}
+      </button>
+    ) : (
       <Link to="/x/$externalId" params={{ externalId: hit.id }} className={rowClass}>
         {body}
       </Link>

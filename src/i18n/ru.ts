@@ -1193,6 +1193,11 @@ export const ru: Translations<Dictionary> = {
     backToMap: "Открыть карту",
     sectionTitle: "Городские события",
     layer: "Городские",
+    more: "Подробнее",
+    less: "Свернуть",
+    interested: "Интересно",
+    going: "Пойду",
+    intentNote: "Это намерение в LiveSocial, а не бронь, билет или регистрация у организатора.",
   },
   catalog: {
     externalCategory: {

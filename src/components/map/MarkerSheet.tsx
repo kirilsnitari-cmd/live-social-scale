@@ -158,9 +158,23 @@ export function MarkerSheet({
 
   return (
     <Drawer open={Boolean(marker)} onOpenChange={onOpenChange}>
-      <DrawerContent className="surface-float mx-auto max-w-lg rounded-t-[2rem] border-border px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+      <DrawerContent
+        className={cn(
+          "surface-float mx-auto max-w-lg rounded-t-[2rem] border-border px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]",
+          marker?.kind === "external" && "h-[62dvh] max-h-[42rem] min-h-[26rem] overflow-hidden",
+        )}
+      >
         {marker ? (
-          <div className="space-y-4 pt-2">
+          <div
+            className={cn(
+              "space-y-4 pt-2",
+              marker.kind === "external" && "min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain pb-2",
+            )}
+          >
+            {marker.kind === "external" ? (
+              <ExternalMarkerBody id={marker.id} />
+            ) : (
+              <>
             <div className="flex items-center gap-3">
               <span
                 className={cn(
@@ -355,17 +369,13 @@ export function MarkerSheet({
               />
             ) : null}
 
-            {/* Imported listing: attribution and the official page, never a
-                fake host or RSVP. */}
-            {marker.kind === "external" ? <ExternalMarkerBody id={marker.id} /> : null}
-
             {marker.kind === "place" ? <PlaceDetails placeId={marker.id} /> : null}
 
             {marker.kind === "community" ? <CommunityActions communityId={marker.id} /> : null}
 
             {/* Events own their full action system (EventActions) — no second
                 Share/Route block here. */}
-            {marker.kind !== "person" && marker.kind !== "event" && marker.kind !== "external" ? (
+            {marker.kind !== "person" && marker.kind !== "event" ? (
               <div className="grid grid-cols-2 gap-2">
                 <SheetAction
                   icon={Share2}
@@ -379,6 +389,8 @@ export function MarkerSheet({
                 />
               </div>
             ) : null}
+              </>
+            )}
           </div>
         ) : null}
       </DrawerContent>
