@@ -38,7 +38,7 @@ export default defineConfig({
             urlPattern: ({ request }: { request: Request }) => request.mode === "navigate",
             handler: "NetworkFirst",
             options: {
-              cacheName: "ls-html",
+              cacheName: "ls-html-v2",
               networkTimeoutSeconds: 10,
               expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 },
             },
@@ -48,7 +48,7 @@ export default defineConfig({
               sameOrigin && /^\/(icons|og)\//.test(url.pathname),
             handler: "CacheFirst",
             options: {
-              cacheName: "ls-brand-assets",
+              cacheName: "ls-brand-assets-v2",
               expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 30 },
             },
           },
