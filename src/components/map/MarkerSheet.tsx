@@ -375,7 +375,7 @@ export function MarkerSheet({
 
             {/* Events own their full action system (EventActions) — no second
                 Share/Route block here. */}
-            {marker.kind !== "person" && marker.kind !== "event" && marker.kind !== "external" ? (
+            {marker.kind !== "person" && marker.kind !== "event" ? (
               <div className="grid grid-cols-2 gap-2">
                 <SheetAction
                   icon={Share2}
