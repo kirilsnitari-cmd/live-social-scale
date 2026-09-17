@@ -120,6 +120,13 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="ru">
       <head>
         <HeadContent />
+        {/* Capture Chrome's install prompt before app modules load; adopted by src/lib/install-prompt.ts */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__lsInstallPrompt=e;window.dispatchEvent(new Event('ls:installpromptready'));});window.addEventListener('appinstalled',function(){window.__lsInstallPrompt=null;window.__lsAppInstalled=true;});",
+          }}
+        />
       </head>
       <body>
         {children}

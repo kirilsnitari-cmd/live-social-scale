@@ -847,6 +847,7 @@ export const ru: Translations<Dictionary> = {
     androidButton: "Установить",
     androidBanner: "Установите LiveSocial на главный экран",
     androidFallback: "Откройте меню Chrome ⋮ и выберите «Установить приложение» или «Добавить на главный экран».",
+    androidUnavailable: "Chrome пока не предлагает автоматическую установку на этом устройстве.",
     iosTitle: "Добавить LiveSocial на экран «Домой»",
     iosButton: "Добавить LiveSocial на экран «Домой»",
     iosBanner: "Добавьте LiveSocial на экран «Домой»",

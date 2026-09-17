@@ -96,9 +96,12 @@ export function InstallInstructions({
             </ol>
           </div>
         ) : (
-          <div className="flex items-start gap-3 pt-2 text-sm text-muted-foreground">
-            <MoreVertical className="text-social mt-0.5 size-4 shrink-0" aria-hidden />
-            <p>{t("installApp.androidFallback")}</p>
+          <div className="space-y-3 pt-2 text-sm text-muted-foreground">
+            <p>{t("installApp.androidUnavailable")}</p>
+            <div className="flex items-start gap-3">
+              <MoreVertical className="text-social mt-0.5 size-4 shrink-0" aria-hidden />
+              <p>{t("installApp.androidFallback")}</p>
+            </div>
           </div>
         )}
         <Button variant="live" className="mt-5 w-full" onClick={() => onOpenChange(false)}>
