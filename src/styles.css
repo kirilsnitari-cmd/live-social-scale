@@ -50,6 +50,9 @@
   --color-sun-foreground: var(--sun-foreground);
   --color-lilac: var(--lilac);
   --color-lilac-foreground: var(--lilac-foreground);
+  --color-coral: var(--coral);
+  --color-coral-foreground: var(--coral-foreground);
+  --color-copilot: var(--copilot);
   --color-mint: var(--mint);
   --color-mint-foreground: var(--mint-foreground);
   --color-social: var(--social);
@@ -115,6 +118,9 @@
   --sun-foreground: oklch(0.32 0.07 80);
   --lilac: oklch(0.917 0.036 295); /* #EAE3FF — soft backgrounds */
   --lilac-foreground: oklch(0.32 0.09 292);
+  --coral: oklch(0.684 0.205 34); /* #FF6B4A */
+  --coral-foreground: oklch(1 0 0);
+  --copilot: oklch(0.982 0.014 59); /* warm cream, close to #FFF8F3 */
 
 
 
@@ -150,6 +156,7 @@
 
   /* Expressive system: pink → violet → blue */
   --gradient-live: linear-gradient(135deg, var(--live), var(--violet) 55%, var(--social));
+  --gradient-copilot: linear-gradient(135deg, var(--violet), var(--coral));
   /* Restrained brand gradient for neutral-but-branded selection ("All"). */
   --gradient-brand-soft: linear-gradient(
     135deg,
@@ -611,6 +618,18 @@
 
 @utility bg-gradient-live {
   background-image: var(--gradient-live);
+}
+
+@utility bg-gradient-copilot {
+  background-image: var(--gradient-copilot);
+}
+
+@keyframes copilot-orbit {
+  to { transform: rotate(360deg); }
+}
+
+@utility animate-copilot-orbit {
+  animation: copilot-orbit 1.4s linear infinite;
 }
 
 @utility glow-live {

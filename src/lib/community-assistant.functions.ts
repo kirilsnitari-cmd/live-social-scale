@@ -31,6 +31,9 @@ export type AssistantProposal = {
   capacity: string;
   /** Fields the host must confirm because the source text was unclear. */
   needsConfirmation: string[];
+  /** ISO weekdays (1 Monday … 7 Sunday) when the source describes a series. */
+  recurrenceWeekdays: number[];
+  recurrenceLabel: string;
 };
 
 type Ctx = { supabase: { from: (table: string) => any }; userId: string };
@@ -59,9 +62,10 @@ Rules:
 - Never invent a date, time, place, title or capacity. If the text does not state it, leave the field as an empty string and list the field name in needs_confirmation.
 - Dates must be absolute ISO calendar dates (YYYY-MM-DD) resolved against the provided current date. If a date is relative or ambiguous ("every Tuesday", "next month"), leave date empty and add "date" to needs_confirmation.
 - Times are 24h HH:MM.
-- For a recurring plan, return one proposal for the next single occurrence only if the text states a concrete date; otherwise leave date empty.
+- When a recurring plan is explicit (for example "every Tuesday and Thursday"), return one proposal with recurrence_weekdays as ISO weekday numbers (1 Monday through 7 Sunday) and recurrence_label copied as a concise human-readable frequency. Do not create individual occurrences.
+- For a recurring plan, leave date empty unless the text states a concrete first date. Add "recurrence_range" to needs_confirmation until the owner supplies the series range.
 - capacity is a plain number string, or empty.
-Answer with JSON only: {"events":[{"name":"","description":"","date":"","start_time":"","end_time":"","place":"","capacity":"","needs_confirmation":[]}]}`;
+Answer with JSON only: {"events":[{"name":"","description":"","date":"","start_time":"","end_time":"","place":"","capacity":"","needs_confirmation":[],"recurrence_weekdays":[],"recurrence_label":""}]}`;
 
 function str(value: unknown, max = 400): string {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -123,12 +127,16 @@ export const proposeCommunitySchedule = createServerFn({ method: "POST" })
         return /^\d{2}:\d{2}$/.test(v) ? v : "";
       };
       const startTime = time(row.start_time);
+      const recurrenceWeekdays = Array.isArray(row.recurrence_weekdays)
+        ? [...new Set(row.recurrence_weekdays.map(Number).filter((day) => day >= 1 && day <= 7))]
+        : [];
       const needs = new Set(
         Array.isArray(row.needs_confirmation)
           ? row.needs_confirmation.map((f) => str(f, 24)).filter(Boolean)
           : [],
       );
-      if (!date) needs.add("date");
+      if (!date && !recurrenceWeekdays.length) needs.add("date");
+      if (recurrenceWeekdays.length) needs.add("recurrence_range");
       if (!startTime) needs.add("start_time");
       const place = str(row.place, 160);
       if (!place) needs.add("place");
@@ -141,6 +149,8 @@ export const proposeCommunitySchedule = createServerFn({ method: "POST" })
         place,
         capacity: /^\d{1,4}$/.test(str(row.capacity, 4)) ? str(row.capacity, 4) : "",
         needsConfirmation: [...needs],
+        recurrenceWeekdays,
+        recurrenceLabel: str(row.recurrence_label, 80),
       };
     });
 
