@@ -163,7 +163,9 @@ export function useCityExternalEvents(scope: CityScope | null, enabled = true) {
   return useQuery({
     queryKey: externalEventsKey(scope),
     enabled,
-    staleTime: 5 * 60_000,
+    staleTime: 60_000,
+    refetchInterval: 60_000,
+    refetchOnMount: true,
     queryFn: async (): Promise<ExternalEvent[]> => {
       const cutoff = new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString();
       let query = supabase
