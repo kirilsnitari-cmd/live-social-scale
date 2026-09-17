@@ -53,6 +53,12 @@
   --color-coral: var(--coral);
   --color-coral-foreground: var(--coral-foreground);
   --color-copilot: var(--copilot);
+  --color-night-indigo: var(--night-indigo);
+  --color-night-foreground: var(--night-foreground);
+  --color-night-muted: var(--night-muted);
+  --color-deep-purple: var(--deep-purple);
+  --color-event-orange: var(--event-orange);
+  --color-soft-blue: var(--soft-blue);
   --color-mint: var(--mint);
   --color-mint-foreground: var(--mint-foreground);
   --color-social: var(--social);
@@ -121,6 +127,17 @@
   --coral: oklch(0.684 0.205 34); /* #FF6B4A */
   --coral-foreground: oklch(1 0 0);
   --copilot: oklch(0.982 0.014 59); /* warm cream, close to #FFF8F3 */
+  /* Neon Sunset / Nightlife City — exact requested palette, scoped to Map. */
+  --night-indigo: oklch(0.205 0.047 277); /* #11152E */
+  --deep-purple: oklch(0.31 0.115 291); /* #33206B */
+  --violet: oklch(0.59 0.194 291); /* #7657E8 */
+  --coral: oklch(0.692 0.202 29); /* #FF6757 */
+  --event-orange: oklch(0.76 0.16 55); /* #FF9B45 */
+  --live: oklch(0.65 0.255 350); /* #FF3D91 */
+  --copilot: oklch(0.978 0.02 65); /* #FFF4EA */
+  --soft-blue: oklch(0.79 0.13 232); /* #63C7FF */
+  --night-foreground: oklch(0.97 0.014 285);
+  --night-muted: oklch(0.75 0.035 280);
 
   /* Ordinary primary CTAs use a solid brand violet; the pink→blue gradient is
      reserved for the central "+", LIVE and selected high-energy moments. */
@@ -154,6 +171,8 @@
   /* Expressive system: pink → violet → blue */
   --gradient-live: linear-gradient(135deg, var(--live), var(--violet) 55%, var(--social));
   --gradient-copilot: linear-gradient(135deg, var(--violet), var(--coral));
+  --gradient-map-action: linear-gradient(135deg, var(--violet), var(--coral));
+  --shadow-night-card: 0 18px 54px -24px color-mix(in oklab, var(--night-indigo) 72%, transparent);
   /* Restrained brand gradient for neutral-but-branded selection ("All"). */
   --gradient-brand-soft: linear-gradient(
     135deg,

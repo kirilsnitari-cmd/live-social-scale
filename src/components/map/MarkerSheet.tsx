@@ -160,7 +160,7 @@ export function MarkerSheet({
     <Drawer open={Boolean(marker)} onOpenChange={onOpenChange}>
       <DrawerContent
         className={cn(
-          "surface-float mx-auto max-w-lg rounded-t-[2rem] border-border px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]",
+          "map-event-sheet mx-auto max-w-lg rounded-t-[2rem] px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]",
           marker?.kind === "external" && "h-[62dvh] max-h-[42rem] min-h-[26rem] overflow-hidden",
         )}
       >
@@ -178,7 +178,7 @@ export function MarkerSheet({
             <div className="flex items-center gap-3">
               <span
                 className={cn(
-                  "grid size-16 shrink-0 place-items-center overflow-hidden rounded-2xl text-base font-semibold",
+                  "grid size-16 shrink-0 place-items-center overflow-hidden rounded-2xl text-base font-semibold shadow-[var(--shadow-night-card)]",
                   marker.accent === "live"
                     ? "bg-live/15 text-live glow-live"
                     : "bg-social/15 text-social glow-social",

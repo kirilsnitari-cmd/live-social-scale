@@ -8,32 +8,26 @@ import { getLocale, translate } from "@/i18n";
 import type { MapMarker } from "@/lib/geo";
 import { useI18n } from "@/i18n";
 
-/** Light-first Mapbox basemap. */
-const STYLE_URL = "mapbox://styles/mapbox/light-v11";
+/** Stock geometry, repainted into LiveSocial's evening-city palette below. */
+const STYLE_URL = "mapbox://styles/mapbox/dark-v11";
 const SOURCE_ID = "ls-points";
 
 /**
- * LiveSocial basemap palette. The stock light style is neutral grey, which made
- * the whole product read as a utility app; these values warm the land, make
- * water genuinely blue and give parks and buildings a soft branded tint.
+ * LiveSocial's Neon Sunset basemap. Cool streets keep the city readable while
+ * violet land, blue water and warm active markers create the after-dark mood.
  * Applied by repainting the existing style layers — no custom style asset.
  */
 const BASEMAP = {
-  /* Pearl land with a faint lilac cast — never grey. */
-  land: "#F7F6FC",
-  /* Sea must read as Mediterranean aqua at a glance — the coastline is the
-     strongest orienting element on a coastal-city map. */
-  water: "#C7EDF7",
-  park: "#DDF2E6",
-  /* Dense greenery goes one step deeper than general parks. */
-  forest: "#CFEBD9",
-  building: "#EBE6F5",
-  road: "#FFFFFF",
-  roadCasing: "#E6E0F2",
-  /* Labels stay quiet so markers own the attention. */
-  label: "#5E6474",
-  labelSecondary: "#9AA1AE",
-  labelHalo: "#FFFFFF",
+  land: "#11152E",
+  water: "#0B1730",
+  park: "#19213B",
+  forest: "#17233A",
+  building: "#282047",
+  road: "#5B5680",
+  roadCasing: "#211C42",
+  label: "#D7D5EA",
+  labelSecondary: "#8F91B0",
+  labelHalo: "#11152E",
 } as const;
 
 /** Recolour the stock light style in place; unknown layers are skipped. */
@@ -337,7 +331,7 @@ function MapCanvas({
     syncRef.current = sync;
 
     map.on("load", () => {
-      // Warm, alive basemap before anything else paints on top of it.
+      // Evening city palette before anything else paints on top of it.
       paintBasemap(map);
 
       map.addSource(SOURCE_ID, {

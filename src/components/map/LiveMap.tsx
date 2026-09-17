@@ -498,8 +498,8 @@ export function LiveMap({
   );
 
   return (
-    <div className="relative h-[100dvh] w-full overflow-hidden">
-      <div className="bg-surface ambient-brand absolute inset-0" aria-hidden />
+    <div className="map-night relative h-[100dvh] w-full overflow-hidden bg-night-indigo">
+      <div className="map-dusk-glow pointer-events-none absolute inset-0 z-[1]" aria-hidden />
       <ClientOnly fallback={null}>
         <Suspense fallback={null}>
           <MapCanvas
@@ -525,19 +525,19 @@ export function LiveMap({
           screen, so the two never stack on top of each other. */}
       <div
         className={cn(
-          "pointer-events-none absolute inset-x-3 top-[max(0.75rem,env(safe-area-inset-top))] space-y-2",
+          "pointer-events-none absolute inset-x-3 top-[max(0.75rem,env(safe-area-inset-top))] z-10 space-y-2",
           searchOpen && "invisible",
         )}
       >
-        <div className="surface-float pointer-events-auto flex items-center gap-2.5 rounded-3xl px-3.5 py-2.5 transition-all duration-200">
-          <BrandMark className="size-7" alt="" />
+        <div className="map-glass pointer-events-auto flex items-center gap-2.5 rounded-3xl px-3.5 py-2.5 transition-all duration-200">
+          <BrandMark className="size-8" glow alt="" />
           <button
             type="button"
             className="min-w-0 flex-1 text-left"
             aria-label={t("city.changeCity")}
             onClick={() => setCityPickerOpen(true)}
           >
-            <p className="flex items-center gap-1 truncate text-sm font-semibold">
+            <p className="flex items-center gap-1 truncate text-sm font-semibold text-night-foreground">
               {status === "detecting" ? (
                 <>
                   <Loader2 className="size-3.5 animate-spin" aria-hidden />
@@ -546,18 +546,18 @@ export function LiveMap({
               ) : (
                 <>
                   <span className="truncate">{cityLabel || t("city.unknownCity")}</span>
-                  <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+                  <ChevronDown className="size-4 shrink-0 text-night-muted" aria-hidden />
                 </>
               )}
             </p>
-            <p className="text-[0.7rem] text-muted-foreground">
+            <p className="text-[0.7rem] text-night-muted">
               {communityId ? t("map.communityScope") : t("map.cityScope")} ·{" "}
               {t("map.activePoints", { count: visible.length })}
               {demoMode ? ` · ${t("map.demoCity")}` : ""}
             </p>
           </button>
-          <span className="text-live flex items-center gap-1.5 text-[0.62rem] font-semibold tracking-wide uppercase">
-            <span className="bg-live breathe-live size-1.5 rounded-full" aria-hidden />
+          <span className="text-live flex items-center gap-2 text-[0.68rem] font-bold tracking-wide uppercase">
+            <span className="live-status-dot bg-live size-2.5 rounded-full" aria-hidden />
             live
           </span>
           {/* One global bell — shared component, shared unread state. */}
@@ -566,10 +566,10 @@ export function LiveMap({
           <button
             type="button"
             aria-label={t("common.search")}
-            className="press grid size-8 shrink-0 place-items-center rounded-2xl"
+            className="press grid size-9 shrink-0 place-items-center rounded-2xl text-night-foreground"
             onClick={() => setSearchOpen(true)}
           >
-            <Search className="size-4 text-muted-foreground" aria-hidden />
+            <Search className="size-5" strokeWidth={2} aria-hidden />
           </button>
         </div>
 
@@ -680,12 +680,12 @@ export function LiveMap({
         aria-pressed={Boolean(origin)}
         onClick={() => void recenter()}
         className={cn(
-          "surface-float absolute right-3 grid size-11 place-items-center rounded-2xl transition-transform duration-200 active:scale-95",
+          "map-glass absolute right-3 z-10 grid size-12 place-items-center rounded-2xl text-night-foreground transition-transform duration-200 active:scale-95",
           browsing ? "top-44" : "bottom-40",
         )}
       >
         <Locate
-          className={cn("size-4", origin ? "text-social" : "text-muted-foreground")}
+          className={cn("size-5", origin ? "text-soft-blue" : "text-night-muted")}
           aria-hidden
         />
       </button>
