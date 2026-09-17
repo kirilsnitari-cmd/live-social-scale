@@ -35,13 +35,15 @@ export type ExternalEvent = {
   isFree: boolean | null;
   interestedCount: number;
   goingCount: number;
+  /** How precise the stored position is: exact venue, geocoded venue, or city centre. */
+  coordPrecision: "exact" | "venue" | "city" | "unknown";
   phase: EventPhase;
 };
 
 export type ExternalEventIntent = "interested" | "going" | null;
 
 const SELECT =
-  "id, source, source_url, title, description, starts_at, ends_at, is_all_day, venue_name, address, city, lat, lng, category, source_image_url, price_min, price_max, currency, is_free, interested_count, going_count";
+  "id, source, source_url, title, description, starts_at, ends_at, is_all_day, venue_name, address, city, lat, lng, coord_precision, category, source_image_url, price_min, price_max, currency, is_free, interested_count, going_count";
 
 type Row = {
   id: string;
@@ -65,6 +67,7 @@ type Row = {
   is_free: boolean | null;
   interested_count: number;
   going_count: number;
+  coord_precision?: string | null;
 };
 
 export function toExternalEvent(row: Row): ExternalEvent {
@@ -90,6 +93,7 @@ export function toExternalEvent(row: Row): ExternalEvent {
     isFree: row.is_free,
     interestedCount: row.interested_count,
     goingCount: row.going_count,
+    coordPrecision: (row.coord_precision ?? "unknown") as ExternalEvent["coordPrecision"],
     phase: eventPhase({ starts_at: row.starts_at, ends_at: row.ends_at }),
   };
 }

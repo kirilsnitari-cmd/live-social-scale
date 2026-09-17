@@ -51,8 +51,10 @@ export function ExternalEventDetails({ event }: { event: ExternalEvent }) {
     setIntent.mutate(intent.data === next ? null : next);
   };
 
+  // A city-centre fallback position is not a venue: route to the written
+  // address instead of sending someone to an approximate pin.
   const directionsDestination =
-    event.lat != null && event.lng != null
+    event.lat != null && event.lng != null && event.coordPrecision !== "city"
       ? `${event.lat},${event.lng}`
       : externalWhere(event) || null;
 
