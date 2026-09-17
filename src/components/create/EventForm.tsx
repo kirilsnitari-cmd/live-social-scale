@@ -67,7 +67,8 @@ export function EventForm({
   const [place, setPlace] = useState(initialDraft?.place ?? "");
   const [startsAt, setStartsAt] = useState(initialDraft?.startsAt ?? "");
   const [endsAt, setEndsAt] = useState(
-    initialDraft?.endsAt || (initialDraft?.startsAt ? endForNewStart(initialDraft.startsAt) : ""),
+    initialDraft?.endsAt ||
+      (initialDraft?.startsAt ? endForNewStart("", "", initialDraft.startsAt) : ""),
   );
 
   const [capacity, setCapacity] = useState("");
