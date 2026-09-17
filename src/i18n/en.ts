@@ -1188,6 +1188,11 @@ export const en = {
     backToMap: "Open the map",
     sectionTitle: "Public events in the city",
     layer: "Public",
+    more: "More",
+    less: "Less",
+    interested: "Interested",
+    going: "Going",
+    intentNote: "LiveSocial intent only — this is not a booking, ticket, or organiser RSVP.",
   },
   catalog: {
     externalCategory: {

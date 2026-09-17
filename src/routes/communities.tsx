@@ -30,6 +30,7 @@ import { DiscoverSearch } from "@/components/discover/DiscoverSearch";
 import { openCreate } from "@/components/create/create-store";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CommunityActions } from "@/components/social/CommunityActions";
+import { ExternalEventDrawer } from "@/components/social/ExternalEventDrawer";
 import { useAuth } from "@/hooks/useAuth";
 import { useAgenda, useNowTick } from "@/lib/agenda";
 import { useCity } from "@/lib/city";
@@ -164,33 +165,44 @@ function LivePersonCard({ person }: { person: DiscoveryLivePerson }) {
  * Imported public city event. Visually secondary to member activity and always
  * labelled, so it never looks like something a LiveSocial member is hosting.
  */
-function ExternalEventCard({ event }: { event: ExternalEvent }) {
+function ExternalEventCard({ event, onOpen }: { event: ExternalEvent; onOpen: () => void }) {
   const { t } = useI18n();
   return (
-    <Link to="/x/$externalId" params={{ externalId: event.id }} className="block">
-      <GlassCard className="p-3 transition-colors hover:border-border">
-        <EntityRow
-          media={<EntityThumb src={event.imageUrl} kind="event" accent="social" seed={event.id} />}
-          title={event.title}
-          badge={
-            <span className="rounded-full bg-muted px-2 py-0.5 text-[0.65rem] font-medium text-muted-foreground">
+    <Button
+      type="button"
+      variant="ghost"
+      onClick={onOpen}
+      className="h-auto w-full min-w-0 justify-start whitespace-normal p-0 text-left"
+    >
+      <GlassCard className="w-full min-w-0 p-2.5 transition-colors hover:border-border">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <EntityThumb
+            src={event.imageUrl}
+            kind="event"
+            accent="social"
+            seed={event.id}
+            className="size-14 rounded-xl"
+          />
+          <span className="min-w-0 flex-1">
+            <span className="mb-0.5 block text-[0.62rem] font-medium text-muted-foreground">
               {t("external.badge")}
             </span>
-          }
-          meta={
-            <>
+            <span className="line-clamp-2 block break-words text-sm leading-snug font-semibold">
+              {event.title}
+            </span>
+            <span className="mt-0.5 block truncate text-xs font-normal text-muted-foreground">
               {new Date(event.starts_at).toLocaleString(undefined, {
                 day: "numeric",
                 month: "short",
                 ...(event.isAllDay ? {} : { hour: "2-digit", minute: "2-digit" }),
               })}
               {event.venueName ? ` · ${event.venueName}` : ""}
-            </>
-          }
-          right={<ChevronRight className="size-4 text-muted-foreground" aria-hidden />}
-        />
+            </span>
+          </span>
+          <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+        </div>
       </GlassCard>
-    </Link>
+    </Button>
   );
 }
 
@@ -277,6 +289,7 @@ function DiscoverPage() {
   const scope = cityScope(city?.name);
   const scopeLabel = cityScopeLabel(scope);
   const [query, setQuery] = useState("");
+  const [externalOpen, setExternalOpen] = useState<ExternalEvent | null>(null);
   // Time-based labels (Live / Soon) flip on their own, without a refresh.
   useNowTick();
 
@@ -320,6 +333,10 @@ function DiscoverPage() {
         onQueryChange={setQuery}
         cityName={city?.name}
         center={city ? center : null}
+        onExternalOpen={(id) => {
+          const event = externalEvents.data?.find((row) => row.id === id) ?? null;
+          setExternalOpen(event);
+        }}
       />
 
       {searching ? null : (
@@ -382,9 +399,13 @@ function DiscoverPage() {
           {/* ---------- 6. Public events in the city ---------- */}
           {externalEvents.data?.length ? (
             <Section title={t("external.sectionTitle")}>
-              <div className="grid gap-3">
+              <div className="grid min-w-0 gap-2">
                 {externalEvents.data.slice(0, 6).map((event) => (
-                  <ExternalEventCard key={event.id} event={event} />
+                  <ExternalEventCard
+                    key={event.id}
+                    event={event}
+                    onOpen={() => setExternalOpen(event)}
+                  />
                 ))}
                 <SeeAllLink layer="events" label={t("communities.seeAll")} />
               </div>
@@ -454,6 +475,10 @@ function DiscoverPage() {
           ) : null}
         </>
       )}
+      <ExternalEventDrawer
+        event={externalOpen}
+        onOpenChange={(open) => !open && setExternalOpen(null)}
+      />
     </AppShell>
   );
 }

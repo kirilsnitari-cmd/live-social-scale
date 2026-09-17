@@ -158,9 +158,19 @@ export function MarkerSheet({
 
   return (
     <Drawer open={Boolean(marker)} onOpenChange={onOpenChange}>
-      <DrawerContent className="surface-float mx-auto max-w-lg rounded-t-[2rem] border-border px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+      <DrawerContent
+        className={cn(
+          "surface-float mx-auto max-w-lg rounded-t-[2rem] border-border px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]",
+          marker?.kind === "external" && "h-[62dvh] max-h-[42rem] min-h-[26rem] overflow-hidden",
+        )}
+      >
         {marker ? (
-          <div className="space-y-4 pt-2">
+          <div
+            className={cn(
+              "space-y-4 pt-2",
+              marker.kind === "external" && "min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain pb-2",
+            )}
+          >
             <div className="flex items-center gap-3">
               <span
                 className={cn(
