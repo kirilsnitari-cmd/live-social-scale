@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import {
@@ -7,6 +7,7 @@ import {
   ImagePlus,
   LocateFixed,
   MapPin,
+  Sparkles,
   Trash2,
   User,
   Users,
@@ -21,6 +22,7 @@ import { Wizard, type WizardStep } from "@/components/create/Wizard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useAuth } from "@/hooks/useAuth";
 import { geocodeAddress } from "@/lib/geocode";
@@ -30,7 +32,12 @@ import { cn } from "@/lib/utils";
 import { useManagedCommunities } from "@/lib/community-live";
 import { requestPosition } from "@/lib/location-consent";
 import { uploadAvatar } from "@/lib/avatar";
-import { useI18n, type TranslateFn, systemIntlLocale } from "@/i18n";
+import { getLocale, useI18n, type TranslateFn, systemIntlLocale } from "@/i18n";
+
+// Optional AI helper: streamed in only when the person asks to scan a poster.
+const PosterImportForm = lazy(() =>
+  import("@/components/create/PosterImportForm").then((m) => ({ default: m.PosterImportForm })),
+);
 import {
   DEFAULT_EVENT_DURATION_MS,
   endForNewStart,
@@ -99,11 +106,62 @@ export function EventForm({
   const fileRef = useRef<HTMLInputElement>(null);
   const [publishedId, setPublishedId] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
+  /** Optional AI helper inside this flow — never a separate creation type. */
+  const [posterOpen, setPosterOpen] = useState(false);
+  /** Fields an AI extraction left empty; highlighted until the person fills them. */
+  const [unconfirmed, setUnconfirmed] = useState<Set<string>>(new Set());
 
   const managed = useManagedCommunities(user?.id);
   const managedList = managed.data ?? [];
   const selectedCommunity = managedList.find((c) => c.id === communityId) ?? null;
   const canPublishToCommunity = !communityId || Boolean(selectedCommunity);
+  /** This community's policy sends my event to moderation instead of publishing. */
+  const needsReview = Boolean(selectedCommunity?.needsReview);
+  const ru = getLocale().startsWith("ru");
+  const reviewCopy = ru
+    ? {
+        badge: "На модерацию",
+        hint: "Событие отправится модераторам сообщества и появится на карте и в обзоре после одобрения.",
+        submit: "Отправить на модерацию",
+        sent: "Событие отправлено на модерацию.",
+        scan: "Распознать афишу",
+        scanHint: "Загрузите афишу, чтобы заполнить данные события",
+        scanClose: "Скрыть распознавание",
+        needsConfirm: "Проверьте это поле",
+      }
+    : {
+        badge: "For review",
+        hint: "This event goes to the community moderators and appears on Map and Overview once approved.",
+        submit: "Send for review",
+        sent: "Event sent for review.",
+        scan: "Scan poster with AI",
+        scanHint: "Upload a poster to prefill event details",
+        scanClose: "Hide poster scanning",
+        needsConfirm: "Please confirm this field",
+      };
+
+  /** Apply an AI extraction as a prefill only; unclear fields stay empty. */
+  const applyDraft = (draft: ImportedEventDraft) => {
+    const missing = new Set<string>();
+    if (draft.name.trim()) setName(draft.name.trim());
+    else missing.add("name");
+    if (draft.description.trim()) setDescription(draft.description.trim());
+    if (draft.place.trim()) {
+      setPlace(draft.place.trim());
+      setCoords(null);
+      setCoordsLabel(null);
+    } else missing.add("place");
+    if (draft.startsAt) {
+      setStartsAt(draft.startsAt);
+      setEndsAt(draft.endsAt || endForNewStart("", "", draft.startsAt));
+    } else {
+      missing.add("startsAt");
+    }
+    if (draft.cover) setCover(draft.cover);
+    if (draft.coverPreview) setCoverPreview(draft.coverPreview);
+    setUnconfirmed(missing);
+    setPosterOpen(false);
+  };
 
   /**
    * Preset guard. A community context can arrive from a deep link or from a
@@ -266,6 +324,8 @@ export function EventForm({
       await queryClient.invalidateQueries({ queryKey: ["agenda"] });
       setPublishedId(event.id as string);
       setEditing(false);
+      // A member submission is not live yet — say so instead of implying it is.
+      if (needsReview) toast.success(reviewCopy.sent);
     },
     // Constraint violations become human copy; the raw text stays in the console.
     onError: (error: Error) =>
@@ -371,11 +431,21 @@ export function EventForm({
               setCoverPreview(file ? URL.createObjectURL(file) : null);
             }}
           />
-          <Field label={t("communityForm.k11")}>
+          <Field label={t("communityForm.k11")} hint={unconfirmed.has("name") ? reviewCopy.needsConfirm : undefined}>
             <Input
               value={name}
               maxLength={80}
-              onChange={(e) => setName(e.target.value)}
+              className={unconfirmed.has("name") && !name.trim() ? "border-live" : undefined}
+              onChange={(e) => {
+                setName(e.target.value);
+                if (e.target.value.trim()) {
+                  setUnconfirmed((current) => {
+                    const next = new Set(current);
+                    next.delete("name");
+                    return next;
+                  });
+                }
+              }}
               placeholder={t("eventForm.k19")}
             />
           </Field>
@@ -388,6 +458,24 @@ export function EventForm({
               placeholder={t("eventForm.k22")}
             />
           </Field>
+
+          {/* Optional secondary action: AI only prefills this same form. */}
+          <div className="space-y-2 border-t border-border/60 pt-3">
+            <button
+              type="button"
+              onClick={() => setPosterOpen((open) => !open)}
+              className="inline-flex items-center gap-2 text-xs font-semibold text-social"
+            >
+              <Sparkles className="size-4 shrink-0" aria-hidden />
+              {posterOpen ? reviewCopy.scanClose : reviewCopy.scan}
+            </button>
+            <p className="text-[0.65rem] text-muted-foreground">{reviewCopy.scanHint}</p>
+            {posterOpen ? (
+              <Suspense fallback={<Skeleton className="h-40 w-full rounded-2xl" />}>
+                <PosterImportForm onDraft={applyDraft} />
+              </Suspense>
+            ) : null}
+          </div>
         </FormCard>
       ),
     },
@@ -690,7 +778,11 @@ export function EventForm({
                 ? t("eventReach.alsoInCity")
                 : t("eventReach.communityOnly")}
             </StatusBadge>
+            {needsReview ? <StatusBadge tone="warning">{reviewCopy.badge}</StatusBadge> : null}
           </div>
+          {needsReview ? (
+            <p className="text-[0.7rem] text-muted-foreground">{reviewCopy.hint}</p>
+          ) : null}
         </FormCard>
       ),
     },
@@ -699,7 +791,9 @@ export function EventForm({
   return (
     <Wizard
       steps={steps}
-      submitLabel={publishedId ? t("eventForm.k56") : t("eventForm.k57")}
+      submitLabel={
+        publishedId ? t("eventForm.k56") : needsReview ? reviewCopy.submit : t("eventForm.k57")
+      }
       submitIcon={<CalendarPlus className="size-4" aria-hidden />}
       submitting={create.isPending}
       onSubmit={() => create.mutate()}

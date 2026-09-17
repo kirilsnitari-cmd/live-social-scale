@@ -62,6 +62,9 @@ import { useRealtimeCommunity } from "@/lib/realtime";
 import { formatShareWhen } from "@/lib/share";
 import { categoryLabel } from "@/config/liveActivities";
 import { discoverabilityOf, joinPolicyOf } from "@/lib/community-visibility";
+import { publishPolicyOf, useCommunityPublishRights } from "@/lib/community-publishing";
+import { CommunityModeration } from "@/components/social/CommunityModeration";
+import { CommunityScheduleAssistant } from "@/components/social/CommunityScheduleAssistant";
 
 export function CommunityPage({ community }: { community: PublicCommunityCard }) {
   const { t, locale } = useI18n();
@@ -92,6 +95,12 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
   });
   const canPublish = can.createCommunityEvent(role);
   const canGoLive = can.goLiveInCommunity(role);
+  // Publishing rights come from the community's own policy, not from the role
+  // alone: an approved member may submit an event for review.
+  const rights = useCommunityPublishRights(community.id, user?.id);
+  const canManageEvents = canPublish || Boolean(rights.data?.canManage);
+  const canSubmitEvent = Boolean(rights.data?.canSubmit);
+  const submissionNeedsReview = Boolean(rights.data?.needsReview);
 
   // The loader card comes from the *public* community payload, which returns an
   // empty schedule and a teaser for private communities. A member must see the
@@ -325,7 +334,7 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
           {!schedule.length && !scheduleQuery.isLoading ? (
             <p className="text-sm text-muted-foreground">{t("communityPage.noEvents")}</p>
           ) : null}
-          {canPublish ? (
+          {canSubmitEvent ? (
             <Button
               variant="glass"
               size="sm"
@@ -335,11 +344,27 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
               }
             >
               <CalendarPlus className="size-4" aria-hidden />
-              {t("communityPage.createEvent")}
+              {submissionNeedsReview
+                ? locale.startsWith("ru")
+                  ? "Предложить событие"
+                  : "Suggest an event"
+                : t("communityPage.createEvent")}
             </Button>
+          ) : null}
+          {/* Host tool: paste a schedule and review the proposed events. */}
+          {canManageEvents ? (
+            <CommunityScheduleAssistant
+              communityId={community.id}
+              communityName={community.name}
+            />
           ) : null}
         </div>
       </Section>
+
+      {/* ---------- Moderation ---------- */}
+      {/* Only managers see submissions; pending rows are invisible everywhere
+          else until they are approved. */}
+      {canManageEvents ? <CommunityModeration communityId={community.id} /> : null}
 
       {/* ---------- Members ---------- */}
       <Section title={t("communityPage.k2")}>
@@ -397,6 +422,7 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
                 details.data?.discoverability ?? community.discoverability,
               )}
               joinPolicy={joinPolicyOf(details.data?.join_policy ?? community.join_policy)}
+              publishPolicy={publishPolicyOf(rights.data?.policy)}
             />
           ) : null}
         </GlassCard>

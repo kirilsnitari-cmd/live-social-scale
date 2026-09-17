@@ -43,6 +43,7 @@ export type Database = {
           created_at: string
           description: string | null
           discoverability: Database["public"]["Enums"]["community_discoverability"]
+          event_publish_policy: Database["public"]["Enums"]["community_event_policy"]
           id: string
           join_policy: Database["public"]["Enums"]["community_join_policy"]
           lat: number | null
@@ -61,6 +62,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           discoverability?: Database["public"]["Enums"]["community_discoverability"]
+          event_publish_policy?: Database["public"]["Enums"]["community_event_policy"]
           id?: string
           join_policy?: Database["public"]["Enums"]["community_join_policy"]
           lat?: number | null
@@ -79,6 +81,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           discoverability?: Database["public"]["Enums"]["community_discoverability"]
+          event_publish_policy?: Database["public"]["Enums"]["community_event_policy"]
           id?: string
           join_policy?: Database["public"]["Enums"]["community_join_policy"]
           lat?: number | null
@@ -186,6 +189,7 @@ export type Database = {
       }
       community_members: {
         Row: {
+          can_publish_events: boolean
           community_id: string
           created_at: string
           id: string
@@ -194,6 +198,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          can_publish_events?: boolean
           community_id: string
           created_at?: string
           id?: string
@@ -202,6 +207,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          can_publish_events?: boolean
           community_id?: string
           created_at?: string
           id?: string
@@ -561,9 +567,14 @@ export type Database = {
           lng: number | null
           name: string
           place: string
+          review_reason: string | null
+          review_status: Database["public"]["Enums"]["event_review_status"]
+          reviewed_at: string | null
+          reviewed_by: string | null
           show_in_city: boolean
           starts_at: string
           status: Database["public"]["Enums"]["event_status"]
+          submitted_by: string | null
           updated_at: string
           visibility: Database["public"]["Enums"]["event_visibility"]
         }
@@ -581,9 +592,14 @@ export type Database = {
           lng?: number | null
           name: string
           place: string
+          review_reason?: string | null
+          review_status?: Database["public"]["Enums"]["event_review_status"]
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           show_in_city?: boolean
           starts_at: string
           status?: Database["public"]["Enums"]["event_status"]
+          submitted_by?: string | null
           updated_at?: string
           visibility?: Database["public"]["Enums"]["event_visibility"]
         }
@@ -601,9 +617,14 @@ export type Database = {
           lng?: number | null
           name?: string
           place?: string
+          review_reason?: string | null
+          review_status?: Database["public"]["Enums"]["event_review_status"]
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           show_in_city?: boolean
           starts_at?: string
           status?: Database["public"]["Enums"]["event_status"]
+          submitted_by?: string | null
           updated_at?: string
           visibility?: Database["public"]["Enums"]["event_visibility"]
         }
@@ -1634,6 +1655,40 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      review_community_event: {
+        Args: { _decision: string; _event: string; _reason?: string }
+        Returns: {
+          capacity: number | null
+          city: string | null
+          community_id: string | null
+          cover_url: string | null
+          created_at: string
+          description: string | null
+          ends_at: string | null
+          host_id: string
+          id: string
+          lat: number | null
+          lng: number | null
+          name: string
+          place: string
+          review_reason: string | null
+          review_status: Database["public"]["Enums"]["event_review_status"]
+          reviewed_at: string | null
+          reviewed_by: string | null
+          show_in_city: boolean
+          starts_at: string
+          status: Database["public"]["Enums"]["event_status"]
+          submitted_by: string | null
+          updated_at: string
+          visibility: Database["public"]["Enums"]["event_visibility"]
+        }
+        SetofOptions: {
+          from: "*"
+          to: "events"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       send_connection_request: {
         Args: {
           _kind?: Database["public"]["Enums"]["request_kind"]
@@ -1675,8 +1730,13 @@ export type Database = {
       account_type: "user" | "business"
       app_role: "user" | "business" | "admin"
       community_discoverability: "visible_in_city" | "only_by_link"
+      community_event_policy:
+        | "managers_only"
+        | "approved_members"
+        | "all_members_moderated"
       community_join_policy: "open" | "approval_required" | "invite_only"
       community_visibility: "public" | "private"
+      event_review_status: "draft" | "pending" | "approved" | "rejected"
       event_status: "active" | "cancelled"
       event_visibility: "public" | "invite"
       meeting_status:
@@ -1699,6 +1759,8 @@ export type Database = {
         | "community_member_live"
         | "connection_hi"
         | "meeting_change_proposed"
+        | "community_event_approved"
+        | "community_event_rejected"
       notification_priority: "critical" | "reminder" | "discovery"
       offer_kind: "offer" | "promo"
       place_status: "pending" | "approved" | "rejected"
@@ -1839,8 +1901,14 @@ export const Constants = {
       account_type: ["user", "business"],
       app_role: ["user", "business", "admin"],
       community_discoverability: ["visible_in_city", "only_by_link"],
+      community_event_policy: [
+        "managers_only",
+        "approved_members",
+        "all_members_moderated",
+      ],
       community_join_policy: ["open", "approval_required", "invite_only"],
       community_visibility: ["public", "private"],
+      event_review_status: ["draft", "pending", "approved", "rejected"],
       event_status: ["active", "cancelled"],
       event_visibility: ["public", "invite"],
       meeting_status: ["none", "proposed", "accepted", "declined", "completed"],
@@ -1858,6 +1926,8 @@ export const Constants = {
         "community_member_live",
         "connection_hi",
         "meeting_change_proposed",
+        "community_event_approved",
+        "community_event_rejected",
       ],
       notification_priority: ["critical", "reminder", "discovery"],
       offer_kind: ["offer", "promo"],

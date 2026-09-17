@@ -175,6 +175,19 @@ export function getNotificationDisplay(
         title: t("notify.community_event_created.title", { community }),
         body: event.name,
       };
+    case "community_event_approved":
+      if (!community || !event) return stored;
+      return {
+        title: t("notify.community_event_approved.title", { community }),
+        body: t("notify.community_event_approved.body", { event: event.name }),
+      };
+    case "community_event_rejected":
+      if (!community || !event) return stored;
+      return {
+        title: t("notify.community_event_rejected.title", { community }),
+        // Any moderator reason is stored verbatim on the row.
+        body: item.body || t("notify.community_event_rejected.body", { event: event.name }),
+      };
     case "community_announcement": {
       // The body is host-written content and is never translated. The stored
       // title carries a known `<community>: ` prefix we can safely strip.

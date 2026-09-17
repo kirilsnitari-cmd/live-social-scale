@@ -226,29 +226,64 @@ export function useMyCommunitiesOverview(userId: string | null | undefined) {
   });
 }
 
-/** Communities the signed-in user may publish an official event into. */
+export type PublishableCommunity = {
+  id: string;
+  name: string;
+  slug: string | null;
+  /** A submission from this user arrives as pending instead of being published. */
+  needsReview: boolean;
+};
+
+/**
+ * Communities the signed-in user may put an event forward in — either published
+ * straight away (owner / host) or submitted for review, when the community's
+ * "Who can publish events?" policy allows it. `private.can_submit_community_event`
+ * enforces exactly the same rule on the write.
+ */
 export function useManagedCommunities(userId: string | null | undefined) {
   return useQuery({
     queryKey: myManagedCommunitiesKey(userId),
     enabled: Boolean(userId),
     staleTime: 60_000,
-    queryFn: async (): Promise<{ id: string; name: string; slug: string | null }[]> => {
-      const [owned, hosted] = await Promise.all([
-        supabase.from("communities").select("id, name, slug").eq("owner_id", userId!),
+    queryFn: async (): Promise<PublishableCommunity[]> => {
+      const columns = "id, name, slug, event_publish_policy";
+      const [owned, memberships] = await Promise.all([
+        supabase.from("communities").select(columns).eq("owner_id", userId!),
         supabase
           .from("community_members")
-          .select("community_id, role, status")
+          .select("community_id, role, status, can_publish_events")
           .eq("user_id", userId!)
-          .eq("status", "member")
-          .in("role", ["host", "admin"]),
+          .eq("status", "member"),
       ]);
-      const hostedIds = (hosted.data ?? []).map((r) => r.community_id);
-      const hostedRows = hostedIds.length
-        ? ((await supabase.from("communities").select("id, name, slug").in("id", hostedIds)).data ??
-          [])
+
+      const memberIds = (memberships.data ?? []).map((r) => r.community_id);
+      const memberRows = memberIds.length
+        ? ((await supabase.from("communities").select(columns).in("id", memberIds)).data ?? [])
         : [];
-      const byId = new Map<string, { id: string; name: string; slug: string | null }>();
-      for (const row of [...(owned.data ?? []), ...hostedRows]) byId.set(row.id, row);
+
+      const byId = new Map<string, PublishableCommunity>();
+      for (const row of owned.data ?? []) {
+        byId.set(row.id, { id: row.id, name: row.name, slug: row.slug, needsReview: false });
+      }
+      const membershipById = new Map(
+        (memberships.data ?? []).map((m) => [m.community_id, m] as const),
+      );
+      for (const row of memberRows) {
+        if (byId.has(row.id)) continue;
+        const mine = membershipById.get(row.id);
+        const manages = mine?.role === "host" || mine?.role === "admin" || mine?.role === "owner";
+        const policy = (row as { event_publish_policy?: string }).event_publish_policy;
+        const maySubmit =
+          (policy === "approved_members" && Boolean(mine?.can_publish_events)) ||
+          policy === "all_members_moderated";
+        if (!manages && !maySubmit) continue;
+        byId.set(row.id, {
+          id: row.id,
+          name: row.name,
+          slug: row.slug,
+          needsReview: !manages,
+        });
+      }
       return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));
     },
   });
