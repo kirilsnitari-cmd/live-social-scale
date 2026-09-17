@@ -32,7 +32,7 @@ export const getPublicExternalEvent = createServerFn({ method: "GET" })
     const { data: row } = await publicClient()
       .from("external_events")
       .select(
-        "id, source, source_url, title, description, starts_at, ends_at, is_all_day, venue_name, address, city, lat, lng, category, source_image_url, price_min, price_max, currency, is_free, interested_count, going_count",
+        "id, source, source_url, title, description, starts_at, ends_at, is_all_day, venue_name, address, city, lat, lng, coord_precision, category, source_image_url, price_min, price_max, currency, is_free, interested_count, going_count",
       )
       .eq("id", data.id)
       .eq("is_published", true)

@@ -659,11 +659,48 @@ export type Database = {
           },
         ]
       }
+      external_event_rejections: {
+        Row: {
+          created_at: string
+          detail: string | null
+          id: string
+          reason: string
+          run_started_at: string
+          source: string
+          source_event_id: string | null
+          source_url: string | null
+          title: string | null
+        }
+        Insert: {
+          created_at?: string
+          detail?: string | null
+          id?: string
+          reason: string
+          run_started_at: string
+          source: string
+          source_event_id?: string | null
+          source_url?: string | null
+          title?: string | null
+        }
+        Update: {
+          created_at?: string
+          detail?: string | null
+          id?: string
+          reason?: string
+          run_started_at?: string
+          source?: string
+          source_event_id?: string | null
+          source_url?: string | null
+          title?: string | null
+        }
+        Relationships: []
+      }
       external_events: {
         Row: {
           address: string | null
           category: string
           city: string | null
+          coord_precision: string
           created_at: string
           currency: string | null
           description: string | null
@@ -699,6 +736,7 @@ export type Database = {
           address?: string | null
           category?: string
           city?: string | null
+          coord_precision?: string
           created_at?: string
           currency?: string | null
           description?: string | null
@@ -734,6 +772,7 @@ export type Database = {
           address?: string | null
           category?: string
           city?: string | null
+          coord_precision?: string
           created_at?: string
           currency?: string | null
           description?: string | null

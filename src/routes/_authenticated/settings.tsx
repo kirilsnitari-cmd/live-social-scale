@@ -13,6 +13,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { CityPicker } from "@/components/city/CityPicker";
 import { InstallSection } from "@/components/settings/InstallApp";
 import { PhonePushSection } from "@/components/settings/PhonePush";
+import { EventSyncSection } from "@/components/settings/EventSyncPanel";
 import { LanguageSwitcher } from "@/components/settings/LanguageSwitcher";
 import { Button } from "@/components/ui/button";
 import { RowGroup, Section, UtilityRow } from "@/components/ui/section";
@@ -186,6 +187,8 @@ function SettingsPage() {
         <InstallSection />
         <PhonePushSection />
       </Section>
+
+      <EventSyncSection />
 
       <Section title={locale === "ru" ? "Правовая информация" : "Legal"}>
         <RowGroup>
