@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
  * sheet on a specific step without threading props through the whole shell.
  */
 /** "business" is not offered in the central menu — it opens from Profile → venues. */
-export type CreateMode = "menu" | "live" | "event" | "community" | "business";
+export type CreateMode = "menu" | "live" | "event" | "import-poster" | "community" | "business";
 
 /** Optional context a flow opens with — e.g. creating an event inside a community. */
 export type CreatePreset = { communityId?: string | null; communityName?: string | null };
