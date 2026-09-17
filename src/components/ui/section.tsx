@@ -26,7 +26,7 @@ export function GlassCard({
   className?: string;
   children: React.ReactNode;
 }) {
-  return <div className={cn("surface-card rounded-2xl p-4", className)}>{children}</div>;
+  return <div className={cn("surface-card min-w-0 overflow-hidden rounded-2xl p-4", className)}>{children}</div>;
 }
 
 /**
@@ -40,7 +40,7 @@ export function RowGroup({
   className?: string;
   children: React.ReactNode;
 }) {
-  return <div className={cn("row-group rounded-2xl", className)}>{children}</div>;
+  return <div className={cn("row-group min-w-0 overflow-hidden rounded-2xl", className)}>{children}</div>;
 }
 
 export function UtilityRow({

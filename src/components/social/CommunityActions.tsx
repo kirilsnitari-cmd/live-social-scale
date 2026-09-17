@@ -178,21 +178,21 @@ export function CommunityActions({
           </DropdownMenu>
         </div>
       ) : data.mine === "pending" ? (
-        <Button variant="glass" size={compact ? "sm" : "default"} className="w-full" disabled>
-          <Clock className="size-4" />
-          {t("access.ctaRequested")}
+        <Button variant="glass" size={compact ? "sm" : "default"} className="w-full min-w-0" disabled>
+          <Clock className="size-4 shrink-0" />
+          <span className="truncate">{t("access.ctaRequested")}</span>
         </Button>
       ) : inviteOnly ? (
         // Never render a Join button the server would reject.
-        <Button variant="glass" size={compact ? "sm" : "default"} className="w-full" disabled>
-          <Lock className="size-4" />
-          {t("access.ctaInviteRequired")}
+        <Button variant="glass" size={compact ? "sm" : "default"} className="w-full min-w-0" disabled>
+          <Lock className="size-4 shrink-0" />
+          <span className="truncate">{t("access.ctaInviteRequired")}</span>
         </Button>
       ) : (
         <Button
           variant="community"
           size={compact ? "sm" : "default"}
-          className="w-full"
+          className="w-full min-w-0"
           disabled={join.isPending}
           onClick={() =>
             join.mutate(undefined, {
@@ -204,12 +204,14 @@ export function CommunityActions({
             })
           }
         >
-          <Users className="size-4" />
-          {join.isPending
-            ? t("communityActions.k8")
-            : access.joinPolicy === "approval_required"
-              ? t("access.ctaRequest")
-              : t("access.ctaJoin")}
+          <Users className="size-4 shrink-0" />
+          <span className="truncate">
+            {join.isPending
+              ? t("communityActions.k8")
+              : access.joinPolicy === "approval_required"
+                ? t("access.ctaRequest")
+                : t("access.ctaJoin")}
+          </span>
         </Button>
       )}
 

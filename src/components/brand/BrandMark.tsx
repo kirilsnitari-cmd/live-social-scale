@@ -13,7 +13,12 @@ type BrandMarkProps = {
 /** Canonical LiveSocial mark: one gradient pin, no rings, readable at 24px. */
 export function BrandMark({ className, glow, alt = "LiveSocial" }: BrandMarkProps) {
   return (
-    <span className={cn("relative inline-flex shrink-0 items-center justify-center", className)}>
+    <span
+      className={cn(
+        "relative inline-flex shrink-0 items-center justify-center border-0 bg-transparent shadow-none outline-none",
+        className,
+      )}
+    >
       {glow ? (
         <span
           className="bg-gradient-live absolute inset-0 rounded-full opacity-35 blur-2xl"
@@ -23,7 +28,7 @@ export function BrandMark({ className, glow, alt = "LiveSocial" }: BrandMarkProp
       <img
         src={BRAND_MARK_SRC}
         alt={alt}
-        className="relative size-full object-contain object-center"
+        className="relative size-full border-0 bg-transparent object-contain object-center shadow-none outline-none"
         draggable={false}
       />
     </span>
@@ -44,7 +49,11 @@ export function BrandLockup({
 }) {
   return (
     <span
-      className={cn("inline-flex items-center", size === "lg" ? "gap-2.5" : "gap-2", className)}
+      className={cn(
+        "inline-flex min-w-0 items-center border-0 bg-transparent shadow-none outline-none",
+        size === "lg" ? "gap-2.5" : "gap-2",
+        className,
+      )}
     >
       <BrandMark className={size === "lg" ? "size-9" : "size-7"} alt="" />
       <span

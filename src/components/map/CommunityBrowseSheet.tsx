@@ -96,7 +96,7 @@ function CommunityBrowseCard({
     <article
       className={cn(
         // Content inside floating chrome: tone + soft shadow, no hard outline.
-        "card-quiet flex items-center gap-3 rounded-2xl p-2 transition-shadow duration-200",
+        "card-quiet flex min-w-0 items-center gap-3 overflow-hidden rounded-2xl p-2 transition-shadow duration-200",
         selected && "ring-violet/45 glow-social ring-2",
       )}
     >
@@ -136,7 +136,7 @@ function CommunityBrowseCard({
             {state ? (
               <span
                 className={cn(
-                  "flex items-center gap-1 text-[0.65rem] font-semibold",
+                  "flex min-w-0 items-center gap-1 truncate text-[0.65rem] font-semibold",
                   state.tone === "live" ? "text-live" : "text-social",
                 )}
               >

@@ -189,8 +189,8 @@ function ExternalEventCard({ event, onOpen }: { event: ExternalEvent; onOpen: ()
 function CommunityCard({ community }: { community: BrowseCommunity }) {
   const { locale, t } = useI18n();
   return (
-    <GlassCard className="space-y-2 p-3">
-      <div className="flex items-center gap-3">
+    <GlassCard className="min-w-0 space-y-2 overflow-hidden p-3">
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2.5">
         <CommunityLink
           community={community}
           className="flex min-w-0 flex-1 items-center gap-3 text-left"
@@ -212,9 +212,9 @@ function CommunityCard({ community }: { community: BrowseCommunity }) {
                 .join(" · ")}
             </span>
             {community.liveNow > 0 ? (
-              <span className="text-live mt-0.5 flex items-center gap-1 text-xs font-semibold">
-                <Radio className="size-3" aria-hidden />
-                {t("communities.k14", { count: community.liveNow })}
+              <span className="text-live mt-0.5 flex min-w-0 items-center gap-1 text-xs font-semibold">
+                <Radio className="size-3 shrink-0" aria-hidden />
+                <span className="truncate">{t("communities.k14", { count: community.liveNow })}</span>
               </span>
             ) : community.nextEvent ? (
               <span className="text-social mt-0.5 block truncate text-xs">
@@ -224,7 +224,7 @@ function CommunityCard({ community }: { community: BrowseCommunity }) {
             ) : null}
           </span>
         </CommunityLink>
-        <div className="w-[5.25rem] shrink-0">
+        <div className="community-card-actions w-[5.5rem] min-w-0 shrink-0 overflow-hidden">
           <CommunityActions
             communityId={community.id}
             compact

@@ -141,7 +141,7 @@ export function withLabel<T extends object>(item: T, key: string): T & { label: 
 
 /** Subscribe to the active locale and get a stable `t()` for that locale. */
 export function useI18n() {
-  const locale = useSyncExternalStore(subscribe, getLocale, () => "en" as Locale);
+  const locale = useSyncExternalStore(subscribe, getLocale, () => "ru" as Locale);
 
   const t = useCallback<TranslateFn>((key, vars) => translate(locale, key, vars), [locale]);
 
