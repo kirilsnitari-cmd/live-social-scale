@@ -68,7 +68,7 @@ export function DiscoverSearch({
   return (
     <div className="mt-1">
       <div className="surface-float flex items-center gap-3 rounded-2xl px-4 py-3">
-        <Search className="size-5 shrink-0 text-cyan-300" aria-hidden />
+        <Search className="size-5 shrink-0 text-soft-blue" aria-hidden />
         <input
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}

@@ -136,10 +136,10 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
   const [nextUp, ...laterEvents] = schedule;
 
   return (
-    <div className="mx-auto w-full max-w-lg px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-28">
+    <div className="after-dark mx-auto min-h-[100dvh] w-full max-w-lg px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-28">
       <header className="mb-4 flex items-center justify-between gap-3">
         <Link to="/" aria-label="LiveSocial">
-          <BrandLockup />
+          <BrandLockup className="glow-brand" />
         </Link>
         <div className="flex items-center gap-2">
           <NotificationBell />
@@ -207,7 +207,7 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
       {nextUp ? (
         <Section title={t("communityPage.k1")}>
           <Link to="/event/$eventId" params={{ eventId: nextUp.id }} className="block">
-            <GlassCard className="border-social/30 hover:border-social/50 p-3 transition-colors duration-300">
+            <GlassCard className="cream-card hover:border-event-orange/50 p-3 transition-colors duration-300">
               <EntityRow
                 media={
                   <EntityThumb src={nextUp.cover_src} kind="event" accent="social" size="lg" />

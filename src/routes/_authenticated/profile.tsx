@@ -97,9 +97,9 @@ function ProfilePage() {
     >
       {/* ONE identity surface. The header carries only the screen name, so the
           hero owns the avatar, name, city and interests without repeating them. */}
-      <section className="ambient-brand mt-1 space-y-3 rounded-3xl px-4 py-4">
+      <section className="profile-cover mt-1 space-y-4 rounded-3xl px-5 py-6">
         <div className="flex items-center gap-3">
-          <span className="bg-gradient-live flex size-16 items-center justify-center overflow-hidden rounded-2xl">
+          <span className="bg-gradient-live glow-brand flex size-20 items-center justify-center overflow-hidden rounded-3xl ring-2 ring-night-foreground/20">
             {avatar ? (
               <img
                 loading="lazy"
@@ -109,11 +109,11 @@ function ProfilePage() {
                 className="size-full object-cover"
               />
             ) : (
-              <UserRound className="size-6 text-live-foreground" aria-hidden />
+                <UserRound className="size-8 text-live-foreground" aria-hidden />
             )}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-lg font-semibold tracking-tight">
+            <p className="truncate text-xl font-semibold tracking-tight">
               {profile?.display_name ?? t("profile.k6")}
             </p>
             {profile?.city ? (
@@ -141,7 +141,7 @@ function ProfilePage() {
             {profile.interests.map((id) => (
               <span
                 key={id}
-                className="rounded-full bg-muted px-2.5 py-1 text-[0.65rem] text-muted-foreground"
+                className="border border-violet/25 bg-violet/15 rounded-full px-3 py-1 text-[0.68rem] font-medium text-night-foreground"
               >
                 {interestLabel(id)}
               </span>
@@ -395,7 +395,7 @@ function MyCommunities({ userId }: { userId?: string }) {
 }
 
 /** The whole row is the tap target — these are already my communities. */
-const COMMUNITY_ROW_CLASS = "glass block rounded-2xl p-3 press transition-colors duration-200";
+const COMMUNITY_ROW_CLASS = "night-panel block rounded-2xl p-3 press transition-colors duration-200";
 
 /**
  * Events the user hosts or joined — derived from the canonical agenda source,

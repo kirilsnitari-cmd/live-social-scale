@@ -8,7 +8,7 @@
  * chatting, everything pushes to the next step offline.
  */
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CalendarCheck, Hand, Map as MapIcon, ShieldBan, Users } from "lucide-react";
+import { CalendarCheck, Hand, Map as MapIcon, ShieldBan, Sparkles, Users } from "lucide-react";
 import { toast } from "sonner";
 
 import { userMessage } from "@/lib/errors";
@@ -271,7 +271,7 @@ function MeetingsPage() {
       {/* UPCOMING — confirmed meetings (including ones happening right now)
           and events the user is going to, in chronological order. */}
       <Section
-        title={t("liveMap.k13")}
+        title={t("meetings.yourPlans")}
         hint={
           happeningNow.length + upcoming.length + upcomingEvents.length
             ? t("meetings.k17", {
@@ -283,24 +283,25 @@ function MeetingsPage() {
         {happeningNow.length || upcoming.length || upcomingEvents.length ? (
           <div className="space-y-2">
             {happeningNow.map((c) => renderConnection(c, true))}
-            {upcomingEvents.map((event) => (
-              <AgendaEventCard key={event.id} event={event} myLocation={myLocation} />
+            {upcomingEvents.map((event, index) => (
+              <AgendaEventCard key={event.id} event={event} myLocation={myLocation} featured={index === 0 && !happeningNow.length} />
             ))}
             {upcoming.map((c) => renderConnection(c, true))}
           </div>
         ) : !inbox.isLoading && !agenda.isLoading ? (
-          <EmptyState
-            title={t("meetings.k18")}
-            description={t("meetings.k19")}
-            action={
-              <Button variant="live" size="lg" asChild>
+          <div className="night-panel rounded-3xl px-5 py-10 text-center">
+            <Sparkles className="mx-auto mb-3 size-8 text-event-orange" aria-hidden />
+            <h3 className="text-lg font-semibold">{t("meetings.emptyStory")}</h3>
+            <p className="mt-1 text-sm text-muted-foreground">{t("meetings.emptyNearby")}</p>
+            <div className="mt-5">
+              <Button variant="gradient" size="lg" asChild>
                 <Link to="/">
-                  <MapIcon className="size-4" aria-hidden />
+                  <MapIcon className="size-5" aria-hidden />
                   {t("ui.k100")}
                 </Link>
               </Button>
-            }
-          />
+            </div>
+          </div>
         ) : null}
       </Section>
 
