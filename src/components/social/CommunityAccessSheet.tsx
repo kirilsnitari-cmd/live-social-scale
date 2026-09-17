@@ -69,7 +69,7 @@ export function CommunityAccessSheet({
     mutationFn: async () => {
       const { error } = await supabase
         .from("communities")
-        .update({ discoverability: find, join_policy: join })
+        .update({ discoverability: find, join_policy: join, event_publish_policy: policy })
         .eq("id", communityId);
       if (error) throw error;
     },
