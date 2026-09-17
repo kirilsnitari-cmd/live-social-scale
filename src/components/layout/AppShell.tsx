@@ -28,20 +28,20 @@ type AppShellProps = {
  */
 export function AppShell({ title, subtitle, action, children, bleed, backTo }: AppShellProps) {
   return (
-    <div className="relative mx-auto flex min-h-[100dvh] w-full max-w-lg flex-col">
+    <div className="after-dark relative mx-auto flex min-h-[100dvh] w-full max-w-lg flex-col">
       {title ? (
         <header className="sticky top-0 z-40 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3">
-          <div className="surface-float flex items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5">
+          <div className="surface-float flex items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 text-night-foreground">
             {backTo ? (
               <Link
                 to={backTo}
                 aria-label="Back"
                 className="grid size-8 shrink-0 place-items-center rounded-xl text-muted-foreground transition-colors hover:text-foreground"
               >
-                <ArrowLeft className="size-4" aria-hidden />
+                <ArrowLeft className="size-5" aria-hidden />
               </Link>
             ) : (
-              <BrandMark className="size-7" alt="" />
+              <BrandMark className="size-8 glow-brand" alt="" />
             )}
             <div className="min-w-0 flex-1">
               <h1 className="truncate text-[1.15rem] font-semibold tracking-tight">{title}</h1>

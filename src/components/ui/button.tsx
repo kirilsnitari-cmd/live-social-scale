@@ -26,10 +26,10 @@ const buttonVariants = cva(
         /* Places / venues speak mint. */
         mint: "bg-mint text-mint-foreground shadow-sm hover:brightness-105",
 
-        glass: "bg-surface text-foreground border border-border shadow-sm hover:bg-muted",
+        glass: "bg-surface/90 text-foreground border border-border shadow-sm hover:bg-muted",
         destructive:
           "bg-destructive/10 text-destructive border border-destructive/25 hover:bg-destructive/15",
-        outline: "border border-input bg-surface hover:bg-muted",
+        outline: "border border-input bg-surface/90 hover:bg-muted",
         secondary: "bg-secondary text-secondary-foreground border border-border hover:bg-muted",
         ghost: "text-muted-foreground hover:bg-muted hover:text-foreground",
         link: "text-brand underline-offset-4 hover:underline",
