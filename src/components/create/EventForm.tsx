@@ -778,7 +778,11 @@ export function EventForm({
                 ? t("eventReach.alsoInCity")
                 : t("eventReach.communityOnly")}
             </StatusBadge>
+            {needsReview ? <StatusBadge tone="warning">{reviewCopy.badge}</StatusBadge> : null}
           </div>
+          {needsReview ? (
+            <p className="text-[0.7rem] text-muted-foreground">{reviewCopy.hint}</p>
+          ) : null}
         </FormCard>
       ),
     },
@@ -787,7 +791,9 @@ export function EventForm({
   return (
     <Wizard
       steps={steps}
-      submitLabel={publishedId ? t("eventForm.k56") : t("eventForm.k57")}
+      submitLabel={
+        publishedId ? t("eventForm.k56") : needsReview ? reviewCopy.submit : t("eventForm.k57")
+      }
       submitIcon={<CalendarPlus className="size-4" aria-hidden />}
       submitting={create.isPending}
       onSubmit={() => create.mutate()}
