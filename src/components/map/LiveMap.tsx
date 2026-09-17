@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useMemo, useRef, useState } from "react";
 import { ClientOnly, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronDown, Locate, Loader2, Radio, Search } from "lucide-react";
+import { ChevronDown, Locate, Loader2, Minus, Plus, Radio, Search } from "lucide-react";
 
 import { BrandMark } from "@/components/brand/BrandMark";
 import { NotificationBell } from "@/components/layout/NotificationBell";
@@ -673,22 +673,34 @@ export function LiveMap({
         </div>
       ) : null}
 
-      {/* The only location control on the map. Neutral until we know where you are. */}
-      <button
-        type="button"
-        aria-label={t("map.recenter")}
-        aria-pressed={Boolean(origin)}
-        onClick={() => void recenter()}
+      {/* One stable control stack: custom zoom plus the sole visible location button. */}
+      <div
         className={cn(
-          "map-location-control absolute right-4 z-10 grid size-[3.375rem] place-items-center rounded-full text-night-foreground transition-transform duration-200 active:scale-95",
+          "map-control-stack absolute right-4 z-10 flex flex-col items-center gap-3",
           browsing ? "top-44" : "bottom-[calc(6.75rem+env(safe-area-inset-bottom))]",
         )}
       >
-        <Locate
-          className={cn("size-5", origin ? "text-soft-blue" : "text-night-muted")}
-          aria-hidden
-        />
-      </button>
+        <div className="map-zoom-control grid overflow-hidden rounded-2xl" role="group" aria-label={t("map.zoomControls")}>
+          <button type="button" aria-label={t("map.zoomIn")} onClick={() => apiRef.current?.zoomIn()}>
+            <Plus className="size-4" aria-hidden />
+          </button>
+          <button type="button" aria-label={t("map.zoomOut")} onClick={() => apiRef.current?.zoomOut()}>
+            <Minus className="size-4" aria-hidden />
+          </button>
+        </div>
+        <button
+          type="button"
+          aria-label={t("map.recenter")}
+          aria-pressed={Boolean(origin)}
+          onClick={() => void recenter()}
+          className="map-location-control grid size-[3.375rem] place-items-center rounded-full text-night-foreground transition-transform duration-200 active:scale-95"
+        >
+          <Locate
+            className={cn("size-5", origin ? "text-soft-blue" : "text-night-muted")}
+            aria-hidden
+          />
+        </button>
+      </div>
 
       {/* Live/meeting activity surfaces here while the map is the visible screen. */}
 

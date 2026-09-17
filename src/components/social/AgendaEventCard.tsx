@@ -99,16 +99,16 @@ export function AgendaEventCard({
       : null;
 
   return (
-    <GlassCard className={featured ? "cream-card space-y-3 p-4" : "space-y-3"}>
-      <div className="flex items-start gap-3">
+    <GlassCard className={featured ? "plans-feature-card space-y-3 p-4" : "space-y-3"}>
+      <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-3">
         {featured && event.cover_src ? (
-          <img src={event.cover_src} alt="" loading="lazy" decoding="async" className="h-28 w-28 shrink-0 rounded-2xl object-cover" />
+          <img src={event.cover_src} alt="" loading="lazy" decoding="async" className="size-20 shrink-0 rounded-2xl object-cover min-[390px]:size-24" />
         ) : (
           <Cover event={event} />
         )}
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
-            <p className="truncate text-sm font-semibold">{event.name}</p>
+            <p className="min-w-0 truncate text-sm font-semibold text-night-foreground">{event.name}</p>
             <StatusBadge
               tone={eventStateTone[state]}
               className={state === "live" ? "glow-live border-live/60 bg-live/20" : undefined}
@@ -121,25 +121,27 @@ export function AgendaEventCard({
               {eventStateLabel[state]}
             </StatusBadge>
           </div>
-          <div className="mt-1 grid gap-1 text-xs text-muted-foreground">
-            <span className="flex items-center gap-2">
-              <CalendarDays className="text-social size-3.5" aria-hidden />
-              {formatEventRange(event.starts_at, event.ends_at)}
+          <div className="mt-1 grid min-w-0 gap-1 text-xs text-night-muted">
+            <span className="flex min-w-0 items-center gap-2">
+              <CalendarDays className="size-3.5 shrink-0 text-soft-blue" aria-hidden />
+              <span className="truncate">{formatEventRange(event.starts_at, event.ends_at)}</span>
             </span>
-            <span className="flex items-center gap-2">
-              <MapPin className="text-social size-3.5" aria-hidden />
+            <span className="flex min-w-0 items-center gap-2">
+              <MapPin className="size-3.5 shrink-0 text-soft-blue" aria-hidden />
               <span className="truncate">
                 {[event.place, event.city].filter(Boolean).join(" · ")}
                 {distance ? ` · ${distance}` : ""}
               </span>
             </span>
-            <span className="flex items-center gap-2">
-              <Users className="text-social size-3.5" aria-hidden />
-              {t("labels.goingCount", { count: event.going })}
-              {event.capacity ? t("agendaEventCard.k2", { capacity: event.capacity! }) : ""}
-              {event.remaining != null
-                ? t("agendaEventCard.k3", { remaining: event.remaining! })
-                : ""}
+            <span className="flex min-w-0 items-center gap-2">
+              <Users className="size-3.5 shrink-0 text-soft-blue" aria-hidden />
+              <span className="truncate">
+                {t("labels.goingCount", { count: event.going })}
+                {event.capacity ? t("agendaEventCard.k2", { capacity: event.capacity }) : ""}
+                {event.remaining != null
+                  ? t("agendaEventCard.k3", { remaining: event.remaining })
+                  : ""}
+              </span>
             </span>
             {event.community ? (
               <span className="truncate">
@@ -154,7 +156,7 @@ export function AgendaEventCard({
         <Link
           to="/event/$eventId"
           params={{ eventId: event.id }}
-          className="hover:text-foreground flex min-w-0 items-center gap-2 text-xs text-muted-foreground"
+          className="flex min-w-0 items-center gap-2 text-xs text-night-muted hover:text-night-foreground"
         >
           <span className="bg-live/15 text-live grid size-6 shrink-0 place-items-center overflow-hidden rounded-full text-[0.55rem] font-semibold">
             {event.host?.avatar ? (
@@ -173,7 +175,7 @@ export function AgendaEventCard({
             {t("labels.hostLabel", { name: event.host?.display_name ?? t("agendaEventCard.k4") })}
           </span>
         </Link>
-        <StatusBadge tone={event.isHost ? "social" : "success"}>
+        <StatusBadge tone={event.isHost ? "social" : "success"} className="plans-role-badge">
           {event.isHost
             ? t("agendaEventCard.k5")
             : event.mine === "going"

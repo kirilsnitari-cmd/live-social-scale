@@ -1127,6 +1127,54 @@
   outline-offset: 3px;
 }
 
+.map-control-stack {
+  max-height: calc(100dvh - 10rem - env(safe-area-inset-bottom));
+}
+.map-zoom-control {
+  background-color: color-mix(in oklab, var(--night-indigo) 90%, transparent);
+  border: 1px solid color-mix(in oklab, var(--night-foreground) 16%, transparent);
+  box-shadow: 0 10px 24px -16px color-mix(in oklab, var(--night-indigo) 92%, transparent);
+  backdrop-filter: blur(var(--blur-glass));
+  -webkit-backdrop-filter: blur(var(--blur-glass));
+}
+.map-zoom-control button {
+  display: grid;
+  width: 2.75rem;
+  height: 2.5rem;
+  place-items: center;
+  color: var(--night-foreground);
+  background: transparent;
+}
+.map-zoom-control button + button {
+  border-top: 1px solid color-mix(in oklab, var(--night-foreground) 12%, transparent);
+}
+.map-zoom-control button:hover,
+.map-zoom-control button:active {
+  background-color: color-mix(in oklab, var(--night-surface) 94%, transparent);
+}
+.map-zoom-control button:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 2px solid var(--soft-blue);
+  outline-offset: -3px;
+}
+
+/* Plans stays on a dark surface; explicitly prevent cream-card descendants or
+   inherited light-theme colors from dimming event details. */
+.plans-feature-card {
+  background-color: var(--night-surface);
+  color: var(--night-foreground);
+  border: 1px solid color-mix(in oklab, var(--violet) 32%, transparent);
+  box-shadow: var(--shadow-night-card);
+}
+.plans-feature-card .text-muted-foreground,
+.plans-feature-card .text-night-muted {
+  color: var(--night-muted);
+}
+.plans-feature-card .plans-role-badge {
+  color: var(--night-foreground);
+}
+
 /* Owners have no discovery-card action; remove the empty reserved column so
    their community title and next event get the full compact-mobile width. */
 .community-card-actions:not(:has(button)) {
