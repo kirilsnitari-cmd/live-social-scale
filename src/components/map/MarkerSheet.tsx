@@ -171,6 +171,10 @@ export function MarkerSheet({
               marker.kind === "external" && "min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain pb-2",
             )}
           >
+            {marker.kind === "external" ? (
+              <ExternalMarkerBody id={marker.id} />
+            ) : (
+              <>
             <div className="flex items-center gap-3">
               <span
                 className={cn(
@@ -365,10 +369,6 @@ export function MarkerSheet({
               />
             ) : null}
 
-            {/* Imported listing: attribution and the official page, never a
-                fake host or RSVP. */}
-            {marker.kind === "external" ? <ExternalMarkerBody id={marker.id} /> : null}
-
             {marker.kind === "place" ? <PlaceDetails placeId={marker.id} /> : null}
 
             {marker.kind === "community" ? <CommunityActions communityId={marker.id} /> : null}
@@ -389,6 +389,8 @@ export function MarkerSheet({
                 />
               </div>
             ) : null}
+              </>
+            )}
           </div>
         ) : null}
       </DrawerContent>

@@ -172,6 +172,7 @@ function ExternalEventCard({ event, onOpen }: { event: ExternalEvent; onOpen: ()
       type="button"
       variant="ghost"
       onClick={onOpen}
+      aria-label={`${t("external.badge")}: ${event.title}`}
       className="h-auto w-full min-w-0 justify-start whitespace-normal p-0 text-left"
     >
       <GlassCard className="w-full min-w-0 p-2.5 transition-colors hover:border-border">

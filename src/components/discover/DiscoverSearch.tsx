@@ -152,7 +152,11 @@ function ResultRow({ hit, onExternalOpen }: { hit: SearchHit; onExternalOpen?: (
 
   if (hit.kind === "event" && hit.external)
     return onExternalOpen ? (
-      <button type="button" className={`${rowClass} w-full`} onClick={() => onExternalOpen(hit.id)}>
+      <button
+        type="button"
+        className={`${rowClass} w-full`}
+        onClick={() => onExternalOpen(hit.id)}
+      >
         {body}
       </button>
     ) : (
