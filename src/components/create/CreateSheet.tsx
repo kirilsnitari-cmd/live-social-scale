@@ -1,12 +1,13 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { CalendarPlus, ChevronRight, Radio, Users } from "lucide-react";
+import { CalendarPlus, ChevronRight, ImagePlus, Radio, Users } from "lucide-react";
 
 import type { CreateMode } from "@/components/create/create-store";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/useAuth";
-import { useI18n, type TranslateFn } from "@/i18n";
+import { getLocale, useI18n, type TranslateFn } from "@/i18n";
+import type { ImportedEventDraft } from "@/lib/event-import";
 
 // Heavy multi-step wizards stay out of the initial bundle: the menu must appear
 // the instant "+" is tapped, forms stream in when a flow is picked.
@@ -15,6 +16,9 @@ const GoLiveForm = lazy(() =>
 );
 const EventForm = lazy(() =>
   import("@/components/create/EventForm").then((m) => ({ default: m.EventForm })),
+);
+const PosterImportForm = lazy(() =>
+  import("@/components/create/PosterImportForm").then((m) => ({ default: m.PosterImportForm })),
 );
 const CommunityForm = lazy(() =>
   import("@/components/create/CommunityForm").then((m) => ({ default: m.CommunityForm })),
@@ -62,6 +66,16 @@ const options = (
     accent: "live",
   },
   {
+    id: "import-poster",
+    title: getLocale().startsWith("ru") ? "Импорт афиши" : "Import poster",
+    hint: getLocale().startsWith("ru")
+      ? "Загрузите скриншот — данные заполнятся автоматически"
+      : "Upload a screenshot and prefill the event",
+    meta: getLocale().startsWith("ru") ? "AI" : "AI",
+    icon: ImagePlus,
+    accent: "live",
+  },
+  {
     id: "community",
     title: t("createSheet.k6"),
     hint: t("createSheet.k7"),
@@ -75,6 +89,7 @@ const titles = (t: TranslateFn): Record<CreateMode, string> => ({
   menu: t("createSheet.k8"),
   live: "Go Live",
   event: t("createSheet.k9"),
+  "import-poster": getLocale().startsWith("ru") ? "Импорт афиши" : "Import poster",
   community: t("createSheet.k10"),
   business: t("createSheet.k11"),
 });
@@ -83,6 +98,9 @@ const subtitles = (t: TranslateFn): Record<CreateMode, string> => ({
   menu: t("createSheet.k12"),
   live: t("createSheet.k13"),
   event: t("createSheet.k14"),
+  "import-poster": getLocale().startsWith("ru")
+    ? "Загрузите афишу, затем проверьте данные"
+    : "Upload a poster, then review the details",
   community: t("createSheet.k15"),
   business: t("createSheet.k16"),
 });
@@ -108,6 +126,7 @@ export function CreateSheet({
   const { user } = useAuth();
   const navigate = useNavigate();
   const [mode, setMode] = useState<CreateMode>(initialMode);
+  const [eventDraft, setEventDraft] = useState<ImportedEventDraft | null>(null);
   // The community context survives the whole sheet session; clearing it is an
   // explicit user choice ("create for the whole city"), never a side effect.
   const [communityId, setCommunityId] = useState<string | null>(presetCommunityId);
@@ -116,6 +135,7 @@ export function CreateSheet({
   useEffect(() => {
     if (open) {
       setMode(initialMode);
+      setEventDraft(null);
       setCommunityId(presetCommunityId);
     }
   }, [open, initialMode, presetCommunityId, requestId]);
@@ -228,7 +248,19 @@ export function CreateSheet({
                 />
               ) : null}
               {mode === "event" ? (
-                <EventForm onDone={close} presetCommunityId={communityId} />
+                <EventForm
+                  onDone={close}
+                  presetCommunityId={communityId}
+                  initialDraft={eventDraft}
+                />
+              ) : null}
+              {mode === "import-poster" ? (
+                <PosterImportForm
+                  onDraft={(draft) => {
+                    setEventDraft(draft);
+                    setMode("event");
+                  }}
+                />
               ) : null}
 
               {mode === "community" ? <CommunityForm onDone={close} /> : null}
