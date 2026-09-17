@@ -481,6 +481,9 @@ export const en = {
   communities: {
     discoverSearch: "Search people, events, communities and places",
     happeningNow: "Happening now",
+    happeningTonight: "Happening tonight",
+    nearYou: "Near you",
+    peopleYouMayMeet: "People you may meet",
     livePeopleNow: "People live now",
     startingSoon: "Starting soon",
     forYou: "For you",
@@ -922,6 +925,10 @@ export const en = {
   },
   meetings: {
     plansTitle: "Plans",
+    tonight: "Tonight",
+    yourPlans: "Your plans",
+    emptyStory: "Your next story is waiting.",
+    emptyNearby: "Find something happening nearby.",
     k1: "Plans — LiveSocial",
     k2: "Confirmed meetings, activity invitations and new hi's on LiveSocial — the path from the map to meeting offline.",
     k3: "LiveSocial takes an introduction to a real-life meeting, not to chatting.",

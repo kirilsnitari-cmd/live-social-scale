@@ -20,7 +20,7 @@
  */
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ChevronRight, Compass, MapPin, Plus, Radio } from "lucide-react";
+import { ChevronRight, Compass, MapPin, Plus, Radio, Sparkles } from "lucide-react";
 
 import { AppShell } from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
@@ -80,49 +80,27 @@ function DiscoveryEventCard({ event, accent }: { event: DiscoveryEvent; accent?:
     <Link to="/event/$eventId" params={{ eventId: event.id }} className="block">
       <GlassCard
         className={cn(
-          "p-3 transition-colors duration-300",
-          accent ? "border-live/40 hover:border-live/60" : "hover:border-social/40",
+          "overflow-hidden p-0 transition-all duration-300 active:scale-[0.99]",
+          accent ? "cream-card border-live/40 glow-live" : "hover:border-event-orange/40",
         )}
       >
-        <EntityRow
-          media={
-            <EntityThumb
-              src={event.cover_src}
-              kind="event"
-              accent="social"
-              seed={event.name}
-              size="lg"
-            />
-          }
-          title={event.name}
-          badge={
-            event.phase === "live" ? (
-              <LivePip label={translate(getLocale(), "ui.k10")} />
-            ) : event.phase === "soon" ? (
-              <span className="text-live shrink-0 text-[0.62rem] font-semibold">
-                {translate(getLocale(), "communities.k6")}
-              </span>
-            ) : null
-          }
-          meta={
-            <>
-              <span className="text-foreground/80 font-medium">
-                {formatShareWhen(event.starts_at, locale)}
-              </span>
-              {[event.place, event.city].filter(Boolean).length
-                ? ` · ${[event.place, event.city].filter(Boolean).join(" · ")}`
-                : null}
-            </>
-          }
-          detail={
-            event.going ? (
-              <span className="text-xs text-muted-foreground">
-                {t("communityPage.going", { count: event.going })}
-              </span>
-            ) : null
-          }
-          right={<ChevronRight className="size-4 text-muted-foreground" aria-hidden />}
-        />
+        <div className="relative h-36 overflow-hidden">
+          <EntityThumb src={event.cover_src} kind="event" accent="social" seed={event.name} className="size-full rounded-none" />
+          <div className="hero-scrim absolute inset-0" />
+          <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-3">
+            <h3 className="line-clamp-2 text-base font-semibold text-white">{event.name}</h3>
+            {event.phase === "live" ? <LivePip label={translate(getLocale(), "ui.k10")} /> : null}
+          </div>
+        </div>
+        <div className="flex items-center gap-3 p-3">
+          <div className="min-w-0 flex-1 text-xs text-muted-foreground">
+            <p className="truncate font-medium text-foreground/80">{formatShareWhen(event.starts_at, locale)}</p>
+            <p className="mt-0.5 truncate">{[event.place, event.city].filter(Boolean).join(" · ")}</p>
+            {event.going ? <p className="mt-1">{t("communityPage.going", { count: event.going })}</p> : null}
+          </div>
+          {event.phase === "soon" ? <span className="text-event-orange text-xs font-semibold">{translate(getLocale(), "communities.k6")}</span> : null}
+          <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
+        </div>
       </GlassCard>
     </Link>
   );
@@ -344,7 +322,7 @@ function DiscoverPage() {
         <>
           {/* ---------- 2. Happening now ---------- */}
           {nowSectionEmpty ? null : (
-            <Section title={t("communities.happeningNow")} hint={t("communities.nowSub")}>
+            <Section title={t("communities.happeningTonight")} hint={t("communities.nowSub")}>
               <div className="grid gap-3">
                 {feed.happeningNow.map((event) => (
                   <DiscoveryEventCard key={event.id} event={event} accent />
@@ -361,12 +339,20 @@ function DiscoverPage() {
 
           {/* ---------- 3. Starting soon ---------- */}
           {feed.startingSoon.length ? (
-            <Section title={t("communities.startingSoon")} hint={t("communities.soonSub")}>
+            <Section title={t("communities.nearYou")} hint={t("communities.soonSub")}>
               <div className="grid gap-3">
                 {feed.startingSoon.map((event) => (
                   <DiscoveryEventCard key={event.id} event={event} />
                 ))}
                 <SeeAllLink layer="events" label={t("communities.seeAll")} />
+              </div>
+            </Section>
+          ) : null}
+
+          {feed.livePeople.length ? (
+            <Section title={t("communities.peopleYouMayMeet")}>
+              <div className="grid gap-3">
+                {feed.livePeople.map((person) => <LivePersonCard key={`meet-${person.id}`} person={person} />)}
               </div>
             </Section>
           ) : null}
@@ -437,7 +423,8 @@ function DiscoverPage() {
 
           {/* ---------- 9. Quiet city ---------- */}
           {!loading && feed.quiet ? (
-            <GlassCard className="mt-4 space-y-3 text-center">
+            <GlassCard className="night-panel mt-4 space-y-3 text-center">
+              <Sparkles className="mx-auto size-7 text-event-orange" aria-hidden />
               <p className="text-sm font-semibold">{t("communities.quietTitle")}</p>
               <p className="text-xs text-muted-foreground">{t("communities.quietBody")}</p>
               <div className="grid gap-2">
