@@ -118,7 +118,7 @@ export function ExternalEventDetails({ event }: { event: ExternalEvent }) {
           type="button"
           variant={intent.data === "interested" ? "default" : "outline"}
           size="sm"
-          disabled={setIntent.isPending}
+          disabled={setIntent.isPending || (Boolean(user) && intent.isLoading)}
           onClick={() => chooseIntent("interested")}
         >
           {intent.data === "interested" ? <Check aria-hidden /> : <Heart aria-hidden />}
@@ -129,7 +129,7 @@ export function ExternalEventDetails({ event }: { event: ExternalEvent }) {
           type="button"
           variant={intent.data === "going" ? "social" : "outline"}
           size="sm"
-          disabled={setIntent.isPending}
+          disabled={setIntent.isPending || (Boolean(user) && intent.isLoading)}
           onClick={() => chooseIntent("going")}
         >
           {intent.data === "going" ? <Check aria-hidden /> : <Users aria-hidden />}
