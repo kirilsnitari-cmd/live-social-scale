@@ -7,7 +7,7 @@ import type { ImportedEventDraft } from "@/lib/event-import";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/useAuth";
-import { useI18n, type TranslateFn } from "@/i18n";
+import { getLocale, useI18n, type TranslateFn } from "@/i18n";
 
 // Heavy multi-step wizards stay out of the initial bundle: the menu must appear
 // the instant "+" is tapped, forms stream in when a flow is picked.
@@ -67,8 +67,10 @@ const options = (
   },
   {
     id: "import-poster",
-    title: "Import from poster",
-    hint: "Turn a screenshot into an event",
+    title: getLocale().startsWith("ru") ? "Импорт из афиши" : "Import from poster",
+    hint: getLocale().startsWith("ru")
+      ? "Превратить скриншот в событие"
+      : "Turn a screenshot into an event",
     meta: "AI",
     icon: ImagePlus,
     accent: "social",
@@ -87,7 +89,7 @@ const titles = (t: TranslateFn): Record<CreateMode, string> => ({
   menu: t("createSheet.k8"),
   live: "Go Live",
   event: t("createSheet.k9"),
-  "import-poster": "Import from poster",
+  "import-poster": getLocale().startsWith("ru") ? "Импорт из афиши" : "Import from poster",
   community: t("createSheet.k10"),
   business: t("createSheet.k11"),
 });
@@ -96,7 +98,9 @@ const subtitles = (t: TranslateFn): Record<CreateMode, string> => ({
   menu: t("createSheet.k12"),
   live: t("createSheet.k13"),
   event: t("createSheet.k14"),
-  "import-poster": "Upload an event poster and review the extracted details",
+  "import-poster": getLocale().startsWith("ru")
+    ? "Загрузите афишу и проверьте распознанные данные"
+    : "Upload an event poster and review the extracted details",
   community: t("createSheet.k15"),
   business: t("createSheet.k16"),
 });
