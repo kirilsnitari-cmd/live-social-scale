@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Download, Home, MoreVertical, Share2, SquarePlus, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -18,11 +18,13 @@ export function InstallInstructions({
   onOpenChange,
   ios,
   android,
+  iosSafari = true,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   ios: boolean;
   android?: boolean;
+  iosSafari?: boolean;
 }) {
   const { t } = useI18n();
   return (
@@ -36,6 +38,11 @@ export function InstallInstructions({
         {ios ? (
           <div className="space-y-3 pt-1">
             <p className="text-sm text-muted-foreground">{t("installApp.iosLead")}</p>
+            {!iosSafari ? (
+              <div className="border-live/30 bg-live/10 rounded-2xl border px-3 py-2.5 text-sm font-medium">
+                {t("installApp.iosSafariRequired")}
+              </div>
+            ) : null}
             <p className="glass inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium">
               <Share2 className="text-social size-3.5" aria-hidden />
               {t("installApp.iosPath")}
@@ -95,7 +102,7 @@ export function InstallCta({
   className?: string;
 }) {
   const { t } = useI18n();
-  const { installed, ios, android, canPrompt, install } = usePWAInstall();
+  const { installed, ios, android, iosSafari, canPrompt, install } = usePWAInstall();
   const [sheetOpen, setSheetOpen] = useState(false);
 
   if (installed) return null;
@@ -123,6 +130,7 @@ export function InstallCta({
         onOpenChange={setSheetOpen}
         ios={ios}
         android={android}
+        iosSafari={iosSafari}
       />
     </>
   );
@@ -151,9 +159,31 @@ export function InstallSection() {
 /** One-time banner shown above the tab bar until installed or dismissed. */
 export function InstallBanner() {
   const { t } = useI18n();
-  const { installed, ios, android, canPrompt, canInstall, bannerDismissed, install, dismissBanner } =
-    usePWAInstall();
+  const {
+    installed,
+    ios,
+    android,
+    iosSafari,
+    iosGuideSeen,
+    markIosGuideSeen,
+    canPrompt,
+    canInstall,
+    bannerDismissed,
+    install,
+    dismissBanner,
+  } = usePWAInstall();
   const [sheetOpen, setSheetOpen] = useState(false);
+
+  // iOS has no native install prompt. Show the instructions once, after the
+  // interface has settled, so first-time Safari visitors cannot miss the path.
+  useEffect(() => {
+    if (installed || !iosSafari || iosGuideSeen || bannerDismissed) return;
+    const timer = window.setTimeout(() => {
+      setSheetOpen(true);
+      markIosGuideSeen();
+    }, 1800);
+    return () => window.clearTimeout(timer);
+  }, [installed, iosSafari, iosGuideSeen, bannerDismissed, markIosGuideSeen]);
   // An actionable social card owns the bottom slot: install promotion waits.
   const socialActivityActive = useSocialActivityActive();
 
@@ -171,7 +201,6 @@ export function InstallBanner() {
             onClick={() => {
               if (canPrompt) void install();
               else setSheetOpen(true);
-              dismissBanner();
             }}
           >
             {ios ? t("installApp.k6") : t("installApp.k7")}
@@ -191,6 +220,7 @@ export function InstallBanner() {
         onOpenChange={setSheetOpen}
         ios={ios}
         android={android}
+        iosSafari={iosSafari}
       />
     </>
   );
