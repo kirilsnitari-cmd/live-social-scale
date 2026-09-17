@@ -67,9 +67,28 @@ export async function runInstallPrompt(): Promise<InstallOutcome> {
   }
 }
 
+type EarlyWindow = Window & {
+  __lsInstallPrompt?: BeforeInstallPromptEvent | null;
+  __lsAppInstalled?: boolean;
+};
+
+/** Adopt an event captured by the inline head script before modules loaded. */
+function adoptEarlyCapture() {
+  const early = window as EarlyWindow;
+  if (early.__lsAppInstalled) installedByPrompt = true;
+  if (early.__lsInstallPrompt) {
+    promptEvent = early.__lsInstallPrompt;
+    promptReceived = true;
+    notify();
+  }
+}
+
 export function attachInstallPromptListeners() {
   if (listenersAttached || typeof window === "undefined") return;
   listenersAttached = true;
+
+  adoptEarlyCapture();
+  window.addEventListener("ls:installpromptready", adoptEarlyCapture);
 
   window.addEventListener("beforeinstallprompt", (event: Event) => {
     // Suppress Chrome's own mini-infobar so our CTA owns the flow.
