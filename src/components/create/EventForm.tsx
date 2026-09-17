@@ -14,6 +14,7 @@ import {
 import { toast } from "sonner";
 
 import { userMessage } from "@/lib/errors";
+import type { ImportedEventDraft } from "@/lib/event-import";
 import { Chip, Field, FormCard } from "@/components/create/primitives";
 import { EventSuccessPanel } from "@/components/create/EventSuccessPanel";
 import { Wizard, type WizardStep } from "@/components/create/Wizard";
@@ -48,10 +49,13 @@ const dateTimeFormat = new Intl.DateTimeFormat(systemIntlLocale(), {
 export function EventForm({
   onDone,
   presetCommunityId = null,
+  initialDraft = null,
 }: {
   onDone: () => void;
   /** When opened from a community page, the event belongs to that community. */
   presetCommunityId?: string | null;
+  /** Optional values extracted from an uploaded event poster. */
+  initialDraft?: ImportedEventDraft | null;
 }) {
   const { t } = useI18n();
   const { user } = useAuth();
@@ -59,11 +63,14 @@ export function EventForm({
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [place, setPlace] = useState("");
-  const [startsAt, setStartsAt] = useState("");
-  const [endsAt, setEndsAt] = useState("");
+  const [name, setName] = useState(initialDraft?.name ?? "");
+  const [description, setDescription] = useState(initialDraft?.description ?? "");
+  const [place, setPlace] = useState(initialDraft?.place ?? "");
+  const [startsAt, setStartsAt] = useState(initialDraft?.startsAt ?? "");
+  const [endsAt, setEndsAt] = useState(
+    initialDraft?.endsAt ||
+      (initialDraft?.startsAt ? endForNewStart("", "", initialDraft.startsAt) : ""),
+  );
 
   const [capacity, setCapacity] = useState("");
   // Invite-only events have no invitation model (no token/RPC gives an outsider
@@ -85,8 +92,10 @@ export function EventForm({
   const [showInCity, setShowInCity] = useState(false);
   /** Set when an unauthorised community context was dropped — blocks publish. */
   const [scopeDenied, setScopeDenied] = useState(false);
-  const [cover, setCover] = useState<File | null>(null);
-  const [coverPreview, setCoverPreview] = useState<string | null>(null);
+  const [cover, setCover] = useState<File | null>(initialDraft?.cover ?? null);
+  const [coverPreview, setCoverPreview] = useState<string | null>(
+    initialDraft?.coverPreview ?? null,
+  );
   const fileRef = useRef<HTMLInputElement>(null);
   const [publishedId, setPublishedId] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
