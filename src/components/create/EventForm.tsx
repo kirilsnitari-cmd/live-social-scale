@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import {
@@ -7,6 +7,7 @@ import {
   ImagePlus,
   LocateFixed,
   MapPin,
+  Sparkles,
   Trash2,
   User,
   Users,
@@ -21,6 +22,7 @@ import { Wizard, type WizardStep } from "@/components/create/Wizard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useAuth } from "@/hooks/useAuth";
 import { geocodeAddress } from "@/lib/geocode";
@@ -30,7 +32,12 @@ import { cn } from "@/lib/utils";
 import { useManagedCommunities } from "@/lib/community-live";
 import { requestPosition } from "@/lib/location-consent";
 import { uploadAvatar } from "@/lib/avatar";
-import { useI18n, type TranslateFn, systemIntlLocale } from "@/i18n";
+import { getLocale, useI18n, type TranslateFn, systemIntlLocale } from "@/i18n";
+
+// Optional AI helper: streamed in only when the person asks to scan a poster.
+const PosterImportForm = lazy(() =>
+  import("@/components/create/PosterImportForm").then((m) => ({ default: m.PosterImportForm })),
+);
 import {
   DEFAULT_EVENT_DURATION_MS,
   endForNewStart,
