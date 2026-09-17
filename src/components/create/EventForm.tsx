@@ -324,6 +324,8 @@ export function EventForm({
       await queryClient.invalidateQueries({ queryKey: ["agenda"] });
       setPublishedId(event.id as string);
       setEditing(false);
+      // A member submission is not live yet — say so instead of implying it is.
+      if (needsReview) toast.success(reviewCopy.sent);
     },
     // Constraint violations become human copy; the raw text stays in the console.
     onError: (error: Error) =>
@@ -429,11 +431,21 @@ export function EventForm({
               setCoverPreview(file ? URL.createObjectURL(file) : null);
             }}
           />
-          <Field label={t("communityForm.k11")}>
+          <Field label={t("communityForm.k11")} hint={unconfirmed.has("name") ? reviewCopy.needsConfirm : undefined}>
             <Input
               value={name}
               maxLength={80}
-              onChange={(e) => setName(e.target.value)}
+              className={unconfirmed.has("name") && !name.trim() ? "border-live" : undefined}
+              onChange={(e) => {
+                setName(e.target.value);
+                if (e.target.value.trim()) {
+                  setUnconfirmed((current) => {
+                    const next = new Set(current);
+                    next.delete("name");
+                    return next;
+                  });
+                }
+              }}
               placeholder={t("eventForm.k19")}
             />
           </Field>
@@ -446,6 +458,24 @@ export function EventForm({
               placeholder={t("eventForm.k22")}
             />
           </Field>
+
+          {/* Optional secondary action: AI only prefills this same form. */}
+          <div className="space-y-2 border-t border-border/60 pt-3">
+            <button
+              type="button"
+              onClick={() => setPosterOpen((open) => !open)}
+              className="inline-flex items-center gap-2 text-xs font-semibold text-social"
+            >
+              <Sparkles className="size-4 shrink-0" aria-hidden />
+              {posterOpen ? reviewCopy.scanClose : reviewCopy.scan}
+            </button>
+            <p className="text-[0.65rem] text-muted-foreground">{reviewCopy.scanHint}</p>
+            {posterOpen ? (
+              <Suspense fallback={<Skeleton className="h-40 w-full rounded-2xl" />}>
+                <PosterImportForm onDraft={applyDraft} />
+              </Suspense>
+            ) : null}
+          </div>
         </FormCard>
       ),
     },
