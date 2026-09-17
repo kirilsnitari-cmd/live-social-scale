@@ -109,7 +109,8 @@ function addressOf(location: unknown): { venue: string | null; address: string |
   };
 }
 
-function candidate(config: VenueConfig, event: Json) {
+/** Reusable schema.org Event → candidate mapper (also used by the ETKO adapter). */
+export function candidate(config: VenueConfig, event: Json) {
   const title = text(event.name);
   const startsAt = iso(event.startDate);
   const url = text(event.url) ?? text(event["@id"]);
