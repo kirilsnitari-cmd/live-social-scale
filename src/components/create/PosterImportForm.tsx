@@ -116,7 +116,7 @@ export function PosterImportForm({
           "Content-Type": "application/json",
           Authorization: `Bearer ${accessToken}`,
         },
-        body: JSON.stringify({ image, locale, city }),
+        body: JSON.stringify({ image, locale, city: city?.name ?? null }),
       });
       const payload = (await response.json()) as PosterExtraction & { error?: string };
       if (!response.ok) throw new Error(payload.error || text.failed);
