@@ -663,8 +663,10 @@ export type Database = {
           ends_at: string | null
           fingerprint: string
           first_seen_at: string
+          going_count: number
           id: string
           import_confidence: number
+          interested_count: number
           is_all_day: boolean
           is_free: boolean | null
           is_published: boolean
@@ -696,8 +698,10 @@ export type Database = {
           ends_at?: string | null
           fingerprint: string
           first_seen_at?: string
+          going_count?: number
           id?: string
           import_confidence?: number
+          interested_count?: number
           is_all_day?: boolean
           is_free?: boolean | null
           is_published?: boolean
@@ -729,8 +733,10 @@ export type Database = {
           ends_at?: string | null
           fingerprint?: string
           first_seen_at?: string
+          going_count?: number
           id?: string
           import_confidence?: number
+          interested_count?: number
           is_all_day?: boolean
           is_free?: boolean | null
           is_published?: boolean
@@ -1406,10 +1412,6 @@ export type Database = {
       dispatch_event_reminders: { Args: never; Returns: number }
       event_public_card: { Args: { _event_id: string }; Returns: Json }
       expire_connection_requests: { Args: never; Returns: undefined }
-      external_event_intent_counts: {
-        Args: { _event_id: string }
-        Returns: Json
-      }
       external_ingest_acquire: {
         Args: { _ttl_seconds?: number }
         Returns: boolean
