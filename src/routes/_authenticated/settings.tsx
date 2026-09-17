@@ -185,6 +185,7 @@ function SettingsPage() {
           />
         </RowGroup>
         <InstallSection />
+        <InstallDiagnostics />
         <PhonePushSection />
       </Section>
 
