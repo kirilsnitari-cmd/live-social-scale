@@ -47,7 +47,7 @@ function WelcomePage() {
   }, [loading, session, navigate, target]);
 
   return (
-    <div className="welcome-night relative mx-auto flex h-[100dvh] min-h-[36rem] w-full max-w-lg flex-col overflow-hidden px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
+    <div className="welcome-night relative mx-auto flex h-[100dvh] w-full max-w-lg flex-col overflow-hidden px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       <div className="welcome-city" aria-hidden>
         <span className="welcome-route welcome-route-a" />
         <span className="welcome-route welcome-route-b" />
@@ -61,11 +61,11 @@ function WelcomePage() {
 
       <main className="relative z-10 flex min-h-0 flex-1 flex-col items-center justify-center text-center">
         <div className="welcome-logo-float">
-          <BrandMark className="size-24 sm:size-28" glow />
+          <BrandMark className="size-[clamp(4.75rem,12dvh,7rem)] border-0 bg-transparent shadow-none" glow />
         </div>
         <p className="mt-3 font-display text-xl font-semibold text-night-foreground">LiveSocial</p>
 
-        <section className="mt-8 max-w-sm">
+        <section className="welcome-hero-copy mt-8 max-w-sm">
           <h1 className="text-[2rem] leading-[1.08] font-bold sm:text-[2.25rem]">
             {t("welcome.heroTitle")}
           </h1>
@@ -74,7 +74,7 @@ function WelcomePage() {
           </p>
         </section>
 
-        <div className="mt-7 flex w-full flex-col gap-3">
+        <div className="welcome-actions mt-7 flex w-full flex-col gap-3">
         <Button
           variant="gradient"
           size="lg"
@@ -107,15 +107,15 @@ function WelcomePage() {
       </main>
 
       <footer className="relative z-10 mt-2 shrink-0">
-        <InstallCta variant="glass" size="sm" className="mx-auto flex border-transparent bg-transparent text-night-muted shadow-none" />
+        <InstallCta variant="glass" size="sm" className="mx-auto flex min-h-11 border-transparent bg-transparent text-night-muted shadow-none" />
         <p className="mt-1 flex flex-wrap items-center justify-center gap-x-3 text-center text-[0.62rem] text-night-muted">
-          <Link to="/privacy" className="text-social">
+          <Link to="/privacy" className="inline-flex min-h-8 items-center text-social focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
             {legalDocument("privacy", locale).title}
           </Link>
-          <Link to="/terms" className="text-social">
+          <Link to="/terms" className="inline-flex min-h-8 items-center text-social focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
             {legalDocument("terms", locale).title}
           </Link>
-          <Link to="/community-guidelines" className="text-social">
+          <Link to="/community-guidelines" className="inline-flex min-h-8 items-center text-social focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
             {legalDocument("guidelines", locale).title}
           </Link>
         </p>

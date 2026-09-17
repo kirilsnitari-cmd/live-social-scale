@@ -786,7 +786,7 @@
   inset: 28% -14% 4%;
   z-index: -1;
   overflow: hidden;
-  opacity: 0.72;
+  opacity: 0.48;
   transform: perspective(420px) rotateX(54deg) rotateZ(-8deg) scale(1.2);
   transform-origin: center bottom;
   background-image:
@@ -829,6 +829,14 @@
   animation: welcome-float 5.4s ease-in-out infinite;
 }
 
+.welcome-logo-float > span,
+.welcome-logo-float img {
+  border: 0;
+  outline: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
 .welcome-primary-cta {
   background-image: linear-gradient(105deg, var(--violet), var(--coral));
   box-shadow: 0 12px 30px -10px color-mix(in oklab, var(--coral) 75%, transparent);
@@ -846,6 +854,21 @@
 @keyframes welcome-float {
   0%, 100% { transform: translate3d(0, 0, 0); }
   50% { transform: translate3d(0, -7px, 0); }
+}
+
+@media (max-height: 700px) {
+  .welcome-city { inset-block-start: 34%; opacity: 0.4; }
+  .welcome-hero-copy { margin-top: 1rem; }
+  .welcome-hero-copy h1 { font-size: 1.7rem; }
+  .welcome-hero-copy p { margin-top: 0.65rem; line-height: 1.45; }
+  .welcome-actions { margin-top: 1rem; gap: 0.5rem; }
+  .welcome-primary-cta { height: 3.25rem; }
+}
+
+@media (max-height: 600px) {
+  .welcome-logo-float > span { width: 4rem; height: 4rem; }
+  .welcome-hero-copy h1 { font-size: 1.5rem; }
+  .welcome-hero-copy p { font-size: 0.82rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
