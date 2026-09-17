@@ -58,11 +58,12 @@ function toLocal(date: string | null, time: string | null) {
   return `${date}T${time.slice(0, 5)}`;
 }
 
-function descriptionFor(result: PosterExtraction) {
+function descriptionFor(result: PosterExtraction, locale: string) {
+  const ru = locale.startsWith("ru");
   return [
     result.description,
-    result.price ? `Price: ${result.price}` : null,
-    result.organizer ? `Organizer: ${result.organizer}` : null,
+    result.price ? `${ru ? "Цена" : "Price"}: ${result.price}` : null,
+    result.organizer ? `${ru ? "Организатор" : "Organizer"}: ${result.organizer}` : null,
     result.source_url ? `Source: ${result.source_url}` : null,
   ]
     .filter(Boolean)
@@ -128,7 +129,7 @@ export function PosterImportForm({
 
       onDraft({
         name: payload.title ?? "",
-        description: descriptionFor(payload),
+        description: descriptionFor(payload, locale),
         place,
         startsAt: toLocal(payload.date, payload.start_time),
         endsAt: toLocal(payload.date, payload.end_time),
