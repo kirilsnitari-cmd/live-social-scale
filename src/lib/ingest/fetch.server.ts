@@ -14,6 +14,11 @@ const ALLOWED_HOSTS = new Set([
   "www.keshlimassol.com",
   "app.ticketmaster.com",
   "api.mapbox.com",
+  "etkocyprus.com",
+  "www.cityofdreamsmed.com.cy",
+  "www.pattihio.com.cy",
+  "www.rialto.com.cy",
+  "www.soldoutticketbox.com",
 ]);
 
 const UA = "LiveSocialBot/1.0 (+https://livesocial.app; public event calendars)";
