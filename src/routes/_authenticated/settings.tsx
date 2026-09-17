@@ -12,6 +12,7 @@ import { userMessage } from "@/lib/errors";
 import { AppShell } from "@/components/layout/AppShell";
 import { CityPicker } from "@/components/city/CityPicker";
 import { InstallSection } from "@/components/settings/InstallApp";
+import { InstallDiagnostics } from "@/components/settings/InstallDiagnostics";
 import { PhonePushSection } from "@/components/settings/PhonePush";
 import { EventSyncSection } from "@/components/settings/EventSyncPanel";
 import { LanguageSwitcher } from "@/components/settings/LanguageSwitcher";
