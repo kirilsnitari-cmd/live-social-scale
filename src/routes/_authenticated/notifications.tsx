@@ -67,6 +67,8 @@ const kindIcon: Record<NotificationKind, typeof Bell> = {
   community_request_approved: Users,
   community_announcement: Megaphone,
   community_event_created: CalendarClock,
+  community_event_approved: CheckCheck,
+  community_event_rejected: AlertTriangle,
   community_member_live: Users,
   connection_hi: BellRing,
 };

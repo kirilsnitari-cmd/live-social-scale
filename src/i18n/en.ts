@@ -1005,6 +1005,14 @@ export const en = {
       body: "You're now a member of {community}.",
     },
     community_event_created: { title: "New event in {community}" },
+    community_event_approved: {
+      title: "Event approved in {community}",
+      body: "{event} is now published.",
+    },
+    community_event_rejected: {
+      title: "Event not approved in {community}",
+      body: "{event} was not published.",
+    },
     community_announcement: { title: "Announcement in {community}" },
   },
   personPersonid: {

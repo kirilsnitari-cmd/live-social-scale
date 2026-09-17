@@ -1010,6 +1010,14 @@ export const ru: Translations<Dictionary> = {
       body: "Теперь вы участник «{community}».",
     },
     community_event_created: { title: "Новое событие в «{community}»" },
+    community_event_approved: {
+      title: "Событие одобрено в «{community}»",
+      body: "«{event}» опубликовано.",
+    },
+    community_event_rejected: {
+      title: "Событие не одобрено в «{community}»",
+      body: "«{event}» не опубликовано.",
+    },
     community_announcement: { title: "Анонс в «{community}»" },
   },
   personPersonid: {
