@@ -331,6 +331,7 @@
   }
 
   .app-launch-handoff__glow {
+    grid-area: 1 / 1;
     position: absolute;
     width: 9rem;
     height: 9rem;
@@ -343,6 +344,7 @@
   }
 
   .app-launch-handoff img {
+    grid-area: 1 / 1;
     position: relative;
     width: clamp(6rem, 28vw, 7rem);
     height: clamp(6rem, 28vw, 7rem);
