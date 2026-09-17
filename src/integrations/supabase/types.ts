@@ -650,6 +650,13 @@ export type Database = {
             referencedRelation: "external_events"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "external_event_intents_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
         ]
       }
       external_events: {
