@@ -48,3 +48,14 @@ jobs:
       - run: bun install --frozen-lockfile
       - name: bun audit
         run: bun audit --audit-level=high
+
+  build:
+    name: Production build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - run: bun run build
