@@ -6,9 +6,13 @@ type BeforeInstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
 
-const BANNER_KEY = "ls.install-banner.dismissed-at";
+const BANNER_KEY_PREFIX = "ls.install-banner.dismissed-at.v4";
 const IOS_GUIDE_KEY = "ls.ios-install-guide.v2";
 const DISMISS_FOR_MS = 14 * 24 * 60 * 60 * 1000;
+const subscribers = new Set<() => void>();
+let promptEvent: BeforeInstallPromptEvent | null = null;
+let listenersAttached = false;
+let installedByPrompt = false;
 
 function isStandalone(): boolean {
   if (typeof window === "undefined") return false;
@@ -20,6 +24,16 @@ function isStandalone(): boolean {
 }
 
 type Platform = "ios" | "android" | "desktop";
+
+type InstallSnapshot = {
+  hydrated: boolean;
+  installed: boolean;
+  platform: Platform;
+  iosSafari: boolean;
+  bannerDismissed: boolean;
+  iosGuideSeen: boolean;
+  canPrompt: boolean;
+};
 
 /**
  * UA-based platform split. Touch support alone never implies iOS — Android
@@ -39,81 +53,128 @@ function detectPlatform(): Platform {
   return "desktop";
 }
 
+function isIosSafari(platform: Platform): boolean {
+  if (platform !== "ios" || typeof navigator === "undefined") return false;
+  return /Safari/i.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS|OPiOS/i.test(navigator.userAgent);
+}
+
+function bannerKey(platform: Platform) {
+  return `${BANNER_KEY_PREFIX}.${platform}`;
+}
+
+function readDismissed(platform: Platform): boolean {
+  if (typeof window === "undefined") return true;
+  const dismissedAt = Number(window.localStorage.getItem(bannerKey(platform)));
+  return Number.isFinite(dismissedAt) && Date.now() - dismissedAt < DISMISS_FOR_MS;
+}
+
+function readSnapshot(hydrated: boolean): InstallSnapshot {
+  const platform = hydrated ? detectPlatform() : "desktop";
+  const iosSafari = hydrated ? isIosSafari(platform) : false;
+  return {
+    hydrated,
+    installed: hydrated ? isStandalone() || installedByPrompt : false,
+    platform,
+    iosSafari,
+    bannerDismissed: hydrated ? readDismissed(platform) : true,
+    iosGuideSeen: hydrated && iosSafari ? window.localStorage.getItem(IOS_GUIDE_KEY) === "1" : true,
+    canPrompt: Boolean(promptEvent),
+  };
+}
+
+function notifySubscribers() {
+  subscribers.forEach((subscriber) => subscriber());
+}
+
+function attachInstallListeners() {
+  if (listenersAttached || typeof window === "undefined") return;
+  listenersAttached = true;
+
+  const onPrompt = (event: Event) => {
+    event.preventDefault();
+    promptEvent = event as BeforeInstallPromptEvent;
+    notifySubscribers();
+  };
+  const onInstalled = () => {
+    installedByPrompt = true;
+    promptEvent = null;
+    notifySubscribers();
+  };
+  const onStateMaybeChanged = () => notifySubscribers();
+
+  window.addEventListener("beforeinstallprompt", onPrompt);
+  window.addEventListener("appinstalled", onInstalled);
+  window.addEventListener("focus", onStateMaybeChanged);
+  document.addEventListener("visibilitychange", onStateMaybeChanged);
+
+  const standaloneQuery = window.matchMedia("(display-mode: standalone)");
+  standaloneQuery.addEventListener("change", onStateMaybeChanged);
+}
+
 /**
  * Manifest-only installability: Android/Chromium gets the native prompt,
  * iOS gets step-by-step "Add to Home Screen" instructions.
  */
 export function usePWAInstall() {
-  const [promptEvent, setPromptEvent] = useState<BeforeInstallPromptEvent | null>(null);
-  const [installed, setInstalled] = useState(false);
-  const [platform, setPlatform] = useState<Platform>("desktop");
-  const [bannerDismissed, setBannerDismissed] = useState(true);
-  const [iosGuideSeen, setIosGuideSeen] = useState(true);
+  const [snapshot, setSnapshot] = useState<InstallSnapshot>(() => readSnapshot(false));
 
   useEffect(() => {
-    setInstalled(isStandalone());
-    setPlatform(detectPlatform());
-    const dismissedAt = Number(window.localStorage.getItem(BANNER_KEY));
-    setBannerDismissed(Number.isFinite(dismissedAt) && Date.now() - dismissedAt < DISMISS_FOR_MS);
-    setIosGuideSeen(window.localStorage.getItem(IOS_GUIDE_KEY) === "1");
-
-    const onPrompt = (event: Event) => {
-      event.preventDefault();
-      setPromptEvent(event as BeforeInstallPromptEvent);
-    };
-    const onInstalled = () => {
-      setInstalled(true);
-      setPromptEvent(null);
-    };
-    window.addEventListener("beforeinstallprompt", onPrompt);
-    window.addEventListener("appinstalled", onInstalled);
+    attachInstallListeners();
+    const update = () => setSnapshot(readSnapshot(true));
+    update();
+    subscribers.add(update);
     return () => {
-      window.removeEventListener("beforeinstallprompt", onPrompt);
-      window.removeEventListener("appinstalled", onInstalled);
+      subscribers.delete(update);
     };
   }, []);
 
   const install = useCallback(async () => {
-    if (!promptEvent) return "unavailable" as const;
-    await promptEvent.prompt();
-    const { outcome } = await promptEvent.userChoice;
-    if (outcome === "accepted") setInstalled(true);
+    const event = promptEvent;
+    if (!event) return "unavailable" as const;
+    try {
+      await event.prompt();
+      const { outcome } = await event.userChoice;
+      if (outcome === "accepted") installedByPrompt = true;
+      promptEvent = null;
+      notifySubscribers();
+      return outcome;
+    } catch {
+      promptEvent = null;
+      notifySubscribers();
+      return "unavailable" as const;
+    }
     // Chrome only allows one prompt per captured event.
-    setPromptEvent(null);
-    return outcome;
-  }, [promptEvent]);
-
-  const dismissBanner = useCallback(() => {
-    window.localStorage.setItem(BANNER_KEY, String(Date.now()));
-    setBannerDismissed(true);
   }, []);
 
-  const ios = platform === "ios";
-  const android = platform === "android";
-  const iosSafari =
-    ios &&
-    typeof navigator !== "undefined" &&
-    /Safari/i.test(navigator.userAgent) &&
-    !/CriOS|FxiOS|EdgiOS|OPiOS/i.test(navigator.userAgent);
+  const dismissBanner = useCallback(() => {
+    const platform = detectPlatform();
+    window.localStorage.setItem(bannerKey(platform), String(Date.now()));
+    notifySubscribers();
+  }, []);
+
+  const ios = snapshot.platform === "ios";
+  const android = snapshot.platform === "android";
 
   const markIosGuideSeen = useCallback(() => {
     window.localStorage.setItem(IOS_GUIDE_KEY, "1");
-    setIosGuideSeen(true);
+    notifySubscribers();
   }, []);
-  const canPrompt = Boolean(promptEvent);
+  const canPrompt = snapshot.canPrompt;
+  const canInstall = !snapshot.installed && (canPrompt || android || snapshot.iosSafari);
 
   return {
-    installed,
-    platform,
+    hydrated: snapshot.hydrated,
+    installed: snapshot.installed,
+    platform: snapshot.platform,
     ios,
     android,
-    iosSafari,
-    iosGuideSeen,
+    iosSafari: snapshot.iosSafari,
+    iosGuideSeen: snapshot.iosGuideSeen,
     markIosGuideSeen,
     canPrompt,
-    /** iOS never fires the prompt event; Android/desktop get manual fallbacks. */
-    canInstall: !installed && (canPrompt || ios || android),
-    bannerDismissed,
+    /** iOS instructions are available only in Safari; Android gets native prompt or Chrome fallback. */
+    canInstall,
+    bannerDismissed: snapshot.bannerDismissed,
     install,
     dismissBanner,
   };
