@@ -20,6 +20,8 @@ import { limassolMarinaAdapter } from "./adapters/limassol-marina.server";
 import { limassolAgoraAdapter } from "./adapters/limassol-agora.server";
 import { keshLimassolAdapter } from "./adapters/kesh-limassol.server";
 import { venueCalendarAdapters } from "./adapters/venue-calendars.server";
+import { etkoAdapter } from "./adapters/etko.server";
+import { cityOfDreamsAdapter } from "./adapters/city-of-dreams.server";
 import {
   fingerprintOf,
   isLikelyDuplicate,
@@ -48,6 +50,8 @@ const ADAPTERS: ExternalEventAdapter[] = [
   limassolMarinaAdapter,
   limassolAgoraAdapter,
   keshLimassolAdapter,
+  etkoAdapter,
+  cityOfDreamsAdapter,
   ...venueCalendarAdapters,
 ];
 
