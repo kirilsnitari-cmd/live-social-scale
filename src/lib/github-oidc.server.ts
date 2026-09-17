@@ -91,7 +91,7 @@ export async function verifyGitHubIngestionToken(token: string): Promise<boolean
     return crypto.subtle.verify(
       "RSASSA-PKCS1-v1_5",
       key,
-      signatureBytes(encodedSignature),
+      new Uint8Array(signatureBytes(encodedSignature)).buffer,
       new TextEncoder().encode(`${encodedHeader}.${encodedClaims}`),
     );
   } catch (error) {

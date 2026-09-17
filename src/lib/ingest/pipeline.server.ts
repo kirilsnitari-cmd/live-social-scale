@@ -27,6 +27,7 @@ import {
   rejectReason,
 } from "./normalize.server";
 import { geocodeCached, geocodeQuery } from "./geocode.server";
+import { isValidCyprusCoordinate, resolveSupportedCity } from "./cities.server";
 import { verifiedVenue } from "./venues.server";
 import {
   SOURCE_AUTHORITY,
@@ -58,9 +59,22 @@ export type SourceReport = {
   updated: number;
   deduped: number;
   skipped: number;
+  /** Failed the validation gate; each one is written to the rejection log. */
+  rejected: number;
   published: number;
   errors: number;
   error?: string;
+};
+
+/** One logged rejection — public source fields only, never credentials. */
+type RejectionRow = {
+  run_started_at: string;
+  source: string;
+  source_event_id: string | null;
+  source_url: string | null;
+  title: string | null;
+  reason: string;
+  detail: string | null;
 };
 
 
@@ -166,17 +180,27 @@ export async function runIngestion(admin: Admin): Promise<IngestionResult> {
 
   const reports = new Map<ExternalSource, SourceReport>();
   const accepted: ExternalEventCandidate[] = [];
+  const rejections: RejectionRow[] = [];
+
+  const reject = (
+    candidate: ExternalEventCandidate,
+    reason: string,
+    detail?: string | null,
+  ) => {
+    rejections.push({
+      run_started_at: startedAt.toISOString(),
+      source: candidate.source,
+      source_event_id: candidate.sourceEventId,
+      source_url: candidate.sourceUrl,
+      title: candidate.title.slice(0, 300),
+      reason,
+      detail: detail ?? null,
+    });
+    const report = reports.get(candidate.source);
+    if (report) report.rejected += 1;
+  };
 
   for (const result of results) {
-    const skippedByGate = result.candidates.filter((candidate) => {
-      const reason = rejectReason(candidate, window);
-      if (reason) return true;
-      // The municipality only publishes its own city; other sources must prove it.
-      if (result.source !== "limassol_municipality" && !isLimassolScoped(candidate)) return true;
-      accepted.push(candidate);
-      return false;
-    }).length;
-
     reports.set(result.source, {
       source: result.source,
       status: result.error
@@ -190,12 +214,29 @@ export async function runIngestion(admin: Admin): Promise<IngestionResult> {
       inserted: 0,
       updated: 0,
       deduped: 0,
-      skipped: result.skipped + skippedByGate,
+      skipped: result.skipped,
+      rejected: 0,
       published: 0,
       errors: result.error ? 1 : 0,
 
       ...(result.error ? { error: result.error.slice(0, 500) } : {}),
     });
+  }
+
+  for (const result of results) {
+    for (const candidate of result.candidates) {
+      const reason = rejectReason(candidate, window);
+      if (reason) {
+        reject(candidate, reason);
+        continue;
+      }
+      // The municipality only publishes its own city; other sources must prove it.
+      if (result.source !== "limassol_municipality" && !isLimassolScoped(candidate)) {
+        reject(candidate, "outside_city", candidate.city ?? candidate.venueName ?? null);
+        continue;
+      }
+      accepted.push(candidate);
+    }
   }
 
   const groups = groupCandidates(accepted);
@@ -205,6 +246,8 @@ export async function runIngestion(admin: Admin): Promise<IngestionResult> {
     if (report) report.deduped += group.refs.length - 1;
 
     const candidate = group.primary;
+    let precision: "exact" | "venue" | "city" = "exact";
+
     // Verified venue registry first — no network call, no guessing.
     if (candidate.latitude == null || candidate.longitude == null) {
       const known = verifiedVenue(candidate.venueName);
@@ -212,6 +255,7 @@ export async function runIngestion(admin: Admin): Promise<IngestionResult> {
         candidate.latitude = known.lat;
         candidate.longitude = known.lng;
         candidate.address ??= known.address;
+        precision = "venue";
       }
     }
     if (candidate.latitude == null || candidate.longitude == null) {
@@ -225,11 +269,31 @@ export async function runIngestion(admin: Admin): Promise<IngestionResult> {
         if (point) {
           candidate.latitude = point.lat;
           candidate.longitude = point.lng;
+          precision = "venue";
         }
       }
     }
 
-    const hasCoords = candidate.latitude != null && candidate.longitude != null;
+    // The city gate: every stored row must belong to a supported Cyprus city.
+    const city = resolveSupportedCity(candidate.city, candidate.venueName, candidate.address);
+    if (!city) {
+      reject(candidate, "unsupported_city", candidate.city ?? candidate.address ?? null);
+      continue;
+    }
+
+    // Last resort: the city centre, explicitly marked approximate. This is what
+    // keeps a listing without a street address visible on the Map instead of
+    // silently existing only in the database.
+    if (!isValidCyprusCoordinate(candidate.latitude, candidate.longitude)) {
+      candidate.latitude = city.lat;
+      candidate.longitude = city.lng;
+      precision = "city";
+    }
+    if (!isValidCyprusCoordinate(candidate.latitude, candidate.longitude)) {
+      reject(candidate, "invalid_coordinates", `${candidate.latitude},${candidate.longitude}`);
+      continue;
+    }
+
     const nowIso = new Date().toISOString();
     const row = {
       source: candidate.source,
@@ -243,9 +307,10 @@ export async function runIngestion(admin: Admin): Promise<IngestionResult> {
       is_all_day: candidate.isAllDay,
       venue_name: candidate.venueName,
       address: candidate.address,
-      city: candidate.city ?? "Limassol",
+      city: city.name,
       lat: candidate.latitude,
       lng: candidate.longitude,
+      coord_precision: precision,
       category: candidate.category,
       source_image_url: candidate.imageUrl,
       price_min: candidate.priceMin,
@@ -261,16 +326,29 @@ export async function runIngestion(admin: Admin): Promise<IngestionResult> {
       })),
       last_seen_at: nowIso,
       source_updated_at: candidate.sourceUpdatedAt,
-      import_confidence: confidenceOf(candidate, hasCoords),
+      import_confidence: confidenceOf(candidate, precision !== "city"),
       is_published: !candidate.cancelled,
       updated_at: nowIso,
     };
 
-    const { data: existing } = await admin
+    // Identity is (source, source_event_id) — the stable key the source itself
+    // owns. The fingerprint is only the cross-source dedupe fallback, so a
+    // source that edits a title or a date updates its row instead of forking it.
+    const { data: bySourceKey } = await admin
       .from("external_events")
       .select("id")
-      .eq("fingerprint", group.fingerprint)
+      .eq("source", candidate.source)
+      .eq("source_event_id", candidate.sourceEventId)
       .maybeSingle();
+    let existing = bySourceKey;
+    if (!existing) {
+      const { data: byFingerprint } = await admin
+        .from("external_events")
+        .select("id")
+        .eq("fingerprint", group.fingerprint)
+        .maybeSingle();
+      existing = byFingerprint;
+    }
 
     if (existing) {
       const { error } = await admin.from("external_events").update(row).eq("id", existing.id);
@@ -294,6 +372,13 @@ export async function runIngestion(admin: Admin): Promise<IngestionResult> {
       }
     }
 
+  }
+
+  // Rejected candidates are logged, never silently dropped. Only source-provided
+  // public fields are stored — no credentials, no request internals.
+  if (rejections.length) {
+    const { error } = await admin.from("external_event_rejections").insert(rejections.slice(0, 500));
+    if (error) console.error("[ingest] rejection log failed", error.message);
   }
 
   // Lifecycle: an upcoming row a healthy source stopped listing is retired,
