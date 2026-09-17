@@ -113,10 +113,31 @@ export const getExternalSyncStatus = createServerFn({ method: "GET" })
     const lastSuccessAt =
       all.find((row) => row.status === "ok" && row.finished_at)?.finished_at ?? null;
 
+    // Per-source coverage: latest attempt, latest success and the latest counters.
+    const sources = [...new Set(all.map((row) => row.source))].map((source) => {
+      const rows = all.filter((row) => row.source === source);
+      const latest = rows[0];
+      const success = rows.find((row) => row.status === "ok" && row.finished_at);
+      return {
+        source,
+        lastAttemptAt: latest?.started_at ?? null,
+        lastSuccessAt: success?.finished_at ?? null,
+        runStatus: latest?.status ?? null,
+        fetched: latest?.fetched_count ?? 0,
+        created: latest?.inserted_count ?? 0,
+        updated: latest?.updated_count ?? 0,
+        rejected: latest?.skipped_count ?? 0,
+        published: latest?.published_count ?? 0,
+        errors: latest?.error_count ?? 0,
+        error: latest?.error_summary ?? null,
+      };
+    });
+
     return {
       lastRunAt,
       lastSuccessAt,
       publishedActive: published.count ?? null,
+      sources,
       lastRun: lastRun.map((row) => ({
         source: row.source,
         status: row.status,
