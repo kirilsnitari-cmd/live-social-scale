@@ -29,6 +29,7 @@ import { useManagedCommunities } from "@/lib/community-live";
 import { requestPosition } from "@/lib/location-consent";
 import { uploadAvatar } from "@/lib/avatar";
 import { useI18n, type TranslateFn, systemIntlLocale } from "@/i18n";
+import type { ImportedEventDraft } from "@/lib/event-import";
 import {
   DEFAULT_EVENT_DURATION_MS,
   endForNewStart,
@@ -47,10 +48,13 @@ const dateTimeFormat = new Intl.DateTimeFormat(systemIntlLocale(), {
 export function EventForm({
   onDone,
   presetCommunityId = null,
+  initialDraft = null,
 }: {
   onDone: () => void;
   /** When opened from a community page, the event belongs to that community. */
   presetCommunityId?: string | null;
+  /** Optional fields extracted from an uploaded event poster. */
+  initialDraft?: ImportedEventDraft | null;
 }) {
   const { t } = useI18n();
   const { user } = useAuth();
@@ -58,11 +62,13 @@ export function EventForm({
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [place, setPlace] = useState("");
-  const [startsAt, setStartsAt] = useState("");
-  const [endsAt, setEndsAt] = useState("");
+  const [name, setName] = useState(initialDraft?.name ?? "");
+  const [description, setDescription] = useState(initialDraft?.description ?? "");
+  const [place, setPlace] = useState(initialDraft?.place ?? "");
+  const [startsAt, setStartsAt] = useState(initialDraft?.startsAt ?? "");
+  const [endsAt, setEndsAt] = useState(
+    initialDraft?.endsAt || (initialDraft?.startsAt ? endForNewStart(initialDraft.startsAt) : ""),
+  );
 
   const [capacity, setCapacity] = useState("");
   const [visibility, setVisibility] = useState<"public" | "invite">("public");
@@ -74,8 +80,8 @@ export function EventForm({
   const [communityId, setCommunityId] = useState<string | null>(presetCommunityId);
   // Community events default to "community only"; personal events are city-wide.
   const [showInCity, setShowInCity] = useState(!presetCommunityId);
-  const [cover, setCover] = useState<File | null>(null);
-  const [coverPreview, setCoverPreview] = useState<string | null>(null);
+  const [cover, setCover] = useState<File | null>(initialDraft?.cover ?? null);
+  const [coverPreview, setCoverPreview] = useState<string | null>(initialDraft?.coverPreview ?? null);
   const fileRef = useRef<HTMLInputElement>(null);
   const [publishedId, setPublishedId] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
