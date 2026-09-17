@@ -106,10 +106,9 @@ function addressOf(location: unknown): { venue: string | null; address: string |
     venue: text(object.name),
     address:
       text(address) ??
-      [text(addressObject?.streetAddress), text(addressObject?.postalCode)]
+      ([text(addressObject?.streetAddress), text(addressObject?.postalCode)]
         .filter(Boolean)
-        .join(", ") ||
-      null,
+        .join(", ") || null),
     city: text(addressObject?.addressLocality),
     lat: number(geo?.latitude),
     lng: number(geo?.longitude),
