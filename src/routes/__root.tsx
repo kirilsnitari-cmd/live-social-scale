@@ -103,10 +103,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap",
       },
       { rel: "manifest", href: "/manifest.webmanifest" },
-      { rel: "apple-touch-icon", sizes: "180x180", href: "/icons/apple-touch-icon-v3.png" },
+      { rel: "apple-touch-icon", sizes: "180x180", href: "/icons/apple-touch-icon-v4.png" },
       { rel: "icon", href: "/favicon.ico?v=3", sizes: "any" },
       { rel: "icon", type: "image/png", sizes: "64x64", href: "/favicon.png?v=3" },
-      { rel: "icon", type: "image/png", sizes: "192x192", href: "/icons/icon-192-v3.png" },
+      { rel: "icon", type: "image/png", sizes: "192x192", href: "/icons/icon-192-v4.png" },
     ],
   }),
   shellComponent: RootShell,
@@ -129,6 +129,15 @@ function RootShell({ children }: { children: ReactNode }) {
         />
       </head>
       <body>
+        <div className="app-launch-handoff" aria-hidden="true">
+          <span className="app-launch-handoff__glow" />
+          <img
+            src="/brand/livesocial-mark-minimal.png"
+            alt=""
+            width="112"
+            height="112"
+          />
+        </div>
         {children}
         <Scripts />
       </body>

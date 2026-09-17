@@ -296,6 +296,10 @@
     color-scheme: dark;
   }
 
+  .app-launch-handoff {
+    display: none;
+  }
+
   h1 {
     font-family: var(--font-display);
     font-weight: 700;
@@ -308,6 +312,72 @@
     font-family: var(--font-display);
     font-weight: 600;
     letter-spacing: -0.02em;
+  }
+}
+
+/* Installed-app first frame: visually bridges the native manifest splash to
+   the rendered app without introducing a card or container around the mark. */
+@media (display-mode: standalone) {
+  .app-launch-handoff {
+    position: fixed;
+    z-index: 9999;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    pointer-events: none;
+    background: var(--night-indigo);
+    animation: app-launch-dismiss 920ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .app-launch-handoff__glow {
+    grid-area: 1 / 1;
+    position: absolute;
+    width: 9rem;
+    height: 9rem;
+    border-radius: 999px;
+    background:
+      radial-gradient(circle at 38% 42%, color-mix(in oklab, var(--violet) 42%, transparent), transparent 64%),
+      radial-gradient(circle at 64% 62%, color-mix(in oklab, var(--coral) 28%, transparent), transparent 68%);
+    filter: blur(20px);
+    animation: app-launch-glow 720ms ease-out both;
+  }
+
+  .app-launch-handoff img {
+    grid-area: 1 / 1;
+    position: relative;
+    width: clamp(6rem, 28vw, 7rem);
+    height: clamp(6rem, 28vw, 7rem);
+    border: 0;
+    background: transparent;
+    object-fit: contain;
+    filter:
+      drop-shadow(0 14px 28px color-mix(in oklab, var(--violet) 38%, transparent))
+      drop-shadow(0 6px 18px color-mix(in oklab, var(--coral) 24%, transparent));
+    animation: app-launch-mark 720ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes app-launch-mark {
+  from { opacity: 0; transform: scale(0.88); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes app-launch-glow {
+  from { opacity: 0; transform: scale(0.72); }
+  to { opacity: 0.72; transform: scale(1); }
+}
+
+@keyframes app-launch-dismiss {
+  0%, 72% { opacity: 1; visibility: visible; }
+  100% { opacity: 0; visibility: hidden; }
+}
+
+@media (display-mode: standalone) and (prefers-reduced-motion: reduce) {
+  .app-launch-handoff,
+  .app-launch-handoff__glow,
+  .app-launch-handoff img {
+    animation-duration: 1ms;
   }
 }
 
