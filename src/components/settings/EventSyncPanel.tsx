@@ -127,6 +127,54 @@ export function EventSyncSection() {
           </div>
         ) : null}
 
+        <div className="mt-5 space-y-2 text-xs">
+          <p className="font-medium">{ru ? "Покрытие источников" : "Source coverage"}</p>
+          <ul className="space-y-2">
+            {SOURCE_COVERAGE.map((row) => {
+              const run = status.data?.sources?.find((item) => item.source === row.source);
+              const effective = effectiveStatus(row, run?.error ?? null, run?.runStatus ?? null);
+              return (
+                <li key={row.source} className="rounded-xl border border-border/60 p-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="truncate font-medium text-foreground">{row.label}</p>
+                      <a
+                        href={row.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="block truncate text-muted-foreground underline"
+                      >
+                        {row.url}
+                      </a>
+                    </div>
+                    <span className={`shrink-0 rounded-full px-2 py-0.5 ${STATUS_STYLE[effective]}`}>
+                      {STATUS_LABEL[effective][ru ? "ru" : "en"]}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-muted-foreground">
+                    {ru ? "Попытка: " : "Attempt: "}
+                    {when(run?.lastAttemptAt, locale)} · {ru ? "успех: " : "success: "}
+                    {when(run?.lastSuccessAt, locale)}
+                  </p>
+                  <p className="text-muted-foreground">
+                    {ru ? "получено" : "fetched"} {run?.fetched ?? 0} · {ru ? "создано" : "created"}{" "}
+                    {run?.created ?? 0} · {ru ? "обновлено" : "updated"} {run?.updated ?? 0} ·{" "}
+                    {ru ? "отклонено" : "rejected"} {run?.rejected ?? 0}
+                  </p>
+                  {run?.error ? (
+                    <p className="mt-1 break-words text-destructive">{run.error}</p>
+                  ) : null}
+                  <p className="mt-1 break-words text-muted-foreground">
+                    {ru ? "Дальше: " : "Next: "}
+                    {ru ? row.nextActionRu : row.nextActionEn}
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
+
         {status.data?.rejections?.length ? (
           <div className="mt-4 space-y-1 text-xs">
             <p className="font-medium">{ru ? "Последние отклонённые" : "Recent rejected"}</p>
