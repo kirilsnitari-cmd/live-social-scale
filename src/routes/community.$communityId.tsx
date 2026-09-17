@@ -12,6 +12,7 @@ import { CommunityPage } from "@/components/social/CommunityPage";
 import { PublicCommunityView } from "@/components/social/PublicCommunityView";
 import { useAuth } from "@/hooks/useAuth";
 import { getPublicCommunity } from "@/lib/community-share.functions";
+import { universalOgImageMeta } from "@/lib/share";
 import { useI18n, translate, getLocale } from "@/i18n";
 
 export const Route = createFileRoute("/community/$communityId")({
@@ -36,7 +37,7 @@ export const Route = createFileRoute("/community/$communityId")({
       { name: "robots", content: "noindex" },
       { property: "og:title", content: "LiveSocial" },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
+      ...universalOgImageMeta(),
     ],
   }),
   component: LegacyCommunityRoute,
