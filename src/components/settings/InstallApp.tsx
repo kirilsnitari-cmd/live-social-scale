@@ -123,7 +123,7 @@ export function InstallCta({
   className?: string;
 }) {
   const { t } = useI18n();
-  const { installed, android, iosSafari, canPrompt, canInstall, install } = usePWAInstall();
+  const { installed, android, iosSafari, canInstall, install } = usePWAInstall();
   const [sheetOpen, setSheetOpen] = useInstallSheetState();
 
   if (installed || !canInstall) return null;
@@ -135,12 +135,8 @@ export function InstallCta({
         size={size}
         className={className}
         onClick={async () => {
-          if (canPrompt) {
-            const outcome = await install();
-            if (outcome === "unavailable") setSheetOpen(true);
-            return;
-          }
-          setSheetOpen(true);
+          const outcome = await install();
+          if (outcome === "unavailable") setSheetOpen(true);
         }}
       >
         <Home className="size-4" aria-hidden />
@@ -187,7 +183,6 @@ export function InstallBanner() {
     iosSafari,
     iosGuideSeen,
     markIosGuideSeen,
-    canPrompt,
     canInstall,
     bannerDismissed,
     install,
@@ -222,11 +217,8 @@ export function InstallBanner() {
             variant="live"
             size="sm"
             onClick={async () => {
-              if (canPrompt) {
-                const outcome = await install();
-                if (outcome !== "unavailable") return;
-              }
-              setSheetOpen(true);
+              const outcome = await install();
+              if (outcome === "unavailable") setSheetOpen(true);
             }}
           >
             {android ? t("installApp.androidButton") : t("installApp.k6")}
