@@ -9,6 +9,7 @@ import { useState } from "react";
 import { Check, ChevronRight, Clock, Lock, MoreHorizontal, Users } from "lucide-react";
 import { toast } from "sonner";
 
+import { userMessage } from "@/lib/errors";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -31,27 +32,45 @@ import { CommunityMembersSheet } from "@/components/social/CommunityMembersSheet
 import { useAuth } from "@/hooks/useAuth";
 import {
   useCommunity,
+  useMyMembership,
+  type CommunityDetails,
   useJoinCommunity,
   useLeaveCommunity,
   useRespondCommunityRequest,
 } from "@/lib/participation";
 import { cn } from "@/lib/utils";
-import { useI18n } from "@/i18n";
+import { useI18n, memberCountLabel } from "@/i18n";
 import { categoryLabel } from "@/config/liveActivities";
+import { communityAccess, joinPolicyLabel } from "@/lib/community-visibility";
+
+export type CommunityTeaser = {
+  member_count: number;
+  category: string | null;
+  description: string | null;
+  join_policy: string;
+  discoverability?: string | null;
+};
 
 export function CommunityActions({
   communityId,
   compact,
   className,
+  teaser,
 }: {
   communityId: string;
+  /**
+   * Safe facts from a discovery list, used when the community row itself is not
+   * readable for this viewer (discoverable but closed community).
+   */
+  teaser?: CommunityTeaser;
   /** Compact mode is used inside list cards: CTA only, no meta block. */
   compact?: boolean;
   className?: string;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { user } = useAuth();
   const community = useCommunity(communityId, user?.id);
+  const myMembership = useMyMembership(communityId, teaser ? user?.id : null);
   const join = useJoinCommunity(communityId, user?.id);
   const leave = useLeaveCommunity(communityId, user?.id);
   const respond = useRespondCommunityRequest(communityId, user?.id);
@@ -60,23 +79,47 @@ export function CommunityActions({
 
   if (community.isLoading) return <Skeleton className="h-11 w-full rounded-2xl" />;
 
-  const data = community.data;
+  // Without a readable community row we still render the honest CTA from the
+  // teaser facts plus my own membership row.
+  const data: CommunityDetails | null =
+    community.data ??
+    (teaser
+      ? {
+          id: communityId,
+          name: "",
+          description: teaser.description,
+          category: teaser.category,
+          city: null,
+          visibility: teaser.join_policy === "open" ? "public" : "private",
+          discoverability: teaser.discoverability ?? "visible_in_city",
+          join_policy: teaser.join_policy,
+          member_count: teaser.member_count,
+          owner_id: "",
+          owner: null,
+          mine: myMembership.data ?? null,
+          myRole: null,
+          isOwner: false,
+          requests: [],
+        }
+      : null);
   if (!data) return null;
 
-  const isPrivate = data.visibility === "private";
+  const access = communityAccess(data);
+  const isPrivate = access.contentVisibility !== "public";
+  const inviteOnly = access.joinPolicy === "invite_only";
   // Owners and members already read their standing on the CTA below — repeating
   // it above would be the same sentence twice on one card.
+  // Open communities say everything through the Join CTA — an extra
+  // "open community" line above it is noise on a discovery card.
   const status =
-    data.isOwner || data.mine === "member"
+    data.isOwner || data.mine === "member" || access.joinPolicy === "open"
       ? null
       : data.mine === "pending"
         ? t("communityActions.k1")
-        : isPrivate
-          ? t("communityForm.k25")
-          : t("communityForm.k24");
+        : joinPolicyLabel[access.joinPolicy];
 
   return (
-    <div className={cn("space-y-3", className)}>
+    <div className={cn(compact ? "space-y-2" : "space-y-3", className)}>
       {status ? <p className="text-[0.68rem] text-muted-foreground">{status}</p> : null}
 
       {!compact ? (
@@ -88,7 +131,7 @@ export function CommunityActions({
           >
             <Users className="size-3.5 text-social" aria-hidden />
             <span className="underline-offset-2 hover:underline">
-              {t("sys.membersCount", { count: data.member_count })}
+              {memberCountLabel(data.member_count, locale)}
             </span>
             {data.category ? <span>· {categoryLabel(data.category)}</span> : null}
             <ChevronRight className="size-3.5" aria-hidden />
@@ -96,7 +139,7 @@ export function CommunityActions({
           {isPrivate ? (
             <span className="flex items-center gap-2">
               <Lock className="size-3.5 text-social" aria-hidden />
-              {t("ui.k58")}
+              {joinPolicyLabel[access.joinPolicy]}
             </span>
           ) : null}
           {data.owner ? (
@@ -113,17 +156,14 @@ export function CommunityActions({
         </div>
       ) : null}
 
-      {data.isOwner ? (
-        <Button variant="glass" className="w-full" disabled>
-          <Check className="size-4 text-social" />
-          {t("ui.k59")}
-        </Button>
-      ) : data.mine === "member" ? (
-        <div className="flex gap-2">
-          <Button variant="glass" className="flex-1" disabled>
-            <Check className="size-4 text-social" />
-            {t("ui.k60")}
-          </Button>
+      {/*
+        Status is NOT an action. A community page already shows Owner / Host /
+        Member as a badge, so a full-width disabled "You manage" button below it
+        would be the same sentence twice. Owners get no CTA at all; a member
+        keeps only the destructive Leave, behind the overflow.
+      */}
+      {data.isOwner ? null : data.mine === "member" ? (
+        <div className="flex justify-end">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="glass" size="icon" aria-label={t("communityActions.k5")}>
@@ -138,13 +178,20 @@ export function CommunityActions({
           </DropdownMenu>
         </div>
       ) : data.mine === "pending" ? (
-        <Button variant="glass" className="w-full" disabled>
+        <Button variant="glass" size={compact ? "sm" : "default"} className="w-full" disabled>
           <Clock className="size-4" />
-          {t("ui.k62")}
+          {t("access.ctaRequested")}
+        </Button>
+      ) : inviteOnly ? (
+        // Never render a Join button the server would reject.
+        <Button variant="glass" size={compact ? "sm" : "default"} className="w-full" disabled>
+          <Lock className="size-4" />
+          {t("access.ctaInviteRequired")}
         </Button>
       ) : (
         <Button
-          variant="social"
+          variant="community"
+          size={compact ? "sm" : "default"}
           className="w-full"
           disabled={join.isPending}
           onClick={() =>
@@ -153,20 +200,24 @@ export function CommunityActions({
                 toast.success(
                   result === "pending" ? t("communityActions.k6") : t("communityActions.k7"),
                 ),
-              onError: (error: Error) => toast.error(error.message),
+              onError: (error: Error) => toast.error(userMessage(error)),
             })
           }
         >
           <Users className="size-4" />
           {join.isPending
             ? t("communityActions.k8")
-            : isPrivate
-              ? t("communityActions.k9")
-              : t("communityActions.k10")}
+            : access.joinPolicy === "approval_required"
+              ? t("access.ctaRequest")
+              : t("access.ctaJoin")}
         </Button>
       )}
 
-      {data.isOwner && data.requests.length ? (
+      {/*
+        Request management is a management surface, never a discovery card: a
+        map/Discover community card must not expand into Accept/Decline rows.
+      */}
+      {!compact && data.isOwner && data.requests.length ? (
         <div className="glass space-y-2 rounded-2xl p-3">
           <p className="text-[0.68rem] font-semibold">{t("communityActions.k15")}</p>
           {data.requests.map((request) => (
@@ -236,7 +287,7 @@ export function CommunityActions({
               onClick={() =>
                 leave.mutate(undefined, {
                   onSuccess: () => toast.success(t("communityActions.k14")),
-                  onError: (error: Error) => toast.error(error.message),
+                  onError: (error: Error) => toast.error(userMessage(error)),
                 })
               }
             >

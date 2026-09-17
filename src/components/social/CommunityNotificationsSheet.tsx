@@ -5,10 +5,15 @@
  * changes and reminders are what people actually want, while "member went
  * live" is off by default because it is the one category that can turn a
  * community into noise.
+ *
+ * `member_live` stays in the database, enum and types, but is not shown: there
+ * is no producer for `community_member_live` yet and a toggle that changes
+ * nothing must never be visible.
  */
 import { SlidersHorizontal } from "lucide-react";
 import { toast } from "sonner";
 
+import { userMessage } from "@/lib/errors";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -49,11 +54,6 @@ const rows = (t: TranslateFn): { key: keyof CommunityPrefs; label: string; hint:
     label: t("communityNotificationsSheet.k7"),
     hint: t("communityNotificationsSheet.k8"),
   },
-  {
-    key: "member_live",
-    label: t("communityNotificationsSheet.k9"),
-    hint: t("communityNotificationsSheet.k10"),
-  },
 ];
 
 export function CommunityNotificationsSheet({ communityId }: { communityId: string }) {
@@ -89,7 +89,7 @@ export function CommunityNotificationsSheet({ communityId }: { communityId: stri
                 checked={current[row.key]}
                 onCheckedChange={(checked) =>
                   setPrefs.mutate({ [row.key]: checked } as Partial<CommunityPrefs>, {
-                    onError: (error: Error) => toast.error(error.message),
+                    onError: (error: Error) => toast.error(userMessage(error)),
                   })
                 }
               />

@@ -8,6 +8,7 @@ import { useState } from "react";
 import { Megaphone, Send, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
+import { userMessage } from "@/lib/errors";
 import { Button } from "@/components/ui/button";
 import { GlassCard, Section } from "@/components/ui/section";
 import { Input } from "@/components/ui/input";
@@ -71,7 +72,7 @@ export function CommunityAnnouncements({
                 onClick={() =>
                   remove.mutate(item.id, {
                     onSuccess: () => toast.success(t("communityAnnouncements.k4")),
-                    onError: (error: Error) => toast.error(error.message),
+                    onError: (error: Error) => toast.error(userMessage(error)),
                   })
                 }
                 className="inline-flex items-center gap-1 text-[0.65rem] text-muted-foreground hover:text-destructive"
@@ -118,7 +119,7 @@ export function CommunityAnnouncements({
                           setBody("");
                           setComposerOpen(false);
                         },
-                        onError: (error: Error) => toast.error(error.message),
+                        onError: (error: Error) => toast.error(userMessage(error)),
                       },
                     )
                   }

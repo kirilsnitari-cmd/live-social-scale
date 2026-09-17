@@ -159,7 +159,7 @@ export function DemoMap() {
         aria-hidden
       />
 
-      <div className="relative h-[52dvh] min-h-[340px] w-full">
+      <div className="relative h-[30dvh] min-h-[220px] w-full">
         {/* You-are-here mark */}
         <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" aria-hidden>
           <span className="bg-social/40 pulse-ring absolute inset-0 rounded-full" />

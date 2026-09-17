@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import {
@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { userMessage } from "@/lib/errors";
+import type { ImportedEventDraft } from "@/lib/event-import";
 import { Chip, Field, FormCard } from "@/components/create/primitives";
 import { EventSuccessPanel } from "@/components/create/EventSuccessPanel";
 import { Wizard, type WizardStep } from "@/components/create/Wizard";
@@ -29,7 +31,6 @@ import { useManagedCommunities } from "@/lib/community-live";
 import { requestPosition } from "@/lib/location-consent";
 import { uploadAvatar } from "@/lib/avatar";
 import { useI18n, type TranslateFn, systemIntlLocale } from "@/i18n";
-import type { ImportedEventDraft } from "@/lib/event-import";
 import {
   DEFAULT_EVENT_DURATION_MS,
   endForNewStart,
@@ -53,7 +54,7 @@ export function EventForm({
   onDone: () => void;
   /** When opened from a community page, the event belongs to that community. */
   presetCommunityId?: string | null;
-  /** Optional fields extracted from an uploaded event poster. */
+  /** Optional values extracted from an uploaded event poster. */
   initialDraft?: ImportedEventDraft | null;
 }) {
   const { t } = useI18n();
@@ -72,6 +73,9 @@ export function EventForm({
   );
 
   const [capacity, setCapacity] = useState("");
+  // Invite-only events have no invitation model (no token/RPC gives an outsider
+  // access), so new events are public. The database enum and RLS stay
+  // backward-compatible for events created earlier with `invite`.
   const [visibility, setVisibility] = useState<"public" | "invite">("public");
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [coordsLabel, setCoordsLabel] = useState<string | null>(null);
@@ -79,10 +83,19 @@ export function EventForm({
   // Community attribution. Only communities the user may publish into are
   // offered — the database trigger enforces the same rule server-side.
   const [communityId, setCommunityId] = useState<string | null>(presetCommunityId);
-  // Community events default to "community only"; personal events are city-wide.
-  const [showInCity, setShowInCity] = useState(!presetCommunityId);
+  /**
+   * Distribution always starts closed: an official community event is
+   * "community only" until an authorised owner/host/admin says otherwise, and a
+   * personal event is city-wide by definition (see the payload below). Starting
+   * at `false` also means no stale value can leak between flows.
+   */
+  const [showInCity, setShowInCity] = useState(false);
+  /** Set when an unauthorised community context was dropped — blocks publish. */
+  const [scopeDenied, setScopeDenied] = useState(false);
   const [cover, setCover] = useState<File | null>(initialDraft?.cover ?? null);
-  const [coverPreview, setCoverPreview] = useState<string | null>(initialDraft?.coverPreview ?? null);
+  const [coverPreview, setCoverPreview] = useState<string | null>(
+    initialDraft?.coverPreview ?? null,
+  );
   const fileRef = useRef<HTMLInputElement>(null);
   const [publishedId, setPublishedId] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
@@ -90,6 +103,26 @@ export function EventForm({
   const managed = useManagedCommunities(user?.id);
   const managedList = managed.data ?? [];
   const selectedCommunity = managedList.find((c) => c.id === communityId) ?? null;
+  const canPublishToCommunity = !communityId || Boolean(selectedCommunity);
+
+  /**
+   * Preset guard. A community context can arrive from a deep link or from a
+   * stale role, and only owner/host/admin may publish an official community
+   * event (the database policy enforces the same rule). The unauthorised
+   * attribution is dropped immediately instead of failing at publish — and the
+   * event is never silently converted into a city-wide one: the scope step
+   * stays blocked until the person explicitly picks a scope again.
+   */
+  useEffect(() => {
+    if (!managed.isSuccess || !communityId) return;
+    if (managedList.some((c) => c.id === communityId)) return;
+    setCommunityId(null);
+    setShowInCity(false);
+    setScopeDenied(true);
+    toast.error(t("eventForm.noCommunityPermission"));
+    // Only the resolved managed list matters here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [managed.isSuccess, managed.data, communityId]);
 
   // Approved venues the user already owns are the fastest way to pick a point.
   const venues = useQuery({
@@ -147,10 +180,10 @@ export function EventForm({
       setCoords({ lat: result.lat, lng: result.lng });
       setCoordsLabel(result.label);
     },
-    onError: (error: Error) => toast.error(error.message),
+    onError: (error: Error) => toast.error(userMessage(error)),
   });
 
-  const useCurrentLocation = async () => {
+  const applyCurrentLocation = async () => {
     setLocating(true);
     const position = await requestPosition(t("eventForm.k7"));
     setLocating(false);
@@ -165,7 +198,7 @@ export function EventForm({
   const valid =
     name.trim().length > 1 &&
     place.trim().length > 1 &&
-    (visibility === "public" || visibility === "invite") &&
+    visibility === "public" &&
     Boolean(startsAtDate) &&
     Boolean(endsAtDate) &&
     !timeError &&
@@ -175,8 +208,16 @@ export function EventForm({
   const create = useMutation({
     mutationFn: async () => {
       if (!valid || !startsAtDate || !endsAtDate || !coords) throw new Error(t("eventForm.k10"));
+      // Last client-side stop before the write; the database is still the truth.
+      if (scopeDenied || (communityId && !canPublishToCommunity))
+        throw new Error(t("eventForm.noCommunityPermission"));
       // Covers reuse the same private storage bucket as community covers.
       const coverPath = cover ? await uploadAvatar(user!.id, cover) : null;
+      // Final derived scope: a community event carries exactly the distribution
+      // the authorised person selected; a personal event is city-wide.
+      const scope = communityId
+        ? { community_id: communityId, show_in_city: showInCity === true }
+        : { community_id: null, show_in_city: true };
       const payload = {
         name: name.trim(),
         description: description.trim() || null,
@@ -190,9 +231,8 @@ export function EventForm({
         city: activeCity?.name || null,
         lat: coords.lat,
         lng: coords.lng,
-        community_id: communityId,
-        // Distribution: community-only events never reach city discovery.
-        show_in_city: communityId ? showInCity : true,
+        ...scope,
+
         ...(coverPath ? { cover_url: coverPath } : {}),
       };
 
@@ -229,7 +269,14 @@ export function EventForm({
     },
     // Constraint violations become human copy; the raw text stays in the console.
     onError: (error: Error) =>
-      toast.error(friendlyEventError(error.message, t("eventForm.k11"), t("eventForm.k12"))),
+      toast.error(
+        friendlyEventError(
+          error.message,
+          t("eventForm.k11"),
+          t("eventForm.k12"),
+          t("eventForm.noCommunityPermission"),
+        ),
+      ),
   });
 
   if (publishedId && !editing) {
@@ -263,7 +310,8 @@ export function EventForm({
           setCover(null);
           setCoverPreview(null);
           setCommunityId(presetCommunityId);
-          setShowInCity(!presetCommunityId);
+          setShowInCity(false);
+          setScopeDenied(false);
         }}
       />
     );
@@ -412,9 +460,7 @@ export function EventForm({
             hint={
               coordsValid
                 ? t("eventForm.k35", {
-                    label: coordsLabel ?? t("eventForm.k55b"),
-                    lat: coords!.lat.toFixed(5),
-                    lng: coords!.lng.toFixed(5),
+                    label: coordsLabel ?? (place.trim() || t("eventForm.k55b")),
                   })
                 : t("eventForm.k36")
             }
@@ -435,7 +481,7 @@ export function EventForm({
                 variant="glass"
                 size="sm"
                 disabled={locating}
-                onClick={() => void useCurrentLocation()}
+                onClick={() => void applyCurrentLocation()}
               >
                 <LocateFixed className="size-4" aria-hidden />
                 {t("ui.k15")}
@@ -467,9 +513,15 @@ export function EventForm({
       id: "context",
       label: t("eventForm.k37"),
       hint: t("eventForm.k38"),
-      valid: true,
+      // An unauthorised community context was dropped: the person must pick a
+      // scope again before publishing, so nothing is converted behind their back.
+      valid: !scopeDenied,
+      error: t("eventForm.noCommunityPermission"),
       content: (
         <FormCard>
+          {scopeDenied ? (
+            <p className="text-live text-xs">{t("eventForm.noCommunityPermission")}</p>
+          ) : null}
           {/* Attribution is a decision, not a filter chip: full-width option rows
               make "personal vs community" impossible to miss. */}
           <Field label={t("eventForm.k39")}>
@@ -480,6 +532,7 @@ export function EventForm({
                 onClick={() => {
                   setCommunityId(null);
                   setShowInCity(true);
+                  setScopeDenied(false);
                 }}
                 className={cn(
                   "flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition-colors duration-200",
@@ -507,7 +560,9 @@ export function EventForm({
                     aria-pressed={active}
                     onClick={() => {
                       setCommunityId(community.id);
+                      // Community events always start community-only.
                       setShowInCity(false);
+                      setScopeDenied(false);
                     }}
                     className={cn(
                       "flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition-colors duration-200",
@@ -557,7 +612,7 @@ export function EventForm({
       id: "access",
       label: t("eventForm.k40"),
       hint: t("eventForm.k41"),
-      valid: visibility === "public" || visibility === "invite",
+      valid: visibility === "public",
       content: (
         <FormCard>
           <Field
@@ -571,9 +626,6 @@ export function EventForm({
                 onClick={() => setVisibility("public")}
               >
                 {t("eventForm.k53")}
-              </Chip>
-              <Chip active={visibility === "invite"} onClick={() => setVisibility("invite")}>
-                {t("eventForm.k54")}
               </Chip>
             </div>
           </Field>
@@ -624,9 +676,7 @@ export function EventForm({
               {visibility === "public" ? t("eventForm.k53") : t("eventForm.k54")}
             </StatusBadge>
             <StatusBadge tone={coordsValid ? "success" : "danger"}>
-              {coordsValid
-                ? `${coords!.lat.toFixed(4)}, ${coords!.lng.toFixed(4)}`
-                : t("eventForm.k55")}
+              {coordsValid ? t("eventForm.k55c") : t("eventForm.k55")}
             </StatusBadge>
             {capacity ? (
               <StatusBadge>{t("eventForm.capacityBadge", { count: capacity })}</StatusBadge>
@@ -634,11 +684,12 @@ export function EventForm({
             {selectedCommunity ? (
               <StatusBadge tone="social">{selectedCommunity.name}</StatusBadge>
             ) : null}
-            {selectedCommunity ? (
-              <StatusBadge tone={showInCity ? "social" : "neutral"}>
-                {showInCity ? t("eventReach.alsoInCity") : t("eventReach.communityOnly")}
-              </StatusBadge>
-            ) : null}
+            {/* The badge mirrors the exact show_in_city value being inserted. */}
+            <StatusBadge tone={!selectedCommunity || showInCity ? "social" : "neutral"}>
+              {!selectedCommunity || showInCity
+                ? t("eventReach.alsoInCity")
+                : t("eventReach.communityOnly")}
+            </StatusBadge>
           </div>
         </FormCard>
       ),

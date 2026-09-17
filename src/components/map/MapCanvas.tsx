@@ -12,6 +12,82 @@ import { useI18n } from "@/i18n";
 const STYLE_URL = "mapbox://styles/mapbox/light-v11";
 const SOURCE_ID = "ls-points";
 
+/**
+ * LiveSocial basemap palette. The stock light style is neutral grey, which made
+ * the whole product read as a utility app; these values warm the land, make
+ * water genuinely blue and give parks and buildings a soft branded tint.
+ * Applied by repainting the existing style layers — no custom style asset.
+ */
+const BASEMAP = {
+  /* Pearl land with a faint lilac cast — never grey. */
+  land: "#F7F6FC",
+  /* Sea must read as Mediterranean aqua at a glance — the coastline is the
+     strongest orienting element on a coastal-city map. */
+  water: "#C7EDF7",
+  park: "#DDF2E6",
+  /* Dense greenery goes one step deeper than general parks. */
+  forest: "#CFEBD9",
+  building: "#EBE6F5",
+  road: "#FFFFFF",
+  roadCasing: "#E6E0F2",
+  /* Labels stay quiet so markers own the attention. */
+  label: "#5E6474",
+  labelSecondary: "#9AA1AE",
+  labelHalo: "#FFFFFF",
+} as const;
+
+/** Recolour the stock light style in place; unknown layers are skipped. */
+function paintBasemap(map: MapboxMap) {
+  const layers = map.getStyle()?.layers ?? [];
+  const paint = (id: string, prop: string, value: string) => {
+    try {
+      (map.setPaintProperty as (l: string, p: string, v: unknown) => void)(id, prop, value);
+    } catch {
+      /* layer/property not present in this style version — ignore */
+    }
+  };
+  const set = paint;
+
+  for (const layer of layers) {
+    const id = layer.id;
+    const type = layer.type;
+
+    if (type === "background" || id === "land") {
+      set(id, "background-color", BASEMAP.land);
+      continue;
+    }
+    if (id.includes("water") || id.includes("bathymetry")) {
+      if (type === "fill") set(id, "fill-color", BASEMAP.water);
+      if (type === "line") set(id, "line-color", BASEMAP.water);
+      continue;
+    }
+    if (id.includes("wood") || id.includes("forest") || id.includes("scrub")) {
+      if (type === "fill") set(id, "fill-color", BASEMAP.forest);
+      continue;
+    }
+    if (id.includes("park") || id.includes("pitch") || id.includes("landuse")) {
+      if (type === "fill") set(id, "fill-color", BASEMAP.park);
+      continue;
+    }
+    if (id.includes("building")) {
+      if (type === "fill") set(id, "fill-color", BASEMAP.building);
+      continue;
+    }
+    if (id.includes("road") || id.includes("bridge") || id.includes("tunnel")) {
+      if (type === "line") {
+        set(id, "line-color", id.includes("case") ? BASEMAP.roadCasing : BASEMAP.road);
+      }
+      continue;
+    }
+    if (type === "symbol") {
+      // Primary place labels stay readable; everything else recedes.
+      const primary = id.includes("settlement") || id.includes("place");
+      paint(id, "text-color", primary ? BASEMAP.label : BASEMAP.labelSecondary);
+      paint(id, "text-halo-color", BASEMAP.labelHalo);
+    }
+  }
+}
+
 export type MapApi = {
   locate: () => void;
   flyTo: (lat: number, lng: number, zoom?: number) => void;
@@ -36,6 +112,7 @@ const icons: Record<MapMarker["kind"], string> = {
   community: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>`,
   place: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`,
   person: "",
+  external: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h16v14H4z"/><path d="M8 3v4M16 3v4M4 11h16"/><circle cx="12" cy="15" r="1.6"/></svg>`,
 };
 
 function buildElement(marker: MapMarker, isFocus: boolean) {
@@ -44,8 +121,13 @@ function buildElement(marker: MapMarker, isFocus: boolean) {
   el.setAttribute("aria-label", marker.title);
   el.className = `ls-marker ls-marker--${marker.kind} ${isFocus ? "ls-marker--new" : ""} ${
     marker.pending ? "ls-marker--pending" : ""
-  } ${marker.emphasis ? `ls-marker--${marker.emphasis}` : ""}`;
-  el.style.setProperty("--accent", marker.accent === "live" ? "var(--live)" : "var(--social)");
+  } ${marker.emphasis ? `ls-marker--${marker.emphasis}` : ""} ${
+    // Identity colour (community = violet, place = mint, ...) belongs to the
+    // category class in CSS. Only the *energy* dimension is decided here, as a
+    // class — an inline `--accent` used to win over every category rule, which
+    // is why places and events all rendered social blue.
+    marker.accent === "live" ? "ls-marker--energy-live" : ""
+  }`;
 
   if (marker.kind === "person") {
     const initials = marker.title.slice(0, 2).toUpperCase();
@@ -255,6 +337,9 @@ function MapCanvas({
     syncRef.current = sync;
 
     map.on("load", () => {
+      // Warm, alive basemap before anything else paints on top of it.
+      paintBasemap(map);
+
       map.addSource(SOURCE_ID, {
         type: "geojson",
         data: toCollection(dataRef.current),
@@ -280,8 +365,9 @@ function MapCanvas({
             filter: ["==", ["get", "extrude"], "true"],
             minzoom: 14,
             paint: {
-              "fill-extrusion-color": "#1b2130",
-              "fill-extrusion-opacity": 0.8,
+              "fill-extrusion-color": BASEMAP.building,
+              "fill-extrusion-opacity": 0.9,
+
               "fill-extrusion-base": ["get", "min_height"],
               "fill-extrusion-height": ["get", "height"],
             },

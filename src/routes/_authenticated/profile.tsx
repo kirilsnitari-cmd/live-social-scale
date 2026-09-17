@@ -5,10 +5,19 @@ import {
   ChevronRight,
   LogOut,
   MapPin,
+  MoreHorizontal,
   Pencil,
   Settings as SettingsIcon,
+  Share2,
   UserRound,
 } from "lucide-react";
+
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 import {
   AlertDialog,
@@ -34,13 +43,21 @@ import { resolveAvatar } from "@/lib/avatar";
 
 import { AppShell } from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
-import { EmptyState, GlassCard, Section } from "@/components/ui/section";
+import { EmptyState, Section } from "@/components/ui/section";
+import { EntityRow, EntityThumb } from "@/components/ui/entity";
+
 import { openCreate } from "@/components/create/create-store";
 import { useAuth } from "@/hooks/useAuth";
-import { useI18n, translate, getLocale, systemIntlLocale } from "@/i18n";
+import { useI18n, translate, getLocale, systemIntlLocale, memberCountLabel } from "@/i18n";
 import { LiveStatusCard } from "@/components/settings/LiveStatusCard";
 
-import { useMyCommunities, useMyEvents } from "@/lib/participation";
+import { shareApp } from "@/lib/share";
+import { toast } from "sonner";
+import { eventState, useAgenda } from "@/lib/agenda";
+import { CommunityLink } from "@/lib/community-link";
+import { useReferralCode } from "@/lib/referral";
+import { relationLabel, useMyCommunityCollection } from "@/lib/my-communities";
+import { useRealtimeMyMemberships } from "@/lib/realtime";
 import { categoryLabel } from "@/config/liveActivities";
 
 export const Route = createFileRoute("/_authenticated/profile")({
@@ -65,6 +82,10 @@ function ProfilePage() {
   const [avatar, setAvatar] = useState<string | null>(null);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
 
+  // Cross-account membership changes (approval, invite, removal, role) land on
+  // this screen without a manual refresh.
+  useRealtimeMyMemberships(user?.id);
+
   useEffect(() => {
     void resolveAvatar(profile?.avatar_url).then(setAvatar);
   }, [profile?.avatar_url]);
@@ -72,12 +93,13 @@ function ProfilePage() {
   return (
     <AppShell
       title={t("personPersonid.k5")}
-      subtitle={profile?.display_name ?? user?.email ?? undefined}
+      action={<ProfileMenu onSignOut={() => setConfirmSignOut(true)} />}
     >
-      {/* Person first: who you are, not which database role you hold. */}
-      <GlassCard className="mt-1 space-y-3">
+      {/* ONE identity surface. The header carries only the screen name, so the
+          hero owns the avatar, name, city and interests without repeating them. */}
+      <section className="ambient-brand mt-1 space-y-3 rounded-3xl px-4 py-4">
         <div className="flex items-center gap-3">
-          <span className="bg-gradient-live flex size-14 items-center justify-center overflow-hidden rounded-2xl">
+          <span className="bg-gradient-live flex size-16 items-center justify-center overflow-hidden rounded-2xl">
             {avatar ? (
               <img
                 loading="lazy"
@@ -91,7 +113,7 @@ function ProfilePage() {
             )}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-base font-semibold">
+            <p className="truncate text-lg font-semibold tracking-tight">
               {profile?.display_name ?? t("profile.k6")}
             </p>
             {profile?.city ? (
@@ -119,14 +141,14 @@ function ProfilePage() {
             {profile.interests.map((id) => (
               <span
                 key={id}
-                className="glass rounded-full px-2.5 py-1 text-[0.65rem] text-muted-foreground"
+                className="rounded-full bg-muted px-2.5 py-1 text-[0.65rem] text-muted-foreground"
               >
                 {interestLabel(id)}
               </span>
             ))}
           </div>
         ) : null}
-      </GlassCard>
+      </section>
 
       <Section title={t("profile.k7")}>
         <LiveStatusCard userId={user?.id} />
@@ -146,28 +168,6 @@ function ProfilePage() {
           <MyPlaces userId={user?.id} />
         </Section>
       ) : null}
-
-      {/* Every global utility lives in one destination — but signing out stays
-          one tap away from the person's own screen. */}
-      <Section title={t("settings.title")}>
-        <div className="space-y-2">
-          <Button variant="glass" className="w-full justify-between" asChild>
-            <Link to="/settings">
-              <span className="flex items-center gap-2">
-                <SettingsIcon className="size-4" aria-hidden /> {t("settings.open")}
-              </span>
-              <ChevronRight className="size-4" aria-hidden />
-            </Link>
-          </Button>
-          <Button
-            variant="ghost"
-            className="w-full text-xs text-muted-foreground"
-            onClick={() => setConfirmSignOut(true)}
-          >
-            <LogOut className="size-4" aria-hidden /> {t("auth.signOut")}
-          </Button>
-        </div>
-      </Section>
 
       <AlertDialog open={confirmSignOut} onOpenChange={setConfirmSignOut}>
         <AlertDialogContent className="glass">
@@ -192,13 +192,61 @@ function ProfilePage() {
   );
 }
 
-/** Compact collection footer: "View all" instead of an endless inventory. */
-function ViewAll({ to }: { to: "/communities" | "/meetings" }) {
+/**
+ * Secondary utility actions live behind one compact overflow, so the Profile
+ * stays person-first. Radix owns focus, outside-tap and keyboard behaviour.
+ */
+function ProfileMenu({ onSignOut }: { onSignOut: () => void }) {
   const { t } = useI18n();
+  // One canonical referral query, shared with Settings.
+  const referral = useReferralCode();
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="size-11 shrink-0 text-muted-foreground"
+          aria-label={t("profile.more")}
+        >
+          <MoreHorizontal className="size-5" aria-hidden />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" sideOffset={8} collisionPadding={12} className="glass w-56">
+        <DropdownMenuItem asChild>
+          <Link to="/settings" className="flex items-center gap-2">
+            <SettingsIcon className="size-4" aria-hidden /> {t("settings.title")}
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          onSelect={() => {
+            // Reuses the canonical referral share — no second share system.
+            void (async () => {
+              if (!referral.data) {
+                toast.error(t("shareApp.codeFailed"));
+                return;
+              }
+              await shareApp(referral.data, t);
+            })();
+          }}
+        >
+          <Share2 className="size-4" aria-hidden /> {t("profile.inviteFriends")}
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={onSignOut}>
+          <LogOut className="size-4" aria-hidden /> {t("auth.signOut")}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+/** Compact collection footer, labelled with its real destination. */
+function ViewAll({ to, label }: { to: "/meetings"; label: string }) {
   return (
     <Button variant="ghost" size="sm" className="text-primary h-8 w-full text-xs" asChild>
       <Link to={to}>
-        {t("profile.k26")}
+        {label}
         <ChevronRight className="size-3.5" aria-hidden />
       </Link>
     </Button>
@@ -280,10 +328,13 @@ function MyPlaces({ userId }: { userId?: string }) {
   );
 }
 
-/** Communities the user joined or requested to join. */
+/** Communities the user owns, hosts, joined, or requested to join. */
 function MyCommunities({ userId }: { userId?: string }) {
-  const { t } = useI18n();
-  const communities = useMyCommunities(userId);
+  const { t, locale } = useI18n();
+  const communities = useMyCommunityCollection(userId);
+  // Profile stays the single destination for my communities: the list expands
+  // in place instead of navigating to a separate screen and back.
+  const [expanded, setExpanded] = useState(false);
 
   if (!communities.data?.length) {
     return (
@@ -304,56 +355,62 @@ function MyCommunities({ userId }: { userId?: string }) {
     );
   }
 
-  // Compact by design: a few, then "View all" in the discovery surface.
-  const shown = communities.data.slice(0, 4);
+  // Compact by default: four rows, then expand in place.
+  const shown = expanded ? communities.data : communities.data.slice(0, 4);
 
   return (
     <div className="space-y-2">
-      {shown.map((row) => {
-        const community = row.community as {
-          id: string;
-          name: string;
-          category: string | null;
-          member_count: number;
-        } | null;
-        if (!community) return null;
-        return (
-          <GlassCard key={community.id} className="flex items-center justify-between gap-3">
-            <Link
-              to="/community/$communityId"
-              params={{ communityId: community.id }}
-              className="min-w-0 flex-1"
-            >
-              <p className="flex items-center gap-1 text-sm font-semibold">
-                <span className="truncate">{community.name}</span>
-                <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-              </p>
-              <p className="truncate text-xs text-muted-foreground">
-                {categoryLabel(community.category) || t("createSheet.k6")} ·{" "}
-                {t("labels.membersCount", { count: community.member_count })}
-              </p>
-            </Link>
-            <span className="glass shrink-0 rounded-full px-2.5 py-1 text-[0.65rem] text-muted-foreground">
-              {row.status === "pending"
-                ? t("profile.k17")
-                : row.role === "owner"
-                  ? t("communityActions.k4")
-                  : t("communityActions.k11")}
-            </span>
-          </GlassCard>
-        );
-      })}
-      {communities.data.length > shown.length ? <ViewAll to="/communities" /> : null}
+      {shown.map((row) => (
+        <CommunityLink key={row.id} community={row} className={COMMUNITY_ROW_CLASS}>
+          <EntityRow
+            media={<EntityThumb src={row.cover_src} kind="community" accent="violet" size="sm" />}
+            title={row.name}
+            meta={[
+              categoryLabel(row.category) || t("createSheet.k6"),
+              memberCountLabel(row.member_count, locale),
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+            right={
+              <span className="text-[0.65rem] font-semibold text-muted-foreground">
+                {relationLabel(row.relation, t)}
+              </span>
+            }
+          />
+        </CommunityLink>
+      ))}
+      {communities.data.length > 4 ? (
+        <Button
+          variant="ghost"
+          size="sm"
+          className="text-primary press h-8 w-full text-xs"
+          onClick={() => setExpanded((value) => !value)}
+          aria-expanded={expanded}
+        >
+          {expanded ? t("profile.showLess") : t("profile.showMore")}
+        </Button>
+      ) : null}
     </div>
   );
 }
 
-/** Events the user is going to or marked as interesting. */
+/** The whole row is the tap target — these are already my communities. */
+const COMMUNITY_ROW_CLASS = "glass block rounded-2xl p-3 press transition-colors duration-200";
+
+/**
+ * Events the user hosts or joined — derived from the canonical agenda source,
+ * so the preview carries the same real imagery (event cover, community cover
+ * fallback) and the same active-event semantics as the schedule screen.
+ */
 function MyEvents({ userId }: { userId?: string }) {
   const { t } = useI18n();
-  const events = useMyEvents(userId);
+  const agenda = useAgenda(userId);
+  const upcoming = (agenda.data ?? []).filter((event) => {
+    const state = eventState(event);
+    return state !== "finished" && state !== "cancelled";
+  });
 
-  if (!events.data?.length) {
+  if (!upcoming.length) {
     return (
       <EmptyState
         title={t("profile.k20")}
@@ -372,40 +429,48 @@ function MyEvents({ userId }: { userId?: string }) {
     );
   }
 
-  const shown = events.data.slice(0, 3);
+  const shown = upcoming.slice(0, 3);
 
   return (
     <div className="space-y-2">
-      {shown.map((row) => {
-        const event = row.event as {
-          id: string;
-          name: string;
-          place: string;
-          city: string | null;
-          starts_at: string;
-        } | null;
-        if (!event) return null;
-        return (
-          <GlassCard key={event.id} className="flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold">{event.name}</p>
-              <p className="truncate text-xs text-muted-foreground">
-                {[event.place, event.city].filter(Boolean).join(" · ")} ·{" "}
-                {new Date(event.starts_at).toLocaleString(systemIntlLocale(), {
-                  day: "numeric",
-                  month: "short",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}
-              </p>
-            </div>
-            <span className="glass shrink-0 rounded-full px-2.5 py-1 text-[0.65rem] text-muted-foreground">
-              {row.status === "going" ? t("profile.k22") : t("agendaEventCard.k7")}
-            </span>
-          </GlassCard>
-        );
-      })}
-      {events.data.length > shown.length ? <ViewAll to="/meetings" /> : null}
+      {shown.map((event) => (
+        <Link
+          key={event.id}
+          to="/event/$eventId"
+          params={{ eventId: event.id }}
+          className="glass press block rounded-2xl p-3"
+        >
+          <EntityRow
+            media={<EntityThumb src={event.cover_src} kind="event" accent="social" size="sm" />}
+            title={event.name}
+            meta={
+              <>
+                <span className="text-foreground/80 font-medium">
+                  {new Date(event.starts_at).toLocaleString(systemIntlLocale(), {
+                    day: "numeric",
+                    month: "short",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </span>
+                {[event.place, event.city].filter(Boolean).length
+                  ? ` · ${[event.place, event.city].filter(Boolean).join(" · ")}`
+                  : null}
+              </>
+            }
+            right={
+              <span className="text-[0.65rem] font-semibold text-muted-foreground">
+                {event.isHost
+                  ? t("communityMembersSheet.k4")
+                  : event.mine === "going"
+                    ? t("profile.k22")
+                    : t("agendaEventCard.k7")}
+              </span>
+            }
+          />
+        </Link>
+      ))}
+      <ViewAll to="/meetings" label={t("profile.openSchedule")} />
     </div>
   );
 }

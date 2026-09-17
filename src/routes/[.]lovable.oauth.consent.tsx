@@ -85,7 +85,7 @@ function Consent() {
       <div className="glass w-full max-w-sm rounded-3xl p-8">
         <h1 className="font-display text-xl font-semibold">Подключить {clientName}</h1>
         <p className="mt-3 text-sm text-muted-foreground">
-          {clientName} сможет работать с Live Social от вашего имени: смотреть события, сообщества,
+          {clientName} сможет работать с LiveSocial от вашего имени: смотреть события, сообщества,
           вашу личную повестку и создавать события.
         </p>
         {error && (

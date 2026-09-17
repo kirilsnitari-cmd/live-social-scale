@@ -9,6 +9,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft, CalendarDays, LogOut, MapPin, Navigation, Star, Users } from "lucide-react";
 import { toast } from "sonner";
 
+import { userMessage } from "@/lib/errors";
 import { openRoute } from "@/components/social/AgendaEventCard";
 import { ShareEventButton } from "@/components/social/ShareEventButton";
 import { EventManageSheet } from "@/components/social/EventManageSheet";
@@ -54,7 +55,7 @@ export function EventDetails({ eventId }: { eventId: string }) {
   const set = (next: Parameters<typeof attendance.mutate>[0], message: string) =>
     attendance.mutate(next, {
       onSuccess: () => toast.success(message),
-      onError: (error: Error) => toast.error(error.message),
+      onError: (error: Error) => toast.error(userMessage(error)),
     });
 
   return (
@@ -138,11 +139,7 @@ export function EventDetails({ eventId }: { eventId: string }) {
                 <StatusBadge tone={data.visibility === "public" ? "social" : "warning"}>
                   {data.visibility === "public" ? t("eventDetails.k7") : t("eventDetails.k8")}
                 </StatusBadge>
-                {data.lat != null && data.lng != null ? (
-                  <StatusBadge>
-                    {data.lat.toFixed(4)}, {data.lng.toFixed(4)}
-                  </StatusBadge>
-                ) : null}
+                {data.city ? <StatusBadge>{data.city}</StatusBadge> : null}
               </div>
             </GlassCard>
           </Section>

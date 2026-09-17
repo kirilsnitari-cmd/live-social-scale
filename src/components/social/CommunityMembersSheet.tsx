@@ -23,6 +23,7 @@ import { useI18n, type TranslateFn } from "@/i18n";
 
 const roleLabel = (t: TranslateFn): Record<CommunityMemberRole, string> => ({
   owner: t("communityMembersSheet.k2"),
+  host: t("communityMembersSheet.k4"),
   admin: t("communityMembersSheet.k3"),
   member: t("communityActions.k11"),
 });

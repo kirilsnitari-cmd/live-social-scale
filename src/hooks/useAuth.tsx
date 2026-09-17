@@ -3,6 +3,8 @@ import type { Session, User } from "@supabase/supabase-js";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
+import { removePushSubscription } from "@/lib/push";
+import { forgetPushSubscription } from "@/lib/push.functions";
 import { useI18n } from "@/i18n";
 
 export type AppRole = "user" | "business" | "admin";
@@ -116,6 +118,14 @@ export function useSignOut() {
   const queryClient = useQueryClient();
 
   return useCallback(async () => {
+    // Detach this device first: a signed-out phone must never keep ringing.
+    try {
+      const endpoint = await removePushSubscription();
+      if (endpoint) await forgetPushSubscription({ data: { endpoint } });
+    } catch {
+      // Best effort — sign-out must never be blocked by push cleanup.
+    }
+
     await queryClient.cancelQueries();
     queryClient.removeQueries();
     queryClient.clear();

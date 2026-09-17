@@ -10,6 +10,7 @@ import { Link } from "@tanstack/react-router";
 import { CalendarDays, LogOut, MapPin, Navigation, Users } from "lucide-react";
 import { toast } from "sonner";
 
+import { userMessage } from "@/lib/errors";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -204,7 +205,8 @@ export function AgendaEventCard({
       <div className="space-y-2">
         <Button variant="live" className="w-full" asChild>
           <Link to="/event/$eventId" params={{ eventId: event.id }}>
-            {t("ui.k53")}
+            {/* Role-aware: hosts manage, everyone else views. */}
+            {event.isHost ? t("ui.k53m") : t("ui.k53")}
           </Link>
         </Button>
         {/* One compact utility row: Directions · Calendar · Share. Each keeps a
@@ -264,7 +266,7 @@ export function AgendaEventCard({
               onClick={() =>
                 attendance.mutate(null, {
                   onSuccess: () => toast.success(t("agendaEventCard.k8")),
-                  onError: (error: Error) => toast.error(error.message),
+                  onError: (error: Error) => toast.error(userMessage(error)),
                 })
               }
             >

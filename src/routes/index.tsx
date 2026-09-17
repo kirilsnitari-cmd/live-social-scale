@@ -1,19 +1,25 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
 
 import { SimulatorPanel } from "@/components/dev/SimulatorPanel";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { LiveMap } from "@/components/map/LiveMap";
 import { InstallBanner } from "@/components/settings/InstallApp";
-import { PUBLIC_SITE_URL, homeOgImage, liveShareCardUrl } from "@/lib/share";
+import { hasSeenWelcome } from "@/lib/first-visit";
+import { PUBLIC_SITE_URL, universalOgImageMeta } from "@/lib/share";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const Route = createFileRoute("/")({
   validateSearch: (
     search: Record<string, unknown>,
-  ): { live?: string; community?: string; cname?: string; ref?: string } => {
+  ): { live?: string; community?: string; cname?: string; ref?: string; layer?: string } => {
     const str = (value: unknown) => (typeof value === "string" && value ? value : undefined);
-    const out: { live?: string; community?: string; cname?: string; ref?: string } = {};
+    const out: { live?: string; community?: string; cname?: string; ref?: string; layer?: string } =
+      {};
+    // Discover's "See all" switches the Map layer instead of opening a second
+    // directory, so the layer travels in the URL.
+    if (str(search.layer)) out.layer = search.layer as string;
     if (str(search.live)) out.live = search.live as string;
     if (str(search.community)) out.community = search.community as string;
     if (str(search.cname)) out.cname = search.cname as string;
@@ -31,43 +37,24 @@ export const Route = createFileRoute("/")({
     // Crawler-facing metadata is deliberately English and locale-independent:
     // the public preview must never depend on a visitor's browser language.
     const live = loaderData?.live ?? null;
-    const ogImage = live ? liveShareCardUrl(live, true) : homeOgImage("en");
     const title = live ? "Live now on LiveSocial" : "LiveSocial — Map of Real-Life Intentions";
     const description = live
       ? "Someone is live nearby right now — real people, real place, real time."
       : "People, events and communities nearby — happening now.";
     const url = live ? `${PUBLIC_SITE_URL}/?live=${live}` : `${PUBLIC_SITE_URL}/`;
-    // Some crawlers (Telegram, WhatsApp) need the explicit secure_url/type pair
-    // to fetch and cache the card, so every image tag is emitted server-side.
-    const imageType =
-      ogImage.endsWith(".jpg") || ogImage.endsWith(".jpeg") ? "image/jpeg" : "image/png";
     return {
       meta: [
         { title },
-        {
-          name: "description",
-          content: description,
-        },
+        { name: "description", content: description },
         { property: "og:title", content: title },
-        {
-          property: "og:description",
-          content: description,
-        },
+        { property: "og:description", content: description },
         { property: "og:site_name", content: "LiveSocial" },
         { property: "og:type", content: "website" },
         { property: "og:locale", content: "en_US" },
         { property: "og:url", content: url },
-        { property: "og:image", content: ogImage },
-        { property: "og:image:secure_url", content: ogImage },
-        { property: "og:image:type", content: imageType },
-        { property: "og:image:width", content: "1200" },
-        { property: "og:image:height", content: "630" },
-        { property: "og:image:alt", content: "LiveSocial — map of real-life intentions" },
-        { name: "twitter:card", content: "summary_large_image" },
+        ...universalOgImageMeta(),
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: description },
-        { name: "twitter:image", content: ogImage },
-        { name: "twitter:image:alt", content: "LiveSocial — map of real-life intentions" },
       ],
       links: [{ rel: "canonical", href: url }],
     };
@@ -78,13 +65,29 @@ export const Route = createFileRoute("/")({
 
 function MapHome() {
   // `community` switches the single map component into Community mode.
-  const { live, community, cname } = Route.useSearch();
+  const { live, community, cname, layer, ref } = Route.useSearch();
+  const navigate = useNavigate();
+
+  // First-visit cover: a brand-new visitor lands on the existing Welcome page.
+  // Any intentful deep link (live pin, community, referral) opens directly.
+  const deepLink = Boolean(live || community || ref);
+  useEffect(() => {
+    if (deepLink || hasSeenWelcome()) return;
+    void navigate({ to: "/welcome", replace: true });
+  }, [deepLink, navigate]);
+
+  const initialLayer = (
+    ["all", "now", "people", "events", "communities", "places"] as const
+  ).includes(layer as "all")
+    ? (layer as "all")
+    : "all";
   return (
     <div className="relative mx-auto w-full max-w-lg">
       <LiveMap
         focusId={live ?? null}
         communityId={community ?? null}
         communityName={cname ?? null}
+        initialLayer={initialLayer}
       />
       <BottomNav />
       <InstallBanner />

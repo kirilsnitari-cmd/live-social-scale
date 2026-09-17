@@ -26,6 +26,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 
+import { userMessage } from "@/lib/errors";
 import { Button } from "@/components/ui/button";
 import { InviteSheet } from "@/components/social/InviteSheet";
 import { parseMeetingLabel } from "@/config/meetingActivities";
@@ -141,7 +142,7 @@ export function InteractionActions({
     unblock.isPending;
 
   const meetingTime = formatMeetingTime(resolution.meeting?.at);
-  const fail = (error: Error) => toast.error(error.message);
+  const fail = (error: Error) => toast.error(userMessage(error));
 
   const openCoordination = () => {
     if (!connection) return;

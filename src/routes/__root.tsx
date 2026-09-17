@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
+import { SocialActivityPeek } from "@/components/social/SocialActivityPeek";
 import { LocationConsentDialog } from "@/lib/location-consent";
 import { registerServiceWorker } from "@/lib/pwa";
 import { captureReferralFromUrl, claimStoredReferral } from "@/lib/referral";
@@ -102,10 +103,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap",
       },
       { rel: "manifest", href: "/manifest.webmanifest" },
-      { rel: "apple-touch-icon", sizes: "180x180", href: "/icons/apple-touch-icon.png" },
-      { rel: "icon", href: "/favicon.ico", sizes: "any" },
-      { rel: "icon", type: "image/png", sizes: "64x64", href: "/favicon.png" },
-      { rel: "icon", type: "image/png", sizes: "192x192", href: "/icons/icon-192.png" },
+      { rel: "apple-touch-icon", sizes: "180x180", href: "/icons/apple-touch-icon-v3.png" },
+      { rel: "icon", href: "/favicon.ico?v=3", sizes: "any" },
+      { rel: "icon", type: "image/png", sizes: "64x64", href: "/favicon.png?v=3" },
+      { rel: "icon", type: "image/png", sizes: "192x192", href: "/icons/icon-192-v3.png" },
     ],
   }),
   shellComponent: RootShell,
@@ -157,13 +158,14 @@ function RootComponent() {
     return () => data.subscription.unsubscribe();
   }, [queryClient, router]);
 
-
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
       {/* Contextual explanation shown before the first browser location prompt. */}
       <LocationConsentDialog />
+      {/* One session-level contextual surface for incoming Hi / meeting activity. */}
+      <SocialActivityPeek />
       <Toaster position="top-center" />
     </QueryClientProvider>
   );

@@ -103,3 +103,98 @@ export function useRealtimeCommunity(communityId: string | null | undefined) {
     };
   }, [communityId, queryClient, router]);
 }
+
+/**
+ * My own community memberships, live across accounts and devices.
+ *
+ * Community-scoped realtime only helps while a community page is open; Profile
+ * needs to react when *another* account approves, invites, promotes or removes
+ * me. This is the smallest safe subscription for that: one channel per user,
+ * `community_members` filtered to `user_id = me`, so no other member's row is
+ * ever streamed and RLS still applies. Only the canonical current-user
+ * community keys are invalidated — no app-wide cache reset, no polling.
+ */
+export function useRealtimeMyMemberships(userId: string | null | undefined) {
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    if (!userId) return;
+
+    const channel = supabase
+      .channel(`my-memberships-${userId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "community_members",
+          filter: `user_id=eq.${userId}`,
+        },
+        () => {
+          void queryClient.invalidateQueries({ queryKey: ["communities"] });
+        },
+      )
+      .subscribe();
+
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [userId, queryClient]);
+}
+
+/**
+ * City community discovery, live.
+ *
+ * Overview reads `discover_communities` (a definer RPC returning safe teaser
+ * rows only). When another account creates or edits a community that is
+ * "visible in city", the open Overview should pick it up without a manual
+ * refresh. Only the community discovery keys are invalidated — no page reload,
+ * no polling, and nothing protected is streamed because the payload is
+ * discarded and the RPC re-runs under the viewer's own privileges.
+ */
+export function useRealtimeCityCommunities() {
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    const channel = supabase
+      .channel(`city-communities-${Math.random().toString(36).slice(2, 8)}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "communities" }, () => {
+        void queryClient.invalidateQueries({ queryKey: ["communities"] });
+      })
+      .subscribe();
+
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [queryClient]);
+}
+
+/**
+ * Discover, live.
+ *
+ * Discover ranks three scoped sources (city events, global Live, city
+ * communities). One channel invalidates exactly those query prefixes, so a new
+ * Live appears, an ended Live disappears and a new/cancelled city event moves
+ * without a refresh. Payloads are discarded: every query re-runs under the
+ * viewer's own privileges, so nothing protected is streamed.
+ */
+export function useRealtimeDiscover() {
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    const invalidate = () => {
+      void queryClient.invalidateQueries({ queryKey: ["discovery"] });
+      void queryClient.invalidateQueries({ queryKey: ["communities", "browse"] });
+    };
+
+    const channel = supabase
+      .channel("realtime-discover")
+      .on("postgres_changes", { event: "*", schema: "public", table: "live_statuses" }, invalidate)
+      .on("postgres_changes", { event: "*", schema: "public", table: "events" }, invalidate)
+      .subscribe();
+
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [queryClient]);
+}

@@ -3,14 +3,16 @@
  * installation, and sign-out. Profile stays about the person.
  */
 import { useState } from "react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { LogOut, Pencil, Share2 } from "lucide-react";
 import { toast } from "sonner";
 
+import { userMessage } from "@/lib/errors";
 import { AppShell } from "@/components/layout/AppShell";
 import { CityPicker } from "@/components/city/CityPicker";
 import { InstallSection } from "@/components/settings/InstallApp";
+import { PhonePushSection } from "@/components/settings/PhonePush";
 import { LanguageSwitcher } from "@/components/settings/LanguageSwitcher";
 import { Button } from "@/components/ui/button";
 import { RowGroup, Section, UtilityRow } from "@/components/ui/section";
@@ -19,7 +21,10 @@ import { useAuth } from "@/hooks/useAuth";
 import { useI18n, translate, getLocale } from "@/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { useCity } from "@/lib/city";
+import { useReferralCode } from "@/lib/referral";
 import { shareApp } from "@/lib/share";
+import { legalDocument, legalMeta } from "@/lib/legal-content";
+
 
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({
@@ -43,7 +48,7 @@ export const Route = createFileRoute("/_authenticated/settings")({
 });
 
 function SettingsPage() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { user, profile, signOut } = useAuth();
   const { city } = useCity();
   const navigate = useNavigate();
@@ -51,21 +56,10 @@ function SettingsPage() {
   const [cityPickerOpen, setCityPickerOpen] = useState(false);
   const [sharing, setSharing] = useState(false);
 
-  // Personal, stable invite code — the only referral surface in the app.
-  const referral = useQuery({
-    queryKey: ["referral-code", user?.id],
-    enabled: Boolean(user?.id),
-    staleTime: Infinity,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("referral_code")
-        .eq("id", user!.id)
-        .maybeSingle();
-      if (error) throw error;
-      return (data as { referral_code: string | null } | null)?.referral_code ?? null;
-    },
-  });
+  // Personal, stable invite code. Read through a security-definer RPC that
+  // only ever returns the caller's own code — profiles.referral_code is not
+  // part of the authenticated column whitelist and never will be.
+  const referral = useReferralCode(user?.id);
   const privacy = useMutation({
     mutationFn: async (hidden: boolean) => {
       const { error } = await supabase
@@ -91,7 +85,7 @@ function SettingsPage() {
     onError: (error: Error, _hidden, context) => {
       if (context?.previous !== undefined)
         queryClient.setQueryData(["profile", user?.id], context.previous);
-      toast.error(error.message);
+      toast.error(userMessage(error));
     },
   });
 
@@ -155,29 +149,64 @@ function SettingsPage() {
             title={t("shareApp.row")}
             description={t("shareApp.body")}
             action={
-              <Button
-                variant="glass"
-                size="sm"
-                disabled={sharing || referral.isLoading}
-                onClick={async () => {
-                  setSharing(true);
-                  try {
-                    await shareApp(referral.data ?? null, t);
-                  } finally {
-                    setSharing(false);
-                  }
-                }}
-              >
-                <Share2 className="size-4 shrink-0" />
-                <span className="truncate">{t("shareApp.action")}</span>
-              </Button>
+              referral.isError ? (
+                <Button
+                  variant="glass"
+                  size="sm"
+                  disabled={referral.isFetching}
+                  onClick={() => {
+                    toast.error(t("shareApp.codeFailed"));
+                    void referral.refetch();
+                  }}
+                >
+                  <Share2 className="size-4 shrink-0" />
+                  <span className="truncate">{t("shareApp.retry")}</span>
+                </Button>
+              ) : (
+                <Button
+                  variant="glass"
+                  size="sm"
+                  disabled={sharing || referral.isPending || !referral.data}
+                  onClick={async () => {
+                    setSharing(true);
+                    try {
+                      await shareApp(referral.data, t);
+                    } finally {
+                      setSharing(false);
+                    }
+                  }}
+                >
+                  <Share2 className="size-4 shrink-0" />
+                  <span className="truncate">{t("shareApp.action")}</span>
+                </Button>
+              )
             }
           />
         </RowGroup>
         <InstallSection />
+        <PhonePushSection />
+      </Section>
+
+      <Section title={locale === "ru" ? "Правовая информация" : "Legal"}>
+        <RowGroup>
+          {(["privacy", "terms", "guidelines"] as const).map((doc) => (
+            <UtilityRow
+              key={doc}
+              title={legalDocument(doc, locale).title}
+              action={
+                <Button variant="glass" size="sm" asChild>
+                  <Link to={legalMeta[doc].path as "/privacy"}>
+                    {locale === "ru" ? "Открыть" : "Open"}
+                  </Link>
+                </Button>
+              }
+            />
+          ))}
+        </RowGroup>
       </Section>
 
       <Section title={t("settings.session")}>
+
         <Button
           variant="glass"
           className="w-full"

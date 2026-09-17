@@ -29,6 +29,10 @@ export type PublicCommunityCard = {
   city: string | null;
   cover_url: string | null;
   visibility: string;
+  /** visible_in_city | only_by_link — discovery only, never content access. */
+  discoverability?: string | null;
+  /** open | approval_required | invite_only. */
+  join_policy?: string | null;
   /** True for closed/hidden communities: safe facts only, no internal activity. */
   teaser?: boolean;
   member_count: number;

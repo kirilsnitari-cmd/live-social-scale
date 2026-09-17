@@ -4,6 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { Check, MapPin, Radio } from "lucide-react";
 import { toast } from "sonner";
 
+import { userMessage } from "@/lib/errors";
 import { Chip, Field, FormCard } from "@/components/create/primitives";
 import { SuccessPanel } from "@/components/create/SuccessPanel";
 import { Button } from "@/components/ui/button";
@@ -32,11 +33,14 @@ export function GoLiveForm({
   onDone,
   variant = "live",
   presetCommunityId = null,
+  presetCommunityName = null,
 }: {
   onDone: () => void;
   variant?: "live" | "meetup";
   /** When opened from a community page, the status is attached to it. */
   presetCommunityId?: string | null;
+  /** Only used to label the community map after publishing. */
+  presetCommunityName?: string | null;
 }) {
   const { t } = useI18n();
   const meetup = variant === "meetup";
@@ -62,7 +66,7 @@ export function GoLiveForm({
 
   // Location is never requested on mount: the native permission dialog is only
   // reached when the user explicitly taps t("goLiveForm.k1").
-  const useMyLocation = async () => {
+  const applyMyLocation = async () => {
     setGeoState("loading");
     const position = await requestPosition(t("goLiveForm.k2"));
     if (!position) {
@@ -76,7 +80,7 @@ export function GoLiveForm({
   /** A remembered denial is cleared so the browser can be asked one more time. */
   const retryLocation = async () => {
     clearLocationDenial();
-    await useMyLocation();
+    await applyMyLocation();
   };
 
   const goLive = useMutation({
@@ -112,7 +116,7 @@ export function GoLiveForm({
       await queryClient.invalidateQueries({ queryKey: ["live", "mine"] });
       setPublishedId(id);
     },
-    onError: (error: Error) => toast.error(error.message),
+    onError: (error: Error) => toast.error(userMessage(error)),
   });
 
   if (publishedId) {
@@ -136,7 +140,18 @@ export function GoLiveForm({
         }
         onViewMap={() => {
           onDone();
-          navigate({ to: "/", search: { live: publishedId } });
+          // Community Live only exists on its community map, so the focus link
+          // must open that canonical map mode instead of the city map.
+          navigate({
+            to: "/",
+            search: presetCommunityId
+              ? {
+                  live: publishedId,
+                  community: presetCommunityId,
+                  ...(presetCommunityName ? { cname: presetCommunityName } : {}),
+                }
+              : { live: publishedId },
+          });
         }}
         onDone={onDone}
       />
@@ -260,7 +275,7 @@ export function GoLiveForm({
                 type="button"
                 variant="glass"
                 className="w-full"
-                onClick={() => void useMyLocation()}
+                onClick={() => void applyMyLocation()}
               >
                 <MapPin className="text-social size-4" aria-hidden />
                 {t("goLiveForm.k1")}
@@ -272,7 +287,7 @@ export function GoLiveForm({
                 type="button"
                 variant="glass"
                 disabled={geoState === "loading"}
-                onClick={() => void useMyLocation()}
+                onClick={() => void applyMyLocation()}
               >
                 <MapPin className="text-social size-4" aria-hidden />
                 {geoState === "loading" ? t("goLiveForm.k19") : t("goLiveForm.k1")}

@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Clock3, Globe, ImagePlus, Phone, Save } from "lucide-react";
 import { toast } from "sonner";
 
+import { userMessage } from "@/lib/errors";
 import { Field, FormCard } from "@/components/create/primitives";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
@@ -97,7 +98,7 @@ export function VenueManagerSheet({
       await queryClient.invalidateQueries({ queryKey: ["map", "markers"] });
       onOpenChange(false);
     },
-    onError: (error: Error) => toast.error(error.message),
+    onError: (error: Error) => toast.error(userMessage(error)),
   });
 
   return (

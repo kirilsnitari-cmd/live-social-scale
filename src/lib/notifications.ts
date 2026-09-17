@@ -13,6 +13,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
+import { hiddenReminderIds } from "@/lib/notification-triage";
+import { useNotificationEntities } from "@/lib/notification-display";
 import { lazyLabels, tSys } from "@/i18n";
 
 export type NotificationKind = Database["public"]["Enums"]["notification_kind"];
@@ -28,6 +30,7 @@ export type AppNotification = {
   community_id: string | null;
   connection_id: string | null;
   actor_id: string | null;
+  dedupe_key: string | null;
   read_at: string | null;
   created_at: string;
 };
@@ -59,7 +62,7 @@ export function useNotifications(userId: string | null | undefined) {
       const { data, error } = await supabase
         .from("notifications")
         .select(
-          "id, kind, priority, title, body, event_id, community_id, connection_id, actor_id, read_at, created_at",
+          "id, kind, priority, title, body, event_id, community_id, connection_id, actor_id, dedupe_key, read_at, created_at",
         )
         .order("created_at", { ascending: false })
         .limit(80);
@@ -69,10 +72,20 @@ export function useNotifications(userId: string | null | undefined) {
   });
 }
 
-/** Unread badge for the tab bar / header bell. */
+/**
+ * Unread badge for the tab bar / header bell.
+ *
+ * Counts only notifications the user can actually still see in the Notification
+ * Center: reminder lifecycle rows that are superseded OR whose event has ended
+ * are hidden from presentation, so they must not inflate the badge either. One
+ * lifecycle = at most one unread, and only while the event is still ahead.
+ */
 export function useUnreadCount(userId: string | null | undefined) {
   const notifications = useNotifications(userId);
-  return (notifications.data ?? []).filter((n) => !n.read_at).length;
+  const items = notifications.data ?? [];
+  const entities = useNotificationEntities(items);
+  const hidden = hiddenReminderIds(items, entities.data);
+  return items.filter((n) => !n.read_at && !hidden.has(n.id)).length;
 }
 
 export function useMarkNotificationsRead(userId: string | null | undefined) {
@@ -95,6 +108,40 @@ export function useMarkNotificationsRead(userId: string | null | undefined) {
       void queryClient.invalidateQueries({ queryKey: ["notifications"] });
     },
   });
+}
+
+/**
+ * Resolving an action must also settle its durable notification.
+ *
+ * The Notification Center stays the history/source of truth, so nothing is
+ * deleted: the actionable row is only marked read once the user answered the
+ * Hi or the meeting through any surface (peek, Meetings, meeting page). Scoping
+ * is the safest existing identifier — `connection_id` for meetings, the
+ * `connection-hi:<request id>` dedupe key for a Hi — so unrelated
+ * notifications are never touched.
+ */
+const MEETING_ACTION_KINDS: NotificationKind[] = [
+  "meeting_proposed",
+  "meeting_change_proposed",
+  "meeting_accepted",
+  "meeting_declined",
+];
+
+export async function markMeetingActionRead(connectionId: string) {
+  await supabase
+    .from("notifications")
+    .update({ read_at: new Date().toISOString() })
+    .eq("connection_id", connectionId)
+    .in("kind", MEETING_ACTION_KINDS)
+    .is("read_at", null);
+}
+
+export async function markHiActionRead(requestId: string) {
+  await supabase
+    .from("notifications")
+    .update({ read_at: new Date().toISOString() })
+    .eq("dedupe_key", `connection-hi:${requestId}`)
+    .is("read_at", null);
 }
 
 export function useDeleteNotification(userId: string | null | undefined) {

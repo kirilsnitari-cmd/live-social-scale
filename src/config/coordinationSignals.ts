@@ -1,7 +1,7 @@
 /**
  * Quick logistics signals for the temporary Meeting Coordination panel.
  *
- * Live Social is not a messenger: coordination is a fixed set of taps that
+ * LiveSocial is not a messenger: coordination is a fixed set of taps that
  * only exist while a meeting is active. Free text is an escape hatch, never
  * the default interaction.
  */

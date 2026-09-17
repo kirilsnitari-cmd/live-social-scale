@@ -4,6 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { BadgePercent, ChevronRight, LocateFixed, MapPin, Store, Ticket } from "lucide-react";
 import { toast } from "sonner";
 
+import { userMessage } from "@/lib/errors";
 import { Chip, Field, FormCard } from "@/components/create/primitives";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -127,7 +128,7 @@ function VenueForm({ onDone, onBack }: { onDone: () => void; onBack: () => void 
   const [coordsLabel, setCoordsLabel] = useState<string | null>(null);
   const [locating, setLocating] = useState(false);
 
-  const useCurrentLocation = async () => {
+  const applyCurrentLocation = async () => {
     setLocating(true);
     const position = await requestPosition(
       "Чтобы поставить точку на карте, нужно ваше текущее местоположение.",
@@ -151,7 +152,7 @@ function VenueForm({ onDone, onBack }: { onDone: () => void; onBack: () => void 
       setCoords({ lat: result.lat, lng: result.lng });
       setCoordsLabel(result.label);
     },
-    onError: (error: Error) => toast.error(error.message),
+    onError: (error: Error) => toast.error(userMessage(error)),
   });
 
   const create = useMutation({
@@ -180,7 +181,7 @@ function VenueForm({ onDone, onBack }: { onDone: () => void; onBack: () => void 
       onDone();
       navigate({ to: "/", search: { live: place.id } });
     },
-    onError: (error: Error) => toast.error(error.message),
+    onError: (error: Error) => toast.error(userMessage(error)),
   });
 
   return (
@@ -225,7 +226,7 @@ function VenueForm({ onDone, onBack }: { onDone: () => void; onBack: () => void 
           label="Точка на карте"
           hint={
             coords
-              ? `${coordsLabel ?? "Координаты"} · ${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)}`
+              ? (coordsLabel ?? "Точка на карте выбрана")
               : "Без координат место не появится на карте"
           }
         >
@@ -244,7 +245,7 @@ function VenueForm({ onDone, onBack }: { onDone: () => void; onBack: () => void 
               variant="glass"
               size="sm"
               disabled={locating}
-              onClick={() => void useCurrentLocation()}
+              onClick={() => void applyCurrentLocation()}
             >
               <LocateFixed className="size-4" aria-hidden /> Я здесь
             </Button>
@@ -308,7 +309,7 @@ function OfferForm({
       await queryClient.invalidateQueries({ queryKey: ["offers"] });
       onDone();
     },
-    onError: (error: Error) => toast.error(error.message),
+    onError: (error: Error) => toast.error(userMessage(error)),
   });
 
   return (

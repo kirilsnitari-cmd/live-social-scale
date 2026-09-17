@@ -6,7 +6,8 @@
  * push permission. Items are grouped by priority so a cancelled event or an
  * incoming meeting proposal can never be buried under passive discovery.
  */
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   AlertTriangle,
   Bell,
@@ -14,10 +15,8 @@ import {
   CalendarClock,
   CheckCheck,
   Megaphone,
-  Trash2,
   Users,
 } from "lucide-react";
-import { toast } from "sonner";
 
 import { AppShell } from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
@@ -25,14 +24,14 @@ import { EmptyState, RowGroup, Section } from "@/components/ui/section";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/useAuth";
 import {
-  priorityLabel,
-  useDeleteNotification,
   useMarkNotificationsRead,
   useNotifications,
   type AppNotification,
   type NotificationKind,
-  type NotificationPriority,
 } from "@/lib/notifications";
+import { getNotificationDisplay, useNotificationEntities } from "@/lib/notification-display";
+import { triageNotifications } from "@/lib/notification-triage";
+import { useActionableState } from "@/lib/social";
 import { cn } from "@/lib/utils";
 import { useI18n, translate, getLocale, systemIntlLocale } from "@/i18n";
 
@@ -58,6 +57,7 @@ export const Route = createFileRoute("/_authenticated/notifications")({
 
 const kindIcon: Record<NotificationKind, typeof Bell> = {
   meeting_proposed: BellRing,
+  meeting_change_proposed: CalendarClock,
   meeting_accepted: CheckCheck,
   meeting_declined: Bell,
   event_time_changed: AlertTriangle,
@@ -68,6 +68,7 @@ const kindIcon: Record<NotificationKind, typeof Bell> = {
   community_announcement: Megaphone,
   community_event_created: CalendarClock,
   community_member_live: Users,
+  connection_hi: BellRing,
 };
 
 function formatWhen(iso: string) {
@@ -87,113 +88,137 @@ function formatWhen(iso: string) {
   }).format(date);
 }
 
+/**
+ * Visual urgency follows the CURRENT presentation state, never the historical
+ * `priority` column: an already-accepted meeting proposal shown under Updates
+ * must look like history, not like something still waiting.
+ */
+type RowVariant = "action" | "reminder" | "neutral";
+
+/** One compact, fully tappable row: mark read, then deep-link. */
 function NotificationRow({
   item,
-  onDelete,
+  display,
+  variant,
+  onOpen,
 }: {
   item: AppNotification;
-  onDelete: (id: string) => void;
+  display: { title: string; body: string | null };
+  variant: RowVariant;
+  onOpen: (item: AppNotification) => void;
 }) {
   const { t } = useI18n();
   const Icon = kindIcon[item.kind] ?? Bell;
-  const critical = item.priority === "critical";
+  const unread = !item.read_at;
 
-  const body = (
-    <div className="flex items-start gap-3">
+  return (
+    <button
+      type="button"
+      onClick={() => onOpen(item)}
+      className={cn(
+        "flex w-full items-center gap-3 px-4 py-2.5 text-left",
+        unread && variant === "action" && "bg-live/[0.04]",
+        unread && variant === "reminder" && "bg-social/[0.03]",
+      )}
+    >
       <span
         className={cn(
           "grid size-9 shrink-0 place-items-center rounded-2xl",
-          critical ? "bg-live/12 text-live" : "bg-muted text-muted-foreground",
-          !item.read_at && !critical && "bg-social/12 text-social",
+          variant === "action" && "bg-live/12 text-live",
+          variant === "reminder" && "bg-social/12 text-social",
+          variant === "neutral" && "bg-muted text-muted-foreground",
         )}
       >
         <Icon className="size-4" aria-hidden />
       </span>
-      <div className="min-w-0 flex-1">
-        <p className={cn("text-sm", item.read_at ? "font-medium" : "font-semibold")}>
-          {item.title}
-        </p>
-        {item.body ? <p className="mt-0.5 text-xs text-muted-foreground">{item.body}</p> : null}
-        <p className="mt-1 text-[0.65rem] text-muted-foreground">{formatWhen(item.created_at)}</p>
-      </div>
-      {!item.read_at ? (
+      <span className="min-w-0 flex-1">
+        <span className={cn("block truncate text-sm", unread ? "font-semibold" : "font-medium")}>
+          {display.title}
+        </span>
+        {display.body ? (
+          <span className="mt-0.5 line-clamp-2 block text-xs text-muted-foreground">
+            {display.body}
+          </span>
+        ) : null}
+        <span className="block text-[0.65rem] leading-4 text-muted-foreground">
+          {formatWhen(item.created_at)}
+        </span>
+      </span>
+      {unread ? (
         <span
-          className="bg-live mt-1.5 size-2 shrink-0 rounded-full"
+          className={cn(
+            "size-2 shrink-0 rounded-full",
+            variant === "action" ? "bg-live" : "bg-social",
+          )}
           aria-label={t("notifications.k7")}
         />
       ) : null}
-    </div>
-  );
-
-  return (
-    <div
-      className={cn(
-        "space-y-2 px-4 py-3.5",
-        !item.read_at && "bg-social/[0.03]",
-        critical && !item.read_at && "bg-live/[0.04]",
-      )}
-    >
-      {item.event_id ? (
-        <Link to="/event/$eventId" params={{ eventId: item.event_id }} className="block">
-          {body}
-        </Link>
-      ) : item.connection_id ? (
-        <Link
-          to="/meeting/$connectionId"
-          params={{ connectionId: item.connection_id }}
-          className="block"
-        >
-          {body}
-        </Link>
-      ) : item.community_id ? (
-        <Link
-          to="/community/$communityId"
-          params={{ communityId: item.community_id }}
-          className="block"
-        >
-          {body}
-        </Link>
-      ) : (
-        body
-      )}
-      <button
-        type="button"
-        onClick={() => onDelete(item.id)}
-        className="inline-flex items-center gap-1 text-[0.65rem] text-muted-foreground hover:text-destructive"
-      >
-        <Trash2 className="size-3" aria-hidden />
-        {t("ui.k41")}
-      </button>
-    </div>
+    </button>
   );
 }
 
 function NotificationsPage() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const notifications = useNotifications(user?.id);
   const markRead = useMarkNotificationsRead(user?.id);
-  const remove = useDeleteNotification(user?.id);
+  const actionable = useActionableState(user?.id);
+  const [showEarlier, setShowEarlier] = useState(false);
 
   const items = notifications.data ?? [];
+  const entities = useNotificationEntities(items);
   const unread = items.filter((n) => !n.read_at).length;
 
-  const byPriority = (priority: NotificationPriority) =>
-    items.filter((item) => item.priority === priority);
+  const onOpen = (item: AppNotification) => {
+    if (!item.read_at) markRead.mutate([item.id]);
+    if (item.event_id) {
+      void navigate({ to: "/event/$eventId", params: { eventId: item.event_id } });
+    } else if (item.connection_id) {
+      void navigate({
+        to: "/meeting/$connectionId",
+        params: { connectionId: item.connection_id },
+      });
+    } else if (item.community_id) {
+      void navigate({
+        to: "/community/$communityId",
+        params: { communityId: item.community_id },
+      });
+    } else if (item.kind === "connection_hi") {
+      // A Hi lives in Requires Action until it is answered.
+      void navigate({ to: "/meetings" });
+    }
+  };
 
-  const groups: { priority: NotificationPriority; items: AppNotification[] }[] = (
-    ["critical", "reminder", "discovery"] as NotificationPriority[]
-  )
-    .map((priority) => ({ priority, items: byPriority(priority) }))
-    .filter((group) => group.items.length > 0);
+  // Presentation is derived from the CURRENT action state, never from `kind`:
+  // a proposal that was already accepted is history, not something to do now.
+  const triaged = triageNotifications(items, actionable, entities.data);
 
-  const onDelete = (id: string) =>
-    remove.mutate(id, { onError: (error: Error) => toast.error(error.message) });
+  const groups: { key: string; title: string; variant: RowVariant; items: AppNotification[] }[] = [
+    {
+      key: "important",
+      title: t("notifications.sectionImportant"),
+      variant: "action" as RowVariant,
+      items: triaged.important,
+    },
+    {
+      key: "reminders",
+      title: t("notifications.sectionReminders"),
+      variant: "reminder" as RowVariant,
+      items: triaged.reminders,
+    },
+    {
+      key: "updates",
+      title: t("notifications.sectionUpdates"),
+      variant: "neutral" as RowVariant,
+      items: triaged.updates,
+    },
+  ].filter((group) => group.items.length > 0);
 
   return (
     <AppShell
       title={t("notificationBell.k2")}
-      subtitle={unread ? t("notifications.k9", { count: unread }) : t("notifications.k10")}
+      subtitle={unread ? t("notifications.k9", { count: unread }) : undefined}
       action={
         unread ? (
           <Button
@@ -216,14 +241,42 @@ function NotificationsPage() {
       ) : null}
 
       {groups.map((group) => (
-        <Section key={group.priority} title={priorityLabel[group.priority]}>
+        <Section key={group.key} title={group.title}>
           <RowGroup>
             {group.items.map((item) => (
-              <NotificationRow key={item.id} item={item} onDelete={onDelete} />
+              <NotificationRow
+                key={item.id}
+                item={item}
+                display={getNotificationDisplay(item, entities.data, t, locale)}
+                variant={group.variant}
+                onOpen={onOpen}
+              />
             ))}
           </RowGroup>
         </Section>
       ))}
+
+      {triaged.earlier.length ? (
+        <Section title={t("notifications.sectionEarlier")}>
+          {showEarlier ? (
+            <RowGroup>
+              {triaged.earlier.map((item: AppNotification) => (
+                <NotificationRow
+                  key={item.id}
+                  item={item}
+                  display={getNotificationDisplay(item, entities.data, t, locale)}
+                  variant="neutral"
+                  onOpen={onOpen}
+                />
+              ))}
+            </RowGroup>
+          ) : (
+            <Button variant="glass" className="w-full" onClick={() => setShowEarlier(true)}>
+              {t("notifications.showEarlier", { count: triaged.earlier.length })}
+            </Button>
+          )}
+        </Section>
+      ) : null}
 
       {!notifications.isLoading && !items.length ? (
         <div className="mt-2">

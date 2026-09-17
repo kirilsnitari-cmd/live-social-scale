@@ -15,7 +15,7 @@ import { renderOgCard } from "@/lib/og-card.server";
 function staticFallback() {
   return new Response(null, {
     status: 302,
-    headers: { Location: "/og/livesocial-share-v2.jpg" },
+    headers: { Location: "/og/livesocial-universal-20260831.jpg" },
   });
 }
 
@@ -47,13 +47,10 @@ export const Route = createFileRoute("/api/public/live-card/$liveId")({
           .eq("id", parsed.data.liveId)
           .maybeSingle();
 
-        const isLive =
-          !!data && data.is_active && new Date(data.expires_at).getTime() > Date.now();
+        const isLive = !!data && data.is_active && new Date(data.expires_at).getTime() > Date.now();
         const activity = isLive ? categoryLabel(data.category) : null;
 
-        const card = await renderOgCard(
-          activity ? { ...generic, title: activity } : generic,
-        );
+        const card = await renderOgCard(activity ? { ...generic, title: activity } : generic);
         return card ?? staticFallback();
       },
     },

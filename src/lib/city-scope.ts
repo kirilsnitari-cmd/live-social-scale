@@ -12,33 +12,59 @@
  * themselves (canonical === the locality, no neighborhood).
  */
 
-type CityGroup = { canonical: string; aliases: string[] };
+type CityGroup = {
+  canonical: string;
+  /** Other names for the city itself (translit/locale variants) — never a neighborhood. */
+  synonyms: string[];
+  /** Localities inside the city that deserve a secondary label. */
+  neighborhoods: string[];
+};
 
 /**
- * Alias groups. The first entry of `aliases` is the canonical query name; every
- * other entry is a locality that belongs to the same discovery city.
+ * Alias groups. `synonyms` are other names for the city itself, `neighborhoods`
+ * are localities inside it; both are matched by city-scoped discovery queries.
  * Comparison is accent-insensitive, case-insensitive and comma-free.
  */
 const groups: CityGroup[] = [
   {
     canonical: "Limassol",
-    aliases: [
+    synonyms: [
       "limassol",
       "lemesos",
       "λεμεσός",
       "λεμεσος",
+      "лимассол",
+      "лимасол",
       "limassol district",
+    ],
+    neighborhoods: [
       "agios tychonas",
       "agios tychon",
+      "άγιος τύχωνας",
+      "αγιος τυχωνας",
+      "агиос тихонас",
+      "агиос тихон",
+      "agios stylianos",
+      "άγιος στυλιανός",
+      "αγιος στυλιανος",
+      "агиос стилианос",
       "germasogeia",
       "yermasoyia",
+      "гермасойя",
+      "гермасогия",
       "mouttagiaka",
+      "муттаяка",
       "potamos germasogeias",
       "mesa geitonia",
+      "меса гитония",
       "kato polemidia",
+      "като полемидия",
       "agios athanasios",
+      "агиос афанасиос",
       "ypsonas",
+      "ипсонас",
       "zakaki",
+      "закаки",
       "erimi",
       "parekklisia",
       "pyrgos",
@@ -47,14 +73,14 @@ const groups: CityGroup[] = [
   },
   {
     canonical: "Nicosia",
-    aliases: [
-      "nicosia",
-      "lefkosia",
-      "λευκωσία",
+    synonyms: ["nicosia", "lefkosia", "λευκωσία", "λευκωσια", "никосия", "лефкосия"],
+    neighborhoods: [
       "strovolos",
+      "строволос",
       "lakatamia",
       "aglantzia",
       "engomi",
+      "энгоми",
       "latsia",
       "dali",
       "geri",
@@ -62,14 +88,13 @@ const groups: CityGroup[] = [
   },
   {
     canonical: "Larnaca",
-    aliases: ["larnaca", "larnaka", "λάρνακα", "aradippou", "oroklini", "livadia", "pyla", "kiti"],
+    synonyms: ["larnaca", "larnaka", "λάρνακα", "λαρνακα", "ларнака"],
+    neighborhoods: ["aradippou", "oroklini", "livadia", "pyla", "kiti"],
   },
   {
     canonical: "Paphos",
-    aliases: [
-      "paphos",
-      "pafos",
-      "πάφος",
+    synonyms: ["paphos", "pafos", "πάφος", "παφος", "пафос"],
+    neighborhoods: [
       "geroskipou",
       "yeroskipou",
       "chloraka",
@@ -81,7 +106,8 @@ const groups: CityGroup[] = [
   },
   {
     canonical: "Ayia Napa",
-    aliases: ["ayia napa", "agia napa", "protaras", "paralimni", "pernera", "kapparis"],
+    synonyms: ["ayia napa", "agia napa", "айя-напа", "айя напа"],
+    neighborhoods: ["protaras", "протарас", "paralimni", "pernera", "kapparis"],
   },
 ];
 
@@ -117,13 +143,17 @@ export function cityScope(raw: string | null | undefined): CityScope | null {
 
   for (const part of parts) {
     const needle = normalize(part);
-    const group = groups.find((g) => g.aliases.includes(needle));
+    const group = groups.find(
+      (g) => g.synonyms.includes(needle) || g.neighborhoods.includes(needle),
+    );
     if (!group) continue;
-    const isCanonical = normalize(group.canonical) === needle;
+    // Another spelling of the same city ("Lemesos", "Лимассол") is not a
+    // neighborhood — showing "Limassol · Lemesos" would name one place twice.
+    const isCityName = group.synonyms.includes(needle);
     return {
       canonical: group.canonical,
-      neighborhood: isCanonical ? null : part,
-      aliases: group.aliases,
+      neighborhood: isCityName ? null : part,
+      aliases: [...group.synonyms, ...group.neighborhoods],
     };
   }
 

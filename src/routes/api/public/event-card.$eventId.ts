@@ -11,12 +11,11 @@ import { z } from "zod";
 
 import { renderOgCard } from "@/lib/og-card.server";
 
-
 /** Runtimes that cannot rasterise serve the static branded card instead. */
 function staticFallback() {
   return new Response(null, {
     status: 302,
-    headers: { Location: "/og/livesocial-share-v2.jpg" },
+    headers: { Location: "/og/livesocial-universal-20260831.jpg" },
   });
 }
 
@@ -69,7 +68,6 @@ export const Route = createFileRoute("/api/public/event-card/$eventId")({
               ].filter(Boolean),
             }
           : generic;
-
 
         const card = await renderOgCard(input);
         return card ?? staticFallback();

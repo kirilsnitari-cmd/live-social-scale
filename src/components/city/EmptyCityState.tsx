@@ -1,35 +1,39 @@
-import { Plus } from "lucide-react";
+import { Sparkles } from "lucide-react";
 
 import { openCreate } from "@/components/create/create-store";
-import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n";
 
 /**
- * The one calm empty state for a quiet city. It never stacks with another empty
- * card and never duplicates the central "+" with a row of creation buttons —
- * its single CTA simply opens the canonical create sheet.
+ * The one calm empty state for a quiet city. It is deliberately small and
+ * emotional rather than a full-width system panel: the map (or the feed) stays
+ * the screen, and its single CTA opens the canonical create sheet.
  */
 export function EmptyCityState({ cityName, compact }: { cityName?: string; compact?: boolean }) {
   const { t } = useI18n();
   const city = cityName?.trim();
 
   return (
-    <div className="glass space-y-1.5 rounded-2xl px-4 py-3 text-center">
-      <p className="text-sm font-semibold">
-        {city ? t("city.quietTitle", { city }) : t("city.emptyListTitle")}
+    <div className="surface-float mx-auto max-w-[15.5rem] rounded-3xl px-4 py-3.5 text-center">
+      <span
+        className="bg-gradient-live glow-brand mx-auto mb-2 grid size-8 place-items-center rounded-2xl"
+        aria-hidden
+      >
+        <Sparkles className="text-live-foreground size-4" />
+      </span>
+      <p className="text-sm font-semibold">{t("city.quietNowTitle")}</p>
+      <p className="mt-1 text-xs leading-snug text-muted-foreground">
+        {city ? t("city.quietNowBody", { city }) : t("city.quietNowBodyGeneric")}
       </p>
-      <p className="text-xs text-muted-foreground">{t("city.quietBody")}</p>
       {compact ? null : (
-        <Button
-          variant="ghost"
-          size="sm"
-          className="text-primary h-8 gap-1.5 px-2 text-xs"
+        <button
+          type="button"
           onClick={() => openCreate("menu")}
+          className="bg-gradient-live text-live-foreground glow-brand press mx-auto mt-3 inline-flex rounded-full px-3.5 py-1.5 text-xs font-semibold"
         >
-          <Plus className="size-3.5" aria-hidden />
-          {t("city.createFirst")}
-        </Button>
+          {t("city.startSomething")}
+        </button>
       )}
     </div>
   );
 }
+

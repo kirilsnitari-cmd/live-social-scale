@@ -10,7 +10,7 @@
 
 import { toast } from "sonner";
 
-import { intlLocale, type Locale, type TranslateFn } from "@/i18n";
+import { intlLocale, memberCountLabel, type Locale, type TranslateFn } from "@/i18n";
 
 /** Canonical public origin — shared links must work outside the preview host. */
 export const PUBLIC_SITE_URL = "https://livesocial.app";
@@ -31,44 +31,55 @@ export function eventShareUrl(eventId: string) {
   return `${PUBLIC_SITE_URL}/event/${eventId}`;
 }
 
-/** Bumped when the card design changes, so crawlers re-fetch instead of reusing cache. */
-export const OG_CARD_VERSION = "4";
+/**
+ * ONE canonical share card for every public LiveSocial link.
+ *
+ * Branding pass: root, /join, live, community and event links all preview with
+ * the same approved universal cover. Per-entity dynamic cards may return later,
+ * but for now every helper below resolves to this single versioned asset, so no
+ * retired artwork can ever be referenced in active metadata.
+ */
+export const UNIVERSAL_OG_IMAGE = `${PUBLIC_SITE_URL}/og/livesocial-universal-20260831.jpg`;
 
-/** Branded share card for link previews and in-app covers. */
-export function eventShareCardUrl(eventId: string, absolute = false) {
-  const path = `/api/public/event-card/${eventId}?v=${OG_CARD_VERSION}`;
-  return absolute ? `${PUBLIC_SITE_URL}${path}` : path;
+export const UNIVERSAL_OG_IMAGE_TYPE = "image/jpeg";
+export const UNIVERSAL_OG_IMAGE_ALT = "LiveSocial — map of real-life intentions";
+
+/** Full, absolute-URL image metadata block shared by every public route. */
+export function universalOgImageMeta() {
+  return [
+    { property: "og:image", content: UNIVERSAL_OG_IMAGE },
+    { property: "og:image:secure_url", content: UNIVERSAL_OG_IMAGE },
+    { property: "og:image:type", content: UNIVERSAL_OG_IMAGE_TYPE },
+    { property: "og:image:width", content: "1200" },
+    { property: "og:image:height", content: "630" },
+    { property: "og:image:alt", content: UNIVERSAL_OG_IMAGE_ALT },
+    { name: "twitter:card", content: "summary_large_image" },
+    { name: "twitter:image", content: UNIVERSAL_OG_IMAGE },
+    { name: "twitter:image:alt", content: UNIVERSAL_OG_IMAGE_ALT },
+  ];
 }
 
-/** Branded share card for a community — never the raw community cover. */
-export function communityShareCardUrl(key: string, absolute = false) {
-  const path = `/api/public/community-card/${encodeURIComponent(key)}?v=${OG_CARD_VERSION}`;
-  return absolute ? `${PUBLIC_SITE_URL}${path}` : path;
+/** Kept for call sites; all card helpers now resolve to the universal cover. */
+export function eventShareCardUrl(_eventId: string, _absolute = false) {
+  return UNIVERSAL_OG_IMAGE;
 }
 
-/** Branded "Live now" share card — activity only, never identity or location. */
-export function liveShareCardUrl(liveId: string, absolute = false) {
-  const path = `/api/public/live-card/${encodeURIComponent(liveId)}?v=${OG_CARD_VERSION}`;
-  return absolute ? `${PUBLIC_SITE_URL}${path}` : path;
+export function communityShareCardUrl(_key: string, _absolute = false) {
+  return UNIVERSAL_OG_IMAGE;
 }
 
-
-/** Static branded Open Graph image (crawler-safe raster, versioned for cache busting). */
-export const SITE_OG_IMAGE = `${PUBLIC_SITE_URL}/og/livesocial-share-v2.jpg`;
-
-/** Localized premium homepage/root share cards (same composition, one language each). */
-export const HOME_OG_IMAGE_BY_LOCALE: Record<Locale, string> = {
-  ru: `${PUBLIC_SITE_URL}/og/livesocial-home-ru-v6.jpg`,
-  en: `${PUBLIC_SITE_URL}/og/livesocial-home-en-v6.jpg`,
-};
-
-/** Root share card for the active locale — never a mixed-language card. */
-export function homeOgImage(locale: Locale) {
-  return HOME_OG_IMAGE_BY_LOCALE[locale] ?? HOME_OG_IMAGE_BY_LOCALE.en;
+export function liveShareCardUrl(_liveId: string, _absolute = false) {
+  return UNIVERSAL_OG_IMAGE;
 }
 
-/** Events without their own cover fall back to the branded LiveSocial card. */
-export const EVENT_OG_IMAGE = SITE_OG_IMAGE;
+export const SITE_OG_IMAGE = UNIVERSAL_OG_IMAGE;
+
+/** Root cards are no longer locale-specific: one universal card for everyone. */
+export function homeOgImage(_locale?: Locale) {
+  return UNIVERSAL_OG_IMAGE;
+}
+
+export const EVENT_OG_IMAGE = UNIVERSAL_OG_IMAGE;
 
 export function formatShareWhen(iso: string, locale: Locale) {
   const date = new Date(iso);
@@ -93,8 +104,9 @@ export function buildEventShareText(event: ShareableEvent, t: TranslateFn, local
     .filter(Boolean)
     .join(" · ");
 
-  // Name, one compact meta line, one URL. Nothing else.
-  return [event.name, meta, eventShareUrl(event.id)].filter(Boolean).join("\n");
+  // Name and one compact meta line. The URL is passed separately to the share
+  // sheet (and copied on its own), so it must never appear inside the text.
+  return [event.name, meta].filter(Boolean).join("\n");
 }
 
 function isAbort(error: unknown) {
@@ -194,25 +206,29 @@ export function communityShareUrl(community: Pick<ShareableCommunity, "id" | "sl
     : `${PUBLIC_SITE_URL}/community/${community.id}`;
 }
 
+/**
+ * Secure invitation URL — a credential, not a share link.
+ *
+ * The token is 256 random bits minted server-side; the community slug and id
+ * are never used as the secret. Opening `/c/<slug>` never grants membership.
+ */
+export function communityInviteUrl(token: string) {
+  return `${PUBLIC_SITE_URL}/invite/community/${encodeURIComponent(token)}`;
+}
+
 /** The exact text pushed into the native share sheet or the clipboard. */
 export function buildCommunityShareText(community: ShareableCommunity, t: TranslateFn) {
   const members = community.memberCount ?? community.member_count;
   const meta = [
     community.category,
     community.city,
-    typeof members === "number" ? t("shareCommunity.members", { count: String(members) }) : "",
+    typeof members === "number" ? memberCountLabel(members) : "",
   ]
     .filter(Boolean)
     .join(" · ");
 
-  // One invitation line, one compact meta line, one URL.
-  return [
-    t("shareCommunity.joinLine", { title: community.name }),
-    meta,
-    communityShareUrl(community),
-  ]
-    .filter(Boolean)
-    .join("\n");
+  // One invitation line and one compact meta line — never the URL itself.
+  return [t("shareCommunity.joinLine", { title: community.name }), meta].filter(Boolean).join("\n");
 }
 
 /** Shares a community. Never emits event-related messaging. */
@@ -272,7 +288,8 @@ export function liveShareUrl(liveId: string) {
 export async function shareLive(live: ShareableLive, t: TranslateFn): Promise<ShareResult> {
   const url = liveShareUrl(live.id);
   const title = live.activity?.trim() || t("shareLive.title");
-  const text = [title, t("shareLive.now"), url].join("\n");
+  // Activity copy only — the URL is carried by the share sheet's `url` field.
+  const text = t("shareLive.now");
 
   if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
     try {
@@ -301,23 +318,41 @@ export async function shareLive(live: ShareableLive, t: TranslateFn): Promise<Sh
  * The app itself — personal invite links (referral attribution only). *
  * ------------------------------------------------------------------ */
 
-/** Personal invite link to LiveSocial. `code` is the profile's stable referral code. */
+/**
+ * Personal invite link to LiveSocial. `code` is the profile's stable referral code.
+ *
+ * Generic sharing points at `/join` — a fresh crawler identity with its own
+ * server-rendered card, so old cached previews of `/` never resurface.
+ */
 export function appShareUrl(code?: string | null) {
-  return code ? `${PUBLIC_SITE_URL}/?ref=${encodeURIComponent(code)}` : `${PUBLIC_SITE_URL}/`;
+  return code
+    ? `${PUBLIC_SITE_URL}/join?ref=${encodeURIComponent(code)}`
+    : `${PUBLIC_SITE_URL}/join`;
 }
 
-/** Shares LiveSocial itself. Native sheet first, clipboard fallback, cancel is a no-op. */
+/**
+ * Shares LiveSocial itself.
+ *
+ * Native sheet carries only a title and the bare app URL — no `text` field — so
+ * social platforms render the rich Open Graph preview instead of a marketing
+ * paragraph, and WhatsApp can't duplicate the URL. Clipboard fallback copies
+ * the bare URL only. Dismissing the sheet is a no-op, never an error.
+ */
 export async function shareApp(
   code: string | null | undefined,
   t: TranslateFn,
 ): Promise<ShareResult> {
+  // A signed-in surface must never silently downgrade to the generic URL.
+  if (!code) {
+    toast.error(t("shareApp.codeFailed"));
+    return "error";
+  }
   const url = appShareUrl(code);
   const title = t("shareApp.title");
-  const text = [t("shareApp.text"), url].join("\n");
 
   if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
     try {
-      await navigator.share({ title, text, url });
+      await navigator.share({ title, url });
       return "shared";
     } catch (error) {
       if (isAbort(error)) return "cancelled";

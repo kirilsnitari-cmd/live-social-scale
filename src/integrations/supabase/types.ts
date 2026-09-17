@@ -42,7 +42,9 @@ export type Database = {
           cover_url: string | null
           created_at: string
           description: string | null
+          discoverability: Database["public"]["Enums"]["community_discoverability"]
           id: string
+          join_policy: Database["public"]["Enums"]["community_join_policy"]
           lat: number | null
           lng: number | null
           member_count: number
@@ -58,7 +60,9 @@ export type Database = {
           cover_url?: string | null
           created_at?: string
           description?: string | null
+          discoverability?: Database["public"]["Enums"]["community_discoverability"]
           id?: string
+          join_policy?: Database["public"]["Enums"]["community_join_policy"]
           lat?: number | null
           lng?: number | null
           member_count?: number
@@ -74,7 +78,9 @@ export type Database = {
           cover_url?: string | null
           created_at?: string
           description?: string | null
+          discoverability?: Database["public"]["Enums"]["community_discoverability"]
           id?: string
+          join_policy?: Database["public"]["Enums"]["community_join_policy"]
           lat?: number | null
           lng?: number | null
           member_count?: number
@@ -133,6 +139,47 @@ export type Database = {
             columns: ["event_id"]
             isOneToOne: false
             referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      community_invites: {
+        Row: {
+          community_id: string
+          created_at: string
+          created_by: string
+          expires_at: string | null
+          id: string
+          revoked_at: string | null
+          token: string
+          updated_at: string
+        }
+        Insert: {
+          community_id: string
+          created_at?: string
+          created_by: string
+          expires_at?: string | null
+          id?: string
+          revoked_at?: string | null
+          token: string
+          updated_at?: string
+        }
+        Update: {
+          community_id?: string
+          created_at?: string
+          created_by?: string
+          expires_at?: string | null
+          id?: string
+          revoked_at?: string | null
+          token?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_invites_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
             referencedColumns: ["id"]
           },
         ]
@@ -570,6 +617,270 @@ export type Database = {
           },
         ]
       }
+      external_event_intents: {
+        Row: {
+          created_at: string
+          external_event_id: string
+          id: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          external_event_id: string
+          id?: string
+          status: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          external_event_id?: string
+          id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "external_event_intents_external_event_id_fkey"
+            columns: ["external_event_id"]
+            isOneToOne: false
+            referencedRelation: "external_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "external_event_intents_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      external_events: {
+        Row: {
+          address: string | null
+          category: string
+          city: string | null
+          created_at: string
+          currency: string | null
+          description: string | null
+          ends_at: string | null
+          fingerprint: string
+          first_seen_at: string
+          going_count: number
+          id: string
+          import_confidence: number
+          interested_count: number
+          is_all_day: boolean
+          is_free: boolean | null
+          is_published: boolean
+          last_seen_at: string
+          lat: number | null
+          lng: number | null
+          price_max: number | null
+          price_min: number | null
+          source: string
+          source_event_id: string
+          source_image_url: string | null
+          source_refs: Json
+          source_updated_at: string | null
+          source_url: string
+          starts_at: string
+          status: string
+          timezone: string
+          title: string
+          updated_at: string
+          venue_name: string | null
+        }
+        Insert: {
+          address?: string | null
+          category?: string
+          city?: string | null
+          created_at?: string
+          currency?: string | null
+          description?: string | null
+          ends_at?: string | null
+          fingerprint: string
+          first_seen_at?: string
+          going_count?: number
+          id?: string
+          import_confidence?: number
+          interested_count?: number
+          is_all_day?: boolean
+          is_free?: boolean | null
+          is_published?: boolean
+          last_seen_at?: string
+          lat?: number | null
+          lng?: number | null
+          price_max?: number | null
+          price_min?: number | null
+          source: string
+          source_event_id: string
+          source_image_url?: string | null
+          source_refs?: Json
+          source_updated_at?: string | null
+          source_url: string
+          starts_at: string
+          status?: string
+          timezone?: string
+          title: string
+          updated_at?: string
+          venue_name?: string | null
+        }
+        Update: {
+          address?: string | null
+          category?: string
+          city?: string | null
+          created_at?: string
+          currency?: string | null
+          description?: string | null
+          ends_at?: string | null
+          fingerprint?: string
+          first_seen_at?: string
+          going_count?: number
+          id?: string
+          import_confidence?: number
+          interested_count?: number
+          is_all_day?: boolean
+          is_free?: boolean | null
+          is_published?: boolean
+          last_seen_at?: string
+          lat?: number | null
+          lng?: number | null
+          price_max?: number | null
+          price_min?: number | null
+          source?: string
+          source_event_id?: string
+          source_image_url?: string | null
+          source_refs?: Json
+          source_updated_at?: string | null
+          source_url?: string
+          starts_at?: string
+          status?: string
+          timezone?: string
+          title?: string
+          updated_at?: string
+          venue_name?: string | null
+        }
+        Relationships: []
+      }
+      external_geocode_cache: {
+        Row: {
+          created_at: string
+          id: string
+          lat: number | null
+          lng: number | null
+          lookup_key: string
+          provider: string
+          query: string
+          resolved_label: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          lat?: number | null
+          lng?: number | null
+          lookup_key: string
+          provider?: string
+          query: string
+          resolved_label?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          lat?: number | null
+          lng?: number | null
+          lookup_key?: string
+          provider?: string
+          query?: string
+          resolved_label?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      external_ingest_lease: {
+        Row: {
+          created_at: string
+          expires_at: string | null
+          id: boolean
+          last_finished_at: string | null
+          locked_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at?: string | null
+          id?: boolean
+          last_finished_at?: string | null
+          locked_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string | null
+          id?: boolean
+          last_finished_at?: string | null
+          locked_at?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      external_ingestion_runs: {
+        Row: {
+          created_at: string
+          deduped_count: number
+          error_count: number
+          error_summary: string | null
+          fetched_count: number
+          finished_at: string | null
+          id: string
+          inserted_count: number
+          published_count: number
+          skipped_count: number
+          source: string
+          started_at: string
+          status: string
+          updated_count: number
+        }
+        Insert: {
+          created_at?: string
+          deduped_count?: number
+          error_count?: number
+          error_summary?: string | null
+          fetched_count?: number
+          finished_at?: string | null
+          id?: string
+          inserted_count?: number
+          published_count?: number
+          skipped_count?: number
+          source: string
+          started_at?: string
+          status?: string
+          updated_count?: number
+        }
+        Update: {
+          created_at?: string
+          deduped_count?: number
+          error_count?: number
+          error_summary?: string | null
+          fetched_count?: number
+          finished_at?: string | null
+          id?: string
+          inserted_count?: number
+          published_count?: number
+          skipped_count?: number
+          source?: string
+          started_at?: string
+          status?: string
+          updated_count?: number
+        }
+        Relationships: []
+      }
       live_statuses: {
         Row: {
           approx_lat: number | null
@@ -935,6 +1246,98 @@ export type Database = {
         }
         Relationships: []
       }
+      push_outbox: {
+        Row: {
+          attempts: number
+          claimed_at: string | null
+          created_at: string
+          id: number
+          kind: Database["public"]["Enums"]["notification_kind"]
+          last_error: string | null
+          next_attempt_at: string
+          notification_id: string
+          processed_at: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          attempts?: number
+          claimed_at?: string | null
+          created_at?: string
+          id?: never
+          kind: Database["public"]["Enums"]["notification_kind"]
+          last_error?: string | null
+          next_attempt_at?: string
+          notification_id: string
+          processed_at?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          attempts?: number
+          claimed_at?: string | null
+          created_at?: string
+          id?: never
+          kind?: Database["public"]["Enums"]["notification_kind"]
+          last_error?: string | null
+          next_attempt_at?: string
+          notification_id?: string
+          processed_at?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_outbox_notification_id_fkey"
+            columns: ["notification_id"]
+            isOneToOne: true
+            referencedRelation: "notifications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          enabled: boolean
+          endpoint: string
+          id: string
+          last_seen_at: string
+          locale: string
+          p256dh: string
+          updated_at: string
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          auth: string
+          created_at?: string
+          enabled?: boolean
+          endpoint: string
+          id?: string
+          last_seen_at?: string
+          locale?: string
+          p256dh: string
+          updated_at?: string
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          enabled?: boolean
+          endpoint?: string
+          id?: string
+          last_seen_at?: string
+          locale?: string
+          p256dh?: string
+          updated_at?: string
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       reports: {
         Row: {
           created_at: string
@@ -989,6 +1392,14 @@ export type Database = {
     }
     Functions: {
       claim_referral: { Args: { _code: string }; Returns: boolean }
+      community_invite_accept: { Args: { _token: string }; Returns: Json }
+      community_invite_create: { Args: { _community: string }; Returns: Json }
+      community_invite_get: { Args: { _community: string }; Returns: Json }
+      community_invite_peek: { Args: { _token: string }; Returns: Json }
+      community_invite_revoke: {
+        Args: { _community: string }
+        Returns: undefined
+      }
       community_public_card: { Args: { _community_id: string }; Returns: Json }
       community_public_page: { Args: { _key: string }; Returns: Json }
       community_slugify: { Args: { _text: string }; Returns: string }
@@ -1001,10 +1412,25 @@ export type Database = {
       demo_set_enabled: { Args: { _enabled: boolean }; Returns: boolean }
       demo_state: { Args: { _demo: string; _owner: string }; Returns: string }
       demo_tick: { Args: never; Returns: Json }
+      discover_communities: {
+        Args: { _cities?: string[]; _limit?: number }
+        Returns: Json
+      }
       dispatch_event_reminders: { Args: never; Returns: number }
       event_public_card: { Args: { _event_id: string }; Returns: Json }
       expire_connection_requests: { Args: never; Returns: undefined }
+      external_ingest_acquire: {
+        Args: { _ttl_seconds?: number }
+        Returns: boolean
+      }
+      external_ingest_release: { Args: never; Returns: undefined }
+      external_ingest_set_secret: {
+        Args: { _secret: string }
+        Returns: undefined
+      }
+      external_ingest_wake: { Args: never; Returns: undefined }
       generate_referral_code: { Args: never; Returns: string }
+      get_my_referral_code: { Args: never; Returns: string }
       join_community: { Args: { _community: string }; Returns: string }
       leave_community: { Args: { _community: string }; Returns: undefined }
       make_connection_permanent: {
@@ -1079,6 +1505,26 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      push_dispatch_wake: { Args: never; Returns: undefined }
+      push_outbox_arm: { Args: never; Returns: undefined }
+      push_outbox_claim: {
+        Args: { _limit?: number }
+        Returns: {
+          attempts: number
+          id: number
+          notification_id: string
+        }[]
+      }
+      push_outbox_complete: {
+        Args: {
+          _delivered?: number[]
+          _error?: string
+          _failed?: number[]
+          _retry?: number[]
+        }
+        Returns: undefined
+      }
+      push_outbox_sweep: { Args: never; Returns: undefined }
       remove_community_member: {
         Args: { _community: string; _user: string }
         Returns: undefined
@@ -1189,6 +1635,8 @@ export type Database = {
     Enums: {
       account_type: "user" | "business"
       app_role: "user" | "business" | "admin"
+      community_discoverability: "visible_in_city" | "only_by_link"
+      community_join_policy: "open" | "approval_required" | "invite_only"
       community_visibility: "public" | "private"
       event_status: "active" | "cancelled"
       event_visibility: "public" | "invite"
@@ -1210,6 +1658,8 @@ export type Database = {
         | "community_announcement"
         | "community_event_created"
         | "community_member_live"
+        | "connection_hi"
+        | "meeting_change_proposed"
       notification_priority: "critical" | "reminder" | "discovery"
       offer_kind: "offer" | "promo"
       place_status: "pending" | "approved" | "rejected"
@@ -1235,12 +1685,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1264,11 +1714,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1289,11 +1739,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1314,11 +1764,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1331,11 +1781,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1349,6 +1799,8 @@ export const Constants = {
     Enums: {
       account_type: ["user", "business"],
       app_role: ["user", "business", "admin"],
+      community_discoverability: ["visible_in_city", "only_by_link"],
+      community_join_policy: ["open", "approval_required", "invite_only"],
       community_visibility: ["public", "private"],
       event_status: ["active", "cancelled"],
       event_visibility: ["public", "invite"],
@@ -1365,6 +1817,8 @@ export const Constants = {
         "community_announcement",
         "community_event_created",
         "community_member_live",
+        "connection_hi",
+        "meeting_change_proposed",
       ],
       notification_priority: ["critical", "reminder", "discovery"],
       offer_kind: ["offer", "promo"],

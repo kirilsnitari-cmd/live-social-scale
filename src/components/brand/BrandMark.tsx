@@ -1,5 +1,7 @@
-import logoAsset from "@/assets/live-social-logo.png.asset.json";
 import { cn } from "@/lib/utils";
+
+/** Canonical LiveSocial in-app mark (clean minimal gradient pin, no signal waves). */
+export const BRAND_MARK_SRC = "/brand/livesocial-mark-minimal.png";
 
 type BrandMarkProps = {
   className?: string;
@@ -8,7 +10,7 @@ type BrandMarkProps = {
   alt?: string;
 };
 
-/** Official Live Social brand icon — the pink-to-blue signal pin. */
+/** Canonical LiveSocial mark: one gradient pin, no rings, readable at 24px. */
 export function BrandMark({ className, glow, alt = "LiveSocial" }: BrandMarkProps) {
   return (
     <span className={cn("relative inline-flex shrink-0 items-center justify-center", className)}>
@@ -19,9 +21,9 @@ export function BrandMark({ className, glow, alt = "LiveSocial" }: BrandMarkProp
         />
       ) : null}
       <img
-        src={logoAsset.url}
+        src={BRAND_MARK_SRC}
         alt={alt}
-        className="relative size-full object-contain"
+        className="relative size-full object-contain object-center"
         draggable={false}
       />
     </span>

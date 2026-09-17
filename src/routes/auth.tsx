@@ -3,6 +3,7 @@ import { MailCheck, Radio, Sparkles, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
+import { safePath } from "@/lib/safe-path";
 
 import { BrandLockup } from "@/components/brand/BrandMark";
 import { LanguageSwitcher } from "@/components/settings/LanguageSwitcher";
@@ -15,6 +16,8 @@ import { useI18n } from "@/i18n";
 import { lovable } from "@/integrations/lovable/index";
 import { supabase } from "@/integrations/supabase/client";
 import { authErrorMessage } from "@/lib/auth-errors";
+import { legalDocument } from "@/lib/legal-content";
+
 
 const searchSchema = z.object({
   redirect: z.string().optional(),
@@ -25,16 +28,16 @@ export const Route = createFileRoute("/auth")({
   validateSearch: searchSchema,
   head: () => ({
     meta: [
-      { title: "Sign in to Live Social" },
+      { title: "Sign in to LiveSocial" },
       {
         name: "description",
         content:
-          "Sign in to Live Social to share live intentions, join communities and discover what is happening around you.",
+          "Sign in to LiveSocial to share live intentions, join communities and discover what is happening around you.",
       },
-      { property: "og:title", content: "Sign in to Live Social" },
+      { property: "og:title", content: "Sign in to LiveSocial" },
       {
         property: "og:description",
-        content: "Live intentions instead of followers. Join Live Social.",
+        content: "Live intentions instead of followers. Join LiveSocial.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -53,7 +56,7 @@ function AuthPage() {
   const { redirect, mode } = Route.useSearch();
   const { session, loading } = useSession();
   const signOutFully = useSignOut();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
 
   const [screen, setScreen] = useState<Screen>(mode === "forgot" ? "forgot" : "form");
   const [email, setEmail] = useState("");
@@ -66,7 +69,7 @@ function AuthPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
 
-  const safeRedirect = redirect && redirect.startsWith("/") ? redirect : "/";
+  const safeRedirect = safePath(redirect);
   // Preserve the intended destination across provider round-trips (email links,
   // Google OAuth) — otherwise flows like the MCP consent screen land on "/".
   const returnUrl = typeof window !== "undefined" ? `${window.location.origin}${safeRedirect}` : "";
@@ -362,26 +365,9 @@ function AuthPage() {
                       placeholder={t("auth.displayNamePlaceholder")}
                     />
                   </div>
-                  <div className="space-y-2">
-                    <Label>{t("auth.accountType")}</Label>
-                    <div className="grid grid-cols-2 gap-2">
-                      {(
-                        [
-                          { value: "user", label: t("auth.accountPerson") },
-                          { value: "business", label: t("auth.accountBusiness") },
-                        ] as const
-                      ).map((option) => (
-                        <Button
-                          key={option.value}
-                          type="button"
-                          variant={accountType === option.value ? "social" : "glass"}
-                          onClick={() => setAccountType(option.value as AccountType)}
-                        >
-                          {option.label}
-                        </Button>
-                      ))}
-                    </div>
-                  </div>
+                  {/* Friend Beta: business mode is not end-to-end ready, so sign-up
+                      always creates a person account. Business architecture and
+                      existing business accounts stay untouched. */}
                   <div className="space-y-2">
                     <Label htmlFor="email-up">{t("auth.email")}</Label>
                     <Input
@@ -461,6 +447,15 @@ function AuthPage() {
           {t("auth.howItWorks")}
         </Link>
       </p>
+      <p className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-xs text-muted-foreground">
+        <Link to="/privacy" className="text-social">
+          {legalDocument("privacy", locale).title}
+        </Link>
+        <Link to="/terms" className="text-social">
+          {legalDocument("terms", locale).title}
+        </Link>
+      </p>
+
     </div>
   );
 }

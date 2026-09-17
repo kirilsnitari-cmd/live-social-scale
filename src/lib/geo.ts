@@ -1,7 +1,7 @@
 /** Geography helpers shared by the map canvas, the overlay UI and the Live flow. */
 import { getLocale, translate } from "@/i18n";
 
-export type MarkerKind = "person" | "event" | "community" | "place";
+export type MarkerKind = "person" | "event" | "community" | "place" | "external";
 
 export type MapMarker = {
   id: string;
@@ -34,6 +34,8 @@ export type MapMarker = {
   /** Attribution for community-scoped markers — never a full database row. */
   communityName?: string | null;
   communitySlug?: string | null;
+  /** Imported public listing: which source it came from (attribution). */
+  externalSource?: string | null;
   /** Host/creator identity of an event marker. */
   hostId?: string | null;
   /** Pretty URL slug for community markers (/c/<slug>). */
@@ -95,6 +97,32 @@ export function isWithinCityView(
   radiusM = CITY_VIEW_RADIUS_M,
 ): boolean {
   return distanceMeters(point, center) <= radiusM;
+}
+
+export type BoundingBox = { minLat: number; maxLat: number; minLng: number; maxLng: number };
+
+/**
+ * Server-side prefilter for the city view.
+ *
+ * A query that takes `limit` rows globally and only then filters by distance can
+ * fill its budget with rows from other cities and make a busy city look quiet.
+ * So coordinate-bearing queries get this cheap latitude/longitude box (a slight
+ * over-approximation of the circle) BEFORE the limit; the exact circular
+ * `isWithinCityView` check still runs on the client afterwards.
+ */
+export function cityBoundingBox(
+  center: { lat: number; lng: number },
+  radiusM = CITY_VIEW_RADIUS_M,
+): BoundingBox {
+  const latDelta = (radiusM / 111_320) * 1.05;
+  const cos = Math.max(0.05, Math.cos((center.lat * Math.PI) / 180));
+  const lngDelta = Math.min(180, (radiusM / (111_320 * cos)) * 1.05);
+  return {
+    minLat: Math.max(-90, center.lat - latDelta),
+    maxLat: Math.min(90, center.lat + latDelta),
+    minLng: Math.max(-180, center.lng - lngDelta),
+    maxLng: Math.min(180, center.lng + lngDelta),
+  };
 }
 
 /**

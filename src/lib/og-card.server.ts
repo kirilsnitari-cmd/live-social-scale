@@ -10,13 +10,13 @@
  * the renderer; callers fall back to the static branded card there.
  */
 
-export const OG_CARD_VERSION = "4";
+export const OG_CARD_VERSION = "5";
 
 const WIDTH = 1200;
 const HEIGHT = 630;
 /** The real LiveSocial mark, served from the project CDN. */
 const BRAND_MARK =
-  "https://livesocial.app/__l5e/assets-v1/52e05370-9a66-42c3-a167-569e175e4dcc/live-social-logo.png";
+  "https://livesocial.app/__l5e/assets-v1/bd050224-53a0-43e5-8e38-98cb93c26bf3/live-social-mark.png";
 
 export type CardVariant = "brand" | "live" | "event" | "community";
 
