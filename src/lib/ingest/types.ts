@@ -22,6 +22,7 @@ export const EXTERNAL_SOURCES = [
   "pattihio",
   "rialto",
   "soldout_tickets",
+  "cyprus_sailing",
 ] as const;
 
 export type ExternalSource = (typeof EXTERNAL_SOURCES)[number];
@@ -42,6 +43,7 @@ export const SOURCE_AUTHORITY: Record<ExternalSource, number> = {
   pattihio: 7,
   rialto: 7,
   soldout_tickets: 2,
+  cyprus_sailing: 7,
 };
 
 /** Human attribution shown on cards and detail views ("Source: …"). */
@@ -57,6 +59,7 @@ export const SOURCE_LABEL: Record<ExternalSource, string> = {
   pattihio: "Pattihio Theatre",
   rialto: "Rialto Theatre",
   soldout_tickets: "SoldOut Tickets",
+  cyprus_sailing: "Cyprus International Sailing Club",
 };
 
 /** Cyprus event times are always local wall-clock in this zone. */

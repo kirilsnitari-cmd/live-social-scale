@@ -10,9 +10,8 @@ import { SOURCE_LABEL, type ExternalSource } from "./types";
 
 export type SourceCoverageStatus = "active" | "incomplete" | "blocked" | "missing_api_key";
 
-export type SourceCoverage = {
+type CoverageEntry = {
   source: ExternalSource;
-  label: string;
   url: string;
   /** Declared capability of the integration, independent of a single run. */
   status: SourceCoverageStatus;
@@ -23,7 +22,7 @@ export type SourceCoverage = {
   automated: boolean;
 };
 
-export const SOURCE_COVERAGE: SourceCoverage[] = [
+const ENTRIES: CoverageEntry[] = [
   {
     source: "limassol_municipality",
     url: "https://www.limassol.org.cy/en/events-feed",
@@ -129,6 +128,13 @@ export const SOURCE_COVERAGE: SourceCoverage[] = [
     automated: false,
   },
 ];
+
+export type SourceCoverage = CoverageEntry & { label: string };
+
+export const SOURCE_COVERAGE: SourceCoverage[] = ENTRIES.map((entry) => ({
+  ...entry,
+  label: SOURCE_LABEL[entry.source],
+}));
 
 export const SOURCE_COVERAGE_BY_ID: Record<string, SourceCoverage> = Object.fromEntries(
   SOURCE_COVERAGE.map((row) => [row.source, row]),
