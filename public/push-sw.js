@@ -5,6 +5,43 @@
  * importScripts) so caching stays fully generated and push stays reviewable.
  */
 
+/**
+ * Cache version + cleanup.
+ *
+ * Bump CACHE_VERSION whenever the caching shape changes. On activate the worker
+ * deletes every LiveSocial cache that is not in the current allowlist (including
+ * app-shell caches left by older releases), then claims open clients so an
+ * installed home-screen app can never keep rendering a stale shell.
+ */
+const CACHE_VERSION = "v2";
+const CURRENT_CACHES = new Set([`ls-html-${CACHE_VERSION}`, `ls-brand-assets-${CACHE_VERSION}`]);
+// Only LiveSocial-owned caches are touched; workbox precaching cleans up its own
+// versioned buckets, and third-party caches on this origin are left alone.
+const OWNED_PREFIXES = ["ls-", "livesocial", "app-shell", "html-cache", "static-assets"];
+
+async function purgeObsoleteCaches() {
+  const names = await caches.keys();
+  const obsolete = names.filter(
+    (name) =>
+      !CURRENT_CACHES.has(name) && OWNED_PREFIXES.some((prefix) => name.startsWith(prefix)),
+  );
+  await Promise.allSettled(obsolete.map((name) => caches.delete(name)));
+}
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    (async () => {
+      await purgeObsoleteCaches();
+      await self.clients.claim();
+    })(),
+  );
+});
+
+self.addEventListener("message", (event) => {
+  // The page asks a freshly installed worker to take over immediately.
+  if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
+});
+
 self.addEventListener("push", (event) => {
   let payload = {};
   try {
