@@ -139,7 +139,7 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
     <div className="after-dark mx-auto min-h-[100dvh] w-full max-w-lg px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-28">
       <header className="mb-4 flex items-center justify-between gap-3">
         <Link to="/" aria-label="LiveSocial">
-          <BrandLockup className="glow-brand" />
+          <BrandLockup />
         </Link>
         <div className="flex items-center gap-2">
           <NotificationBell />

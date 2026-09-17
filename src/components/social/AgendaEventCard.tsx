@@ -68,7 +68,7 @@ function Cover({ event }: { event: AgendaEvent }) {
   }
   return (
     <span
-      className="from-live/25 to-social/25 grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br text-lg font-semibold"
+      className="from-live/25 to-social/25 grid size-14 shrink-0 place-items-center overflow-hidden rounded-2xl bg-gradient-to-br text-lg font-semibold"
       aria-hidden
     >
       {event.name.slice(0, 1).toUpperCase()}

@@ -743,7 +743,7 @@
 }
 
 @utility glow-brand {
-  box-shadow: var(--shadow-glow-brand);
+  filter: drop-shadow(0 0 14px color-mix(in oklab, var(--violet) 42%, transparent));
 }
 
 @utility text-gradient-live {
@@ -1105,8 +1105,32 @@
 /* The app renders its own locate button, so Mapbox's duplicate stays hidden
    while the control keeps drawing the user dot and accuracy circle. */
 .mapboxgl-ctrl-group:has(.mapboxgl-ctrl-geolocate),
+.mapboxgl-ctrl-group.ls-geolocate-engine,
 .mapboxgl-ctrl-geolocate {
   display: none !important;
+}
+
+.map-location-control {
+  background-color: color-mix(in oklab, var(--night-indigo) 88%, transparent);
+  border: 1px solid color-mix(in oklab, var(--night-foreground) 16%, transparent);
+  box-shadow: 0 10px 24px -16px color-mix(in oklab, var(--night-indigo) 92%, transparent);
+  backdrop-filter: blur(var(--blur-glass));
+  -webkit-backdrop-filter: blur(var(--blur-glass));
+}
+.map-location-control:hover,
+.map-location-control:active {
+  background-color: color-mix(in oklab, var(--night-surface) 94%, transparent);
+  box-shadow: 0 10px 24px -16px color-mix(in oklab, var(--night-indigo) 92%, transparent);
+}
+.map-location-control:focus-visible {
+  outline: 2px solid var(--soft-blue);
+  outline-offset: 3px;
+}
+
+/* Owners have no discovery-card action; remove the empty reserved column so
+   their community title and next event get the full compact-mobile width. */
+.community-card-actions:not(:has(button)) {
+  display: none;
 }
 
 /* Map controls belong to the same LEVEL 2 chrome family as the header/nav. */

@@ -242,6 +242,10 @@ function MapCanvas({
     });
     geolocateRef.current = geolocate;
     map.addControl(geolocate, "bottom-right");
+    containerRef.current
+      ?.querySelector(".mapboxgl-ctrl-geolocate")
+      ?.closest(".mapboxgl-ctrl-group")
+      ?.classList.add("ls-geolocate-engine");
 
     geolocate.on("geolocate", (event: unknown) => {
       const coords = (event as GeolocationPosition | undefined)?.coords;

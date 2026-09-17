@@ -680,8 +680,8 @@ export function LiveMap({
         aria-pressed={Boolean(origin)}
         onClick={() => void recenter()}
         className={cn(
-          "map-glass absolute right-3 z-10 grid size-12 place-items-center rounded-2xl text-night-foreground transition-transform duration-200 active:scale-95",
-          browsing ? "top-44" : "bottom-40",
+          "map-location-control absolute right-4 z-10 grid size-[3.375rem] place-items-center rounded-full text-night-foreground transition-transform duration-200 active:scale-95",
+          browsing ? "top-44" : "bottom-[calc(6.75rem+env(safe-area-inset-bottom))]",
         )}
       >
         <Locate
