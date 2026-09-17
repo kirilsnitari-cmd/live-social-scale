@@ -842,6 +842,7 @@ export const en = {
     androidButton: "Install",
     androidBanner: "Install LiveSocial on your home screen",
     androidFallback: 'Open the Chrome menu ⋮ and choose "Install app" or "Add to Home screen".',
+    androidUnavailable: "Chrome is not offering automatic installation on this device yet.",
     iosTitle: "Add LiveSocial to Home Screen",
     iosButton: "Add LiveSocial to Home Screen",
     iosBanner: "Add LiveSocial to your Home Screen",
