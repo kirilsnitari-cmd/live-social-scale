@@ -21,11 +21,8 @@ jobs:
     steps:
       - name: Request repository-bound identity
         id: oidc
-        env:
-          OIDC_URL: ${{ env.ACTIONS_ID_TOKEN_REQUEST_URL }}
-          OIDC_REQUEST_TOKEN: ${{ env.ACTIONS_ID_TOKEN_REQUEST_TOKEN }}
         run: |
-          token="$(curl --fail --silent --show-error             --header "Authorization: Bearer $OIDC_REQUEST_TOKEN"             "${OIDC_URL}&audience=livesocial-event-ingestion" | jq -r .value)"
+          token="$(curl --fail --silent --show-error             --header "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN"             "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=livesocial-event-ingestion" | jq -r .value)"
           if [ -z "$token" ] || [ "$token" = "null" ]; then
             echo "::error::Could not obtain GitHub OIDC token"
             exit 1
