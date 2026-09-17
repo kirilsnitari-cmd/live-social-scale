@@ -67,14 +67,14 @@ export function DiscoverSearch({
 
   return (
     <div className="mt-1">
-      <div className="surface-float flex items-center gap-2 rounded-2xl px-3 py-2.5">
-        <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+      <div className="surface-float flex items-center gap-3 rounded-2xl px-4 py-3">
+        <Search className="size-5 shrink-0 text-soft-blue" aria-hidden />
         <input
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
           placeholder={t("communities.discoverSearch")}
           aria-label={t("communities.discoverSearch")}
-          className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+          className="min-w-0 flex-1 bg-transparent text-sm text-night-foreground outline-none placeholder:text-night-muted"
         />
         {search.isLoading ? (
           <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" aria-hidden />

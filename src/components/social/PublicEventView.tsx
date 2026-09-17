@@ -26,7 +26,7 @@ export function PublicEventView({
   const { t, locale } = useI18n();
 
   return (
-    <div className="mx-auto w-full max-w-lg px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-16">
+    <div className="after-dark mx-auto min-h-[100dvh] w-full max-w-lg px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-16">
       <header className="mb-4 flex items-center justify-between gap-3">
         <Link to="/" aria-label="LiveSocial">
           <BrandLockup />

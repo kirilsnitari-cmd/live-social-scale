@@ -21,7 +21,7 @@ export function LiveStatusCard({ userId }: { userId?: string }) {
 
   if (!status.data) {
     return (
-      <GlassCard className="flex items-center justify-between gap-3 p-3">
+      <GlassCard className="live-action-card flex items-center justify-between gap-3 p-4">
         <p className="min-w-0 text-sm">
           <span className="block font-semibold">{t("liveStatusCard.k4")}</span>
           <span className="block truncate text-xs text-muted-foreground">{t("ui.k91")}</span>
@@ -40,7 +40,7 @@ export function LiveStatusCard({ userId }: { userId?: string }) {
   }
 
   return (
-    <GlassCard className="border-live/35 flex items-center justify-between gap-3 p-3">
+    <GlassCard className="live-action-card border-live/45 flex items-center justify-between gap-3 p-4 glow-live">
       <p className="min-w-0 text-sm">
         <span className="text-live flex items-center gap-1.5 truncate font-semibold">
           <span className="bg-live size-1.5 animate-pulse rounded-full" aria-hidden />

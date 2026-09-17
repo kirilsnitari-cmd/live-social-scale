@@ -59,8 +59,8 @@ export function EventDetails({ eventId }: { eventId: string }) {
     });
 
   return (
-    <div className="mx-auto w-full max-w-lg px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-24">
-      <header className="glass mb-4 flex items-center gap-3 rounded-3xl px-3 py-3">
+    <div className="after-dark mx-auto min-h-[100dvh] w-full max-w-lg px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-24">
+      <header className="surface-float mb-4 flex items-center gap-3 rounded-3xl px-3 py-3">
         <Link
           to="/meetings"
           aria-label={t("eventDetails.k1")}
@@ -95,13 +95,13 @@ export function EventDetails({ eventId }: { eventId: string }) {
       {data ? (
         <>
           <Section title={t("eventDetails.k4")}>
-            <GlassCard className="space-y-3">
+            <GlassCard className="cream-card space-y-3">
               <img
                 src={data.cover_src ?? eventShareCardUrl(data.id)}
                 alt=""
                 loading="lazy"
                 decoding="async"
-                className="h-32 w-full rounded-2xl object-cover"
+                className="h-52 w-full rounded-2xl object-cover"
               />
               {data.community ? (
                 <Link

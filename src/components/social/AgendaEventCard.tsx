@@ -79,9 +79,11 @@ function Cover({ event }: { event: AgendaEvent }) {
 export function AgendaEventCard({
   event,
   myLocation,
+  featured = false,
 }: {
   event: AgendaEvent;
   myLocation?: { lat: number; lng: number } | null;
+  featured?: boolean;
 }) {
   const { t } = useI18n();
   const { user } = useAuth();
@@ -97,9 +99,13 @@ export function AgendaEventCard({
       : null;
 
   return (
-    <GlassCard className="space-y-3">
+    <GlassCard className={featured ? "cream-card space-y-3 p-4" : "space-y-3"}>
       <div className="flex items-start gap-3">
-        <Cover event={event} />
+        {featured && event.cover_src ? (
+          <img src={event.cover_src} alt="" loading="lazy" decoding="async" className="h-28 w-28 shrink-0 rounded-2xl object-cover" />
+        ) : (
+          <Cover event={event} />
+        )}
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <p className="truncate text-sm font-semibold">{event.name}</p>

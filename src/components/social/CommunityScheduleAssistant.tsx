@@ -390,7 +390,7 @@ export function CommunityScheduleAssistant({
       </DrawerTrigger>
       <DrawerContent
         onOpenAutoFocus={() => document.body.style.setProperty("overflow", "hidden")}
-        className={`bg-copilot mx-auto max-h-[90dvh] max-w-lg overflow-hidden rounded-t-[2rem] border-border shadow-[var(--shadow-float)] ${step === "results" ? "h-[90dvh]" : "h-auto"}`}
+        className={`after-dark mx-auto max-h-[90dvh] max-w-lg overflow-hidden rounded-t-[2rem] border-night-foreground/10 shadow-[var(--shadow-float)] ${step === "results" ? "h-[90dvh]" : "h-auto"}`}
       >
         <DrawerHeader className="shrink-0 px-5 pt-3 pb-3 text-left">
           <div className="flex items-center gap-2 text-violet">
@@ -419,7 +419,7 @@ export function CommunityScheduleAssistant({
                     maxLength={6000}
                     placeholder={text.placeholder}
                     onChange={(e) => setNotes(e.target.value)}
-                    className="min-h-32 resize-none bg-surface shadow-sm"
+                    className="min-h-32 resize-none shadow-sm"
                   />
                   <p className="px-1 text-[0.7rem] leading-relaxed text-muted-foreground">
                     {text.example}
@@ -481,7 +481,7 @@ export function CommunityScheduleAssistant({
 
           {step === "results" ? (
             <div className="space-y-3">
-              <div className="rounded-2xl bg-surface p-3 shadow-[var(--shadow-card)]">
+              <div className="cream-card rounded-2xl p-3 shadow-[var(--shadow-card)]">
                 <p className="font-semibold">{text.found(proposals.length)}</p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {recurringCount ? (
@@ -507,7 +507,7 @@ export function CommunityScheduleAssistant({
                 return (
                   <article
                     key={`${proposal.name}-${proposal.date}-${index}`}
-                    className="overflow-hidden rounded-2xl border border-border bg-surface shadow-[var(--shadow-card)]"
+                    className="cream-card overflow-hidden rounded-2xl shadow-[var(--shadow-card)]"
                   >
                     <button
                       type="button"
@@ -552,7 +552,7 @@ export function CommunityScheduleAssistant({
                     </button>
 
                     {isOpen ? (
-                      <div className="space-y-3 border-t border-border bg-copilot/70 p-3">
+                      <div className="space-y-3 border-t border-coral/15 bg-cream p-3">
                         {recurring ? (
                           <div className="space-y-3 rounded-2xl border border-violet/20 bg-violet/5 p-3">
                             <div className="flex items-center gap-2 text-sm font-semibold text-violet">
@@ -727,7 +727,7 @@ export function CommunityScheduleAssistant({
         </div>
 
         {step === "results" && proposals.length ? (
-          <div className="safe-bottom sticky bottom-0 z-10 grid shrink-0 grid-cols-[1fr_auto] gap-2 border-t border-border bg-copilot/95 px-4 pt-3 [--tw-safe-extra:0.75rem] backdrop-blur-xl">
+          <div className="safe-bottom sticky bottom-0 z-10 grid shrink-0 grid-cols-[1fr_auto] gap-2 border-t border-night-foreground/10 bg-night-indigo/95 px-4 pt-3 [--tw-safe-extra:0.75rem] backdrop-blur-xl">
             <Button
               className="bg-gradient-copilot min-w-0 text-primary-foreground"
               onClick={() => {

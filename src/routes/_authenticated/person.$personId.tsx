@@ -46,8 +46,8 @@ function PersonPage() {
   const isMe = user?.id === personId;
 
   return (
-    <div className="mx-auto w-full max-w-lg px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-24">
-      <header className="glass mb-4 flex items-center gap-3 rounded-3xl px-3 py-3">
+    <div className="after-dark mx-auto min-h-[100dvh] w-full max-w-lg px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-24">
+      <header className="surface-float mb-4 flex items-center gap-3 rounded-3xl px-3 py-3">
         <button
           type="button"
           aria-label={t("wizard.k2")}
@@ -83,9 +83,9 @@ function PersonPage() {
       {data ? (
         <>
           <Section title={t("personPersonid.k7")}>
-            <GlassCard className="space-y-3">
+            <GlassCard className="profile-cover space-y-3">
               <div className="flex items-center gap-3">
-                <span className="bg-live/15 text-live grid size-16 shrink-0 place-items-center overflow-hidden rounded-3xl text-sm font-semibold">
+                <span className="bg-live/15 text-live glow-brand grid size-20 shrink-0 place-items-center overflow-hidden rounded-3xl text-sm font-semibold ring-2 ring-night-foreground/20">
                   {data.avatar ? (
                     <img
                       loading="lazy"

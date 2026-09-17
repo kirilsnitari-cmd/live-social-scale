@@ -485,6 +485,9 @@ export const ru: Translations<Dictionary> = {
   communities: {
     discoverSearch: "Поиск людей, событий, сообществ и мест",
     happeningNow: "Происходит сейчас",
+    happeningTonight: "Сегодня вечером",
+    nearYou: "Рядом с вами",
+    peopleYouMayMeet: "С кем можно встретиться",
     livePeopleNow: "Люди в эфире",
     startingSoon: "Скоро начнётся",
     forYou: "Для вас",
@@ -927,6 +930,10 @@ export const ru: Translations<Dictionary> = {
   },
   meetings: {
     plansTitle: "Планы",
+    tonight: "Сегодня вечером",
+    yourPlans: "Ваши планы",
+    emptyStory: "Ваша следующая история уже ждёт.",
+    emptyNearby: "Найдите, что происходит рядом.",
     k1: "Планы — LiveSocial",
     k2: "Подтверждённые встречи, приглашения на активности и новые приветы LiveSocial — путь от карты до встречи офлайн.",
     k3: "LiveSocial доводит знакомство до встречи в реальной жизни, а не до переписки.",

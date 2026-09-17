@@ -146,7 +146,7 @@ export function CreateSheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="bottom"
-        className="mx-auto max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl border-t px-4 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
+        className="mx-auto max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl border-t border-night-foreground/10 px-4 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
       >
         <span
           className="mx-auto mb-4 block h-1 w-10 rounded-full bg-muted-foreground/30"
@@ -189,7 +189,7 @@ export function CreateSheet({
                   key={item.id}
                   type="button"
                   onClick={() => setMode(item.id)}
-                  className="glass flex w-full items-center gap-4 rounded-3xl px-4 py-4.5 text-left transition-all duration-300 hover:brightness-125 active:scale-[0.985]"
+                  className="night-panel flex w-full items-center gap-4 rounded-3xl px-4 py-4.5 text-left transition-all duration-300 hover:border-violet/40 active:scale-[0.985]"
                 >
                   <span
                     className={

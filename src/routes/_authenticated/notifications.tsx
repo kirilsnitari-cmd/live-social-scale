@@ -118,16 +118,16 @@ function NotificationRow({
       type="button"
       onClick={() => onOpen(item)}
       className={cn(
-        "flex w-full items-center gap-3 px-4 py-2.5 text-left",
-        unread && variant === "action" && "bg-live/[0.04]",
-        unread && variant === "reminder" && "bg-social/[0.03]",
+        "flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/50",
+        unread && variant === "action" && "bg-live/[0.10]",
+        unread && variant === "reminder" && "bg-soft-blue/[0.08]",
       )}
     >
       <span
         className={cn(
           "grid size-9 shrink-0 place-items-center rounded-2xl",
           variant === "action" && "bg-live/12 text-live",
-          variant === "reminder" && "bg-social/12 text-social",
+          variant === "reminder" && "bg-soft-blue/12 text-soft-blue",
           variant === "neutral" && "bg-muted text-muted-foreground",
         )}
       >

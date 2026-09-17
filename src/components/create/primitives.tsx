@@ -54,5 +54,5 @@ export function Field({
 }
 
 export function FormCard({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("glass space-y-4 rounded-3xl p-4", className)}>{children}</div>;
+  return <div className={cn("night-panel space-y-4 rounded-3xl p-4", className)}>{children}</div>;
 }

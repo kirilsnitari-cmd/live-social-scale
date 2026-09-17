@@ -11,7 +11,6 @@ import { cn } from "@/lib/utils";
 
 export function BottomNav() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const isMap = pathname === "/";
   // Community Map keeps its context in the URL, so the central "+" inherits it
   // instead of dropping the user back into a city-wide creation flow.
   const mapContext = useRouterState({
@@ -55,13 +54,11 @@ export function BottomNav() {
                 : item.accent === "violet"
                   ? "text-violet"
                   : "text-social"
-              : isMap
-                ? "text-night-muted hover:text-night-foreground"
-                : "text-muted-foreground hover:text-foreground",
+              : "text-night-muted hover:text-night-foreground",
           )}
         >
           <span className="relative">
-            <Icon className={cn(isMap ? "size-6" : "size-5")} strokeWidth={active ? 2.4 : 1.9} aria-hidden />
+            <Icon className="size-6" strokeWidth={active ? 2.4 : 1.9} aria-hidden />
             {badge > 0 ? (
               <span
                 aria-label={t("nav.pendingInvites", { count: badge })}
@@ -99,7 +96,7 @@ export function BottomNav() {
         {/* Canonical five slots: Map · Discover · + · Meetings · Profile.
             The "+" is the emphasized MIDDLE SLOT of the same component — it is
             lifted only ~10px above the icon baseline and stays inside the bar. */}
-        <div className={cn(isMap ? "map-nav" : "surface-nav", "rounded-3xl px-1.5 py-1.5")}>
+        <div className="map-nav rounded-3xl px-1.5 py-1.5">
           <ul className="grid grid-cols-5 items-stretch">
             {primaryNav.slice(0, 2).map(renderItem)}
             <li className="flex items-start justify-center">
@@ -111,15 +108,13 @@ export function BottomNav() {
                 aria-expanded={createOpen}
                 className={cn(
                   "press-fab grid shrink-0 place-items-center ring-2",
-                  isMap
-                    ? "map-create-fab -mt-5 size-[4.25rem] rounded-[1.4rem] ring-night-indigo/80"
-                    : "bg-gradient-live ring-background/70 -mt-2.5 size-12 rounded-2xl shadow-[0_6px_16px_-6px_color-mix(in_oklab,var(--live)_55%,transparent)]",
+                  "map-create-fab -mt-5 size-[4.25rem] rounded-[1.4rem] ring-night-indigo/80",
                 )}
               >
                 <Plus
                   className={cn(
                     "text-live-foreground transition-transform duration-300",
-                    isMap ? "size-8" : "size-6",
+                    "size-8",
                     createOpen && "rotate-45",
                   )}
                   strokeWidth={2.6}
