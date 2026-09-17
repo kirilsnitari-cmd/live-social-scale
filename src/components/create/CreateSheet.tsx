@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { CalendarPlus, ChevronRight, ImagePlus, Radio, Users } from "lucide-react";
+import { CalendarPlus, ChevronRight, Radio, Users } from "lucide-react";
 
 import type { CreateMode } from "@/components/create/create-store";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -65,16 +65,9 @@ const options = (
     icon: CalendarPlus,
     accent: "live",
   },
-  {
-    id: "import-poster",
-    title: getLocale().startsWith("ru") ? "Импорт афиши" : "Import poster",
-    hint: getLocale().startsWith("ru")
-      ? "Загрузите скриншот — данные заполнятся автоматически"
-      : "Upload a screenshot and prefill the event",
-    meta: getLocale().startsWith("ru") ? "AI" : "AI",
-    icon: ImagePlus,
-    accent: "live",
-  },
+  // Poster import is no longer a creation type of its own: it lives inside the
+  // event flow as the optional "Scan poster with AI" action. The mode and its
+  // form stay in place so it can be surfaced here again later.
   {
     id: "community",
     title: t("createSheet.k6"),
