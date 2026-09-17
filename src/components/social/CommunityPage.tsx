@@ -163,8 +163,8 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
           <div className="bg-gradient-live h-28 w-full opacity-90" aria-hidden />
         )}
         <div className="hero-scrim absolute inset-x-0 bottom-0 p-4 pt-10">
-          <h1 className="text-xl leading-tight font-bold text-white">{community.name}</h1>
-          <p className="mt-0.5 truncate text-xs text-white/80">
+          <h1 className="text-xl leading-tight font-bold text-night-foreground">{community.name}</h1>
+          <p className="mt-0.5 truncate text-xs text-night-foreground/80">
             {[categoryLabel(community.category), community.city].filter(Boolean).join(" · ")}
           </p>
         </div>

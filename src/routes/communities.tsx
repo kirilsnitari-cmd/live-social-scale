@@ -88,7 +88,7 @@ function DiscoveryEventCard({ event, accent }: { event: DiscoveryEvent; accent?:
           <EntityThumb src={event.cover_src} kind="event" accent="social" seed={event.name} className="size-full rounded-none" />
           <div className="hero-scrim absolute inset-0" />
           <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-3">
-            <h3 className="line-clamp-2 text-base font-semibold text-white">{event.name}</h3>
+            <h3 className="line-clamp-2 text-base font-semibold text-night-foreground">{event.name}</h3>
             {event.phase === "live" ? <LivePip label={translate(getLocale(), "ui.k10")} /> : null}
           </div>
         </div>
