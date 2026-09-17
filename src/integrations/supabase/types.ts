@@ -617,6 +617,41 @@ export type Database = {
           },
         ]
       }
+      external_event_intents: {
+        Row: {
+          created_at: string
+          external_event_id: string
+          id: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          external_event_id: string
+          id?: string
+          status: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          external_event_id?: string
+          id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "external_event_intents_external_event_id_fkey"
+            columns: ["external_event_id"]
+            isOneToOne: false
+            referencedRelation: "external_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       external_events: {
         Row: {
           address: string | null
@@ -1371,6 +1406,10 @@ export type Database = {
       dispatch_event_reminders: { Args: never; Returns: number }
       event_public_card: { Args: { _event_id: string }; Returns: Json }
       expire_connection_requests: { Args: never; Returns: undefined }
+      external_event_intent_counts: {
+        Args: { _event_id: string }
+        Returns: Json
+      }
       external_ingest_acquire: {
         Args: { _ttl_seconds?: number }
         Returns: boolean
