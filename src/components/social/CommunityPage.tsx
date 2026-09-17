@@ -62,6 +62,9 @@ import { useRealtimeCommunity } from "@/lib/realtime";
 import { formatShareWhen } from "@/lib/share";
 import { categoryLabel } from "@/config/liveActivities";
 import { discoverabilityOf, joinPolicyOf } from "@/lib/community-visibility";
+import { publishPolicyOf, useCommunityPublishRights } from "@/lib/community-publishing";
+import { CommunityModeration } from "@/components/social/CommunityModeration";
+import { CommunityScheduleAssistant } from "@/components/social/CommunityScheduleAssistant";
 
 export function CommunityPage({ community }: { community: PublicCommunityCard }) {
   const { t, locale } = useI18n();
@@ -92,6 +95,12 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
   });
   const canPublish = can.createCommunityEvent(role);
   const canGoLive = can.goLiveInCommunity(role);
+  // Publishing rights come from the community's own policy, not from the role
+  // alone: an approved member may submit an event for review.
+  const rights = useCommunityPublishRights(community.id, user?.id);
+  const canManageEvents = canPublish || Boolean(rights.data?.canManage);
+  const canSubmitEvent = Boolean(rights.data?.canSubmit);
+  const submissionNeedsReview = Boolean(rights.data?.needsReview);
 
   // The loader card comes from the *public* community payload, which returns an
   // empty schedule and a teaser for private communities. A member must see the
