@@ -390,7 +390,7 @@ export function CommunityScheduleAssistant({
       </DrawerTrigger>
       <DrawerContent
         onOpenAutoFocus={() => document.body.style.setProperty("overflow", "hidden")}
-        className="bg-copilot mx-auto max-h-[90dvh] max-w-lg overflow-hidden rounded-t-[2rem] border-border shadow-[var(--shadow-float)]"
+        className={`bg-copilot mx-auto max-h-[90dvh] max-w-lg overflow-hidden rounded-t-[2rem] border-border shadow-[var(--shadow-float)] ${step === "results" ? "h-[90dvh]" : "h-auto"}`}
       >
         <DrawerHeader className="shrink-0 px-5 pt-3 pb-3 text-left">
           <div className="flex items-center gap-2 text-violet">
@@ -407,7 +407,7 @@ export function CommunityScheduleAssistant({
 
         <div
           ref={contentRef}
-          className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4"
+          className={`${step === "results" ? "min-h-0 flex-1" : "max-h-[calc(90dvh-9rem)]"} overflow-y-auto overscroll-contain px-4 pb-4`}
         >
           {step === "input" ? (
             <div className="space-y-3">
