@@ -2,8 +2,8 @@
  * Scheduled ingestion trigger.
  *
  * Public path, but NOT a public capability: the caller must present the shared
- * `EXTERNAL_INGEST_SECRET`. Intended to be called every 6 hours by a scheduler
- * (pg_cron / external cron) against the stable project URL.
+ * `EXTERNAL_INGEST_SECRET` or a repository-bound GitHub Actions OIDC token.
+ * The scheduled workflow calls this route every six hours without a permanent key.
  */
 import { createFileRoute } from "@tanstack/react-router";
 
@@ -13,16 +13,27 @@ function unauthorized() {
 
 async function handle(request: Request) {
   const secret = process.env["EXTERNAL_INGEST_SECRET"];
-  if (!secret) return new Response("Ingestion is not configured", { status: 503 });
+  const authorization = request.headers.get("authorization") ?? "";
+  const bearer = authorization.replace(/^Bearer\s+/i, "");
+  const providedSecret = request.headers.get("x-ingest-secret");
 
-  const provided =
-    request.headers.get("x-ingest-secret") ??
-    (request.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
-  // Constant-time-ish comparison; lengths are fixed by configuration.
-  if (!provided || provided.length !== secret.length) return unauthorized();
-  let mismatch = 0;
-  for (let i = 0; i < secret.length; i += 1) mismatch |= provided.charCodeAt(i) ^ secret.charCodeAt(i);
-  if (mismatch !== 0) return unauthorized();
+  let authenticated = false;
+  if (secret && providedSecret && providedSecret.length === secret.length) {
+    // Constant-time-ish comparison for manual/external scheduler calls.
+    let mismatch = 0;
+    for (let i = 0; i < secret.length; i += 1) {
+      mismatch |= providedSecret.charCodeAt(i) ^ secret.charCodeAt(i);
+    }
+    authenticated = mismatch === 0;
+  }
+
+  // Scheduled GitHub runs use a short-lived, repository-bound OIDC token.
+  if (!authenticated && bearer.split(".").length === 3) {
+    const { verifyGitHubIngestionToken } = await import("@/lib/github-oidc.server");
+    authenticated = await verifyGitHubIngestionToken(bearer);
+  }
+
+  if (!authenticated) return unauthorized();
 
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 

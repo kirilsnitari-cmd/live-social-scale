@@ -19,6 +19,7 @@ import { ticketmasterAdapter } from "./adapters/ticketmaster.server";
 import { limassolMarinaAdapter } from "./adapters/limassol-marina.server";
 import { limassolAgoraAdapter } from "./adapters/limassol-agora.server";
 import { keshLimassolAdapter } from "./adapters/kesh-limassol.server";
+import { venueCalendarAdapters } from "./adapters/venue-calendars.server";
 import {
   fingerprintOf,
   isLikelyDuplicate,
@@ -46,6 +47,7 @@ const ADAPTERS: ExternalEventAdapter[] = [
   limassolMarinaAdapter,
   limassolAgoraAdapter,
   keshLimassolAdapter,
+  ...venueCalendarAdapters,
 ];
 
 export type SourceReport = {
