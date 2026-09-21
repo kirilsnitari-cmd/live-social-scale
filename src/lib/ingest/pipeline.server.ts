@@ -15,6 +15,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { limassolMunicipalityAdapter } from "./adapters/limassol-municipality.server";
 import { visitCyprusAdapter } from "./adapters/visit-cyprus.server";
+import { ayiaNapaMunicipalityAdapter } from "./adapters/ayia-napa-municipality.server";
 import { ticketmasterAdapter } from "./adapters/ticketmaster.server";
 import { limassolMarinaAdapter } from "./adapters/limassol-marina.server";
 import { limassolAgoraAdapter } from "./adapters/limassol-agora.server";
@@ -45,6 +46,7 @@ export const WINDOW_DAYS = 90;
 const ADAPTERS: ExternalEventAdapter[] = [
   limassolMunicipalityAdapter,
   visitCyprusAdapter,
+  ayiaNapaMunicipalityAdapter,
   ticketmasterAdapter,
   limassolMarinaAdapter,
   limassolAgoraAdapter,
