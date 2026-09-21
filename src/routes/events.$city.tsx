@@ -9,6 +9,7 @@ const CITY_BY_SLUG = {
   larnaca: "Larnaca",
   paphos: "Paphos",
   famagusta: "Famagusta",
+  "ayia-napa": "Ayia Napa",
 } as const;
 
 type CitySlug = keyof typeof CITY_BY_SLUG;
@@ -19,7 +20,8 @@ const CITY_COPY: Record<CityName, string> = {
   Nicosia: "Find upcoming events, activities and communities across Nicosia.",
   Larnaca: "Explore events, things to do and local communities in Larnaca.",
   Paphos: "See upcoming cultural, social and community events in Paphos.",
-  Famagusta: "Discover events and things to do around Ayia Napa, Protaras and the Famagusta district.",
+  Famagusta: "Discover events and things to do across the Famagusta district.",
+  "Ayia Napa": "Find upcoming parties, festivals, concerts, activities and community events in Ayia Napa.",
 };
 
 function cityFromSlug(value: string): CityName | null {
