@@ -32,6 +32,14 @@ const ENTRIES: CoverageEntry[] = [
     automated: true,
   },
   {
+    source: "ayia_napa_municipality",
+    url: "https://www.agianapa.org.cy/en/information/events",
+    status: "active",
+    nextActionEn: "None. Official municipal event cards are imported every six hours.",
+    nextActionRu: "Ничего. Официальные карточки муниципальных событий импортируются каждые шесть часов.",
+    automated: true,
+  },
+  {
     source: "visit_cyprus",
     url: "https://www.visitcyprus.com/en/events",
     status: "active",
