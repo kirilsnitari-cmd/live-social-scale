@@ -51,11 +51,12 @@ export function ExternalEventDetails({ event }: { event: ExternalEvent }) {
     setIntent.mutate(intent.data === next ? null : next);
   };
 
-  // Navigation is based on the organiser's written venue/address, never on the
-  // display marker. Approximate map points are for discovery only.
+  // A city-centre fallback position is not a venue: route to the written
+  // address instead of sending someone to an approximate pin.
   const directionsDestination =
-    externalWhere(event) ||
-    (event.lat != null && event.lng != null ? `${event.lat},${event.lng}` : null);
+    event.lat != null && event.lng != null && event.coordPrecision !== "city"
+      ? `${event.lat},${event.lng}`
+      : externalWhere(event) || null;
 
   return (
     <div className="min-w-0 space-y-3">
