@@ -107,6 +107,8 @@ describe("supported Cyprus cities", () => {
     expect(resolveSupportedCity("Strovolos")?.name).toBe("Nicosia");
     expect(resolveSupportedCity("Finikoudes")?.name).toBe("Larnaca");
     expect(resolveSupportedCity("Geroskipou")?.name).toBe("Paphos");
+    expect(resolveSupportedCity("Ayia Napa")?.name).toBe("Ayia Napa");
+    expect(resolveSupportedCity("Agia Napa")?.name).toBe("Ayia Napa");
     expect(resolveSupportedCity("Protaras")?.name).toBe("Famagusta");
   });
 
