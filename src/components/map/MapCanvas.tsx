@@ -156,14 +156,56 @@ function buildCluster(count: number) {
   return el;
 }
 
+/**
+ * Mapbox stops clustering above clusterMaxZoom. Events at the same venue then
+ * occupy exactly the same pixel, leaving only the last HTML marker clickable.
+ * Give coincident points a tiny deterministic display offset. The entity keeps
+ * its real coordinates everywhere else (details, distance and directions).
+ */
+export function displayCoordinates(markers: MapMarker[]): Map<string, [number, number]> {
+  const result = new Map<string, [number, number]>();
+  const groups = new Map<string, MapMarker[]>();
+
+  for (const marker of markers) {
+    const key = `${marker.lat.toFixed(5)}:${marker.lng.toFixed(5)}`;
+    const group = groups.get(key) ?? [];
+    group.push(marker);
+    groups.set(key, group);
+  }
+
+  for (const group of groups.values()) {
+    const ordered = [...group].sort((a, b) => a.id.localeCompare(b.id));
+    if (ordered.length === 1) {
+      result.set(ordered[0].id, [ordered[0].lng, ordered[0].lat]);
+      continue;
+    }
+
+    // Roughly 28 m: enough to tap separate markers without pretending they are
+    // in different neighbourhoods. Longitude is corrected for latitude.
+    const radiusMetres = 28;
+    const latDegrees = radiusMetres / 111_320;
+    for (const [index, marker] of ordered.entries()) {
+      const angle = (2 * Math.PI * index) / ordered.length;
+      const lngDegrees =
+        radiusMetres / (111_320 * Math.max(0.2, Math.cos((marker.lat * Math.PI) / 180)));
+      result.set(marker.id, [
+        marker.lng + Math.cos(angle) * lngDegrees,
+        marker.lat + Math.sin(angle) * latDegrees,
+      ]);
+    }
+  }
+  return result;
+}
+
 function toCollection(markers: MapMarker[]): FeatureCollection<Point> {
+  const coordinates = displayCoordinates(markers);
   return {
     type: "FeatureCollection",
     features: markers.map((m) => ({
       type: "Feature",
       id: undefined,
       properties: { id: m.id },
-      geometry: { type: "Point", coordinates: [m.lng, m.lat] },
+      geometry: { type: "Point", coordinates: coordinates.get(m.id) ?? [m.lng, m.lat] },
     })),
   };
 }

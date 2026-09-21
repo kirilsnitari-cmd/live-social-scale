@@ -25,7 +25,6 @@ import { cityOfDreamsAdapter } from "./adapters/city-of-dreams.server";
 import {
   fingerprintOf,
   isLikelyDuplicate,
-  isLimassolScoped,
   rejectReason,
 } from "./normalize.server";
 import { geocodeCached, geocodeQuery } from "./geocode.server";
@@ -234,9 +233,12 @@ export async function runIngestion(admin: Admin): Promise<IngestionResult> {
         reject(candidate, reason);
         continue;
       }
-      // The municipality only publishes its own city; other sources must prove it.
-      if (result.source !== "limassol_municipality" && !isLimassolScoped(candidate)) {
-        reject(candidate, "outside_city", candidate.city ?? candidate.venueName ?? null);
+      // Island-wide gate: every source must identify one of the supported Cyprus
+      // cities before the candidate can enter dedupe/geocoding. Municipality and
+      // venue adapters already provide their city explicitly; national feeds are
+      // classified from city, venue and address text.
+      if (!resolveSupportedCity(candidate.city, candidate.venueName, candidate.address)) {
+        reject(candidate, "outside_city", candidate.city ?? candidate.venueName ?? candidate.address ?? null);
         continue;
       }
       accepted.push(candidate);

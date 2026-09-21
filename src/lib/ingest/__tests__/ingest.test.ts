@@ -8,7 +8,6 @@ import { describe, expect, it } from "vitest";
 import {
   fingerprintOf,
   isLikelyDuplicate,
-  isLimassolScoped,
   parseSourceLocalDate,
   parseSourceLocalDateTime,
   rejectReason,
@@ -101,16 +100,20 @@ describe("quality gate", () => {
   });
 });
 
-describe("Limassol scope", () => {
-  it("keeps the city and its localities", () => {
-    expect(isLimassolScoped(candidate())).toBe(true);
-    expect(isLimassolScoped(candidate({ city: "Lemesos" }))).toBe(true);
+describe("supported Cyprus cities", () => {
+  it("resolves the main cities and their local districts", async () => {
+    const { resolveSupportedCity } = await import("../cities.server");
+    expect(resolveSupportedCity("Lemesos")?.name).toBe("Limassol");
+    expect(resolveSupportedCity("Strovolos")?.name).toBe("Nicosia");
+    expect(resolveSupportedCity("Finikoudes")?.name).toBe("Larnaca");
+    expect(resolveSupportedCity("Geroskipou")?.name).toBe("Paphos");
+    expect(resolveSupportedCity("Protaras")?.name).toBe("Famagusta");
   });
 
-  it("drops other Cyprus cities coming from a national feed", () => {
-    expect(
-      isLimassolScoped(candidate({ city: "Paphos", address: "Paphos", venueName: "Kato Paphos" })),
-    ).toBe(false);
+  it("rejects places outside the supported Cyprus catalogue", async () => {
+    const { resolveSupportedCity } = await import("../cities.server");
+    expect(resolveSupportedCity("Athens")).toBeNull();
+    expect(resolveSupportedCity("Unknown venue")).toBeNull();
   });
 });
 
