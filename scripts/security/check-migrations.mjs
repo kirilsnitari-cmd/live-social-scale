@@ -118,8 +118,9 @@ for (const file of files) {
       s.match(/^(?:create|alter|drop)\s+(?:policy|trigger)\s[\s\S]*?\son\s+([a-z0-9_."]+)/)?.[1] ??
       s.match(/^create\s+(?:or\s+replace\s+)?function\s+([a-z0-9_."]+)/)?.[1] ??
       null;
+    const normalizedStatement = s.replace(/\s+/g, " ").trim();
     const allowedSystem = (allowlist.systemObjects ?? []).some((a) =>
-      s.startsWith(a.toLowerCase()),
+      normalizedStatement.startsWith(a.toLowerCase().replace(/\s+/g, " ").trim()),
     );
     if (!allowedSystem && target && /^(auth|storage|realtime|vault|supabase_functions)\./.test(target.replace(/"/g, ""))) {
       push(problems, file, "system-schema", `изменение системной схемы: ${firstLine(s)}`);
