@@ -41,7 +41,7 @@ export const getPublicExternalEvent = createServerFn({ method: "GET" })
   });
 
 
-const seoCitySchema = z.enum(["Limassol", "Nicosia", "Larnaca", "Paphos", "Famagusta"]);
+const seoCitySchema = z.enum(["Limassol", "Nicosia", "Larnaca", "Paphos", "Famagusta", "Ayia Napa"]);
 
 /** Server-rendered city agenda used by the public SEO landing pages. */
 export const getSeoCityEvents = createServerFn({ method: "GET" })
