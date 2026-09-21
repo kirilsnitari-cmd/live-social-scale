@@ -9,6 +9,7 @@
 const ALLOWED_HOSTS = new Set([
   "www.limassol.org.cy",
   "www.visitcyprus.com",
+  "www.agianapa.org.cy",
   "www.limassolmarina.com",
   "www.limassolagora.com",
   "www.keshlimassol.com",
