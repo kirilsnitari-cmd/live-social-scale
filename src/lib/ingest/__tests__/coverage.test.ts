@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { monthFromName, parseTimeRange, parseVisibleDate, toUtcIso } from "../dates.server";
 import { parseCityOfDreamsCards } from "../adapters/city-of-dreams.server";
 import { parseEtkoEventLinks } from "../adapters/etko.server";
+import { parseAyiaNapaCards } from "../adapters/ayia-napa-municipality.server";
 import { SOURCE_COVERAGE } from "../source-catalog";
 import { EXTERNAL_SOURCES } from "../types";
 
@@ -111,5 +112,39 @@ describe("source coverage catalogue", () => {
     const soldout = SOURCE_COVERAGE.find((row) => row.source === "soldout_tickets");
     expect(soldout?.status).toBe("blocked");
     expect(soldout?.automated).toBe(false);
+  });
+});
+
+
+describe("Ayia Napa Municipality parser", () => {
+  it("imports upcoming cards and skips expired or monthly digest cards", () => {
+    const html = `
+      <div class="uk-card uk-card-default uk-card-small uk-card-body uk-padding-small">
+        <div class="uk-card-header"><a href="/en/information/events/event/1281-song"><h3 class="uk-h4 uk-card-title">A Lifetime of Song</h3></a></div>
+        <div class="uk-card-body"><div class="uk-card-badge uk-label">Later</div>
+          <div>Live municipal concert.</div>
+          <div>Category: Music</div><div>Date: 30/09/2026, 20:00</div>
+          <div>Location: Sotira Municipal Open-Air Theatre</div>
+          <img src="https://www.agianapa.org.cy/images/event.jpg">
+        </div>
+      </div>
+      <div class="uk-card uk-card-default uk-card-small uk-card-body uk-padding-small">
+        <div class="uk-card-header"><a href="/en/information/events/event/1279-month"><h3>Monthly Events - September 2026</h3></a></div>
+        <div class="uk-card-body"><div>Start: 01/09/2026, 00:00</div><div>Location: Agia Napa Municipality</div></div>
+      </div>
+      <div class="uk-card uk-card-default uk-card-small uk-card-body uk-padding-small">
+        <div class="uk-card-header"><a href="/en/information/events/event/1200-old"><h3>Old event</h3></a></div>
+        <div class="uk-card-body"><div class="uk-card-badge uk-label uk-label-danger">Expired</div><div>Date: 01/01/2026, 20:00</div><div>Location: Agia Napa</div></div>
+      </div>`;
+    const result = parseAyiaNapaCards(html);
+    expect(result.candidates).toHaveLength(1);
+    expect(result.skipped).toBe(2);
+    expect(result.candidates[0]).toMatchObject({
+      source: "ayia_napa_municipality",
+      sourceEventId: "1281",
+      city: "Famagusta",
+      venueName: "Sotira Municipal Open-Air Theatre",
+    });
+    expect(result.candidates[0].startsAt).toBe("2026-09-30T17:00:00.000Z");
   });
 });
