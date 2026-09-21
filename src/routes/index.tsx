@@ -37,10 +37,10 @@ export const Route = createFileRoute("/")({
     // Crawler-facing metadata is deliberately English and locale-independent:
     // the public preview must never depend on a visitor's browser language.
     const live = loaderData?.live ?? null;
-    const title = live ? "Live now on LiveSocial" : "LiveSocial — Map of Real-Life Intentions";
+    const title = live ? "Live now on LiveSocial" : "Events in Limassol & Cyprus — LiveSocial";
     const description = live
       ? "Someone is live nearby right now — real people, real place, real time."
-      : "People, events and communities nearby — happening now.";
+      : "Discover events, communities and real-life activities happening today in Limassol and across Cyprus.";
     const url = live ? `${PUBLIC_SITE_URL}/?live=${live}` : `${PUBLIC_SITE_URL}/`;
     return {
       meta: [
