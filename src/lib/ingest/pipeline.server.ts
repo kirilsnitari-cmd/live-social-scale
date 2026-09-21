@@ -7,7 +7,7 @@
  *  - one real-world event is one row. Extra sources for the same event are
  *    recorded in `source_refs`, they do not create a second card.
  *  - a row is only published when it passes the quality gate; only trusted or
- *    geocoded-inside-Limassol coordinates are stored, so the Map never guesses.
+ *    city-aware geocoded coordinates are stored, so the Map never guesses.
  *  - every run is accounted for in `external_ingestion_runs`, so a silently
  *    broken source is visible instead of looking like "no events".
  */
@@ -254,6 +254,14 @@ export async function runIngestion(admin: Admin): Promise<IngestionResult> {
     const candidate = group.primary;
     let precision: "exact" | "venue" | "city" = "exact";
 
+    // Resolve the city before geocoding: it determines the Mapbox proximity and
+    // prevents an address in Nicosia/Larnaca/Paphos being pulled toward Limassol.
+    const city = resolveSupportedCity(candidate.city, candidate.venueName, candidate.address);
+    if (!city) {
+      reject(candidate, "unsupported_city", candidate.city ?? candidate.address ?? null);
+      continue;
+    }
+
     // Verified venue registry first — no network call, no guessing.
     if (candidate.latitude == null || candidate.longitude == null) {
       const known = verifiedVenue(candidate.venueName);
@@ -271,7 +279,7 @@ export async function runIngestion(admin: Admin): Promise<IngestionResult> {
         city: candidate.city,
       });
       if (query) {
-        const point = await geocodeCached(admin, query);
+        const point = await geocodeCached(admin, query, city);
         if (point) {
           candidate.latitude = point.lat;
           candidate.longitude = point.lng;
@@ -280,16 +288,8 @@ export async function runIngestion(admin: Admin): Promise<IngestionResult> {
       }
     }
 
-    // The city gate: every stored row must belong to a supported Cyprus city.
-    const city = resolveSupportedCity(candidate.city, candidate.venueName, candidate.address);
-    if (!city) {
-      reject(candidate, "unsupported_city", candidate.city ?? candidate.address ?? null);
-      continue;
-    }
-
-    // Last resort: the city centre, explicitly marked approximate. This is what
-    // keeps a listing without a street address visible on the Map instead of
-    // silently existing only in the database.
+    // Last resort: keep the listing discoverable with an explicitly approximate
+    // city centre. The client excludes coord_precision = "city" from the Map.
     if (!isValidCyprusCoordinate(candidate.latitude, candidate.longitude)) {
       candidate.latitude = city.lat;
       candidate.longitude = city.lng;
