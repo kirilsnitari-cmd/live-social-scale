@@ -35,8 +35,8 @@ const ENTRIES: CoverageEntry[] = [
     source: "visit_cyprus",
     url: "https://www.visitcyprus.com/en/events",
     status: "active",
-    nextActionEn: "None. Non-Limassol listings are rejected on purpose.",
-    nextActionRu: "Ничего. События вне поддерживаемых городов отклоняются намеренно.",
+    nextActionEn: "None. Listings are classified into supported Cyprus cities; unsupported locations are rejected.",
+    nextActionRu: "Ничего. События распределяются по поддерживаемым городам Кипра; остальные локации отклоняются.",
     automated: true,
   },
   {
