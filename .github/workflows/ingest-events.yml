@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   refresh:
-    name: Import Limassol events
+    name: Import Cyprus events
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

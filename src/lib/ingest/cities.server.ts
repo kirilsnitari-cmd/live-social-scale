@@ -99,6 +99,17 @@ export const SUPPORTED_CITIES: SupportedCity[] = [
     aliases: ["paphos", "pafos", "παφος", "πάφος", "geroskipou", "peyia", "polis chrysochous"],
   },
   {
+    name: "Ayia Napa",
+    lat: 34.9888,
+    lng: 34.0018,
+    aliases: [
+      "ayia napa",
+      "agia napa",
+      "αγια ναπα",
+      "αγία νάπα",
+    ],
+  },
+  {
     name: "Famagusta",
     lat: 35.0333,
     lng: 33.9833,
@@ -106,9 +117,7 @@ export const SUPPORTED_CITIES: SupportedCity[] = [
       "famagusta",
       "ammochostos",
       "αμμοχωστος",
-      "ayia napa",
-      "agia napa",
-      "αγια ναπα",
+      "αμμόχωστος",
       "protaras",
       "paralimni",
       "deryneia",
