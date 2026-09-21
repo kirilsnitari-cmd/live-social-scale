@@ -27,7 +27,7 @@ import {
   isLikelyDuplicate,
   rejectReason,
 } from "./normalize.server";
-import { geocodeCached, geocodeQuery } from "./geocode.server";
+import { geocodeCached, geocodeQuery, isCoordinateNearCity } from "./geocode.server";
 import { isValidCyprusCoordinate, resolveSupportedCity } from "./cities.server";
 import { verifiedVenue } from "./venues.server";
 import {
@@ -260,6 +260,18 @@ export async function runIngestion(admin: Admin): Promise<IngestionResult> {
     if (!city) {
       reject(candidate, "unsupported_city", candidate.city ?? candidate.address ?? null);
       continue;
+    }
+
+    // Source coordinates must agree with the declared city. A mismatched point
+    // is discarded and re-resolved instead of being labelled "exact".
+    if (
+      candidate.latitude != null &&
+      candidate.longitude != null &&
+      (!isValidCyprusCoordinate(candidate.latitude, candidate.longitude) ||
+        !isCoordinateNearCity(candidate.latitude, candidate.longitude, city))
+    ) {
+      candidate.latitude = null;
+      candidate.longitude = null;
     }
 
     // Verified venue registry first — no network call, no guessing.
