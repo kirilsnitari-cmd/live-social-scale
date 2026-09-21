@@ -505,6 +505,9 @@ export function LiveMap({
     [markers],
   );
 
+  const importedOnMap = markers.filter((marker) => marker.kind === "external").length;
+  const importedTotal = externalEvents.data?.length ?? 0;
+
   return (
     <div className="map-night relative h-[100dvh] w-full overflow-hidden bg-night-indigo">
       <div className="map-dusk-glow pointer-events-none absolute inset-0 z-[1]" aria-hidden />
@@ -661,6 +664,16 @@ export function LiveMap({
               </button>
             ))}
           </div>
+        ) : null}
+
+        {layer === "events" && importedTotal > importedOnMap ? (
+          <a
+            href="/communities#public-events"
+            className="map-glass pointer-events-auto flex w-fit items-center gap-1.5 rounded-full px-3 py-1.5 text-[0.68rem] font-semibold text-night-foreground"
+          >
+            <span>{t("map.eventCoverage", { shown: importedOnMap, total: importedTotal })}</span>
+            <span className="text-social">{t("map.viewAll")} →</span>
+          </a>
         ) : null}
 
       </div>
