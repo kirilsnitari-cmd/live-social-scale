@@ -27,7 +27,7 @@ import {
   isLikelyDuplicate,
   rejectReason,
 } from "./normalize.server";
-import { geocodeCached, geocodeQuery, isCoordinateNearCity } from "./geocode.server";
+import { geocodeCached, geocodeQuery } from "./geocode.server";
 import { isValidCyprusCoordinate, resolveSupportedCity } from "./cities.server";
 import { verifiedVenue } from "./venues.server";
 import {
@@ -262,27 +262,19 @@ export async function runIngestion(admin: Admin): Promise<IngestionResult> {
       continue;
     }
 
-    // Verified venues are the strongest coordinate source and override even
-    // source-provided coordinates. Feeds can attach a precise-looking but wrong
-    // point from a similarly named street/suburb; a reviewed venue must win.
+    // Never trust feed coordinates on their own: some providers attach a
+    // precise-looking coordinate for a similarly named street or suburb. A pin
+    // must come from the reviewed venue registry or from a geocoder result whose
+    // returned label matches the requested venue/address.
     const known = verifiedVenue(candidate.venueName);
     if (known) {
       candidate.latitude = known.lat;
       candidate.longitude = known.lng;
       candidate.address = known.address;
       precision = "venue";
-    } else if (
-      candidate.latitude != null &&
-      candidate.longitude != null &&
-      (!isValidCyprusCoordinate(candidate.latitude, candidate.longitude) ||
-        !isCoordinateNearCity(candidate.latitude, candidate.longitude, city))
-    ) {
-      // Source coordinates must agree with the declared city. A mismatched point
-      // is discarded and re-resolved instead of being labelled "exact".
+    } else {
       candidate.latitude = null;
       candidate.longitude = null;
-    }
-    if (candidate.latitude == null || candidate.longitude == null) {
       const query = geocodeQuery({
         venueName: candidate.venueName,
         address: candidate.address,
