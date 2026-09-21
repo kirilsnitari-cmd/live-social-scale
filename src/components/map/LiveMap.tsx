@@ -385,7 +385,15 @@ export function LiveMap({
     const imported: MapMarker[] = communityId
       ? []
       : (externalEvents.data ?? [])
-          .filter((row) => row.lat != null && row.lng != null)
+          // City-centre fallbacks are useful in Discover, but are not honest
+          // enough for a map pin. Only exact or venue-geocoded rows belong here.
+          .filter(
+            (row) =>
+              row.lat != null &&
+              row.lng != null &&
+              row.coordPrecision !== "city" &&
+              row.coordPrecision !== "unknown",
+          )
           .map((row) => ({
             id: row.id,
             kind: "external" as const,
