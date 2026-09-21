@@ -29,6 +29,23 @@ export const VERIFIED_VENUES: VerifiedVenue[] = [
     aliases: ["limassol marina", "marina limassol", "limassol marina cyprus"],
   },
   {
+    name: "Limassol Municipal Gardens",
+    address: "Vyronos Avenue, Limassol 3105, Cyprus",
+    lat: 34.68336,
+    lng: 33.05476,
+    aliases: [
+      "limassol municipal gardens",
+      "limassol municipal garden",
+      "limassol public garden",
+      "limassol public gardens",
+      "municipal garden",
+      "municipal gardens",
+      "public garden",
+      "public gardens",
+      "δημοτικος κηπος λεμεσου",
+    ],
+  },
+  {
     name: "Limassol AGORA",
     address: "Kanari 47-49, Lemesos 3041, Cyprus",
     lat: 34.67616,
