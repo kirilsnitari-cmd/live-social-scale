@@ -20,15 +20,35 @@ const CACHE_TTL_DAYS = 60;
 
 export type GeoPoint = { lat: number; lng: number; label: string | null };
 
-function withinCity(lat: number, lng: number, city: SupportedCity): boolean {
+export type GeocodeFeature = {
+  center?: [number, number];
+  place_name?: string;
+  relevance?: number;
+  place_type?: string[];
+};
+
+/** Only a concrete, high-confidence venue/address is honest enough for a pin. */
+export function trustedGeocodePoint(
+  feature: GeocodeFeature | undefined,
+  city: SupportedCity,
+): GeoPoint | null {
+  if (!feature?.center) return null;
+  const [lng, lat] = feature.center;
+  const concrete = feature.place_type?.some((type) => type === "poi" || type === "address");
+  if (!concrete || (feature.relevance ?? 0) < 0.8) return null;
+  if (!isCoordinateNearCity(lat, lng, city)) return null;
+  return { lat, lng, label: feature.place_name ?? null };
+}
+
+export function isCoordinateNearCity(lat: number, lng: number, city: SupportedCity): boolean {
   const dLat = (lat - city.lat) * 111;
   const dLng = (lng - city.lng) * 111 * Math.cos((city.lat * Math.PI) / 180);
   return Math.sqrt(dLat * dLat + dLng * dLng) <= MAX_DISTANCE_KM;
 }
 
 function cacheKey(query: string, city: SupportedCity) {
-  // v2 + city prevents a previously cached Limassol-biased answer from being reused.
-  return normalizeText(`v2 ${city.name} ${query}`).slice(0, 180);
+  // v3 also invalidates answers accepted before strict POI/address confidence checks.
+  return normalizeText(`v3 ${city.name} ${query}`).slice(0, 180);
 }
 
 function token(): string | null {
@@ -81,14 +101,8 @@ export async function geocodeCached(
         `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(query)}.json` +
         `?limit=1&language=en&proximity=${city.lng},${city.lat}` +
         `&bbox=32.2,34.3,34.7,35.8&access_token=${accessToken}`;
-      const json = await fetchJson<{
-        features?: { center?: [number, number]; place_name?: string }[];
-      }>(url);
-      const feature = json.features?.[0];
-      if (feature?.center) {
-        const [lng, lat] = feature.center;
-        if (withinCity(lat, lng, city)) point = { lat, lng, label: feature.place_name ?? null };
-      }
+      const json = await fetchJson<{ features?: GeocodeFeature[] }>(url);
+      point = trustedGeocodePoint(json.features?.[0], city);
     } catch (error) {
       console.error("[ingest] geocode failed", error);
       return null; // do not cache transport failures as negatives

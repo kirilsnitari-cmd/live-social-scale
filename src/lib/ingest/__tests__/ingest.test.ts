@@ -140,3 +140,64 @@ describe("cross-source dedupe", () => {
     expect(fingerprintOf(candidate())).toBe(fingerprintOf(candidate({ description: "x" })));
   });
 });
+
+
+describe("strict external-event geodata", () => {
+  it("accepts only a high-confidence concrete POI or address", async () => {
+    const { trustedGeocodePoint } = await import("../geocode.server");
+    const { SUPPORTED_CITIES } = await import("../cities.server");
+    const limassol = SUPPORTED_CITIES.find((city) => city.name === "Limassol")!;
+
+    expect(
+      trustedGeocodePoint(
+        {
+          center: [33.0402, 34.6696],
+          place_name: "Limassol Marina, Cyprus",
+          relevance: 0.98,
+          place_type: ["poi"],
+        },
+        limassol,
+      ),
+    ).toMatchObject({ lat: 34.6696, lng: 33.0402 });
+
+    expect(
+      trustedGeocodePoint(
+        {
+          center: [33.0226, 34.7071],
+          place_name: "Limassol, Cyprus",
+          relevance: 1,
+          place_type: ["place"],
+        },
+        limassol,
+      ),
+    ).toBeNull();
+  });
+
+  it("rejects low-confidence and wrong-city points", async () => {
+    const { trustedGeocodePoint } = await import("../geocode.server");
+    const { SUPPORTED_CITIES } = await import("../cities.server");
+    const nicosia = SUPPORTED_CITIES.find((city) => city.name === "Nicosia")!;
+
+    expect(
+      trustedGeocodePoint(
+        {
+          center: [33.38, 35.18],
+          relevance: 0.55,
+          place_type: ["poi"],
+        },
+        nicosia,
+      ),
+    ).toBeNull();
+
+    expect(
+      trustedGeocodePoint(
+        {
+          center: [33.04, 34.67],
+          relevance: 0.99,
+          place_type: ["address"],
+        },
+        nicosia,
+      ),
+    ).toBeNull();
+  });
+});
