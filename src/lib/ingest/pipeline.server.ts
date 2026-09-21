@@ -262,27 +262,25 @@ export async function runIngestion(admin: Admin): Promise<IngestionResult> {
       continue;
     }
 
-    // Source coordinates must agree with the declared city. A mismatched point
-    // is discarded and re-resolved instead of being labelled "exact".
-    if (
+    // Verified venues are the strongest coordinate source and override even
+    // source-provided coordinates. Feeds can attach a precise-looking but wrong
+    // point from a similarly named street/suburb; a reviewed venue must win.
+    const known = verifiedVenue(candidate.venueName);
+    if (known) {
+      candidate.latitude = known.lat;
+      candidate.longitude = known.lng;
+      candidate.address = known.address;
+      precision = "venue";
+    } else if (
       candidate.latitude != null &&
       candidate.longitude != null &&
       (!isValidCyprusCoordinate(candidate.latitude, candidate.longitude) ||
         !isCoordinateNearCity(candidate.latitude, candidate.longitude, city))
     ) {
+      // Source coordinates must agree with the declared city. A mismatched point
+      // is discarded and re-resolved instead of being labelled "exact".
       candidate.latitude = null;
       candidate.longitude = null;
-    }
-
-    // Verified venue registry first — no network call, no guessing.
-    if (candidate.latitude == null || candidate.longitude == null) {
-      const known = verifiedVenue(candidate.venueName);
-      if (known) {
-        candidate.latitude = known.lat;
-        candidate.longitude = known.lng;
-        candidate.address ??= known.address;
-        precision = "venue";
-      }
     }
     if (candidate.latitude == null || candidate.longitude == null) {
       const query = geocodeQuery({
