@@ -27,17 +27,45 @@ export type GeocodeFeature = {
   place_type?: string[];
 };
 
-/** Only a concrete, high-confidence venue/address is honest enough for a pin. */
+const LOCATION_STOP_WORDS = new Set([
+  "cyprus", "road", "street", "avenue", "ave", "district", "centre", "center",
+]);
+
+function locationTokens(value: string, city: SupportedCity): string[] {
+  const ignored = new Set([
+    ...LOCATION_STOP_WORDS,
+    normalizeText(city.name),
+    ...city.aliases.map(normalizeText),
+  ]);
+  return [...new Set(
+    normalizeText(value)
+      .split(/\s+/)
+      .filter((token) => token.length >= 4 && !ignored.has(token)),
+  )];
+}
+
+/**
+ * Only a concrete, high-confidence venue/address whose returned label actually
+ * matches the requested venue/address is honest enough for a pin.
+ */
 export function trustedGeocodePoint(
   feature: GeocodeFeature | undefined,
   city: SupportedCity,
+  query: string,
 ): GeoPoint | null {
-  if (!feature?.center) return null;
+  if (!feature?.center || !feature.place_name) return null;
   const [lng, lat] = feature.center;
   const concrete = feature.place_type?.some((type) => type === "poi" || type === "address");
   if (!concrete || (feature.relevance ?? 0) < 0.8) return null;
   if (!isCoordinateNearCity(lat, lng, city)) return null;
-  return { lat, lng, label: feature.place_name ?? null };
+
+  const requested = locationTokens(query, city);
+  const returned = new Set(locationTokens(feature.place_name, city));
+  const matches = requested.filter((token) => returned.has(token)).length;
+  const required = Math.min(2, requested.length);
+  if (!required || matches < required) return null;
+
+  return { lat, lng, label: feature.place_name };
 }
 
 export function isCoordinateNearCity(lat: number, lng: number, city: SupportedCity): boolean {
@@ -47,8 +75,8 @@ export function isCoordinateNearCity(lat: number, lng: number, city: SupportedCi
 }
 
 function cacheKey(query: string, city: SupportedCity) {
-  // v3 also invalidates answers accepted before strict POI/address confidence checks.
-  return normalizeText(`v3 ${city.name} ${query}`).slice(0, 180);
+  // v4 invalidates points whose returned label did not match the requested venue/address.
+  return normalizeText(`v4 ${city.name} ${query}`).slice(0, 180);
 }
 
 function token(): string | null {
@@ -102,7 +130,7 @@ export async function geocodeCached(
         `?limit=1&language=en&proximity=${city.lng},${city.lat}` +
         `&bbox=32.2,34.3,34.7,35.8&access_token=${accessToken}`;
       const json = await fetchJson<{ features?: GeocodeFeature[] }>(url);
-      point = trustedGeocodePoint(json.features?.[0], city);
+      point = trustedGeocodePoint(json.features?.[0], city, query);
     } catch (error) {
       console.error("[ingest] geocode failed", error);
       return null; // do not cache transport failures as negatives
