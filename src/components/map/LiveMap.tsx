@@ -103,6 +103,28 @@ function embedded(value: unknown): CommunityRef {
 }
 
 /**
+ * City-level fallback rows are honest approximations, not venue coordinates.
+ * Spread coincident city-centre points deterministically within 900 m so every
+ * imported listing remains discoverable and tappable without fabricating an
+ * exact entrance. Directions use the organiser's written address separately.
+ */
+export function approximateExternalPoint(id: string, lat: number, lng: number) {
+  let hash = 2166136261;
+  for (const char of id) {
+    hash ^= char.charCodeAt(0);
+    hash = Math.imul(hash, 16777619);
+  }
+  const unsigned = hash >>> 0;
+  const angle = ((unsigned % 3600) / 3600) * Math.PI * 2;
+  const radiusM = 250 + ((unsigned >>> 12) % 651);
+  const latOffset = (Math.sin(angle) * radiusM) / 111_320;
+  const lngOffset =
+    (Math.cos(angle) * radiusM) /
+    (111_320 * Math.max(0.2, Math.cos((lat * Math.PI) / 180)));
+  return { lat: lat + latOffset, lng: lng + lngOffset };
+}
+
+/**
  * The heart of the product: a real Mapbox canvas centred on the user's active
  * city (detected or manually chosen — never hardcoded) with the LiveSocial
  * glass UI floating on top.
@@ -380,39 +402,42 @@ export function LiveMap({
         };
       });
 
-    // Imported listings only reach the map with trusted or geocoded coordinates —
-    // an approximate city centre is never used as a position.
+    // Imported listings with a trusted point use it directly. City-level fallbacks
+    // remain visible as approximate, deterministically spread map markers.
     const imported: MapMarker[] = communityId
       ? []
       : (externalEvents.data ?? [])
           // City-centre fallbacks are useful in Discover, but are not honest
           // enough for a map pin. Only exact or venue-geocoded rows belong here.
-          .filter(
-            (row) =>
-              row.lat != null &&
-              row.lng != null &&
-              row.coordPrecision !== "city" &&
-              row.coordPrecision !== "unknown",
-          )
-          .map((row) => ({
-            id: row.id,
-            kind: "external" as const,
-            title: row.title,
-            activity: t("external.badge"),
-            intention:
-              [row.venueName, row.city].filter(Boolean).join(" · ") || t("liveMap.k4"),
-            accent: "social" as const,
-            image: row.imageUrl,
-            emphasis:
-              row.phase === "live"
-                ? ("live" as const)
-                : row.phase === "soon"
-                  ? ("soon" as const)
-                  : undefined,
-            externalSource: row.source,
-            lat: row.lat as number,
-            lng: row.lng as number,
-          }));
+          .filter((row) => row.lat != null && row.lng != null)
+          .map((row) => {
+            const approximate =
+              row.coordPrecision === "city" || row.coordPrecision === "unknown";
+            const point = approximate
+              ? approximateExternalPoint(row.id, row.lat as number, row.lng as number)
+              : { lat: row.lat as number, lng: row.lng as number };
+            return {
+              id: row.id,
+              kind: "external" as const,
+              title: row.title,
+              activity: t("external.badge"),
+              intention:
+                `${approximate ? "≈ " : ""}${[row.venueName, row.city]
+                  .filter(Boolean)
+                  .join(" · ") || t("liveMap.k4")}`,
+              accent: "social" as const,
+              image: row.imageUrl,
+              emphasis:
+                row.phase === "live"
+                  ? ("live" as const)
+                  : row.phase === "soon"
+                    ? ("soon" as const)
+                    : undefined,
+              externalSource: row.source,
+              lat: point.lat,
+              lng: point.lng,
+            };
+          });
 
     // The demo layer only exists in demo mode; a real empty city must look empty.
     const demo = demoMode ? makeDemoMarkers(center) : [];
