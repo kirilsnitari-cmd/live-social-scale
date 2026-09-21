@@ -269,6 +269,9 @@ function DiscoverPage() {
   const scopeLabel = cityScopeLabel(scope);
   const [query, setQuery] = useState("");
   const [externalOpen, setExternalOpen] = useState<ExternalEvent | null>(null);
+  // The preview stays compact, but "See all" must reveal every imported city
+  // event. Sending users to the map loses listings without trustworthy pins.
+  const [showAllExternal, setShowAllExternal] = useState(false);
   // Time-based labels (Live / Soon) flip on their own, without a refresh.
   useNowTick();
 
@@ -387,14 +390,22 @@ function DiscoverPage() {
           {externalEvents.data?.length ? (
             <Section title={t("external.sectionTitle")}>
               <div className="grid min-w-0 gap-2">
-                {externalEvents.data.slice(0, 6).map((event) => (
+                {(showAllExternal ? externalEvents.data : externalEvents.data.slice(0, 6)).map((event) => (
                   <ExternalEventCard
                     key={event.id}
                     event={event}
                     onOpen={() => setExternalOpen(event)}
                   />
                 ))}
-                <SeeAllLink layer="events" label={t("communities.seeAll")} />
+                {!showAllExternal && externalEvents.data.length > 6 ? (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllExternal(true)}
+                    className="text-social self-start text-xs font-semibold hover:underline"
+                  >
+                    {t("communities.seeAll")} ({externalEvents.data.length})
+                  </button>
+                ) : null}
               </div>
             </Section>
           ) : null}
