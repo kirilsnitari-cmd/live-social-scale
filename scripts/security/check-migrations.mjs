@@ -24,6 +24,8 @@ const isAllowed = (table, name) =>
   (allowlist.policies ?? []).some(
     (a) => a.table === table && a.policy.toLowerCase() === name.toLowerCase(),
   );
+const isServiceOnly = (table) =>
+  (allowlist.serviceOnlyTables ?? []).some((a) => a.table === table);
 
 const MIGRATIONS_DIR = "supabase/migrations";
 const problems = [];
@@ -133,7 +135,10 @@ for (const [table, meta] of tables) {
   if (!grants.has(table)) push(problems, meta.file, "missing-grant", `public.${table}: нет GRANT`);
   if (!rlsEnabled.has(table)) push(problems, meta.file, "missing-rls", `public.${table}: RLS не включён`);
   const has = [...policies.values()].some((p) => p.table === table);
-  if (!has) push(problems, meta.file, "missing-policy", `public.${table}: нет RLS-политик`);
+  // A service-role-only table is intentionally deny-by-default for every Data
+  // API client: RLS is enabled and zero policies means zero client access.
+  if (!has && !isServiceOnly(table))
+    push(problems, meta.file, "missing-policy", `public.${table}: нет RLS-политик`);
 }
 
 // 4. действующие политики
