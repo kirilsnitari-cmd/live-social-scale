@@ -201,3 +201,21 @@ describe("strict external-event geodata", () => {
     ).toBeNull();
   });
 });
+
+
+describe("verified venue coordinates", () => {
+  it("pins every Municipal Gardens alias to the reviewed Limassol location", async () => {
+    const { verifiedVenue } = await import("../venues.server");
+    for (const alias of [
+      "Limassol Municipal Gardens",
+      "Limassol Public Garden",
+      "Municipal Garden",
+    ]) {
+      expect(verifiedVenue(alias)).toMatchObject({
+        lat: 34.68336,
+        lng: 33.05476,
+        address: "Vyronos Avenue, Limassol 3105, Cyprus",
+      });
+    }
+  });
+});
