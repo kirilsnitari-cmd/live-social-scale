@@ -170,12 +170,17 @@ function ExternalEventCard({ event, onOpen }: { event: ExternalEvent; onOpen: ()
               {event.title}
             </span>
             <span className="mt-0.5 block truncate text-xs font-normal text-muted-foreground">
-              {new Date(event.starts_at).toLocaleString(undefined, {
-                day: "numeric",
-                month: "short",
-                ...(event.isAllDay ? {} : { hour: "2-digit", minute: "2-digit" }),
-              })}
-              {event.venueName ? ` · ${event.venueName}` : ""}
+              {[
+                new Date(event.starts_at).toLocaleString(undefined, {
+                  day: "numeric",
+                  month: "short",
+                  ...(event.isAllDay ? {} : { hour: "2-digit", minute: "2-digit" }),
+                }),
+                event.venueName,
+                event.city,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
             </span>
           </span>
           <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
@@ -388,8 +393,12 @@ function DiscoverPage() {
 
           {/* ---------- 6. Public events in the city ---------- */}
           {externalEvents.data?.length ? (
-            <Section title={t("external.sectionTitle")}>
-              <div className="grid min-w-0 gap-2">
+            <div id="public-events" className="scroll-mt-4">
+              <Section
+                title={t("external.eventsIn", { city: scopeLabel ?? t("city.unknownCity") })}
+                hint={t("external.eventCount", { count: externalEvents.data.length })}
+              >
+                <div className="grid min-w-0 gap-2">
                 {(showAllExternal ? externalEvents.data : externalEvents.data.slice(0, 6)).map((event) => (
                   <ExternalEventCard
                     key={event.id}
@@ -406,8 +415,9 @@ function DiscoverPage() {
                     {t("communities.seeAll")} ({externalEvents.data.length})
                   </button>
                 ) : null}
-              </div>
-            </Section>
+                </div>
+              </Section>
+            </div>
           ) : null}
 
           {/* ---------- 7. New around you (fallback only) ---------- */}
