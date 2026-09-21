@@ -5,7 +5,7 @@
  * (`/wp-json/tribe/events/v1/events`) is the documented, machine-readable way
  * to read the same listing a visitor sees. Dates are local wall-clock with an
  * explicit `timezone`; venue city/address are present, coordinates usually not.
- * Island-wide, so Limassol filtering happens in the pipeline.
+ * Island-wide, so supported-city classification happens in the pipeline.
  */
 import { fetchJson, delay } from "../fetch.server";
 import { normalizeExternalCategory } from "@/config/externalCategories";
