@@ -5,10 +5,41 @@
       "policy": "Profiles are viewable by authenticated users",
       "reason": "Каталог профилей намеренно открыт авторизованным пользователям (карта и Live-статусы). Чувствительные поля last_lat/last_lng закрыты column-level REVOKE.",
       "reviewed": "2026-07-30"
+    },
+    {
+      "table": "demo_personas",
+      "policy": "Personas readable by authenticated",
+      "reason": "Публичные поля тестовых персонажей намеренно доступны только authenticated; реальные пользователи и секреты в таблице отсутствуют.",
+      "reviewed": "2026-09-21"
     }
   ],
   "systemObjects": [
-    "create trigger on_auth_user_created"
+    "create trigger on_auth_user_created",
+    "create policy \"avatars readable by authenticated users\" on storage.objects",
+    "create policy \"users upload their own avatar\" on storage.objects",
+    "create policy \"users update their own avatar\" on storage.objects",
+    "create policy \"users delete their own avatar\" on storage.objects",
+    "drop policy if exists \"avatars readable by authenticated users\" on storage.objects",
+    "create policy \"avatar images readable by authenticated users\" on storage.objects",
+    "drop policy if exists \"avatar images readable by authenticated users\" on storage.objects"
   ],
-  "systemObjectsReason": "Стандартный Supabase-триггер создания профиля и роли при регистрации."
+  "systemObjectsReason": "Триггер регистрации и явно перечисленные RLS-политики Supabase Storage для бакета аватаров проверены вручную.",
+  "serviceOnlyTables": [
+    {
+      "table": "community_invites",
+      "reason": "Секретные invite-токены доступны только service_role и SECURITY DEFINER RPC."
+    },
+    {
+      "table": "push_outbox",
+      "reason": "Серверная очередь push-уведомлений; прямой клиентский доступ запрещён отсутствием политик."
+    },
+    {
+      "table": "external_geocode_cache",
+      "reason": "Серверный кеш геокодинга, используется ingestion service_role."
+    },
+    {
+      "table": "external_ingest_lease",
+      "reason": "Серверная блокировка конкурентного импорта, используется ingestion service_role."
+    }
+  ]
 }
