@@ -157,6 +157,7 @@ describe("strict external-event geodata", () => {
           place_type: ["poi"],
         },
         limassol,
+        "Limassol Marina, Limassol, Cyprus",
       ),
     ).toMatchObject({ lat: 34.6696, lng: 33.0402 });
 
@@ -169,6 +170,26 @@ describe("strict external-event geodata", () => {
           place_type: ["place"],
         },
         limassol,
+        "Limassol, Cyprus",
+      ),
+    ).toBeNull();
+  });
+
+  it("rejects a concrete result whose label does not match the requested venue", async () => {
+    const { trustedGeocodePoint } = await import("../geocode.server");
+    const { SUPPORTED_CITIES } = await import("../cities.server");
+    const limassol = SUPPORTED_CITIES.find((city) => city.name === "Limassol")!;
+
+    expect(
+      trustedGeocodePoint(
+        {
+          center: [32.961, 34.688],
+          place_name: "Vyronos Avenue, Ypsonas, Cyprus",
+          relevance: 0.99,
+          place_type: ["address"],
+        },
+        limassol,
+        "Limassol Municipal Gardens, Vyronos Avenue, Limassol, Cyprus",
       ),
     ).toBeNull();
   });
@@ -186,6 +207,7 @@ describe("strict external-event geodata", () => {
           place_type: ["poi"],
         },
         nicosia,
+        "Eleftheria Square, Nicosia, Cyprus",
       ),
     ).toBeNull();
 
@@ -197,6 +219,7 @@ describe("strict external-event geodata", () => {
           place_type: ["address"],
         },
         nicosia,
+        "Eleftheria Square, Nicosia, Cyprus",
       ),
     ).toBeNull();
   });
