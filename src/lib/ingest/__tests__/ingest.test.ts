@@ -225,8 +225,33 @@ describe("strict external-event geodata", () => {
       ),
     ).toBeNull();
   });
-});
+  it("chooses the best trusted candidate instead of the first Mapbox result", async () => {
+    const { bestTrustedGeocodePoint } = await import("../geocode.server");
+    const { SUPPORTED_CITIES } = await import("../cities.server");
+    const limassol = SUPPORTED_CITIES.find((city) => city.name === "Limassol")!;
 
+    expect(
+      bestTrustedGeocodePoint(
+        [
+          {
+            center: [32.961, 34.688],
+            place_name: "Municipal Gardens, Vyronos Avenue, Ypsonas, Cyprus",
+            relevance: 0.99,
+            place_type: ["poi"],
+          },
+          {
+            center: [33.05476, 34.68336],
+            place_name: "Limassol Municipal Gardens, Vyronos Avenue, Limassol, Cyprus",
+            relevance: 0.96,
+            place_type: ["poi"],
+          },
+        ],
+        limassol,
+        "Limassol Municipal Gardens, Vyronos Avenue, Limassol, Cyprus",
+      ),
+    ).toMatchObject({ lat: 34.68336, lng: 33.05476 });
+  });
+});
 
 describe("verified venue coordinates", () => {
   it("pins every Municipal Gardens alias to the reviewed Limassol location", async () => {
