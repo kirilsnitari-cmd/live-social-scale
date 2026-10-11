@@ -16,7 +16,7 @@ import { InstallDiagnostics } from "@/components/settings/InstallDiagnostics";
 import { PhonePushSection } from "@/components/settings/PhonePush";
 import { EventSyncSection } from "@/components/settings/EventSyncPanel";
 import { LanguageSwitcher } from "@/components/settings/LanguageSwitcher";
-import { ProInterest } from "@/components/settings/ProInterest";
+import { ProBilling } from "@/components/settings/ProBilling";
 import { Button } from "@/components/ui/button";
 import { RowGroup, Section, UtilityRow } from "@/components/ui/section";
 import { Switch } from "@/components/ui/switch";
@@ -121,7 +121,7 @@ function SettingsPage() {
         </RowGroup>
       </Section>
       <CityPicker open={cityPickerOpen} onOpenChange={setCityPickerOpen} />
-      <ProInterest />
+      <ProBilling />
 
       <Section title={t("settings.privacy")}>
         <RowGroup>

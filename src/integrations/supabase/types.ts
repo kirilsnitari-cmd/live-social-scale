@@ -8,6 +8,92 @@ export type Database = {
   };
   public: {
     Tables: {
+      pro_offer: {
+        Row: {
+          id: boolean;
+          tools_paywalled: boolean;
+          enabled: boolean;
+          amount_cents: number;
+          currency: string;
+          duration_days: number;
+          payment_terms: string | null;
+          support_contact: string | null;
+          payment_url: string;
+        };
+        Insert: {
+          id?: boolean;
+          tools_paywalled?: boolean;
+          enabled?: boolean;
+          amount_cents?: number;
+          currency?: string;
+          duration_days?: number;
+          payment_url?: string;
+        };
+        Update: {
+          id?: boolean;
+          tools_paywalled?: boolean;
+          enabled?: boolean;
+          amount_cents?: number;
+          currency?: string;
+          duration_days?: number;
+          payment_url?: string;
+        };
+        Relationships: [];
+      };
+      pro_payment_orders: {
+        Row: {
+          id: string;
+          user_id: string;
+          amount_cents: number;
+          currency: string;
+          duration_days: number;
+          payment_terms: string;
+          support_contact: string;
+          payment_url: string;
+          status: string;
+          created_at: string;
+          reported_at: string | null;
+          reviewed_at: string | null;
+          reviewed_by: string | null;
+          granted_until: string | null;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          amount_cents?: number;
+          currency?: string;
+          duration_days?: number;
+          payment_url?: string;
+          status?: string;
+          created_at?: string;
+          reported_at?: string | null;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          granted_until?: string | null;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          amount_cents?: number;
+          currency?: string;
+          duration_days?: number;
+          payment_url?: string;
+          status?: string;
+          created_at?: string;
+          reported_at?: string | null;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          granted_until?: string | null;
+        };
+        Relationships: [];
+      };
+      pro_access: {
+        Row: { user_id: string; valid_until: string; updated_at: string };
+        Insert: { user_id?: string; valid_until?: string; updated_at?: string };
+        Update: { user_id?: string; valid_until?: string; updated_at?: string };
+        Relationships: [];
+      };
+
       event_payment_terms: {
         Row: {
           event_id: string;
@@ -1540,6 +1626,13 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      set_pro_sales: {
+        Args: { p_enabled: boolean; p_payment_terms?: string; p_support_contact?: string };
+        Returns: undefined;
+      };
+      create_pro_order: { Args: Record<PropertyKey, never>; Returns: string };
+      report_pro_payment: { Args: { p_order_id: string }; Returns: undefined };
+      review_pro_payment: { Args: { p_order_id: string; p_confirm: boolean }; Returns: undefined };
       configure_event_payment: {
         Args: {
           p_event_id: string;

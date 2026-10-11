@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,7 +42,9 @@ export function EventPaymentPanel({
   const locked = reports.length > 0;
   const fail = (error: Error) =>
     toast.error(
-      t(error.message.includes("payment_terms_locked") ? "payment.locked" : "payment.failed"),
+      error.message.includes("pro_required")
+        ? t("proBilling.required")
+        : t(error.message.includes("payment_terms_locked") ? "payment.locked" : "payment.failed"),
     );
   const edit = () => {
     setAmount(terms ? String(terms.amount_cents / 100) : "");
@@ -125,6 +128,11 @@ export function EventPaymentPanel({
               placeholder="15.00"
             />
           </div>
+          {payment.save.error?.message.includes("pro_required") ? (
+            <Button variant="glass" asChild>
+              <Link to="/settings">LiveSocial Pro</Link>
+            </Button>
+          ) : null}
           <div className="flex flex-wrap gap-2">
             <Button
               variant={method === "link" ? "live" : "glass"}

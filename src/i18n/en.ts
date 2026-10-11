@@ -62,6 +62,49 @@ export const en = {
     join: "I'm interested in Pro",
     failed: "Could not submit your request. Try again.",
   },
+  proBilling: {
+    paymentTerms: "Seller, payment and refund terms · required before launch",
+    contact: "Support contact",
+
+    period: "30 days",
+    days: "days",
+    features:
+      "Pro unlocks configuration of class payment tracking: price, checkout link and participant payment records. Other organiser features remain available as before.",
+    terms:
+      "One-time payment. Access starts after manual receipt verification. No automatic renewal. Renewals add 30 days to current active access. Contact LiveSocial before paying again if a transfer is disputed.",
+    legal: "Service terms",
+    activeUntil: "Pro is active until {date}",
+    expired: "Pro expired on {date}",
+    reported: "Payment reported. Awaiting LiveSocial verification — do not pay again.",
+    recipient: "Recipient",
+    referenceHint: "Copy this reference into the transfer comment so we can identify your payment.",
+    copy: "Copy reference",
+    copied: "Reference copied",
+    returnHint:
+      "Send the exact amount with the reference, then return here. Opening Revolut does not confirm payment.",
+    declined:
+      "An earlier payment was not confirmed. Contact LiveSocial before making another transfer.",
+    start: "Get Pro · €15",
+    extend: "Extend by 30 days · €15",
+    paused: "New purchases are paused.",
+    adminTitle: "Pro · payment administration",
+    launchHint:
+      "Sales start disabled. Before enabling, check your reusable payment link, seller details, payment/refund terms and receipt verification process. When enabled, new payment configurations require Pro; existing receipt confirmations remain available.",
+    launchConfirm:
+      "Change Pro sales availability? Enabling also requires Pro for new class payment configurations.",
+    enableSales: "Enable Pro sales",
+    pauseSales: "Pause Pro sales",
+    pendingTitle: "Awaiting verification",
+    noPending: "No reported payments.",
+    confirmReceipt:
+      "Have you verified a €15 transfer with this exact order reference? Confirmation grants 30 days of Pro access.",
+    confirm: "Confirm · grant 30 days",
+    declineConfirm: "Mark this transfer unconfirmed? This does not refund any money.",
+    failed: "Could not update Pro. Try again.",
+    unavailable:
+      "Pro billing is temporarily unavailable. Do not make a transfer until your order is available.",
+    required: "Pro is required to configure class payments. Open Settings → LiveSocial Pro.",
+  },
   common: {
     appName: "LiveSocial",
     tagline: "Live intentions instead of followers",

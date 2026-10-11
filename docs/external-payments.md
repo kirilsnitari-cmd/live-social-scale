@@ -7,7 +7,7 @@
 - Only the event host confirms receipt or marks a payment unconfirmed. Community administrators who are not the event host do not gain financial access.
 - Financial records are readable by the participant and event host only. Terms inherit ordinary event visibility; no elevated public event read is introduced.
 - Reports keep a snapshot of terms; configuration is locked after the first record. Event deletion cascades records. Cancellation/leaving does not refund or erase a payment record.
-- LiveSocial Pro in Settings accepts interest requests only. It does not sell or activate a subscription, charge a card, create a trial, or promise a price.
+- LiveSocial Pro initially accepts interest requests. The follow-up manual Pro migration adds an optional €15/30-day offer requiring an explicit platform-admin launch; see `docs/manual-pro.md`. No automatic renewal or processor verification is implied.
 - All system copy is RU/EN.
 
 ## Deployment
