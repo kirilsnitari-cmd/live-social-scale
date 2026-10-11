@@ -175,6 +175,14 @@ function NotificationsPage() {
 
   const onOpen = (item: AppNotification) => {
     if (!item.read_at) markRead.mutate([item.id]);
+    if (item.dedupe_key?.startsWith("weekly-classes:") && item.community_id) {
+      void navigate({
+        to: "/c/$slug",
+        params: { slug: item.community_id },
+        search: { view: "schedule" },
+      });
+      return;
+    }
     const focus = announcementId(item.dedupe_key);
     if (item.kind === "community_announcement" && item.community_id && focus) {
       void navigate({

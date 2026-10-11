@@ -19,6 +19,7 @@ import type { ExternalEvent } from "@/lib/external-events";
 import { validCompanyStart } from "@/lib/event-company";
 import type { ImportedEventDraft } from "@/lib/event-import";
 import { Chip, Field, FormCard } from "@/components/create/primitives";
+import { WeeklyClasses } from "@/components/social/WeeklyClasses";
 import { EventSuccessPanel } from "@/components/create/EventSuccessPanel";
 import { Wizard, type WizardStep } from "@/components/create/Wizard";
 import { Button } from "@/components/ui/button";
@@ -374,39 +375,44 @@ export function EventForm({
 
   if (publishedId && !editing) {
     return (
-      <EventSuccessPanel
-        event={{
-          id: publishedId,
-          name: name.trim(),
-          starts_at: startsAtDate!.toISOString(),
-          place: place.trim(),
-          city: eventCity,
-          visibility,
-        }}
-        onView={() => {
-          onDone();
-          navigate({ to: "/event/$eventId", params: { eventId: publishedId } });
-        }}
-        onEdit={() => setEditing(true)}
-        onCreateAnother={() => {
-          setPublishedId(null);
-          setEditing(false);
-          setName(externalEvent ? (initialDraft?.name ?? "") : "");
-          setDescription("");
-          setPlace("");
-          setStartsAt("");
-          setEndsAt("");
-          setCapacity(externalEvent ? "8" : "");
-          setVisibility("public");
-          setCoords(null);
-          setCoordsLabel(null);
-          setCover(null);
-          setCoverPreview(null);
-          setCommunityId(presetCommunityId);
-          setShowInCity(false);
-          setScopeDenied(false);
-        }}
-      />
+      <div className="space-y-3">
+        <EventSuccessPanel
+          event={{
+            id: publishedId,
+            name: name.trim(),
+            starts_at: startsAtDate!.toISOString(),
+            place: place.trim(),
+            city: eventCity,
+            visibility,
+          }}
+          onView={() => {
+            onDone();
+            navigate({ to: "/event/$eventId", params: { eventId: publishedId } });
+          }}
+          onEdit={() => setEditing(true)}
+          onCreateAnother={() => {
+            setPublishedId(null);
+            setEditing(false);
+            setName(externalEvent ? (initialDraft?.name ?? "") : "");
+            setDescription("");
+            setPlace("");
+            setStartsAt("");
+            setEndsAt("");
+            setCapacity(externalEvent ? "8" : "");
+            setVisibility("public");
+            setCoords(null);
+            setCoordsLabel(null);
+            setCover(null);
+            setCoverPreview(null);
+            setCommunityId(presetCommunityId);
+            setShowInCity(false);
+            setScopeDenied(false);
+          }}
+        />
+        {communityId && !externalEvent && !needsReview ? (
+          <WeeklyClasses sourceId={publishedId} startsAt={startsAtDate!.toISOString()} />
+        ) : null}
+      </div>
     );
   }
 

@@ -14,6 +14,7 @@ import { openRoute } from "@/components/social/AgendaEventCard";
 import { ShareEventButton } from "@/components/social/ShareEventButton";
 import { CompanySource } from "@/components/social/CompanySource";
 import { EventPaymentPanel } from "@/components/social/EventPaymentPanel";
+import { WeeklyClasses } from "@/components/social/WeeklyClasses";
 import { EventManageSheet } from "@/components/social/EventManageSheet";
 import { AddToCalendar } from "@/components/social/AddToCalendar";
 import { eventCalendarUrl } from "@/lib/calendar";
@@ -231,7 +232,12 @@ export function EventDetails({ eventId }: { eventId: string }) {
           <Section title={t("eventDetails.k14")}>
             <GlassCard className="space-y-2">
               {data.isHost ? (
-                <EventManageSheet event={data} />
+                <>
+                  <EventManageSheet event={data} />
+                  {data.community && data.status === "active" ? (
+                    <WeeklyClasses sourceId={data.id} startsAt={data.starts_at} />
+                  ) : null}
+                </>
               ) : data.mine === "going" ? (
                 <Button
                   variant="glass"

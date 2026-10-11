@@ -105,6 +105,38 @@ export const en = {
       "Pro billing is temporarily unavailable. Do not make a transfer until your order is available.",
     required: "Pro is required to configure class payments. Open Settings → LiveSocial Pro.",
   },
+  weekly: {
+    updated: "Schedule updated · {community}",
+    action: "Repeat weekly",
+    title: "Repeat this class",
+    hint: "Create additional classes after this one, using the same time, place, capacity, visibility and payment terms.",
+    days: "Days of the week",
+    weeks: "Number of weeks · 1–12",
+    zone: "Class timezone",
+    zoneHint:
+      "Use a timezone such as Asia/Nicosia. Local start time stays the same when clocks change.",
+    loading: "Preparing dates…",
+    chooseDays: "Choose at least one day.",
+    preview: "Review {count} additional classes",
+    separate:
+      "Each date has separate bookings and payments. You can edit or cancel each class individually. Creating the series sends one schedule update to members.",
+    create: "Create {count} classes",
+    creating: "Creating classes…",
+    created: "Created {count} additional classes",
+    viewSchedule: "Open schedule",
+    onSite: "Pay on site",
+    failed: "Could not prepare or create the classes. Check your choices and try again.",
+    limit: "Maximum 40 additional classes. Choose fewer days or weeks.",
+    notAllowed:
+      "Only the host with community management rights can repeat an active, approved community class.",
+    overlap:
+      "Some dates were already created from this class. Choose another range or open the schedule.",
+    changed:
+      "The original class or payment terms changed. Review the refreshed preview and try again.",
+    dstGap:
+      "A selected date has a nonexistent local time during the clock change. Change the original class time and try again.",
+    proRequired: "Pro is required to copy configured payments. Open Settings → LiveSocial Pro.",
+  },
   schedule: {
     availability: "Availability shown when you sign in",
     timeZone: "Times in {zone}",

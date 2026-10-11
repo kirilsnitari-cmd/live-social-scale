@@ -170,6 +170,8 @@ export function getNotificationDisplay(
         body: t("notify.community_request_approved.body", { community }),
       };
     case "community_event_created":
+      if (item.dedupe_key?.startsWith("weekly-classes:") && community)
+        return { title: t("weekly.updated", { community }), body: item.body };
       if (!community || !event) return stored;
       return {
         title: t("notify.community_event_created.title", { community }),
