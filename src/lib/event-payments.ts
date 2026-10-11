@@ -87,11 +87,13 @@ export function useEventPayment(eventId: string, userId?: string, isHost = false
       recipient: string;
       instructions: string;
     }) => {
+      // amount/url are nullable by design: null amount clears the terms,
+      // null url is required for the on-site method.
       const { error } = await supabase.rpc("configure_event_payment", {
         p_event_id: eventId,
-        p_amount_cents: input.amount,
+        p_amount_cents: input.amount as number,
         p_method: input.method,
-        p_payment_url: input.url,
+        p_payment_url: input.url as string,
         p_recipient: input.recipient,
         p_instructions: input.instructions,
       });
