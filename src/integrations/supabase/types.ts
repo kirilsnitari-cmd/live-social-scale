@@ -103,7 +103,10 @@ export type Database = {
           community_id: string
           created_at: string
           event_id: string | null
+          helper_id: string | null
           id: string
+          needs_help: boolean
+          resolved_at: string | null
           title: string
           updated_at: string
         }
@@ -114,7 +117,10 @@ export type Database = {
           community_id: string
           created_at?: string
           event_id?: string | null
+          helper_id?: string | null
           id?: string
+          needs_help?: boolean
+          resolved_at?: string | null
           title: string
           updated_at?: string
         }
@@ -125,7 +131,10 @@ export type Database = {
           community_id?: string
           created_at?: string
           event_id?: string | null
+          helper_id?: string | null
           id?: string
+          needs_help?: boolean
+          resolved_at?: string | null
           title?: string
           updated_at?: string
         }
@@ -142,6 +151,13 @@ export type Database = {
             columns: ["event_id"]
             isOneToOne: false
             referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_announcements_helper_id_fkey"
+            columns: ["helper_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -1461,6 +1477,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_community_help: {
+        Args: { p_announcement_id: string; p_help: boolean }
+        Returns: undefined
+      }
       claim_referral: { Args: { _code: string }; Returns: boolean }
       community_invite_accept: { Args: { _token: string }; Returns: Json }
       community_invite_create: { Args: { _community: string }; Returns: Json }
@@ -1472,6 +1492,7 @@ export type Database = {
       }
       community_public_card: { Args: { _community_id: string }; Returns: Json }
       community_public_page: { Args: { _key: string }; Returns: Json }
+      community_schedule: { Args: { p_community_id: string }; Returns: Json }
       community_slugify: { Args: { _text: string }; Returns: string }
       complete_past_meetings: { Args: never; Returns: undefined }
       demo_action: { Args: { _action: string; _demo: string }; Returns: string }
@@ -1597,6 +1618,10 @@ export type Database = {
       push_outbox_sweep: { Args: never; Returns: undefined }
       remove_community_member: {
         Args: { _community: string; _user: string }
+        Returns: undefined
+      }
+      resolve_community_request: {
+        Args: { p_announcement_id: string; p_resolved: boolean }
         Returns: undefined
       }
       respond_community_request: {
