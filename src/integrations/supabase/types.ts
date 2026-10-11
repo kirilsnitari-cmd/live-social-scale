@@ -561,6 +561,7 @@ export type Database = {
           created_at: string
           description: string | null
           ends_at: string | null
+          external_event_id: string | null
           host_id: string
           id: string
           lat: number | null
@@ -586,6 +587,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           ends_at?: string | null
+          external_event_id?: string | null
           host_id: string
           id?: string
           lat?: number | null
@@ -611,6 +613,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           ends_at?: string | null
+          external_event_id?: string | null
           host_id?: string
           id?: string
           lat?: number | null
@@ -634,6 +637,13 @@ export type Database = {
             columns: ["community_id"]
             isOneToOne: false
             referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "events_external_event_id_fkey"
+            columns: ["external_event_id"]
+            isOneToOne: false
+            referencedRelation: "external_events"
             referencedColumns: ["id"]
           },
         ]
@@ -1665,6 +1675,7 @@ export type Database = {
           created_at: string
           description: string | null
           ends_at: string | null
+          external_event_id: string | null
           host_id: string
           id: string
           lat: number | null
