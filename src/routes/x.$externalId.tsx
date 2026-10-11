@@ -18,9 +18,13 @@ import { translate, getLocale } from "@/i18n";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const Route = createFileRoute("/x/$externalId")({
+  validateSearch: (search: Record<string, unknown>): { company?: "create" } =>
+    search.company === "create" ? { company: "create" } : {},
   loader: async ({ params }) => {
     if (!UUID.test(params.externalId)) return { row: null };
-    const row = await getPublicExternalEvent({ data: { id: params.externalId } });
+    const row = await getPublicExternalEvent({
+      data: { id: params.externalId },
+    });
     return { row };
   },
   head: ({ params, loaderData }) => {

@@ -15,6 +15,8 @@ import {
 import { toast } from "sonner";
 
 import { userMessage } from "@/lib/errors";
+import type { ExternalEvent } from "@/lib/external-events";
+import { validCompanyStart } from "@/lib/event-company";
 import type { ImportedEventDraft } from "@/lib/event-import";
 import { Chip, Field, FormCard } from "@/components/create/primitives";
 import { EventSuccessPanel } from "@/components/create/EventSuccessPanel";
@@ -36,7 +38,9 @@ import { getLocale, useI18n, type TranslateFn, systemIntlLocale } from "@/i18n";
 
 // Optional AI helper: streamed in only when the person asks to scan a poster.
 const PosterImportForm = lazy(() =>
-  import("@/components/create/PosterImportForm").then((m) => ({ default: m.PosterImportForm })),
+  import("@/components/create/PosterImportForm").then((m) => ({
+    default: m.PosterImportForm,
+  })),
 );
 import {
   DEFAULT_EVENT_DURATION_MS,
@@ -57,12 +61,15 @@ export function EventForm({
   onDone,
   presetCommunityId = null,
   initialDraft = null,
+  externalEvent = null,
 }: {
   onDone: () => void;
   /** When opened from a community page, the event belongs to that community. */
   presetCommunityId?: string | null;
   /** Optional values extracted from an uploaded event poster. */
   initialDraft?: ImportedEventDraft | null;
+  /** Separate user-hosted company for an imported listing. */
+  externalEvent?: ExternalEvent | null;
 }) {
   const { t } = useI18n();
   const { user } = useAuth();
@@ -79,7 +86,8 @@ export function EventForm({
       (initialDraft?.startsAt ? endForNewStart("", "", initialDraft.startsAt) : ""),
   );
 
-  const [capacity, setCapacity] = useState("");
+  const [capacity, setCapacity] = useState(externalEvent ? "8" : "");
+  const eventCity = externalEvent?.city ?? activeCity?.name ?? null;
   // Invite-only events have no invitation model (no token/RPC gives an outsider
   // access), so new events are public. The database enum and RLS stay
   // backward-compatible for events created earlier with `invite`.
@@ -229,7 +237,14 @@ export function EventForm({
     Math.abs(coords.lng) <= 180;
 
   const resolveAddress = useMutation({
-    mutationFn: async () => geocodeAddress(place.trim(), center),
+    mutationFn: async () =>
+      geocodeAddress(
+        externalEvent?.city ? `${place.trim()}, ${externalEvent.city}` : place.trim(),
+        externalEvent?.lat != null && externalEvent.lng != null
+          ? { lat: externalEvent.lat, lng: externalEvent.lng }
+          : center,
+        { requireVenue: Boolean(externalEvent) },
+      ),
     onSuccess: (result) => {
       if (!result) {
         toast.error(t("eventForm.k6"));
@@ -249,9 +264,15 @@ export function EventForm({
       toast.error(t("eventForm.k8"));
       return;
     }
-    setCoords({ lat: position.coords.latitude, lng: position.coords.longitude });
+    setCoords({
+      lat: position.coords.latitude,
+      lng: position.coords.longitude,
+    });
     setCoordsLabel(t("eventForm.k9"));
   };
+
+  const companyTimeValid =
+    !externalEvent || Boolean(startsAtDate && validCompanyStart(externalEvent, startsAtDate));
 
   const valid =
     name.trim().length > 1 &&
@@ -261,10 +282,13 @@ export function EventForm({
     Boolean(endsAtDate) &&
     !timeError &&
     !endError &&
+    companyTimeValid &&
     coordsValid;
 
   const create = useMutation({
     mutationFn: async () => {
+      if (externalEvent && (!startsAtDate || !validCompanyStart(externalEvent, startsAtDate)))
+        throw new Error(t("company.timeError"));
       if (!valid || !startsAtDate || !endsAtDate || !coords) throw new Error(t("eventForm.k10"));
       // Last client-side stop before the write; the database is still the truth.
       if (scopeDenied || (communityId && !canPublishToCommunity))
@@ -286,7 +310,8 @@ export function EventForm({
         ends_at: endsAtDate.toISOString(),
         capacity: capacity ? Number(capacity) : null,
         visibility,
-        city: activeCity?.name || null,
+        city: eventCity,
+        ...(externalEvent ? { external_event_id: externalEvent.id } : {}),
         lat: coords.lat,
         lng: coords.lng,
         ...scope,
@@ -322,6 +347,10 @@ export function EventForm({
       // and community map — the creator must see it without a reload too.
       await queryClient.invalidateQueries({ queryKey: ["community"] });
       await queryClient.invalidateQueries({ queryKey: ["agenda"] });
+      if (externalEvent)
+        await queryClient.invalidateQueries({
+          queryKey: ["events", "companies", externalEvent.id],
+        });
       setPublishedId(event.id as string);
       setEditing(false);
       // A member submission is not live yet — say so instead of implying it is.
@@ -330,12 +359,16 @@ export function EventForm({
     // Constraint violations become human copy; the raw text stays in the console.
     onError: (error: Error) =>
       toast.error(
-        friendlyEventError(
-          error.message,
-          t("eventForm.k11"),
-          t("eventForm.k12"),
-          t("eventForm.noCommunityPermission"),
-        ),
+        error.message.includes("company_source_unavailable")
+          ? t("company.timeError")
+          : error.message.includes("company_public_personal_only")
+            ? t("company.meetingHint")
+            : friendlyEventError(
+                error.message,
+                t("eventForm.k11"),
+                t("eventForm.k12"),
+                t("eventForm.noCommunityPermission"),
+              ),
       ),
   });
 
@@ -347,7 +380,7 @@ export function EventForm({
           name: name.trim(),
           starts_at: startsAtDate!.toISOString(),
           place: place.trim(),
-          city: activeCity?.name ?? null,
+          city: eventCity,
           visibility,
         }}
         onView={() => {
@@ -358,12 +391,12 @@ export function EventForm({
         onCreateAnother={() => {
           setPublishedId(null);
           setEditing(false);
-          setName("");
+          setName(externalEvent ? (initialDraft?.name ?? "") : "");
           setDescription("");
           setPlace("");
           setStartsAt("");
           setEndsAt("");
-          setCapacity("");
+          setCapacity(externalEvent ? "8" : "");
           setVisibility("public");
           setCoords(null);
           setCoordsLabel(null);
@@ -431,7 +464,10 @@ export function EventForm({
               setCoverPreview(file ? URL.createObjectURL(file) : null);
             }}
           />
-          <Field label={t("communityForm.k11")} hint={unconfirmed.has("name") ? reviewCopy.needsConfirm : undefined}>
+          <Field
+            label={t("communityForm.k11")}
+            hint={unconfirmed.has("name") ? reviewCopy.needsConfirm : undefined}
+          >
             <Input
               value={name}
               maxLength={80}
@@ -459,32 +495,38 @@ export function EventForm({
             />
           </Field>
 
-          {/* Optional secondary action: AI only prefills this same form. */}
-          <div className="space-y-2 border-t border-border/60 pt-3">
-            <button
-              type="button"
-              onClick={() => setPosterOpen((open) => !open)}
-              className="inline-flex items-center gap-2 text-xs font-semibold text-social"
-            >
-              <Sparkles className="size-4 shrink-0" aria-hidden />
-              {posterOpen ? reviewCopy.scanClose : reviewCopy.scan}
-            </button>
-            <p className="text-[0.65rem] text-muted-foreground">{reviewCopy.scanHint}</p>
-            {posterOpen ? (
-              <Suspense fallback={<Skeleton className="h-40 w-full rounded-2xl" />}>
-                <PosterImportForm onDraft={applyDraft} />
-              </Suspense>
-            ) : null}
-          </div>
+          {/* Poster scanning must not overwrite a company's meeting details. */}
+          {!externalEvent ? (
+            <div className="space-y-2 border-t border-border/60 pt-3">
+              <button
+                type="button"
+                onClick={() => setPosterOpen((open) => !open)}
+                className="inline-flex items-center gap-2 text-xs font-semibold text-social"
+              >
+                <Sparkles className="size-4 shrink-0" aria-hidden />
+                {posterOpen ? reviewCopy.scanClose : reviewCopy.scan}
+              </button>
+              <p className="text-[0.65rem] text-muted-foreground">{reviewCopy.scanHint}</p>
+              {posterOpen ? (
+                <Suspense fallback={<Skeleton className="h-40 w-full rounded-2xl" />}>
+                  <PosterImportForm onDraft={applyDraft} />
+                </Suspense>
+              ) : null}
+            </div>
+          ) : null}
         </FormCard>
       ),
     },
     {
       id: "when",
       label: t("eventForm.k23"),
-      hint: t("eventForm.k24"),
-      valid: Boolean(startsAtDate) && Boolean(endsAtDate) && !timeError && !endError,
-      error: timeError ?? endError ?? t("eventForm.k25"),
+      hint: externalEvent ? t("company.meetingHint") : t("eventForm.k24"),
+      valid:
+        Boolean(startsAtDate) && Boolean(endsAtDate) && !timeError && !endError && companyTimeValid,
+      error:
+        !companyTimeValid && startsAtDate
+          ? t("company.timeError")
+          : (timeError ?? endError ?? t("eventForm.k25")),
       content: (
         <FormCard>
           <Field label={t("eventForm.k26")}>
@@ -525,7 +567,7 @@ export function EventForm({
     {
       id: "where",
       label: t("eventForm.k29"),
-      hint: t("eventForm.k30"),
+      hint: externalEvent ? t("company.placeHint") : t("eventForm.k30"),
       valid: place.trim().length > 1 && coordsValid,
       error: t("eventForm.k31"),
       content: (
@@ -583,7 +625,10 @@ export function EventForm({
                     accent="social"
                     active={coordsLabel === venue.name}
                     onClick={() => {
-                      setCoords({ lat: venue.lat as number, lng: venue.lng as number });
+                      setCoords({
+                        lat: venue.lat as number,
+                        lng: venue.lng as number,
+                      });
                       setCoordsLabel(venue.name);
                       if (!place.trim()) setPlace(venue.name);
                     }}
@@ -790,7 +835,7 @@ export function EventForm({
 
   return (
     <Wizard
-      steps={steps}
+      steps={externalEvent ? steps.filter((step) => step.id !== "context") : steps}
       submitLabel={
         publishedId ? t("eventForm.k56") : needsReview ? reviewCopy.submit : t("eventForm.k57")
       }

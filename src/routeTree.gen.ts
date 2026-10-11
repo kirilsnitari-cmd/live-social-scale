@@ -9,87 +9,52 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as WelcomeRouteImport } from './routes/welcome'
-import { Route as TermsRouteImport } from './routes/terms'
-import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as PrivacyRouteImport } from './routes/privacy'
-import { Route as PlacesRouteImport } from './routes/places'
-import { Route as McpRouteImport } from './routes/mcp'
-import { Route as JoinRouteImport } from './routes/join'
-import { Route as CommunityGuidelinesRouteImport } from './routes/community-guidelines'
-import { Route as CommunitiesRouteImport } from './routes/communities'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as XExternalIdRouteImport } from './routes/x.$externalId'
-import { Route as EventEventIdRouteImport } from './routes/event.$eventId'
-import { Route as CommunityCommunityIdRouteImport } from './routes/community.$communityId'
-import { Route as CSlugRouteImport } from './routes/c.$slug'
-import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
-import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
-import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
-import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
-import { Route as AuthenticatedMyCommunitiesRouteImport } from './routes/_authenticated/my-communities'
-import { Route as AuthenticatedMeetingsRouteImport } from './routes/_authenticated/meetings'
-import { Route as AuthenticatedLiveRouteImport } from './routes/_authenticated/live'
-import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as CommunitiesRouteImport } from './routes/communities'
+import { Route as CommunityGuidelinesRouteImport } from './routes/community-guidelines'
+import { Route as JoinRouteImport } from './routes/join'
+import { Route as McpRouteImport } from './routes/mcp'
+import { Route as PlacesRouteImport } from './routes/places'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as TermsRouteImport } from './routes/terms'
+import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
-import { Route as InviteCommunityTokenRouteImport } from './routes/invite.community.$token'
-import { Route as ApiPublicPushDispatchRouteImport } from './routes/api/public/push-dispatch'
-import { Route as ApiPublicIngestExternalEventsRouteImport } from './routes/api/public/ingest-external-events'
-import { Route as ApiEventsImportPosterRouteImport } from './routes/api/events/import-poster'
-import { Route as AuthenticatedPersonPersonIdRouteImport } from './routes/_authenticated/person.$personId'
-import { Route as AuthenticatedMeetingConnectionIdRouteImport } from './routes/_authenticated/meeting.$connectionId'
-import { Route as AuthenticatedCoordinateConnectionIdRouteImport } from './routes/_authenticated/coordinate.$connectionId'
-import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
+import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
+import { Route as AuthenticatedLiveRouteImport } from './routes/_authenticated/live'
+import { Route as AuthenticatedMeetingsRouteImport } from './routes/_authenticated/meetings'
+import { Route as AuthenticatedMyCommunitiesRouteImport } from './routes/_authenticated/my-communities'
+import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
+import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
+import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
+import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as CSlugRouteImport } from './routes/c.$slug'
+import { Route as CommunityCommunityIdRouteImport } from './routes/community.$communityId'
+import { Route as EventEventIdRouteImport } from './routes/event.$eventId'
+import { Route as EventsCityRouteImport } from './routes/events.$city'
+import { Route as XExternalIdRouteImport } from './routes/x.$externalId'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
-import { Route as ApiPublicLiveCardLiveIdRouteImport } from './routes/api/public/live-card.$liveId'
-import { Route as ApiPublicEventCardEventIdRouteImport } from './routes/api/public/event-card.$eventId'
+import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
+import { Route as AuthenticatedCoordinateConnectionIdRouteImport } from './routes/_authenticated/coordinate.$connectionId'
+import { Route as AuthenticatedMeetingConnectionIdRouteImport } from './routes/_authenticated/meeting.$connectionId'
+import { Route as AuthenticatedPersonPersonIdRouteImport } from './routes/_authenticated/person.$personId'
+import { Route as ApiEventsImportPosterRouteImport } from './routes/api/events/import-poster'
+import { Route as ApiPublicIngestExternalEventsRouteImport } from './routes/api/public/ingest-external-events'
+import { Route as ApiPublicPushDispatchRouteImport } from './routes/api/public/push-dispatch'
+import { Route as InviteCommunityTokenRouteImport } from './routes/invite.community.$token'
 import { Route as ApiPublicCommunityCardKeyRouteImport } from './routes/api/public/community-card.$key'
+import { Route as ApiPublicEventCardEventIdRouteImport } from './routes/api/public/event-card.$eventId'
+import { Route as ApiPublicLiveCardLiveIdRouteImport } from './routes/api/public/live-card.$liveId'
 
-const WelcomeRoute = WelcomeRouteImport.update({
-  id: '/welcome',
-  path: '/welcome',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const TermsRoute = TermsRouteImport.update({
-  id: '/terms',
-  path: '/terms',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ResetPasswordRoute = ResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PrivacyRoute = PrivacyRouteImport.update({
-  id: '/privacy',
-  path: '/privacy',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PlacesRoute = PlacesRouteImport.update({
-  id: '/places',
-  path: '/places',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const McpRoute = McpRouteImport.update({
-  id: '/mcp',
-  path: '/mcp',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const JoinRoute = JoinRouteImport.update({
-  id: '/join',
-  path: '/join',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CommunityGuidelinesRoute = CommunityGuidelinesRouteImport.update({
-  id: '/community-guidelines',
-  path: '/community-guidelines',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CommunitiesRoute = CommunitiesRouteImport.update({
-  id: '/communities',
-  path: '/communities',
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -97,38 +62,88 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
-  id: '/_authenticated',
+const CommunitiesRoute = CommunitiesRouteImport.update({
+  id: '/communities',
+  path: '/communities',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const CommunityGuidelinesRoute = CommunityGuidelinesRouteImport.update({
+  id: '/community-guidelines',
+  path: '/community-guidelines',
   getParentRoute: () => rootRouteImport,
 } as any)
-const XExternalIdRoute = XExternalIdRouteImport.update({
-  id: '/x/$externalId',
-  path: '/x/$externalId',
+const JoinRoute = JoinRouteImport.update({
+  id: '/join',
+  path: '/join',
   getParentRoute: () => rootRouteImport,
 } as any)
-const EventEventIdRoute = EventEventIdRouteImport.update({
-  id: '/event/$eventId',
-  path: '/event/$eventId',
+const McpRoute = McpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CommunityCommunityIdRoute = CommunityCommunityIdRouteImport.update({
-  id: '/community/$communityId',
-  path: '/community/$communityId',
+const PlacesRoute = PlacesRouteImport.update({
+  id: '/places',
+  path: '/places',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CSlugRoute = CSlugRouteImport.update({
-  id: '/c/$slug',
-  path: '/c/$slug',
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WelcomeRoute = WelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Char91DotmcpChar93ListToolsRoute =
+  Char91DotmcpChar93ListToolsRouteImport.update({
+    id: '/.mcp/list-tools',
+    path: '/.mcp/list-tools',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const Char91DotwellKnownChar93OauthProtectedResourceRoute =
+  Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
+    id: '/.well-known/oauth-protected-resource',
+    path: '/.well-known/oauth-protected-resource',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const AuthenticatedLiveRoute = AuthenticatedLiveRouteImport.update({
+  id: '/live',
+  path: '/live',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedMeetingsRoute = AuthenticatedMeetingsRouteImport.update({
+  id: '/meetings',
+  path: '/meetings',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedMyCommunitiesRoute =
+  AuthenticatedMyCommunitiesRouteImport.update({
+    id: '/my-communities',
+    path: '/my-communities',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedNotificationsRoute =
+  AuthenticatedNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
@@ -136,70 +151,51 @@ const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
-  id: '/onboarding',
-  path: '/onboarding',
+const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedNotificationsRoute =
-  AuthenticatedNotificationsRouteImport.update({
-    id: '/notifications',
-    path: '/notifications',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedMyCommunitiesRoute =
-  AuthenticatedMyCommunitiesRouteImport.update({
-    id: '/my-communities',
-    path: '/my-communities',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedMeetingsRoute = AuthenticatedMeetingsRouteImport.update({
-  id: '/meetings',
-  path: '/meetings',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedLiveRoute = AuthenticatedLiveRouteImport.update({
-  id: '/live',
-  path: '/live',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const Char91DotwellKnownChar93OauthProtectedResourceRoute =
-  Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
-    id: '/.well-known/oauth-protected-resource',
-    path: '/.well-known/oauth-protected-resource',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const Char91DotmcpChar93ListToolsRoute =
-  Char91DotmcpChar93ListToolsRouteImport.update({
-    id: '/.mcp/list-tools',
-    path: '/.mcp/list-tools',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const InviteCommunityTokenRoute = InviteCommunityTokenRouteImport.update({
-  id: '/invite/community/$token',
-  path: '/invite/community/$token',
+const CSlugRoute = CSlugRouteImport.update({
+  id: '/c/$slug',
+  path: '/c/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicPushDispatchRoute = ApiPublicPushDispatchRouteImport.update({
-  id: '/api/public/push-dispatch',
-  path: '/api/public/push-dispatch',
+const CommunityCommunityIdRoute = CommunityCommunityIdRouteImport.update({
+  id: '/community/$communityId',
+  path: '/community/$communityId',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicIngestExternalEventsRoute =
-  ApiPublicIngestExternalEventsRouteImport.update({
-    id: '/api/public/ingest-external-events',
-    path: '/api/public/ingest-external-events',
+const EventEventIdRoute = EventEventIdRouteImport.update({
+  id: '/event/$eventId',
+  path: '/event/$eventId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EventsCityRoute = EventsCityRouteImport.update({
+  id: '/events/$city',
+  path: '/events/$city',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const XExternalIdRoute = XExternalIdRouteImport.update({
+  id: '/x/$externalId',
+  path: '/x/$externalId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
+  id: '/.lovable/oauth/consent',
+  path: '/.lovable/oauth/consent',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Char91DotmcpChar93InvokeToolToolRoute =
+  Char91DotmcpChar93InvokeToolToolRouteImport.update({
+    id: '/.mcp/invoke-tool/$tool',
+    path: '/.mcp/invoke-tool/$tool',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiEventsImportPosterRoute = ApiEventsImportPosterRouteImport.update({
-  id: '/api/events/import-poster',
-  path: '/api/events/import-poster',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthenticatedPersonPersonIdRoute =
-  AuthenticatedPersonPersonIdRouteImport.update({
-    id: '/person/$personId',
-    path: '/person/$personId',
+const AuthenticatedCoordinateConnectionIdRoute =
+  AuthenticatedCoordinateConnectionIdRouteImport.update({
+    id: '/coordinate/$connectionId',
+    path: '/coordinate/$connectionId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedMeetingConnectionIdRoute =
@@ -208,40 +204,50 @@ const AuthenticatedMeetingConnectionIdRoute =
     path: '/meeting/$connectionId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedCoordinateConnectionIdRoute =
-  AuthenticatedCoordinateConnectionIdRouteImport.update({
-    id: '/coordinate/$connectionId',
-    path: '/coordinate/$connectionId',
+const AuthenticatedPersonPersonIdRoute =
+  AuthenticatedPersonPersonIdRouteImport.update({
+    id: '/person/$personId',
+    path: '/person/$personId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const Char91DotmcpChar93InvokeToolToolRoute =
-  Char91DotmcpChar93InvokeToolToolRouteImport.update({
-    id: '/.mcp/invoke-tool/$tool',
-    path: '/.mcp/invoke-tool/$tool',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
-  id: '/.lovable/oauth/consent',
-  path: '/.lovable/oauth/consent',
+const ApiEventsImportPosterRoute = ApiEventsImportPosterRouteImport.update({
+  id: '/api/events/import-poster',
+  path: '/api/events/import-poster',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicLiveCardLiveIdRoute = ApiPublicLiveCardLiveIdRouteImport.update({
-  id: '/api/public/live-card/$liveId',
-  path: '/api/public/live-card/$liveId',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicEventCardEventIdRoute =
-  ApiPublicEventCardEventIdRouteImport.update({
-    id: '/api/public/event-card/$eventId',
-    path: '/api/public/event-card/$eventId',
+const ApiPublicIngestExternalEventsRoute =
+  ApiPublicIngestExternalEventsRouteImport.update({
+    id: '/api/public/ingest-external-events',
+    path: '/api/public/ingest-external-events',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicPushDispatchRoute = ApiPublicPushDispatchRouteImport.update({
+  id: '/api/public/push-dispatch',
+  path: '/api/public/push-dispatch',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InviteCommunityTokenRoute = InviteCommunityTokenRouteImport.update({
+  id: '/invite/community/$token',
+  path: '/invite/community/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicCommunityCardKeyRoute =
   ApiPublicCommunityCardKeyRouteImport.update({
     id: '/api/public/community-card/$key',
     path: '/api/public/community-card/$key',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicEventCardEventIdRoute =
+  ApiPublicEventCardEventIdRouteImport.update({
+    id: '/api/public/event-card/$eventId',
+    path: '/api/public/event-card/$eventId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicLiveCardLiveIdRoute = ApiPublicLiveCardLiveIdRouteImport.update({
+  id: '/api/public/live-card/$liveId',
+  path: '/api/public/live-card/$liveId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -267,6 +273,7 @@ export interface FileRoutesByFullPath {
   '/c/$slug': typeof CSlugRoute
   '/community/$communityId': typeof CommunityCommunityIdRoute
   '/event/$eventId': typeof EventEventIdRoute
+  '/events/$city': typeof EventsCityRoute
   '/x/$externalId': typeof XExternalIdRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
@@ -305,6 +312,7 @@ export interface FileRoutesByTo {
   '/c/$slug': typeof CSlugRoute
   '/community/$communityId': typeof CommunityCommunityIdRoute
   '/event/$eventId': typeof EventEventIdRoute
+  '/events/$city': typeof EventsCityRoute
   '/x/$externalId': typeof XExternalIdRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
@@ -345,6 +353,7 @@ export interface FileRoutesById {
   '/c/$slug': typeof CSlugRoute
   '/community/$communityId': typeof CommunityCommunityIdRoute
   '/event/$eventId': typeof EventEventIdRoute
+  '/events/$city': typeof EventsCityRoute
   '/x/$externalId': typeof XExternalIdRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
@@ -385,6 +394,7 @@ export interface FileRouteTypes {
     | '/c/$slug'
     | '/community/$communityId'
     | '/event/$eventId'
+    | '/events/$city'
     | '/x/$externalId'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
@@ -423,6 +433,7 @@ export interface FileRouteTypes {
     | '/c/$slug'
     | '/community/$communityId'
     | '/event/$eventId'
+    | '/events/$city'
     | '/x/$externalId'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
@@ -462,6 +473,7 @@ export interface FileRouteTypes {
     | '/c/$slug'
     | '/community/$communityId'
     | '/event/$eventId'
+    | '/events/$city'
     | '/x/$externalId'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
@@ -495,6 +507,7 @@ export interface RootRouteChildren {
   CSlugRoute: typeof CSlugRoute
   CommunityCommunityIdRoute: typeof CommunityCommunityIdRoute
   EventEventIdRoute: typeof EventEventIdRoute
+  EventsCityRoute: typeof EventsCityRoute
   XExternalIdRoute: typeof XExternalIdRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
@@ -509,74 +522,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/welcome': {
-      id: '/welcome'
-      path: '/welcome'
-      fullPath: '/welcome'
-      preLoaderRoute: typeof WelcomeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/terms': {
-      id: '/terms'
-      path: '/terms'
-      fullPath: '/terms'
-      preLoaderRoute: typeof TermsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/reset-password': {
-      id: '/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof ResetPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/privacy': {
-      id: '/privacy'
-      path: '/privacy'
-      fullPath: '/privacy'
-      preLoaderRoute: typeof PrivacyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/places': {
-      id: '/places'
-      path: '/places'
-      fullPath: '/places'
-      preLoaderRoute: typeof PlacesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/mcp': {
-      id: '/mcp'
-      path: '/mcp'
-      fullPath: '/mcp'
-      preLoaderRoute: typeof McpRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/join': {
-      id: '/join'
-      path: '/join'
-      fullPath: '/join'
-      preLoaderRoute: typeof JoinRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/community-guidelines': {
-      id: '/community-guidelines'
-      path: '/community-guidelines'
-      fullPath: '/community-guidelines'
-      preLoaderRoute: typeof CommunityGuidelinesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/communities': {
-      id: '/communities'
-      path: '/communities'
-      fullPath: '/communities'
-      preLoaderRoute: typeof CommunitiesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -586,95 +536,74 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/x/$externalId': {
-      id: '/x/$externalId'
-      path: '/x/$externalId'
-      fullPath: '/x/$externalId'
-      preLoaderRoute: typeof XExternalIdRouteImport
+    '/communities': {
+      id: '/communities'
+      path: '/communities'
+      fullPath: '/communities'
+      preLoaderRoute: typeof CommunitiesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/event/$eventId': {
-      id: '/event/$eventId'
-      path: '/event/$eventId'
-      fullPath: '/event/$eventId'
-      preLoaderRoute: typeof EventEventIdRouteImport
+    '/community-guidelines': {
+      id: '/community-guidelines'
+      path: '/community-guidelines'
+      fullPath: '/community-guidelines'
+      preLoaderRoute: typeof CommunityGuidelinesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/community/$communityId': {
-      id: '/community/$communityId'
-      path: '/community/$communityId'
-      fullPath: '/community/$communityId'
-      preLoaderRoute: typeof CommunityCommunityIdRouteImport
+    '/join': {
+      id: '/join'
+      path: '/join'
+      fullPath: '/join'
+      preLoaderRoute: typeof JoinRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/c/$slug': {
-      id: '/c/$slug'
-      path: '/c/$slug'
-      fullPath: '/c/$slug'
-      preLoaderRoute: typeof CSlugRouteImport
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/settings': {
-      id: '/_authenticated/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof AuthenticatedSettingsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/places': {
+      id: '/places'
+      path: '/places'
+      fullPath: '/places'
+      preLoaderRoute: typeof PlacesRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/profile': {
-      id: '/_authenticated/profile'
-      path: '/profile'
-      fullPath: '/profile'
-      preLoaderRoute: typeof AuthenticatedProfileRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/onboarding': {
-      id: '/_authenticated/onboarding'
-      path: '/onboarding'
-      fullPath: '/onboarding'
-      preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/notifications': {
-      id: '/_authenticated/notifications'
-      path: '/notifications'
-      fullPath: '/notifications'
-      preLoaderRoute: typeof AuthenticatedNotificationsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/my-communities': {
-      id: '/_authenticated/my-communities'
-      path: '/my-communities'
-      fullPath: '/my-communities'
-      preLoaderRoute: typeof AuthenticatedMyCommunitiesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/meetings': {
-      id: '/_authenticated/meetings'
-      path: '/meetings'
-      fullPath: '/meetings'
-      preLoaderRoute: typeof AuthenticatedMeetingsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/live': {
-      id: '/_authenticated/live'
-      path: '/live'
-      fullPath: '/live'
-      preLoaderRoute: typeof AuthenticatedLiveRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/.well-known/oauth-protected-resource': {
-      id: '/.well-known/oauth-protected-resource'
-      path: '/.well-known/oauth-protected-resource'
-      fullPath: '/.well-known/oauth-protected-resource'
-      preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
+    '/welcome': {
+      id: '/welcome'
+      path: '/welcome'
+      fullPath: '/welcome'
+      preLoaderRoute: typeof WelcomeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/.mcp/list-tools': {
@@ -684,60 +613,95 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char91DotmcpChar93ListToolsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/invite/community/$token': {
-      id: '/invite/community/$token'
-      path: '/invite/community/$token'
-      fullPath: '/invite/community/$token'
-      preLoaderRoute: typeof InviteCommunityTokenRouteImport
+    '/.well-known/oauth-protected-resource': {
+      id: '/.well-known/oauth-protected-resource'
+      path: '/.well-known/oauth-protected-resource'
+      fullPath: '/.well-known/oauth-protected-resource'
+      preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/push-dispatch': {
-      id: '/api/public/push-dispatch'
-      path: '/api/public/push-dispatch'
-      fullPath: '/api/public/push-dispatch'
-      preLoaderRoute: typeof ApiPublicPushDispatchRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/ingest-external-events': {
-      id: '/api/public/ingest-external-events'
-      path: '/api/public/ingest-external-events'
-      fullPath: '/api/public/ingest-external-events'
-      preLoaderRoute: typeof ApiPublicIngestExternalEventsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/events/import-poster': {
-      id: '/api/events/import-poster'
-      path: '/api/events/import-poster'
-      fullPath: '/api/events/import-poster'
-      preLoaderRoute: typeof ApiEventsImportPosterRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/person/$personId': {
-      id: '/_authenticated/person/$personId'
-      path: '/person/$personId'
-      fullPath: '/person/$personId'
-      preLoaderRoute: typeof AuthenticatedPersonPersonIdRouteImport
+    '/_authenticated/live': {
+      id: '/_authenticated/live'
+      path: '/live'
+      fullPath: '/live'
+      preLoaderRoute: typeof AuthenticatedLiveRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/meeting/$connectionId': {
-      id: '/_authenticated/meeting/$connectionId'
-      path: '/meeting/$connectionId'
-      fullPath: '/meeting/$connectionId'
-      preLoaderRoute: typeof AuthenticatedMeetingConnectionIdRouteImport
+    '/_authenticated/meetings': {
+      id: '/_authenticated/meetings'
+      path: '/meetings'
+      fullPath: '/meetings'
+      preLoaderRoute: typeof AuthenticatedMeetingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/coordinate/$connectionId': {
-      id: '/_authenticated/coordinate/$connectionId'
-      path: '/coordinate/$connectionId'
-      fullPath: '/coordinate/$connectionId'
-      preLoaderRoute: typeof AuthenticatedCoordinateConnectionIdRouteImport
+    '/_authenticated/my-communities': {
+      id: '/_authenticated/my-communities'
+      path: '/my-communities'
+      fullPath: '/my-communities'
+      preLoaderRoute: typeof AuthenticatedMyCommunitiesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/.mcp/invoke-tool/$tool': {
-      id: '/.mcp/invoke-tool/$tool'
-      path: '/.mcp/invoke-tool/$tool'
-      fullPath: '/.mcp/invoke-tool/$tool'
-      preLoaderRoute: typeof Char91DotmcpChar93InvokeToolToolRouteImport
+    '/_authenticated/notifications': {
+      id: '/_authenticated/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof AuthenticatedNotificationsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/onboarding': {
+      id: '/_authenticated/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/profile': {
+      id: '/_authenticated/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof AuthenticatedProfileRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/settings': {
+      id: '/_authenticated/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AuthenticatedSettingsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/c/$slug': {
+      id: '/c/$slug'
+      path: '/c/$slug'
+      fullPath: '/c/$slug'
+      preLoaderRoute: typeof CSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/community/$communityId': {
+      id: '/community/$communityId'
+      path: '/community/$communityId'
+      fullPath: '/community/$communityId'
+      preLoaderRoute: typeof CommunityCommunityIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/event/$eventId': {
+      id: '/event/$eventId'
+      path: '/event/$eventId'
+      fullPath: '/event/$eventId'
+      preLoaderRoute: typeof EventEventIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/events/$city': {
+      id: '/events/$city'
+      path: '/events/$city'
+      fullPath: '/events/$city'
+      preLoaderRoute: typeof EventsCityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/x/$externalId': {
+      id: '/x/$externalId'
+      path: '/x/$externalId'
+      fullPath: '/x/$externalId'
+      preLoaderRoute: typeof XExternalIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/.lovable/oauth/consent': {
@@ -747,11 +711,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DotlovableOauthConsentRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/live-card/$liveId': {
-      id: '/api/public/live-card/$liveId'
-      path: '/api/public/live-card/$liveId'
-      fullPath: '/api/public/live-card/$liveId'
-      preLoaderRoute: typeof ApiPublicLiveCardLiveIdRouteImport
+    '/.mcp/invoke-tool/$tool': {
+      id: '/.mcp/invoke-tool/$tool'
+      path: '/.mcp/invoke-tool/$tool'
+      fullPath: '/.mcp/invoke-tool/$tool'
+      preLoaderRoute: typeof Char91DotmcpChar93InvokeToolToolRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/coordinate/$connectionId': {
+      id: '/_authenticated/coordinate/$connectionId'
+      path: '/coordinate/$connectionId'
+      fullPath: '/coordinate/$connectionId'
+      preLoaderRoute: typeof AuthenticatedCoordinateConnectionIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/meeting/$connectionId': {
+      id: '/_authenticated/meeting/$connectionId'
+      path: '/meeting/$connectionId'
+      fullPath: '/meeting/$connectionId'
+      preLoaderRoute: typeof AuthenticatedMeetingConnectionIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/person/$personId': {
+      id: '/_authenticated/person/$personId'
+      path: '/person/$personId'
+      fullPath: '/person/$personId'
+      preLoaderRoute: typeof AuthenticatedPersonPersonIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/events/import-poster': {
+      id: '/api/events/import-poster'
+      path: '/api/events/import-poster'
+      fullPath: '/api/events/import-poster'
+      preLoaderRoute: typeof ApiEventsImportPosterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/ingest-external-events': {
+      id: '/api/public/ingest-external-events'
+      path: '/api/public/ingest-external-events'
+      fullPath: '/api/public/ingest-external-events'
+      preLoaderRoute: typeof ApiPublicIngestExternalEventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/push-dispatch': {
+      id: '/api/public/push-dispatch'
+      path: '/api/public/push-dispatch'
+      fullPath: '/api/public/push-dispatch'
+      preLoaderRoute: typeof ApiPublicPushDispatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/invite/community/$token': {
+      id: '/invite/community/$token'
+      path: '/invite/community/$token'
+      fullPath: '/invite/community/$token'
+      preLoaderRoute: typeof InviteCommunityTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/community-card/$key': {
+      id: '/api/public/community-card/$key'
+      path: '/api/public/community-card/$key'
+      fullPath: '/api/public/community-card/$key'
+      preLoaderRoute: typeof ApiPublicCommunityCardKeyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/event-card/$eventId': {
@@ -761,11 +781,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicEventCardEventIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/community-card/$key': {
-      id: '/api/public/community-card/$key'
-      path: '/api/public/community-card/$key'
-      fullPath: '/api/public/community-card/$key'
-      preLoaderRoute: typeof ApiPublicCommunityCardKeyRouteImport
+    '/api/public/live-card/$liveId': {
+      id: '/api/public/live-card/$liveId'
+      path: '/api/public/live-card/$liveId'
+      fullPath: '/api/public/live-card/$liveId'
+      preLoaderRoute: typeof ApiPublicLiveCardLiveIdRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -820,6 +840,7 @@ const rootRouteChildren: RootRouteChildren = {
   CSlugRoute: CSlugRoute,
   CommunityCommunityIdRoute: CommunityCommunityIdRoute,
   EventEventIdRoute: EventEventIdRoute,
+  EventsCityRoute: EventsCityRoute,
   XExternalIdRoute: XExternalIdRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,

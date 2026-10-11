@@ -8,6 +8,7 @@
  */
 import { createFileRoute } from "@tanstack/react-router";
 
+import { CompanySource } from "@/components/social/CompanySource";
 import { EventDetails } from "@/components/social/EventDetails";
 import { PublicEventView } from "@/components/social/PublicEventView";
 import { useAuth } from "@/hooks/useAuth";
@@ -111,5 +112,14 @@ function EventRoute() {
   // Signed-in users get the full interactive view (including invite-only events).
   if (session) return <EventDetails eventId={eventId} />;
   if (loading && !event) return null;
-  return <PublicEventView event={event} eventId={eventId} />;
+  return (
+    <>
+      {event ? (
+        <div className="mx-auto max-w-md px-4">
+          <CompanySource eventId={eventId} />
+        </div>
+      ) : null}
+      <PublicEventView event={event} eventId={eventId} />
+    </>
+  );
 }

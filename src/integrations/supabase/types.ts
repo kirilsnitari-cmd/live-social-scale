@@ -554,6 +554,7 @@ export type Database = {
       }
       events: {
         Row: {
+          external_event_id: string | null
           capacity: number | null
           city: string | null
           community_id: string | null
@@ -579,6 +580,7 @@ export type Database = {
           visibility: Database["public"]["Enums"]["event_visibility"]
         }
         Insert: {
+          external_event_id?: string | null
           capacity?: number | null
           city?: string | null
           community_id?: string | null
@@ -604,6 +606,7 @@ export type Database = {
           visibility?: Database["public"]["Enums"]["event_visibility"]
         }
         Update: {
+          external_event_id?: string | null
           capacity?: number | null
           city?: string | null
           community_id?: string | null
@@ -629,6 +632,13 @@ export type Database = {
           visibility?: Database["public"]["Enums"]["event_visibility"]
         }
         Relationships: [
+          {
+            foreignKeyName: "events_external_event_id_fkey"
+            columns: ["external_event_id"]
+            isOneToOne: false
+            referencedRelation: "external_events"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "events_community_id_fkey"
             columns: ["community_id"]

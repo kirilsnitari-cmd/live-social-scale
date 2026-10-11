@@ -29,6 +29,7 @@ function baseUrl(query: string) {
 export async function geocodeAddress(
   query: string,
   near?: { lat: number; lng: number } | null,
+  options?: { requireVenue?: boolean },
 ): Promise<GeocodeResult | null> {
   const params = new URLSearchParams({
     limit: "1",
@@ -36,16 +37,30 @@ export async function geocodeAddress(
     access_token: token(),
   });
   if (near) params.set("proximity", `${near.lng},${near.lat}`);
+  if (options?.requireVenue) params.set("types", "address,poi");
 
   const response = await fetch(`${baseUrl(query)}?${params.toString()}`);
   if (!response.ok) throw new Error(`Address lookup failed (${response.status})`);
 
   const json = (await response.json()) as {
-    features?: { center?: [number, number]; place_name?: string }[];
+    features?: {
+      center?: [number, number];
+      place_name?: string;
+      place_type?: string[];
+    }[];
   };
   const first = json.features?.[0];
   if (!first?.center) return null;
-  return { lng: first.center[0], lat: first.center[1], label: first.place_name ?? query };
+  if (
+    options?.requireVenue &&
+    !first.place_type?.some((type) => type === "address" || type === "poi")
+  )
+    return null;
+  return {
+    lng: first.center[0],
+    lat: first.center[1],
+    label: first.place_name ?? query,
+  };
 }
 
 type MapboxFeature = {

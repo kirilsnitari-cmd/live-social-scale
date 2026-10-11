@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { userMessage } from "@/lib/errors";
 import { openRoute } from "@/components/social/AgendaEventCard";
 import { ShareEventButton } from "@/components/social/ShareEventButton";
+import { CompanySource } from "@/components/social/CompanySource";
 import { EventManageSheet } from "@/components/social/EventManageSheet";
 import { AddToCalendar } from "@/components/social/AddToCalendar";
 import { eventCalendarUrl } from "@/lib/calendar";
@@ -94,6 +95,7 @@ export function EventDetails({ eventId }: { eventId: string }) {
 
       {data ? (
         <>
+          <CompanySource eventId={eventId} />
           <Section title={t("eventDetails.k4")}>
             <GlassCard className="cream-card space-y-3">
               <img

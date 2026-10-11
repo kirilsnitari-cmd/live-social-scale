@@ -10,6 +10,7 @@ import { useState } from "react";
 import { CalendarClock, Check, ExternalLink, Heart, MapPin, Ticket, Users } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 
+import { EventCompanies } from "@/components/social/EventCompanies";
 import { AddToCalendar } from "@/components/social/AddToCalendar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -115,6 +116,8 @@ export function ExternalEventDetails({ event }: { event: ExternalEvent }) {
         </div>
       ) : null}
 
+      <EventCompanies key={event.id} event={event} />
+
       <div className="grid grid-cols-2 gap-2">
         <Button
           type="button"
@@ -125,7 +128,9 @@ export function ExternalEventDetails({ event }: { event: ExternalEvent }) {
         >
           {intent.data === "interested" ? <Check aria-hidden /> : <Heart aria-hidden />}
           <span className="truncate">{t("external.interested")}</span>
-          {event.interestedCount ? <span className="opacity-70">{event.interestedCount}</span> : null}
+          {event.interestedCount ? (
+            <span className="opacity-70">{event.interestedCount}</span>
+          ) : null}
         </Button>
         <Button
           type="button"
@@ -139,7 +144,9 @@ export function ExternalEventDetails({ event }: { event: ExternalEvent }) {
           {event.goingCount ? <span className="opacity-70">{event.goingCount}</span> : null}
         </Button>
       </div>
-      <p className="text-[0.68rem] leading-snug text-muted-foreground">{t("external.intentNote")}</p>
+      <p className="text-[0.68rem] leading-snug text-muted-foreground">
+        {t("external.intentNote")}
+      </p>
 
       <div className="grid min-w-0 grid-cols-2 gap-2">
         {directionsDestination ? (
@@ -178,7 +185,9 @@ export function ExternalEventDetails({ event }: { event: ExternalEvent }) {
 
       <div className="rounded-2xl border border-border/60 bg-muted/30 p-3 text-sm">
         <p className="text-muted-foreground">
-          {t("external.attribution", { source: externalSourceLabel(event.source) })}
+          {t("external.attribution", {
+            source: externalSourceLabel(event.source),
+          })}
         </p>
         <Button asChild variant="link" className="h-auto px-0">
           <a href={event.sourceUrl} target="_blank" rel="noopener noreferrer nofollow">
