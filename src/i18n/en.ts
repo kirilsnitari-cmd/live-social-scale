@@ -3,6 +3,65 @@
  * `ru.ts` mirrors this shape exactly — the type system enforces it.
  */
 export const en = {
+  payment: {
+    title: "Class payment",
+    loading: "Loading payment details…",
+    unavailable: "Payment details are unavailable. Please check with the organiser before paying.",
+    retry: "Try again",
+    configure: "Set up payment",
+    amount: "Price per participant · EUR",
+    linkMethod: "Payment link",
+    onSite: "Pay on site",
+    url: "Payment link",
+    providers:
+      "Revolut, PayPal or Stripe payment link. Use a reusable link and check it before sharing.",
+    recipient: "Recipient",
+    instructions: "Payment and cancellation terms",
+    instructionsHint:
+      "Explain when to pay, how long a booking is held, the payment reference and your refund/cancellation terms.",
+    save: "Save",
+    close: "Close",
+    remove: "Remove payment details",
+    saved: "Payment details saved",
+    invalid: "Enter a positive price, recipient, terms and a supported HTTPS payment link.",
+    failed: "Could not save the payment change. Try again.",
+    locked:
+      "Payment terms are locked after the first payment record. Contact participants directly about any corrections.",
+    bookingNotice:
+      "Booking and payment are separate. Opening the link does not confirm payment; the organiser checks receipt. LiveSocial does not issue refunds.",
+    pay: "Pay {amount}",
+    external: "Payment goes directly to the organiser. Return here after paying.",
+    iPaid: "I have paid",
+    reportConfirm:
+      "Have you completed the transfer? This sends a request for the organiser to verify receipt; it does not make a payment.",
+    joinFirst: "Book this class before paying.",
+    inactive:
+      "This class has ended or been cancelled. Contact the organiser about payments or refunds.",
+    statusUnavailable:
+      "Payment status is unavailable. Check with the organiser before paying again.",
+    confirmed: "Payment confirmed by organiser",
+    reported: "Awaiting organiser verification",
+    declined: "Not confirmed — contact the organiser before paying again",
+    pending: "Awaiting payment",
+    participants: "Participant payments",
+    formerParticipant: "Participant · see payment user ID",
+    confirm: "Confirm receipt",
+    decline: "Mark not confirmed",
+    reviewConfirm: "Have you verified receipt of this participant's payment?",
+    declineConfirm: "Mark this payment as not confirmed? This does not issue a refund.",
+    setupHint:
+      "Add a price, external payment link or payment-on-site instructions. No payment is collected by LiveSocial.",
+  },
+  proInterest: {
+    title: "Tools for organisers · coming soon",
+    body: "We are preparing LiveSocial Pro. Request launch information; pricing and available features will be shown before any purchase.",
+    noCharge:
+      "This is an interest request, not a paid subscription. No charges or automatic renewals.",
+    unavailable: "Requests are temporarily unavailable.",
+    joined: "Your interest is recorded. No subscription has been activated.",
+    join: "I'm interested in Pro",
+    failed: "Could not submit your request. Try again.",
+  },
   common: {
     appName: "LiveSocial",
     tagline: "Live intentions instead of followers",
@@ -858,8 +917,7 @@ export const en = {
     iosWebApp: '"Open as Web App", if shown',
     iosFinish: "Then open LiveSocial from the new Home Screen icon.",
     desktopTitle: "Install LiveSocial",
-    desktopBody:
-      'Open your browser menu and choose "Install LiveSocial" or "Add to Home screen".',
+    desktopBody: 'Open your browser menu and choose "Install LiveSocial" or "Add to Home screen".',
     gotIt: "Got it",
   },
   interactionActions: {
@@ -1217,10 +1275,14 @@ export const en = {
     namePrefix: "Go together",
     empty: "No groups yet. You can start the first one.",
     view: "View group and join",
-    disclaimer: "A user-hosted meetup, not a ticket, booking or registration with the event organiser. Check the official event page for changes.",
-    meetingHint: "You are the host. Choose your own meeting time, exact meeting point and group size.",
-    placeHint: "Choose an exact public meeting point. The city or an approximate event pin is not a meeting place.",
-    timeError: "Choose a future meeting time before the original event ends. The original event may no longer be available.",
+    disclaimer:
+      "A user-hosted meetup, not a ticket, booking or registration with the event organiser. Check the official event page for changes.",
+    meetingHint:
+      "You are the host. Choose your own meeting time, exact meeting point and group size.",
+    placeHint:
+      "Choose an exact public meeting point. The city or an approximate event pin is not a meeting place.",
+    timeError:
+      "Choose a future meeting time before the original event ends. The original event may no longer be available.",
     source: "View the original event",
     finished: "This event has ended. You can no longer create a group.",
     unavailable: "Groups could not be loaded. Please try again shortly.",

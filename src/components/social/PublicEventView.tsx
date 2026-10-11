@@ -9,6 +9,7 @@ import { CalendarDays, MapPin, Users } from "lucide-react";
 
 import { BrandLockup } from "@/components/brand/BrandMark";
 import { ShareEventButton } from "@/components/social/ShareEventButton";
+import { EventPaymentPanel } from "@/components/social/EventPaymentPanel";
 import { Button } from "@/components/ui/button";
 import { GlassCard, Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -82,6 +83,7 @@ export function PublicEventView({
           ) : null}
 
           <Section title={t("eventPage.joinTitle")}>
+            <EventPaymentPanel eventId={eventId} />
             <GlassCard className="space-y-3">
               <p className="text-sm text-muted-foreground">{t("eventPage.joinBody")}</p>
               <Button variant="live" className="w-full" asChild>

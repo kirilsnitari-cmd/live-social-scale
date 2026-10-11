@@ -16,6 +16,7 @@ import { InstallDiagnostics } from "@/components/settings/InstallDiagnostics";
 import { PhonePushSection } from "@/components/settings/PhonePush";
 import { EventSyncSection } from "@/components/settings/EventSyncPanel";
 import { LanguageSwitcher } from "@/components/settings/LanguageSwitcher";
+import { ProInterest } from "@/components/settings/ProInterest";
 import { Button } from "@/components/ui/button";
 import { RowGroup, Section, UtilityRow } from "@/components/ui/section";
 import { Switch } from "@/components/ui/switch";
@@ -26,7 +27,6 @@ import { useCity } from "@/lib/city";
 import { useReferralCode } from "@/lib/referral";
 import { shareApp } from "@/lib/share";
 import { legalDocument, legalMeta } from "@/lib/legal-content";
-
 
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({
@@ -121,6 +121,7 @@ function SettingsPage() {
         </RowGroup>
       </Section>
       <CityPicker open={cityPickerOpen} onOpenChange={setCityPickerOpen} />
+      <ProInterest />
 
       <Section title={t("settings.privacy")}>
         <RowGroup>
@@ -211,7 +212,6 @@ function SettingsPage() {
       </Section>
 
       <Section title={t("settings.session")}>
-
         <Button
           variant="glass"
           className="w-full"

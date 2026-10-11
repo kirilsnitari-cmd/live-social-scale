@@ -13,6 +13,7 @@ import { userMessage } from "@/lib/errors";
 import { openRoute } from "@/components/social/AgendaEventCard";
 import { ShareEventButton } from "@/components/social/ShareEventButton";
 import { CompanySource } from "@/components/social/CompanySource";
+import { EventPaymentPanel } from "@/components/social/EventPaymentPanel";
 import { EventManageSheet } from "@/components/social/EventManageSheet";
 import { AddToCalendar } from "@/components/social/AddToCalendar";
 import { eventCalendarUrl } from "@/lib/calendar";
@@ -146,6 +147,18 @@ export function EventDetails({ eventId }: { eventId: string }) {
             </GlassCard>
           </Section>
 
+          <EventPaymentPanel
+            eventId={eventId}
+            isHost={data.isHost}
+            going={data.mine === "going"}
+            active={
+              data.status === "active" &&
+              (data.ends_at
+                ? Date.parse(data.ends_at)
+                : Date.parse(data.starts_at) + 2 * 60 * 60 * 1000) > Date.now()
+            }
+            attendees={data.attendees}
+          />
           <Section title={t("communityMembersSheet.k2")}>
             <GlassCard>
               <Link
