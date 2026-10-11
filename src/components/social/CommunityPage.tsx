@@ -10,17 +10,7 @@
  */
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import {
-  CalendarClock,
-  CalendarPlus,
-  ChevronRight,
-  Crown,
-  MapPin,
-  Radio,
-  Tag,
-  Trash2,
-  Users,
-} from "lucide-react";
+import { CalendarClock, CalendarPlus, Crown, MapPin, Radio, Trash2 } from "lucide-react";
 
 import { toast } from "sonner";
 
@@ -30,6 +20,8 @@ import { CreateSheet } from "@/components/create/CreateSheet";
 import { useCreateLauncher } from "@/components/create/create-store";
 import { CommunityActions } from "@/components/social/CommunityActions";
 import { CommunityAnnouncements } from "@/components/social/CommunityAnnouncements";
+import { useCommunitySchedule } from "@/lib/community-schedule";
+import { CommunitySchedule } from "@/components/social/CommunitySchedule";
 import { CommunityNotificationsSheet } from "@/components/social/CommunityNotificationsSheet";
 import { CommunityMembersSheet } from "@/components/social/CommunityMembersSheet";
 import { CommunityShareMenu } from "@/components/social/CommunityShareMenu";
@@ -53,7 +45,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useAuth } from "@/hooks/useAuth";
 import { useI18n, memberCountLabel } from "@/i18n";
-import { useCommunityEvents, useCommunityLive } from "@/lib/community-live";
+import { useCommunityLive } from "@/lib/community-live";
 import type { PublicCommunityCard } from "@/lib/community-share.functions";
 import { openCreate } from "@/components/create/create-store";
 import { useCommunity, useCommunityMembers, useDeleteCommunity } from "@/lib/participation";
@@ -66,7 +58,13 @@ import { publishPolicyOf, useCommunityPublishRights } from "@/lib/community-publ
 import { CommunityModeration } from "@/components/social/CommunityModeration";
 import { CommunityScheduleAssistant } from "@/components/social/CommunityScheduleAssistant";
 
-export function CommunityPage({ community }: { community: PublicCommunityCard }) {
+export function CommunityPage({
+  community,
+  focusAnnouncement,
+}: {
+  community: PublicCommunityCard;
+  focusAnnouncement?: string;
+}) {
   const { t, locale } = useI18n();
   const { user } = useAuth();
   // Keeps this open page current when *another* authorized user joins, is
@@ -102,38 +100,16 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
   const canSubmitEvent = Boolean(rights.data?.canSubmit);
   const submissionNeedsReview = Boolean(rights.data?.needsReview);
 
-  // The loader card comes from the *public* community payload, which returns an
-  // empty schedule and a teaser for private communities. A member must see the
-  // real schedule, so the authorized RLS-scoped query is the source of truth
-  // here and the public card is only the server-rendered fallback. This is also
-  // what makes a newly published community event appear over realtime.
-  const scheduleQuery = useCommunityEvents(community.id);
-  const goingByEvent = new Map(community.upcoming.map((event) => [event.id, event.going]));
-  const schedule = scheduleQuery.data?.length
-    ? scheduleQuery.data.map((event) => ({
-        id: event.id,
-        name: event.name,
-        place: event.place,
-        city: event.city,
-        starts_at: event.starts_at,
-        going: goingByEvent.get(event.id) ?? null,
-        // Real imagery only: the event cover, else the community's own cover.
-        cover_src: event.cover_src ?? community.cover_src ?? null,
-      }))
-    : community.upcoming.map((event) => ({
-        id: event.id,
-        name: event.name,
-        place: event.place,
-        city: event.city,
-        starts_at: event.starts_at,
-        going: event.going as number | null,
-        cover_src: community.cover_src ?? null,
-      }));
+  const scheduleQuery = useCommunitySchedule(community.id, user?.id);
+  const schedule = (scheduleQuery.data ?? []).map((event) => ({
+    ...event,
+    cover_src: community.cover_src ?? null,
+  }));
   // Same reason: the live member count for a private community only arrives
   // through the authorized detail query.
   const memberCount = details.data?.member_count ?? community.member_count;
 
-  const [nextUp, ...laterEvents] = schedule;
+  const nextUp = schedule[0];
 
   return (
     <div className="after-dark mx-auto min-h-[100dvh] w-full max-w-lg px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-28">
@@ -163,7 +139,9 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
           <div className="bg-gradient-live h-28 w-full opacity-90" aria-hidden />
         )}
         <div className="hero-scrim absolute inset-x-0 bottom-0 p-4 pt-10">
-          <h1 className="text-xl leading-tight font-bold text-night-foreground">{community.name}</h1>
+          <h1 className="text-xl leading-tight font-bold text-night-foreground">
+            {community.name}
+          </h1>
           <p className="mt-0.5 truncate text-xs text-night-foreground/80">
             {[categoryLabel(community.category), community.city].filter(Boolean).join(" · ")}
           </p>
@@ -295,45 +273,7 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
       {/* ---------- Schedule ---------- */}
       <Section title={t("communityPage.eventsTitle")}>
         <div className="grid gap-2.5">
-          {laterEvents.map((event) => (
-            <Link
-              key={event.id}
-              to="/event/$eventId"
-              params={{ eventId: event.id }}
-              className="block"
-            >
-              <GlassCard className="hover:border-social/40 p-3 transition-colors duration-300">
-                <EntityRow
-                  media={<EntityThumb src={event.cover_src} kind="event" accent="social" />}
-                  title={event.name}
-                  meta={
-                    <>
-                      <span className="text-foreground/80 font-medium">
-                        {formatShareWhen(event.starts_at, locale)}
-                      </span>
-                      {[event.place, event.city].filter(Boolean).length
-                        ? ` · ${[event.place, event.city].filter(Boolean).join(" · ")}`
-                        : null}
-                    </>
-                  }
-                  detail={
-                    event.going !== null ? (
-                      <span className="text-xs text-muted-foreground">
-                        {t("communityPage.going", { count: event.going })}
-                      </span>
-                    ) : null
-                  }
-                  right={<ChevronRight className="size-4 text-muted-foreground" aria-hidden />}
-                />
-              </GlassCard>
-            </Link>
-          ))}
-          {!schedule.length && scheduleQuery.isLoading ? (
-            <Skeleton className="h-20 w-full rounded-2xl" />
-          ) : null}
-          {!schedule.length && !scheduleQuery.isLoading ? (
-            <p className="text-sm text-muted-foreground">{t("communityPage.noEvents")}</p>
-          ) : null}
+          <CommunitySchedule community={community} />
           {canSubmitEvent ? (
             <Button
               variant="glass"
@@ -353,10 +293,7 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
           ) : null}
           {/* Host tool: paste a schedule and review the proposed events. */}
           {canManageEvents ? (
-            <CommunityScheduleAssistant
-              communityId={community.id}
-              communityName={community.name}
-            />
+            <CommunityScheduleAssistant communityId={community.id} communityName={community.name} />
           ) : null}
         </div>
       </Section>
@@ -398,7 +335,11 @@ export function CommunityPage({ community }: { community: PublicCommunityCard })
       {/* ---------- Announcements ---------- */}
       {/* Host broadcasts sit after the group's real-world life; the same row is
           delivered to the Notification Center. */}
-      <CommunityAnnouncements communityId={community.id} canPublish={canPublish} />
+      <CommunityAnnouncements
+        communityId={community.id}
+        canPublish={canPublish}
+        focusId={focusAnnouncement}
+      />
 
       {/* ---------- About ---------- */}
       <Section title={t("communityPage.about")}>

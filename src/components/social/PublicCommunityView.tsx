@@ -10,6 +10,7 @@ import { Lock, MapPin, Tag, Users } from "lucide-react";
 
 import { BrandLockup } from "@/components/brand/BrandMark";
 import { ShareCommunityButton } from "@/components/social/ShareCommunityButton";
+import { CommunitySchedule } from "@/components/social/CommunitySchedule";
 import { Button } from "@/components/ui/button";
 import { GlassCard, Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -116,6 +117,11 @@ export function PublicCommunityView({
             </Section>
           ) : null}
 
+          {!isTeaser ? (
+            <Section title={t("schedule.title")}>
+              <CommunitySchedule community={community} />
+            </Section>
+          ) : null}
           <Section
             title={isTeaser ? t("communityPage.requestTitle") : t("communityPage.joinTitle")}
           >

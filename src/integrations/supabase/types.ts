@@ -262,6 +262,9 @@ export type Database = {
       };
       community_announcements: {
         Row: {
+          needs_help: boolean;
+          helper_id: string | null;
+          resolved_at: string | null;
           audience: string;
           author_id: string;
           body: string | null;
@@ -273,6 +276,9 @@ export type Database = {
           updated_at: string;
         };
         Insert: {
+          needs_help?: boolean;
+          helper_id?: string | null;
+          resolved_at?: string | null;
           audience?: string;
           author_id: string;
           body?: string | null;
@@ -284,6 +290,9 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          needs_help?: boolean;
+          helper_id?: string | null;
+          resolved_at?: string | null;
           audience?: string;
           author_id?: string;
           body?: string | null;
@@ -1626,6 +1635,15 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      community_schedule: { Args: { p_community_id: string }; Returns: Json };
+      claim_community_help: {
+        Args: { p_announcement_id: string; p_help: boolean };
+        Returns: undefined;
+      };
+      resolve_community_request: {
+        Args: { p_announcement_id: string; p_resolved: boolean };
+        Returns: undefined;
+      };
       set_pro_sales: {
         Args: { p_enabled: boolean; p_payment_terms?: string; p_support_contact?: string };
         Returns: undefined;

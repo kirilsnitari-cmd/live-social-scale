@@ -16,6 +16,7 @@
  */
 import { createFileRoute } from "@tanstack/react-router";
 import { buildPushPayload } from "@block65/webcrypto-web-push";
+import { announcementId } from "@/lib/community-schedule-links";
 
 type Locale = "ru" | "en";
 
@@ -36,6 +37,7 @@ type NotificationRow = {
   event_id: string | null;
   community_id: string | null;
   connection_id: string | null;
+  dedupe_key: string | null;
 };
 
 type SubscriptionRow = {
@@ -113,6 +115,9 @@ const copy: Record<Locale, Record<string, { title: string; body: (n: Names) => s
 type Names = { actor?: string; event?: string; community?: string };
 
 function deepLink(row: NotificationRow, slug: string | undefined): string {
+  const focus = announcementId(row.dedupe_key);
+  if (row.kind === "community_announcement" && row.community_id && focus)
+    return `/c/${encodeURIComponent(slug ?? row.community_id)}?announcement=${focus}`;
   if (row.kind === "connection_hi") return "/meetings";
   if (row.connection_id) return `/meeting/${row.connection_id}`;
   if (row.event_id) return `/event/${row.event_id}`;
@@ -158,7 +163,9 @@ export const Route = createFileRoute("/api/public/push-dispatch")({
 
         const notifications = await admin
           .from("notifications")
-          .select("id, user_id, kind, title, body, actor_id, event_id, community_id, connection_id")
+          .select(
+            "id, user_id, kind, title, body, actor_id, event_id, community_id, connection_id, dedupe_key",
+          )
           .in(
             "id",
             claimedRows.map((r) => r.notification_id),

@@ -66,6 +66,7 @@ export function useRealtimeCommunity(communityId: string | null | undefined) {
       void queryClient.invalidateQueries({ queryKey: ["community", communityId] });
       void queryClient.invalidateQueries({ queryKey: ["community", "live", communityId] });
       void queryClient.invalidateQueries({ queryKey: ["community", "events", communityId] });
+      void queryClient.invalidateQueries({ queryKey: ["community", "schedule", communityId] });
       // My own standing can flip (approved / removed), which changes what the
       // Overview and the global map may show me.
       void queryClient.invalidateQueries({ queryKey: ["communities"] });

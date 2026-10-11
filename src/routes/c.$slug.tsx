@@ -9,16 +9,28 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { CommunityPage } from "@/components/social/CommunityPage";
 import { PublicCommunityView } from "@/components/social/PublicCommunityView";
+import { CommunitySchedulePage } from "@/components/social/CommunitySchedulePage";
 import { useAuth } from "@/hooks/useAuth";
 import { getPublicCommunity } from "@/lib/community-share.functions";
 import { useCommunity } from "@/lib/participation";
 import { PUBLIC_SITE_URL, universalOgImageMeta } from "@/lib/share";
-import { useI18n, translate, getLocale, memberCountLabel } from "@/i18n";
+import { translate, getLocale, memberCountLabel } from "@/i18n";
 
 export const Route = createFileRoute("/c/$slug")({
-  loader: async ({ params }) => {
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { view?: "schedule"; announcement?: string } => ({
+    view: search.view === "schedule" ? "schedule" : undefined,
+    announcement:
+      typeof search.announcement === "string" &&
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(search.announcement)
+        ? search.announcement
+        : undefined,
+  }),
+  loaderDeps: ({ search }) => ({ view: search.view }),
+  loader: async ({ params, deps }) => {
     const community = await getPublicCommunity({ data: { key: params.slug } });
-    return { community };
+    return { community, view: deps.view };
   },
   head: ({ params, loaderData }) => {
     const url = `${PUBLIC_SITE_URL}/c/${encodeURIComponent(params.slug)}`;
@@ -42,7 +54,10 @@ export const Route = createFileRoute("/c/$slug")({
       };
     }
 
-    const title = `${community.name} — LiveSocial`;
+    const title =
+      loaderData?.view === "schedule"
+        ? `${translate(getLocale(), "schedule.shareTitle", { name: community.name })} — LiveSocial`
+        : `${community.name} — LiveSocial`;
     const description = [
       community.category,
       community.city,
@@ -83,8 +98,8 @@ export const Route = createFileRoute("/c/$slug")({
 });
 
 function CommunitySlugRoute() {
-  const { t } = useI18n();
   const { slug } = Route.useParams();
+  const { view, announcement } = Route.useSearch();
   const { community } = Route.useLoaderData();
   const { session, loading, user } = useAuth();
   // Closed/hidden communities arrive as a safe teaser. Members and owners can
@@ -92,12 +107,27 @@ function CommunitySlugRoute() {
   const membership = useCommunity(community?.teaser ? community.id : null, user?.id);
 
   if (loading && community) return null;
-  if (community && session && !community.teaser) return <CommunityPage community={community} />;
+  if (community && !community.teaser && view === "schedule")
+    return <CommunitySchedulePage community={community} />;
+  if (community && session && !community.teaser)
+    return <CommunityPage community={community} focusAnnouncement={announcement} />;
   if (community?.teaser && session) {
     if (membership.isLoading) return null;
     if (membership.data && (membership.data.isOwner || membership.data.mine === "member")) {
-      return <CommunityPage community={community} />;
+      return view === "schedule" ? (
+        <CommunitySchedulePage community={community} />
+      ) : (
+        <CommunityPage community={community} focusAnnouncement={announcement} />
+      );
     }
   }
-  return <PublicCommunityView community={community} returnTo={`/c/${encodeURIComponent(slug)}`} />;
+  const query = new URLSearchParams();
+  if (view) query.set("view", view);
+  if (announcement) query.set("announcement", announcement);
+  return (
+    <PublicCommunityView
+      community={community}
+      returnTo={`/c/${encodeURIComponent(slug)}${query.size ? `?${query}` : ""}`}
+    />
+  );
 }

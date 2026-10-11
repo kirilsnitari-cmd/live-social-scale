@@ -18,6 +18,9 @@ import {
 import { CommunityQRSheet } from "@/components/social/CommunityQRSheet";
 import { useI18n } from "@/i18n";
 import { shareCommunity, type ShareableCommunity } from "@/lib/share";
+import { scheduleLink } from "@/lib/community-schedule-links";
+import { communityShareUrl } from "@/lib/share";
+import { toast } from "sonner";
 
 export function CommunityShareMenu({ community }: { community: ShareableCommunity }) {
   const { t } = useI18n();
@@ -32,6 +35,30 @@ export function CommunityShareMenu({ community }: { community: ShareableCommunit
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="glass">
+          <DropdownMenuItem
+            onSelect={async () => {
+              const url = scheduleLink(communityShareUrl(community));
+              try {
+                if (navigator.share) {
+                  try {
+                    await navigator.share({
+                      title: t("schedule.shareTitle", { name: community.name }),
+                      url,
+                    });
+                    return;
+                  } catch (error) {
+                    if (error instanceof Error && error.name === "AbortError") return;
+                  }
+                }
+                await navigator.clipboard.writeText(url);
+                toast.success(t("schedule.copied"));
+              } catch {
+                toast.error(t("schedule.shareFailed"));
+              }
+            }}
+          >
+            {t("schedule.share")}
+          </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => void shareCommunity(community, t)}>
             <Link2 className="size-4" aria-hidden />
             {t("shareCommunity.link")}

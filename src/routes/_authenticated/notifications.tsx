@@ -7,6 +7,7 @@
  * incoming meeting proposal can never be buried under passive discovery.
  */
 import { useState } from "react";
+import { announcementId } from "@/lib/community-schedule-links";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   AlertTriangle,
@@ -174,6 +175,15 @@ function NotificationsPage() {
 
   const onOpen = (item: AppNotification) => {
     if (!item.read_at) markRead.mutate([item.id]);
+    const focus = announcementId(item.dedupe_key);
+    if (item.kind === "community_announcement" && item.community_id && focus) {
+      void navigate({
+        to: "/c/$slug",
+        params: { slug: item.community_id },
+        search: { announcement: focus },
+      });
+      return;
+    }
     if (item.event_id) {
       void navigate({ to: "/event/$eventId", params: { eventId: item.event_id } });
     } else if (item.connection_id) {
