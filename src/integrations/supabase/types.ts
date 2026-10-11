@@ -568,6 +568,114 @@ export type Database = {
           },
         ]
       }
+      event_payment_reports: {
+        Row: {
+          amount_cents: number
+          confirmed_at: string | null
+          confirmed_by: string | null
+          currency: string
+          event_id: string
+          instructions: string
+          method: string
+          payment_url: string | null
+          recipient: string
+          reported_at: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          amount_cents: number
+          confirmed_at?: string | null
+          confirmed_by?: string | null
+          currency: string
+          event_id: string
+          instructions: string
+          method: string
+          payment_url?: string | null
+          recipient: string
+          reported_at?: string
+          status: string
+          user_id: string
+        }
+        Update: {
+          amount_cents?: number
+          confirmed_at?: string | null
+          confirmed_by?: string | null
+          currency?: string
+          event_id?: string
+          instructions?: string
+          method?: string
+          payment_url?: string | null
+          recipient?: string
+          reported_at?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_payment_reports_confirmed_by_fkey"
+            columns: ["confirmed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_payment_reports_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_payment_reports_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      event_payment_terms: {
+        Row: {
+          amount_cents: number
+          currency: string
+          event_id: string
+          instructions: string
+          method: string
+          payment_url: string | null
+          recipient: string
+          updated_at: string
+        }
+        Insert: {
+          amount_cents: number
+          currency?: string
+          event_id: string
+          instructions: string
+          method: string
+          payment_url?: string | null
+          recipient: string
+          updated_at?: string
+        }
+        Update: {
+          amount_cents?: number
+          currency?: string
+          event_id?: string
+          instructions?: string
+          method?: string
+          payment_url?: string | null
+          recipient?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_payment_terms_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: true
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       events: {
         Row: {
           capacity: number | null
@@ -1269,6 +1377,29 @@ export type Database = {
         }
         Relationships: []
       }
+      pro_interest_requests: {
+        Row: {
+          created_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pro_interest_requests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           account_type: Database["public"]["Enums"]["account_type"]
@@ -1495,6 +1626,17 @@ export type Database = {
       community_schedule: { Args: { p_community_id: string }; Returns: Json }
       community_slugify: { Args: { _text: string }; Returns: string }
       complete_past_meetings: { Args: never; Returns: undefined }
+      configure_event_payment: {
+        Args: {
+          p_amount_cents: number
+          p_event_id: string
+          p_instructions: string
+          p_method: string
+          p_payment_url: string
+          p_recipient: string
+        }
+        Returns: undefined
+      }
       demo_action: { Args: { _action: string; _demo: string }; Returns: string }
       demo_happy_path: { Args: { _demo: string }; Returns: string }
       demo_reset: { Args: never; Returns: number }
@@ -1620,6 +1762,7 @@ export type Database = {
         Args: { _community: string; _user: string }
         Returns: undefined
       }
+      report_event_payment: { Args: { p_event_id: string }; Returns: undefined }
       resolve_community_request: {
         Args: { p_announcement_id: string; p_resolved: boolean }
         Returns: undefined
@@ -1724,6 +1867,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      review_event_payment: {
+        Args: { p_confirm: boolean; p_event_id: string; p_user_id: string }
+        Returns: undefined
       }
       send_connection_request: {
         Args: {
