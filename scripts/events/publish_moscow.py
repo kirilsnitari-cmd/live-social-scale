@@ -34,13 +34,17 @@ def publish(events):
     now = dt.datetime.now(dt.timezone.utc).isoformat()
     allowed_sources = {"kudago"}
     allowed_sources.update(name.strip() for name in os.getenv("MOSCOW_ALLOWED_SOURCES", "").split(",") if name.strip())
+    # Fail closed before any write if the batch contains an unapproved event.
+    for event in events:
+        if event.get("source") not in allowed_sources or event.get("import_status") != "approved":
+            raise ValueError("Batch contains an unapproved source or event")
     inserted = updated = 0
     for event in events:
         source = event["source"]
         if source not in allowed_sources:
             raise ValueError("Unapproved event source: " + source)
-        if event.get("import_status") != "pending_review":
-            raise ValueError("Event has not passed collector validation")
+        if event.get("import_status") != "approved":
+            raise ValueError("Event must be explicitly approved before publication")
         source_id = event["external_id"]
         filters = urllib.parse.urlencode({
             "select": "id",
