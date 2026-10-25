@@ -49,7 +49,10 @@ def fetch_kudago(days=30, max_pages=5):
                 category = "padel"
             elif "теннис" in title or "tennis" in title:
                 category = "tennis"
-            for occurrence in event.get("dates") or []:
+            dates = event.get("dates") or []
+            if not isinstance(dates, list):
+                continue
+            for occurrence in dates:
                 if not isinstance(occurrence, dict):
                     continue
                 start = occurrence.get("start")
