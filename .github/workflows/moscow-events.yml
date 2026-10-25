@@ -1,5 +1,9 @@
 name: Moscow event ingestion
 on:
+  pull_request:
+    paths:
+      - 'scripts/events/**'
+      - '.github/workflows/moscow-events.yml'
   schedule:
     - cron: '0 1 * * *' # 04:00 Moscow (UTC+3)
   workflow_dispatch:
@@ -22,7 +26,7 @@ jobs:
           KUDAGO_ENABLED: ${{ vars.KUDAGO_ENABLED }}
         run: python scripts/events/collect_moscow.py
       - name: Publish verified events (explicit opt-in)
-        if: ${{ vars.MOSCOW_PUBLISH_ENABLED == 'true' }}
+        if: ${{ github.event_name != 'pull_request' && vars.MOSCOW_PUBLISH_ENABLED == 'true' }}
         env:
           MOSCOW_PUBLISH_ENABLED: ${{ vars.MOSCOW_PUBLISH_ENABLED }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
