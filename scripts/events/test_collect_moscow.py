@@ -32,6 +32,23 @@ class NormalizeTests(unittest.TestCase):
                 publish([event])
             request.assert_not_called()
 
+    def test_publisher_rejects_pending_review(self):
+        from publish_moscow import publish
+        event = normalize({"title": "Test", "address": "Moscow", "url": "https://example.org/e", "start_at": "2099-01-01T10:00:00+03:00", "latitude": 55.7, "longitude": 37.6}, "kudago")
+        with patch("publish_moscow.request") as request:
+            with self.assertRaises(ValueError):
+                publish([event])
+            request.assert_not_called()
+
+    def test_mixed_batch_never_partially_publishes(self):
+        from publish_moscow import publish
+        event = normalize({"title": "Test", "address": "Moscow", "url": "https://example.org/e", "start_at": "2099-01-01T10:00:00+03:00", "latitude": 55.7, "longitude": 37.6}, "kudago")
+        approved = dict(event, import_status="approved")
+        with patch("publish_moscow.request") as request:
+            with self.assertRaises(ValueError):
+                publish([approved, event])
+            request.assert_not_called()
+
     def test_missing_coordinates(self):
         self.assertIsNone(normalize({"title": "Test"}, "test"))
     def test_expired(self):
