@@ -31,6 +31,8 @@ def fetch_kudago(days=30, max_pages=5):
             if not isinstance(place, dict):
                 continue
             coords = place.get("coords") or {}
+            if not isinstance(coords, dict):
+                continue
             address = place.get("address") or ""
             if not (coords.get("lat") is not None and coords.get("lon") is not None and address):
                 continue
