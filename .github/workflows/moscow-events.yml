@@ -21,6 +21,13 @@ jobs:
           MOSCOW_EVENT_FEEDS: ${{ secrets.MOSCOW_EVENT_FEEDS }}
           KUDAGO_ENABLED: ${{ vars.KUDAGO_ENABLED }}
         run: python scripts/events/collect_moscow.py
+      - name: Publish verified events (explicit opt-in)
+        if: ${{ vars.MOSCOW_PUBLISH_ENABLED == 'true' }}
+        env:
+          MOSCOW_PUBLISH_ENABLED: ${{ vars.MOSCOW_PUBLISH_ENABLED }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python scripts/events/publish_moscow.py
       - uses: actions/upload-artifact@v4
         with:
           name: moscow-events-pending-review
