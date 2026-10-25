@@ -16,7 +16,7 @@ def fetch_kudago(days=30, max_pages=5):
     params = {
         "location": "msk", "lang": "ru", "page_size": 100,
         "fields": "id,title,description,dates,place,categories,site_url",
-        "expand": "place,dates", "text_format": "plain",
+        "expand": "place", "text_format": "plain",
         "actual_since": int(now.timestamp()),
         "actual_until": int((now + dt.timedelta(days=days)).timestamp()),
     }
@@ -28,11 +28,15 @@ def fetch_kudago(days=30, max_pages=5):
             payload = json.load(response)
         for event in payload.get("results", []):
             place = event.get("place") or {}
+            if not isinstance(place, dict):
+                continue
             coords = place.get("coords") or {}
             address = place.get("address") or ""
             if not (coords.get("lat") is not None and coords.get("lon") is not None and address):
                 continue
             tags = event.get("categories") or []
+            if not isinstance(tags, list):
+                tags = []
             category = next((CATEGORY_MAP[t] for t in tags if t in CATEGORY_MAP), "other")
             title = (event.get("title") or "").lower()
             if "падел" in title or "padel" in title:
@@ -40,6 +44,8 @@ def fetch_kudago(days=30, max_pages=5):
             elif "теннис" in title or "tennis" in title:
                 category = "tennis"
             for occurrence in event.get("dates") or []:
+                if not isinstance(occurrence, dict):
+                    continue
                 start = occurrence.get("start")
                 if not isinstance(start, (int, float)) or start <= now.timestamp():
                     continue
