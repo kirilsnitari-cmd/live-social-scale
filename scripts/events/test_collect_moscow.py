@@ -16,6 +16,22 @@ class NormalizeTests(unittest.TestCase):
         event = {"title": "A", "address": "Moscow", "url": "https://example.org/a", "start_at": "2099-01-01T10:00:00+03:00", "latitude": 55.7, "longitude": 37.6}
         self.assertEqual(normalize(event, "kudago")["external_id"], normalize(event, "kudago")["external_id"])
 
+    def test_publisher_empty_batch_does_not_write(self):
+        from unittest.mock import patch
+        from publish_moscow import publish
+        with patch("publish_moscow.request") as request:
+            publish([])
+            request.assert_not_called()
+
+    def test_publisher_rejects_unknown_source(self):
+        from unittest.mock import patch
+        from publish_moscow import publish
+        event = normalize({"title": "Test", "address": "Moscow", "url": "https://example.org/e", "start_at": "2099-01-01T10:00:00+03:00", "latitude": 55.7, "longitude": 37.6}, "unknown")
+        with patch("publish_moscow.request") as request:
+            with self.assertRaises(ValueError):
+                publish([event])
+            request.assert_not_called()
+
     def test_missing_coordinates(self):
         self.assertIsNone(normalize({"title": "Test"}, "test"))
     def test_expired(self):
