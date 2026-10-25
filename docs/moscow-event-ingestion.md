@@ -25,3 +25,19 @@ Publication gates:
 - Use a database service role only in server-side automation secrets, never in the browser or public repository.
 - Log import counts and errors, and alert on empty/unusually large runs before destructive changes.
 - Map should read published events from the database; redeploy is not needed for each refresh.
+
+
+## Phase 2: existing Live Social integration (implementation added, NOT enabled)
+The app already has `external_events`, `useCityExternalEvents` and map marker rendering. Do not create a duplicate table or merge external events into user-created events.
+
+`scripts/events/publish_moscow.py` is an opt-in REST publisher to the existing table, and the GitHub Action invokes it only when repository variable `MOSCOW_PUBLISH_ENABLED=true`.
+
+Required GitHub settings (configure only after staging verification):
+- Repository variable `KUDAGO_ENABLED=true` **only after confirming lawful reuse of the KudaGo API**.
+- Repository secret `MOSCOW_EVENT_FEEDS` (optional, JSON list of approved HTTPS feeds).
+- Repository secrets `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` (server-only, never VITE_ variables).
+- Repository variable `MOSCOW_PUBLISH_ENABLED=true` only after validating write policies, DB constraints and first dry run.
+
+**Pre-deployment blockers:** Verify KudaGo API fields and pagination against live responses; check Moscow city scope and category rendering; confirm `external_events` source/id constraints, ingestion policies and existing cross-source deduplication; test with a staging Supabase project and production-equivalent RLS; run GitHub Actions tests. Current script does not cancel removed events or merge cross-source duplicates and does not yet implement Timepad/tennis-specific sources. Do not enable publishing until these checks pass. Existing importer must remain authoritative for any existing source.
+
+**Operational safety:** Empty feeds must not remove data. Import does not create user events, RSVPs, chats or notifications. Secret-based writes should be audited and restricted to approved workflows.
