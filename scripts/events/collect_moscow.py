@@ -9,7 +9,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 TZ = ZoneInfo("Europe/Moscow")
-CATEGORIES = {"tennis", "padel", "sports", "music", "arts", "food", "community", "education", "outdoors", "other"}
+CATEGORIES = {"tennis", "padel", "sports", "music", "theater", "cinema", "arts", "food", "community", "education", "outdoors", "other"}
 
 def normalize(raw, source):
     if not isinstance(raw, dict):
@@ -59,6 +59,12 @@ def main():
             raise ValueError(f"{name}: expected a JSON array")
         for item in data[:5000]:
             event = normalize(item, name)
+            if event:
+                results[event["external_id"]] = event
+    if os.getenv("KUDAGO_ENABLED", "false").lower() == "true":
+        from kudago import fetch_kudago
+        for item in fetch_kudago():
+            event = normalize(item, "kudago")
             if event:
                 results[event["external_id"]] = event
     target = Path("data/moscow-events.pending.json")
