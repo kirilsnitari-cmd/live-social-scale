@@ -32,9 +32,15 @@ def publish(events):
         print("No events; no database writes")
         return
     now = dt.datetime.now(dt.timezone.utc).isoformat()
+    allowed_sources = {"kudago"}
+    allowed_sources.update(name.strip() for name in os.getenv("MOSCOW_ALLOWED_SOURCES", "").split(",") if name.strip())
     inserted = updated = 0
     for event in events:
         source = event["source"]
+        if source not in allowed_sources:
+            raise ValueError("Unapproved event source: " + source)
+        if event.get("import_status") != "pending_review":
+            raise ValueError("Event has not passed collector validation")
         source_id = event["external_id"]
         filters = urllib.parse.urlencode({
             "select": "id",
