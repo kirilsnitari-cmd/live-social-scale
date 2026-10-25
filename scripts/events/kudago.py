@@ -26,7 +26,11 @@ def fetch_kudago(days=30, max_pages=5):
         request = urllib.request.Request(url, headers={"User-Agent": "LiveSocialEventImporter/0.1"})
         with urllib.request.urlopen(request, timeout=30) as response:
             payload = json.load(response)
-        for event in payload.get("results", []):
+        if not isinstance(payload, dict) or not isinstance(payload.get("results"), list):
+            raise ValueError("Unexpected KudaGo API response")
+        for event in payload["results"]:
+            if not isinstance(event, dict):
+                continue
             place = event.get("place") or {}
             if not isinstance(place, dict):
                 continue
