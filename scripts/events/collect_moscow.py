@@ -44,7 +44,7 @@ def normalize(raw, source):
     }
 
 def main():
-    feeds = json.loads(os.getenv("MOSCOW_EVENT_FEEDS", "[]"))
+    feeds = json.loads(os.getenv("MOSCOW_EVENT_FEEDS") or "[]")
     if not isinstance(feeds, list):
         raise ValueError("MOSCOW_EVENT_FEEDS must be a JSON list")
     results = {}
