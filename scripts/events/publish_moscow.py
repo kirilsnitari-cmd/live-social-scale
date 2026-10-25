@@ -44,12 +44,17 @@ def publish(events):
         })
         existing = request("GET", "external_events?" + filters)
         fingerprint = hashlib.sha256((source + "|" + source_id).encode()).hexdigest()
+        category_aliases = {"tennis": "sports", "padel": "sports", "theater": "art", "cinema": "culture", "arts": "art", "education": "workshop", "outdoors": "outdoor"}
+        category = category_aliases.get(event["category"], event["category"])
+        supported = {"music", "nightlife", "sports", "fitness", "outdoor", "wellness", "culture", "art", "festival", "food", "workshop", "networking", "community", "family", "market", "other"}
+        if category not in supported:
+            category = "other"
         row = {
             "title": event["title"], "description": event["description"],
             "source_url": event["url"], "starts_at": event["start_at"],
             "address": event["address"], "city": "Moscow",
             "lat": event["latitude"], "lng": event["longitude"],
-            "coord_precision": "exact", "category": event["category"],
+            "coord_precision": "exact", "category": category,
             "timezone": "Europe/Moscow", "status": "active",
             "is_published": True, "import_confidence": 0.9,
             "last_seen_at": now,
