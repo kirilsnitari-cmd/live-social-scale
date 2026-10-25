@@ -1,0 +1,22 @@
+import datetime as dt
+import unittest
+from unittest.mock import patch
+from collect_moscow import normalize
+
+class NormalizeTests(unittest.TestCase):
+    def test_valid_tennis(self):
+        event = {"title": "Турнир", "address": "Москва", "url": "https://example.org/e",
+                 "start_at": (dt.datetime.now(dt.timezone.utc) + dt.timedelta(days=2)).isoformat(),
+                 "latitude": 55.75, "longitude": 37.61, "category": "tennis"}
+        result = normalize(event, "test")
+        self.assertEqual(result["category"], "tennis")
+        self.assertEqual(result["source"], "test")
+    def test_missing_coordinates(self):
+        self.assertIsNone(normalize({"title": "Test"}, "test"))
+    def test_expired(self):
+        self.assertIsNone(normalize({"title": "Old", "address": "Moscow",
+            "url": "https://example.org", "start_at": "2020-01-01T12:00:00+03:00",
+            "latitude": 55.75, "longitude": 37.61}, "test"))
+
+if __name__ == "__main__":
+    unittest.main()
