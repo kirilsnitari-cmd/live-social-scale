@@ -11,6 +11,11 @@ class NormalizeTests(unittest.TestCase):
         result = normalize(event, "test")
         self.assertEqual(result["category"], "tennis")
         self.assertEqual(result["source"], "test")
+    def test_stable_id(self):
+        from collect_moscow import normalize
+        event = {"title": "A", "address": "Moscow", "url": "https://example.org/a", "start_at": "2099-01-01T10:00:00+03:00", "latitude": 55.7, "longitude": 37.6}
+        self.assertEqual(normalize(event, "kudago")["external_id"], normalize(event, "kudago")["external_id"])
+
     def test_missing_coordinates(self):
         self.assertIsNone(normalize({"title": "Test"}, "test"))
     def test_expired(self):
