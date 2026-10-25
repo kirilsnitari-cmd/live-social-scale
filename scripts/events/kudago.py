@@ -16,7 +16,7 @@ def fetch_kudago(days=30, max_pages=5):
     params = {
         "location": "msk", "lang": "ru", "page_size": 100,
         "fields": "id,title,description,dates,place,categories,site_url",
-        "expand": "place", "text_format": "plain",
+        "expand": "place,dates", "text_format": "plain",
         "actual_since": int(now.timestamp()),
         "actual_until": int((now + dt.timedelta(days=days)).timestamp()),
     }
