@@ -78,6 +78,11 @@ export const CYPRUS_TZ = "Europe/Nicosia";
 export type ExternalEventCandidate = {
   source: ExternalSource;
   sourceEventId: string;
+  /** Original provider identity when sourceEventId encodes listing + occurrence. */
+  nativeSourceEventId?: string;
+  sourceOccurrenceId?: string | null;
+  /** Snapshot observation time; prevents replay of an older collected schedule. */
+  observedAt?: string;
   sourceUrl: string;
   title: string;
   description: string | null;
@@ -110,6 +115,8 @@ export type AdapterResult = {
   candidates: ExternalEventCandidate[];
   /** Rows the adapter itself refused (broken structure, missing title/date). */
   skipped: number;
+  /** False for truncated or invalid snapshots; never authorize retirement. */
+  complete?: boolean;
   /** Present when the adapter could not fetch/parse at all. */
   error?: string;
 };

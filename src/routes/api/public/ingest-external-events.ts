@@ -12,6 +12,10 @@ function unauthorized() {
 }
 
 async function handle(request: Request) {
+  if (new URL(request.url).searchParams.get("target") === "moscow-staging") {
+    const { handleMoscowStaging } = await import("@/lib/ingest/moscow-staging.server");
+    return handleMoscowStaging(request);
+  }
   const secret = process.env["EXTERNAL_INGEST_SECRET"];
   const authorization = request.headers.get("authorization") ?? "";
   const bearer = authorization.replace(/^Bearer\s+/i, "");

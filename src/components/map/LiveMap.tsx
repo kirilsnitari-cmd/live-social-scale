@@ -391,6 +391,7 @@ export function LiveMap({
             (row) =>
               row.lat != null &&
               row.lng != null &&
+              row.phase !== "finished" &&
               row.coordPrecision !== "city" &&
               row.coordPrecision !== "unknown",
           )

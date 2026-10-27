@@ -4,6 +4,11 @@ on:
     paths:
       - 'scripts/events/**'
       - '.github/workflows/moscow-events.yml'
+      - 'src/lib/ingest/**'
+      - 'src/lib/event-time.ts'
+      - 'src/lib/agenda.ts'
+      - 'src/components/map/LiveMap.tsx'
+      - 'src/routes/api/public/ingest-external-events.ts'
   schedule:
     - cron: '0 1 * * *' # 04:00 Moscow (UTC+3)
   workflow_dispatch:
@@ -25,6 +30,11 @@ jobs:
           python-version: '3.12'
       - name: Unit tests
         run: PYTHONPATH=scripts/events python -m unittest discover -s scripts/events -p 'test_*.py'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Shared ingestion and isolated staging tests
+        run: node --experimental-strip-types --import ./scripts/events/register-ts.mjs --test scripts/events/test_*.mjs
       - name: Collect and validate authorized feeds
         if: ${{ github.event_name != 'pull_request' }}
         env:

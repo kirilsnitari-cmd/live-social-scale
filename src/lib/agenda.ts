@@ -6,6 +6,7 @@
  * an event updates the agenda instantly through the shared query cache and a
  * realtime subscription on participation rows.
  */
+import { eventEndsAtMs } from "./event-time";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -49,19 +50,10 @@ export type AgendaEvent = {
 
 export type EventState = "today" | "upcoming" | "soon" | "live" | "finished" | "cancelled" | "full";
 
-/** Legacy rows without `ends_at` are treated as two hours long. */
-export const EVENT_FALLBACK_DURATION_MS = 2 * 60 * 60 * 1000;
+export { eventEndsAtMs, EVENT_FALLBACK_DURATION_MS } from "./event-time";
 
 /** "Starting soon" window before `starts_at`. */
 export const EVENT_SOON_MS = 60 * 60 * 1000;
-
-/** Single source of truth for when an event is over. */
-export function eventEndsAtMs(event: { starts_at: string; ends_at?: string | null }): number {
-  const end = event.ends_at ? new Date(event.ends_at).getTime() : NaN;
-  if (Number.isFinite(end)) return end;
-  const start = new Date(event.starts_at).getTime();
-  return Number.isFinite(start) ? start + EVENT_FALLBACK_DURATION_MS : NaN;
-}
 
 export type EventPhase = "upcoming" | "soon" | "live" | "finished";
 

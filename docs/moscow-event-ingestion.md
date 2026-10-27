@@ -104,38 +104,127 @@ shape, pagination, cancellation and update semantics still require verification.
 No invented KudaGo cancellation field is assumed. Generic approved JSON feeds
 can already supply explicit cancellation and source-update information.
 
-## Remaining ordered publication gates
+## Shared server integration (implemented, staging only)
 
-1. Verify one permitted live source and its occurrence/lifecycle contract against
-   real responses. Do not enable additional sources merely to fill the map.
-2. Replace the retired direct writer with the existing shared server ingestion
-   path (`external_events`, not a new table). Add source/city-scoped execution,
-   Moscow location verification and country-aware geocoding. The current server
-   registry, coordinate validator and geocoder are Cyprus-specific.
-3. Reuse and test source identity, provenance, cross-source authority/deduplication,
-   database constraints and the database lease. Protect distinct same-day
-   sessions from the existing day-based fingerprint and fuzzy time tolerance.
-   Reconcile only complete, healthy, anomaly-reviewed source/window snapshots.
-   Handle explicit cancellation and expiry; never delete on empty/failed feeds.
-4. Test staging with production-equivalent RLS, anonymous/authenticated visibility,
-   Moscow map pins, timezone/category/source labels, retry/concurrency and rollback.
-   External listings may have the existing explicit user intent UI; ingestion
-   must never create attendees, user events, chats or notifications.
-5. Resolve deployment CI failures, then enable a bounded one-source canary through
-   a protected workflow. Turning ingestion off stops new writes; rollback must
-   additionally unpublish only the canary-owned rows already visible.
+The existing endpoint now has a separate authenticated capability:
 
-No database write, production feed approval, staging deployment or completed
-rollout is implied by this collection-only beta.
+`POST /api/public/ingest-external-events?target=moscow-staging&mode=validate`
+
+It revalidates the complete v2 snapshot before creating a database client. Modes:
+
+| Mode | Effect |
+|---|---|
+| `validate` (default) | Check schema, source authorization, native IDs, URLs, timestamps and geography; zero database calls |
+| `review` | Use the shared ingestion pipeline to save unpublished rows in the separate staging database |
+| `map` | Publish only in the separate staging database, after an additional server-side switch and a complete nonempty snapshot |
+
+The production Cyprus request path keeps its existing authentication and default
+adapters. Moscow is deliberately absent from the default server city registry.
+Its explicit scope supplies Russia-aware geocoding and bounds; Cyprus's reviewed
+venue catalogue is not applied to similarly named Moscow venues. A feed point is
+never promoted to an exact pin. Unknown points remain city-level and are
+excluded by the map.
+
+Both paths use the shared persistence helper. It looks up native identity,
+provenance aliases, then fingerprint; merges source references; preserves a
+higher-authority primary; rejects cross-city identity collisions; and surfaces
+database errors. A secondary source still finds the original UUID after its
+fingerprint changes. Older provider updates and older snapshots cannot roll
+back newer source observations.
+
+Moscow uses conservative exact cross-source grouping by normalized title,
+full UTC session time and venue/address within the city. Distinct same-day
+sessions and title numbers are preserved. Ambiguous same-source collisions are
+rejected for review rather than merged. Fuzzy cross-source matching remains a
+future source-specific verification task; the legacy three-hour rule is not
+used for Moscow.
+
+Staging ingestion acquires the existing database lease, limits each snapshot to
+100 rows and uses a two-minute processing budget (well below the lease TTL).
+Database requests have a 15-second timeout. Expiry shares the client's two-hour
+fallback when no end time is known. Finished imported markers are filtered even
+inside the client's six-hour fetch lookback.
+
+Absence-based reconciliation is off by default and is scoped to city, source
+and covered time window. It requires a complete, nonempty, error-free snapshot.
+It refuses a disappearance exceeding 25% of active rows, a window over 500
+stored rows, an older snapshot than stored source observations, or uncertain
+multi-source ownership. These guards never authorize deleting rows. Explicit
+cancellation and known expiry unpublish rows while preserving their identity.
+
+## Staging configuration
+
+All server settings belong to protected server environment variables, never
+`VITE_` variables, browser code or chat messages:
+
+| Server variable | Required value/purpose |
+|---|---|
+| `MOSCOW_STAGING_ENABLED` | `true` to expose the staging capability; default disabled |
+| `MOSCOW_STAGING_INGEST_SECRET` | Separate random secret of at least 32 characters |
+| `MOSCOW_STAGING_SOURCES` | Explicit JSON source registry; first beta accepts only `["kudago"]` after source verification/permission |
+| `MOSCOW_STAGING_PROJECT_REF` | Exact 20-character staging project reference |
+| `MOSCOW_STAGING_SUPABASE_URL` | Exact HTTPS origin for that staging project |
+| `MOSCOW_STAGING_SERVICE_ROLE_KEY` | Separate staging-only server key |
+| `SUPABASE_URL` | Existing production URL, used to reject a matching staging target |
+| `MOSCOW_STAGING_MAP_ENABLED` | Additional `true` switch for staging map mode; default disabled |
+| `MOSCOW_STAGING_RECONCILE` | Optional `true` only after staging reconciliation tests; default disabled |
+
+The database target and key must differ from the production project and key.
+Apply production-equivalent migrations/RLS to the separate staging project.
+To inspect pins, a separate staging app must also read that project's database
+with its public key; importing into staging does not change the production map.
+
+The workflow remains collection-only and never receives these database keys.
+For a deliberate operator test, configure only `MOSCOW_STAGING_APP_URL` (HTTPS
+app origin) and `MOSCOW_STAGING_INGEST_SECRET` in the local environment, then run:
+
+```sh
+python scripts/events/stage_moscow.py
+python scripts/events/stage_moscow.py --mode review
+```
+
+The first command validates without database writes; the second saves hidden
+staging rows. `--mode map` requires the additional server switch. Snapshots must
+be no more than one hour old and within the 100-row beta limit. Never truncate
+an artifact while retaining a complete-source claim. Larger/ambiguous source
+responses need a reviewed source/window strategy before staging map mode.
+
+## Remaining deployment gates
+
+1. Verify permitted access and the real source response contract, including
+   expanded places, native occurrence identity, pagination, cancellation and
+   update semantics. Fixtures do not establish API permission or live correctness.
+2. Configure the separate staging project and app; execute real database tests
+   with production-equivalent constraints and RLS. Test anonymous/authenticated
+   reads, forbidden client imports, identity conflicts, replay, concurrency,
+   cancellation, expiry and rollback. Current integration tests use a fake DB.
+3. Resolve the existing deployment dependency-audit failure. Then verify the map,
+   source attribution, Moscow time/category presentation and return-to-app refresh
+   in the staging UI.
+4. Rehearse a bounded one-source staging canary. Disabling the endpoint stops new
+   writes; additionally unpublish the canary-owned staging rows for rollback.
+   Production publication remains absent until these gates pass and its reviewed
+   rollout path is implemented.
+
+No real database write, source approval, staging deployment or completed rollout
+is implied by the unit/integration test results.
 
 ## Tests
 
 ```sh
-PYTHONPATH=scripts/events python -m unittest discover -s scripts/events -p 'test_*.py' -v
+PYTHONPATH=scripts/events python -m unittest discover -s scripts/events -p 'test_*.py'
+node --experimental-strip-types --import ./scripts/events/register-ts.mjs --test scripts/events/test_*.mjs
 ```
 
-Tests are deterministic and use synthetic response shapes and mocked transports.
-They cover identity edits/collisions, separate occurrences, time and coordinate
-validation, cancellation/end preservation, duplicate conflicts, source isolation,
-size and pagination caps, sanitized errors, artifacts on failure and the retired
-publisher. They do not replace live API or database/map staging verification.
+The GitHub workflow runs both suites on changes to ingestion, the staging
+endpoint and relevant map/time files. Node 24 runs the actual TypeScript modules
+without stubbing/transpiling their implementation; a small resolver handles the
+repository's bundler-style import paths.
+
+The suites cover the collector, safe submission client, shared persistence,
+Moscow/legacy Cyprus paths, native occurrence deduplication, source authority,
+snapshot replay, cancellation/expiry, reconciliation limits, endpoint auth,
+staging target isolation, database errors and concurrent lease behavior.
+A cross-language test sends a Python-produced snapshot through the TypeScript
+server validator, including a Unicode occurrence ID. Transport and database
+fixtures are synthetic; no tests fetch live sources or write to a real database.
