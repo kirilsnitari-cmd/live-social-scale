@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
-import { eventEndsAtMs } from "../event-time.ts";
+import { eventEndsAtMs } from "../event-end.ts";
 
 type Admin = SupabaseClient<Database>;
 type Scope = {

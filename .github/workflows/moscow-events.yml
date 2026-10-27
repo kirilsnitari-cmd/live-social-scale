@@ -6,6 +6,7 @@ on:
       - '.github/workflows/moscow-events.yml'
       - 'src/lib/ingest/**'
       - 'src/lib/event-time.ts'
+      - 'src/lib/event-end.ts'
       - 'src/lib/agenda.ts'
       - 'src/components/map/LiveMap.tsx'
       - 'src/routes/api/public/ingest-external-events.ts'

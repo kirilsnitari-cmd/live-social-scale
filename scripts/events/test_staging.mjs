@@ -8,7 +8,7 @@ import { reconcileScopedEvents } from "../../src/lib/ingest/lifecycle.server.ts"
 import { runIngestion, groupCandidates } from "../../src/lib/ingest/pipeline.server.ts";
 import { handleMoscowStaging, stagingDatabaseSettings } from "../../src/lib/ingest/moscow-staging.server.ts";
 import { geocodeQuery, trustedGeocodePoint } from "../../src/lib/ingest/geocode.server.ts";
-import { eventEndsAtMs } from "../../src/lib/event-time.ts";
+import { eventEndsAtMs } from "../../src/lib/event-end.ts";
 import { fakeDatabase } from "./fake-database.mjs";
 
 const NOW = new Date("2026-10-27T09:00:00Z");
@@ -376,4 +376,13 @@ test("a Python-produced collector snapshot is accepted by the shared server cont
   assert.equal(accepted.total, 1);
   const result = await accepted.adapters[0].run();
   assert.equal(result.candidates[0].sourceOccurrenceId, "сеанс-1");
+});
+
+test("event editors retain their original date/time API alongside shared expiry", async () => {
+  const editors = await import("../../src/lib/event-time.ts");
+  for (const key of ["endForNewStart", "friendlyEventError", "localInputToISO", "toLocalInput", "validateEventTimes"]) {
+    assert.equal(typeof editors[key], "function");
+  }
+  assert.equal(editors.validateEventTimes("2026-10-28T12:00", "2026-10-28T14:00"), null);
+  assert.equal(editors.validateEventTimes("2026-10-28T14:00", "2026-10-28T12:00"), "endBeforeStart");
 });
