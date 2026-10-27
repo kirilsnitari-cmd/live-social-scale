@@ -1,43 +1,141 @@
-# Moscow Event Ingestion (Phase 1)
-This is a safe **staging pipeline**, not a live map integration.
+# Moscow event ingestion — collection-only beta
 
-- Runs daily at 04:00 Europe/Moscow via GitHub Actions (01:00 UTC).
-- Reads only explicitly authorized HTTPS JSON feeds, supplied via repository secret `MOSCOW_EVENT_FEEDS`.
-- Expected secret format: `[{"name":"approved-source","url":"https://example.org/events.json"}]`.
-- Each feed must return an array of events with `title`, `start_at` (ISO 8601 with timezone), `address`, `latitude`, `longitude`, `url`, and optional `category`, `description`.
-- Validates future dates, geographic bounding box, URLs and categories; deduplicates by source + canonical URL + start time.
-- Outputs a downloadable GitHub Actions artifact, **not** production DB writes.
-- All events are `pending_review`; nothing is automatically published. This prevents unverified pins.
-- If no feeds are configured, the job yields an empty staging file. No fake events are generated.
+## Current boundary
 
-Next phases: select lawful official APIs/feeds (including padel and tennis), add per-source adapters, resolve geocoding safely, integrate with existing event schema with idempotent upsert and provenance, ensure imported events do not count as user-created or auto-joinable events, add expiry and cancellation handling, and only then enable map discovery. Avoid bypassing access controls, rate limits or site terms.
+The workflow collects review snapshots at 04:00 Europe/Moscow (01:00 UTC).
+It does not publish to the map, call the production ingestion endpoint, or receive
+database credentials. A scheduled workflow must be present on the default
+branch before GitHub's daily schedule can run. A draft PR's successful unit-test
+check is not evidence of a successful scheduled collection.
 
+The legacy direct REST writer in `scripts/events/publish_moscow.py` is retired.
+It refuses every nonempty batch, including rows labelled approved.
+`MOSCOW_PUBLISH_ENABLED=true` cannot activate it and must remain disabled.
+The approved product direction remains automatic publication from authorized,
+verified sources after the shared database integration passes staging. This
+collection phase does not introduce permanent per-event manual approval.
 
-## Product decision: automatic publishing (approved 2026-10-25)
-Once a source is authorized and the database integration has been reviewed and deployed, **valid events should be published automatically** without manual approval. The existing staging collector remains non-publishing until that integration is implemented.
+## Authorized sources only
 
-Publication gates:
-- Trust only explicitly configured sources with permitted access; do not treat arbitrary user-submitted feeds as trusted.
-- Require a future timezone-aware start time, usable venue/address and validated coordinates.
-- Keep imported events separate from user-created meetings; do not create fake attendees, invitations, chat rooms, or RSVPs.
-- Persist stable external IDs and source links, use idempotent upserts, and never overwrite user-owned events.
-- Track last-seen, cancellation, changes and expiry; hide events that are past or cancelled.
-- Use a database service role only in server-side automation secrets, never in the browser or public repository.
-- Log import counts and errors, and alert on empty/unusually large runs before destructive changes.
-- Map should read published events from the database; redeploy is not needed for each refresh.
+- `MOSCOW_EVENT_FEEDS`: optional repository secret containing explicitly approved
+  HTTPS JSON feeds, e.g.
+  `[{"name":"approved_source","url":"https://example.org/events.json"}]`.
+- Names must be unique lowercase source identifiers. `kudago` is reserved for its
+  adapter. Feed configuration is maintained by trusted repository administrators;
+  it is not an arbitrary user-submitted URL API.
+- `KUDAGO_ENABLED=true`: only after permitted API access/reuse is confirmed.
+  This remains opt-in, and no live source contract is claimed verified by the
+  fixture tests.
+- No sources configured produces an empty review artifact. No events are invented.
+- No `SUPABASE_URL`, service-role key or publication flag is needed by this workflow.
 
+Feed requests are bounded to 4 MiB and 20 seconds. Cross-host redirects,
+credentials in URLs, nonstandard ports and literal private/local destinations
+are rejected. This is a trusted-feed collector, not a general-purpose SSRF-safe
+fetch service; configuring an authorized public feed remains an operator task.
+One failed source does not discard another source's review rows.
 
-## Phase 2: existing Live Social integration (implementation added, NOT enabled)
-The app already has `external_events`, `useCityExternalEvents` and map marker rendering. Do not create a duplicate table or merge external events into user-created events.
+## JSON feed contract (version 2)
 
-`scripts/events/publish_moscow.py` is an opt-in REST publisher to the existing table, and the GitHub Action invokes it only when repository variable `MOSCOW_PUBLISH_ENABLED=true`.
+A feed returns a JSON array. Each event requires:
 
-Required GitHub settings (configure only after staging verification):
-- Repository variable `KUDAGO_ENABLED=true` **only after confirming lawful reuse of the KudaGo API**.
-- Repository secret `MOSCOW_EVENT_FEEDS` (optional, JSON list of approved HTTPS feeds).
-- Repository secrets `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` (server-only, never VITE_ variables).
-- Repository variable `MOSCOW_PUBLISH_ENABLED=true` only after validating write policies, DB constraints and first dry run.
+| Field | Meaning |
+|---|---|
+| `source_event_id` | Provider-owned stable string/integer listing ID; never inferred from title, URL or time |
+| `occurrence_id` | Stable provider-owned session ID when a listing has multiple sessions |
+| `title`, `address` | Nonempty usable text; title 3–300 characters |
+| `start_at` | ISO 8601 timestamp with explicit timezone |
+| `latitude`, `longitude` | Finite coordinates inside the collection bounds |
+| `url` | Public HTTPS source URL; meaningful query identifiers are retained |
 
-**Pre-deployment blockers:** Verify KudaGo API fields and pagination against live responses; check Moscow city scope and category rendering; confirm `external_events` source/id constraints, ingestion policies and existing cross-source deduplication; test with a staging Supabase project and production-equivalent RLS; run GitHub Actions tests. Current script does not cancel removed events or merge cross-source duplicates and does not yet implement Timepad/tennis-specific sources. Do not enable publishing until these checks pass. Existing importer must remain authoritative for any existing source.
+Optional: `end_at`, `cancelled` (boolean), `source_updated_at` (timezone-aware
+timestamp), `venue_name`, `description`, `category`.
+Supported collection categories: tennis, padel, sports, music, theater, cinema,
+arts, food, community, education, outdoors and other.
 
-**Operational safety:** Empty feeds must not remove data. Import does not create user events, RSVPs, chats or notifications. Secret-based writes should be audited and restricted to approved workflows.
+The source/occurrence identity is independent of mutable title, URL and schedule.
+Repeated identical rows collapse; conflicting rows sharing one identity make the
+source snapshot incomplete. Cross-source deduplication is deliberately not
+claimed: this hash is a source identity, not the existing database fingerprint.
+
+The collection window is 30 days. Ongoing events with a known future end are
+retained. Past/out-of-window or invalid rows are rejected conservatively, so
+their source snapshot cannot authorize later retirement of database rows.
+
+## Review artifact
+
+`data/moscow-events.pending.json` is a **versioned object**, replacing the old
+unversioned array:
+
+```json
+{
+  "schema_version": 2,
+  "generated_at": "2026-10-27T04:00:00+03:00",
+  "city": "Moscow",
+  "window": {
+    "from": "2026-10-27T04:00:00+03:00",
+    "to": "2026-11-26T04:00:00+03:00"
+  },
+  "publishable": false,
+  "sources": [],
+  "events": []
+}
+```
+
+Each source report includes status, completeness, fetched/accepted/rejected and
+duplicate counts, an empty-result flag and a sanitized failure summary.
+A partial/failed source produces a nonzero collector exit status, but the
+workflow still uploads the review artifact for diagnosis (seven-day retention).
+All rows remain `pending_review`, and their coordinate precision is `unknown`:
+being inside a broad Moscow bounding box does not prove venue accuracy.
+Transport errors containing signed URLs or credentials are not copied to reports.
+
+## KudaGo boundary
+
+The adapter preserves the native listing ID, venue and end time. It requests
+numbered pages from the fixed Moscow API endpoint. Invalid pagination or reaching
+the page cap with more results outstanding marks the snapshot incomplete rather
+than silently treating the first five pages as complete.
+
+A single occurrence can use its listing's native ID. Multi-occurrence listings
+without stable native occurrence IDs are quarantined, not assigned mutable
+start-time/index identities. The live API's occurrence identity, expanded place
+shape, pagination, cancellation and update semantics still require verification.
+No invented KudaGo cancellation field is assumed. Generic approved JSON feeds
+can already supply explicit cancellation and source-update information.
+
+## Remaining ordered publication gates
+
+1. Verify one permitted live source and its occurrence/lifecycle contract against
+   real responses. Do not enable additional sources merely to fill the map.
+2. Replace the retired direct writer with the existing shared server ingestion
+   path (`external_events`, not a new table). Add source/city-scoped execution,
+   Moscow location verification and country-aware geocoding. The current server
+   registry, coordinate validator and geocoder are Cyprus-specific.
+3. Reuse and test source identity, provenance, cross-source authority/deduplication,
+   database constraints and the database lease. Protect distinct same-day
+   sessions from the existing day-based fingerprint and fuzzy time tolerance.
+   Reconcile only complete, healthy, anomaly-reviewed source/window snapshots.
+   Handle explicit cancellation and expiry; never delete on empty/failed feeds.
+4. Test staging with production-equivalent RLS, anonymous/authenticated visibility,
+   Moscow map pins, timezone/category/source labels, retry/concurrency and rollback.
+   External listings may have the existing explicit user intent UI; ingestion
+   must never create attendees, user events, chats or notifications.
+5. Resolve deployment CI failures, then enable a bounded one-source canary through
+   a protected workflow. Turning ingestion off stops new writes; rollback must
+   additionally unpublish only the canary-owned rows already visible.
+
+No database write, production feed approval, staging deployment or completed
+rollout is implied by this collection-only beta.
+
+## Tests
+
+```sh
+PYTHONPATH=scripts/events python -m unittest discover -s scripts/events -p 'test_*.py' -v
+```
+
+Tests are deterministic and use synthetic response shapes and mocked transports.
+They cover identity edits/collisions, separate occurrences, time and coordinate
+validation, cancellation/end preservation, duplicate conflicts, source isolation,
+size and pagination caps, sanitized errors, artifacts on failure and the retired
+publisher. They do not replace live API or database/map staging verification.
