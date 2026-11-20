@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev",
+    "dev:mmdm": "MMDM_ENABLED=true python3 scripts/events/collect_moscow.py && python3 scripts/events/mmdm_map.py data/moscow-events.pending.json public/test-map/mmdm.json && VITE_MMDM_PREVIEW=true vite dev",
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",

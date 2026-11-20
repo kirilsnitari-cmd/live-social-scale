@@ -246,3 +246,12 @@ Open /test-map/mmdm.html on that server. The preview reads the successful
 snapshot, lists upcoming sessions in Moscow time, and supports filtering by
 hall. The basemap requires internet access; event details are embedded in
 the HTML. Each collection produces a new preview file.
+
+Run `bun run dev:mmdm` to refresh the live programme and start the standard
+LiveSocial dev map with the venue enabled. For an existing staging build:
+Place the generated mmdm.json from the collection artifact at
+public/test-map/mmdm.json (or generate directly to this path with mmdm_map.py).
+Start the dev server or build the staging app with VITE_MMDM_PREVIEW=true.
+Select Moscow and the All or Events layer. The building marker opens the
+programme in a drawer. Replacing the JSON on the preview host refreshes
+the programme on the next poll. The flag defaults to off.

@@ -45,7 +45,9 @@ jobs:
         run: python scripts/events/collect_moscow.py
       - name: Build House of Music test map
         if: ${{ !cancelled() && github.event_name != 'pull_request' && vars.MMDM_ENABLED == 'true' }}
-        run: python scripts/events/mmdm_map.py data/moscow-events.pending.json data/LiveSocial-Moscow.html
+        run: |
+          python scripts/events/mmdm_map.py data/moscow-events.pending.json data/LiveSocial-Moscow.html
+          python scripts/events/mmdm_map.py data/moscow-events.pending.json data/mmdm.json
       - uses: actions/upload-artifact@v4
         if: ${{ always() && github.event_name != 'pull_request' }}
         with:
@@ -53,5 +55,6 @@ jobs:
           path: |
             data/moscow-events.pending.json
             data/LiveSocial-Moscow.html
+            data/mmdm.json
           retention-days: 7
           if-no-files-found: error

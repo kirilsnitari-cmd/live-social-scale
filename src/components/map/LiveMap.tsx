@@ -6,6 +6,7 @@ import { ChevronDown, Locate, Loader2, Minus, Plus, Radio, Search } from "lucide
 import { BrandMark } from "@/components/brand/BrandMark";
 import { NotificationBell } from "@/components/layout/NotificationBell";
 
+import { MmdmVenueSheet, useMmdmProgramme, venueMarker } from "@/components/map/MmdmVenuePreview";
 import { MarkerSheet } from "@/components/map/MarkerSheet";
 import { GlobalSearchSheet } from "@/components/map/GlobalSearchSheet";
 import type { SearchHit } from "@/lib/global-search";
@@ -146,6 +147,12 @@ export function LiveMap({
   const demoMode = SIMULATOR_AVAILABLE && Boolean(demoSession.data?.enabled) && !communityId;
   // Time-based event phases (upcoming → soon → live → past) update on their own.
   const nowTick = useNowTick();
+  const previewEnabled = import.meta.env.VITE_MMDM_PREVIEW === "true" && cityLabel === "Moscow" && !communityId;
+  const programme = useMmdmProgramme(previewEnabled);
+  const venueSessions = useMemo(
+    () => previewEnabled ? programme.data?.sessions.filter(s => Date.parse(s.start) > nowTick) ?? [] : [],
+    [previewEnabled, programme.data, nowTick],
+  );
   // Live/event state changes arrive without a manual refresh.
   useRealtimeMap();
 
@@ -418,6 +425,7 @@ export function LiveMap({
     // The demo layer only exists in demo mode; a real empty city must look empty.
     const demo = demoMode ? makeDemoMarkers(center) : [];
     const real = [...live, ...spots, ...happenings, ...imported];
+    if (venueSessions.length) real.push(venueMarker);
     // Geographic scoping: only entities that really sit in the current city view.
     // Community mode is scoped by community_id, so it is not limited by the city.
     // Without a known city the map is still fully browsable: everything the
@@ -432,7 +440,7 @@ export function LiveMap({
     // `nowTick` is a dependency on purpose: it re-derives event phases on time.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data.data, externalEvents.data, focusId, center, city, communityId, demoMode, nowTick]);
+  }, [data.data, externalEvents.data, focusId, center, city, communityId, demoMode, nowTick, venueSessions]);
 
   const visible = useMemo(() => {
     const kindByLayer: Record<"people" | "places" | "events" | "communities", MapMarker["kind"]> = {
@@ -506,7 +514,7 @@ export function LiveMap({
     [markers],
   );
 
-  const importedOnMap = markers.filter((marker) => marker.kind === "external").length;
+  const importedOnMap = markers.filter((marker) => marker.kind === "external" && marker.id !== venueMarker.id).length;
   const importedTotal = externalEvents.data?.length ?? 0;
 
   return (
@@ -681,7 +689,7 @@ export function LiveMap({
 
       {/* Empty city: an opportunity, never a dead screen — and never while the
           search overlay owns the screen. Deliberately small. */}
-      {!data.isLoading && visible.length === 0 && !searchOpen && !browsing ? (
+      {!data.isLoading && !(previewEnabled && programme.isLoading) && visible.length === 0 && !searchOpen && !browsing ? (
         <div className="pointer-events-auto absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center px-6">
           {communityId ? (
             /* Community context: no city-wide onboarding here, just a calm state. */
@@ -755,8 +763,11 @@ export function LiveMap({
         onShowOnMap={handleSearchHit}
       />
 
+      {selected?.id === venueMarker.id && programme.data && venueSessions.length > 0 && (
+        <MmdmVenueSheet sessions={venueSessions} updated={programme.data.updated} onClose={() => setSelected(null)} />
+      )}
       <MarkerSheet
-        marker={selected}
+        marker={selected?.id === venueMarker.id ? null : selected}
         origin={origin ?? center}
         onOpenChange={(open) => !open && setSelected(null)}
       />

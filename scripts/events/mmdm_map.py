@@ -41,9 +41,12 @@ def main():
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
     data = preview_data(json.loads(args.snapshot.read_text(encoding="utf-8")))
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    if args.output.suffix == ".json":
+        args.output.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        return
     template = Path(__file__).with_name("mmdm_map.html").read_text(encoding="utf-8")
     payload = json.dumps(data, ensure_ascii=False).replace("<", r"\u003c")
-    args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(template.replace("__PREVIEW_DATA__", payload), encoding="utf-8")
 
 
