@@ -17,10 +17,15 @@ collection phase does not introduce permanent per-event manual approval.
 
 ## Authorized sources only
 
+- `MMDM_ENABLED=true` opts into a keyless collection-only preview of the Moscow
+  International House of Music. The adapter reads the visible official programme
+  and repertoire changes, using the title link's event_pk as session identity.
+  Only the four known on-site halls use the building location. This sample is
+  always marked incomplete for reconciliation. It is not a staging-map source.
 - `MOSCOW_EVENT_FEEDS`: optional repository secret containing explicitly approved
   HTTPS JSON feeds, e.g.
   `[{"name":"approved_source","url":"https://example.org/events.json"}]`.
-- Names must be unique lowercase source identifiers. `kudago` is reserved for its
+- Names must be unique lowercase source identifiers. `mmdm` and `kudago` are reserved for their
   adapter. Feed configuration is maintained by trusted repository administrators;
   it is not an arbitrary user-submitted URL API.
 - `KUDAGO_ENABLED=true`: only after permitted API access/reuse is confirmed.

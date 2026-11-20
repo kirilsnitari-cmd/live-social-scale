@@ -48,14 +48,18 @@ class SameHostRedirect(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def fetch_json(url, timeout=20):
+def fetch_bytes(url, accept, timeout=20):
     https_url(url)
-    request = urllib.request.Request(url, headers={"User-Agent": "LiveSocialEventImporter/0.2", "Accept": "application/json"})
+    request = urllib.request.Request(url, headers={"User-Agent": "LiveSocialEventImporter/0.2", "Accept": accept})
     with urllib.request.build_opener(SameHostRedirect()).open(request, timeout=timeout) as response:
         body = response.read(MAX_BYTES + 1)
         if len(body) > MAX_BYTES:
             raise ValueError("Feed response exceeds size limit")
-    return json.loads(body)
+    return body
+
+
+def fetch_json(url, timeout=20):
+    return json.loads(fetch_bytes(url, "application/json", timeout))
 
 
 def parse_time(value):
@@ -131,7 +135,7 @@ def configured_feeds(value):
         if not isinstance(feed, dict) or not isinstance(feed.get("name"), str):
             raise ValueError("Each feed requires a unique source name and URL")
         name = feed["name"]
-        if not re.fullmatch(r"[a-z][a-z0-9_]{0,63}", name) or name == "kudago" or name in names:
+        if not re.fullmatch(r"[a-z][a-z0-9_]{0,63}", name) or name in {"kudago", "mmdm"} or name in names:
             raise ValueError("Duplicate, reserved or invalid source name")
         https_url(feed.get("url"))
         names.add(name)
@@ -189,6 +193,13 @@ def main():
     if not config_error and os.getenv("KUDAGO_ENABLED", "false").lower() == "true":
         from kudago import fetch_kudago
         rows, report = collect_source("kudago", lambda: fetch_kudago(now=now), now)
+        events.extend(rows)
+        reports.append(report)
+    if not config_error and os.getenv("MMDM_ENABLED", "false").lower() == "true":
+        from mmdm import fetch_mmdm
+        rows, report = collect_source("mmdm", lambda: fetch_mmdm(now), now)
+        # The visible listings page is a selection. Absence cannot retire an event.
+        report["complete"] = False
         events.extend(rows)
         reports.append(report)
     target = Path("data/moscow-events.pending.json")

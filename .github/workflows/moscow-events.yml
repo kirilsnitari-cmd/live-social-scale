@@ -40,6 +40,7 @@ jobs:
         if: ${{ github.event_name != 'pull_request' }}
         env:
           MOSCOW_EVENT_FEEDS: ${{ secrets.MOSCOW_EVENT_FEEDS }}
+          MMDM_ENABLED: ${{ vars.MMDM_ENABLED }}
           KUDAGO_ENABLED: ${{ vars.KUDAGO_ENABLED }}
         run: python scripts/events/collect_moscow.py
       - uses: actions/upload-artifact@v4
