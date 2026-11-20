@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Дом музыки · LiveSocial</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#23203b;background:#f7f6fc;font:16px/1.45 system-ui,sans-serif}main{max-width:760px;margin:auto;background:white;min-height:100vh}header,section{padding:18px 22px}header{background:#211b37;color:white}header small{color:#d4c8ee}h1,h2,p{margin:0}h1{font-size:24px}h2{font-size:20px}#map{height:32vh;min-height:200px;max-height:330px;position:relative;overflow:hidden;background:#e3e4ec}#tiles img{position:absolute;width:256px;height:256px}#pin{position:absolute;top:50%;left:50%;transform:translate(-50%,-100%);border:none;border-bottom:5px solid #bd91ff;border-radius:18px 18px 18px 2px;background:#4c2980;color:white;padding:11px 16px;font:600 16px system-ui;cursor:pointer}.credit{position:absolute;right:0;bottom:0;background:white;padding:2px 5px;font-size:11px;color:#444}select{display:block;margin:6px 0 16px;padding:8px;max-width:100%;font:inherit}h3{margin:18px 0 4px;font-size:15px;color:#615675}article{display:grid;grid-template-columns:54px 1fr;gap:8px;border-top:1px solid #eeeaf4;padding:11px 0}article a{color:#402473;font-weight:600}article small{display:block;color:#615675}#detail{border-top:1px solid #ddd5e8}#info{color:#625875;font-size:14px;margin-top:5px}
+</style>
+<main><header><small>LiveSocial · Тестовая карта Москвы</small><h1>Дом музыки</h1></header>
+<div id="map"><div id="tiles" aria-hidden="true"></div><button id="pin" aria-controls="detail" aria-expanded="false">● Дом музыки</button>
+<a class="credit" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></div>
+<section><p>Космодамианская набережная, 52, стр. 8</p><p id="info"></p></section>
+<section id="detail" hidden><h2>Ближайшие сеансы</h2><label>Зал<select id="hall"><option value="">Все залы</option></select></label><div id="list"></div></section></main>
+<script type="application/json" id="data">__PREVIEW_DATA__</script>
+<script>
+const data = JSON.parse(document.querySelector('#data').textContent);
+const get = id => document.getElementById(id);
+const format = options => new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',...options});
+const date = format({day:'numeric',month:'long',weekday:'short'});
+const time = format({hour:'2-digit',minute:'2-digit'});
+function element(tag, value){const node=document.createElement(tag);node.textContent=value;return node}
+function render(){
+  const now = Date.now();
+  const future = data.sessions.filter(s=>Date.parse(s.start)>now);
+  get('info').textContent='Сеансов впереди: '+future.length+' · Данные на '+date.format(new Date(data.updated))+' в '+time.format(new Date(data.updated))+' МСК';
+  const selected=get('hall').value;
+  const list=get('list');list.replaceChildren();
+  let day='';
+  for(const s of future.filter(s=>!selected || s.hall===selected)){
+    const start=new Date(s.start), heading=date.format(start);
+    if(day!==heading){day=heading;list.append(element('h3',day))}
+    const item=document.createElement('article'), body=document.createElement('div');
+    const link=element('a',s.title);link.href=s.url;link.target='_blank';link.rel='noopener';
+    body.append(link,element('small',s.hall));item.append(element('time',time.format(start)),body);list.append(item);
+  }
+  if(!list.childElementCount)list.append(element('p','Предстоящих сеансов в этой выгрузке нет.'));
+}
+for(const hall of [...new Set(data.sessions.map(s=>s.hall))].sort())get('hall').add(new Option(hall,hall));
+get('hall').onchange=render;
+get('pin').onclick=()=>{const panel=get('detail');panel.hidden=!panel.hidden;get('pin').setAttribute('aria-expanded',String(!panel.hidden));render()};
+render();setInterval(render,60000);
+function drawMap(){
+  const map=get('map'), tiles=get('tiles'), zoom=15, world=256*2**zoom;
+  const lat=55.733471*Math.PI/180, lon=37.646559;
+  const left=(lon+180)/360*world-map.clientWidth/2;
+  const top=(1-Math.asinh(Math.tan(lat))/Math.PI)/2*world-map.clientHeight/2;
+  tiles.replaceChildren();
+  for(let x=Math.floor(left/256);x<=Math.floor((left+map.clientWidth)/256);x++)
+    for(let y=Math.floor(top/256);y<=Math.floor((top+map.clientHeight)/256);y++){
+      const img=new Image();img.alt='';img.style.left=(256*x-left)+'px';img.style.top=(256*y-top)+'px';
+      img.src='https://tile.openstreetmap.org/'+zoom+'/'+x+'/'+y+'.png';tiles.append(img)
+    }
+}
+new ResizeObserver(drawMap).observe(get('map'));
+</script></html>

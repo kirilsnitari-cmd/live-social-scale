@@ -233,3 +233,16 @@ staging target isolation, database errors and concurrent lease behavior.
 A cross-language test sends a Python-produced snapshot through the TypeScript
 server validator, including a Unicode occurrence ID. Transport and database
 fixtures are synthetic; no tests fetch live sources or write to a real database.
+
+## House of Music map preview
+
+After collecting with MMDM_ENABLED=true, open the workflow artifact's
+LiveSocial-Moscow.html in a browser and select the venue marker. For a local
+LiveSocial dev server, generate the same page into its public directory:
+
+    python scripts/events/mmdm_map.py data/moscow-events.pending.json public/test-map/mmdm.html
+
+Open /test-map/mmdm.html on that server. The preview reads the successful
+snapshot, lists upcoming sessions in Moscow time, and supports filtering by
+hall. The basemap requires internet access; event details are embedded in
+the HTML. Each collection produces a new preview file.
