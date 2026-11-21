@@ -81,7 +81,8 @@ function distanceFromCityKm(lat: number, lng: number, city: SupportedCity): numb
 }
 
 export function isCoordinateNearCity(lat: number, lng: number, city: SupportedCity): boolean {
-  return distanceFromCityKm(lat, lng, city) <= MAX_DISTANCE_KM;
+  return Number.isFinite(lat) && Number.isFinite(lng)
+    && distanceFromCityKm(lat, lng, city) <= (city.radiusKm ?? MAX_DISTANCE_KM);
 }
 
 /** Prefer the closest high-confidence candidate, not Mapbox's first result. */
@@ -117,8 +118,8 @@ export function geocodeQuery(parts: {
   venueName: string | null;
   address: string | null;
   city: string | null;
-}): string | null {
-  const pieces = [parts.venueName, parts.address, parts.city, "Cyprus"]
+}, city?: SupportedCity): string | null {
+  const pieces = [parts.venueName, parts.address, parts.city, city?.country ?? "Cyprus"]
     .filter((piece): piece is string => Boolean(piece && piece.trim()))
     .map((piece) => piece.trim());
   if (!parts.venueName && !parts.address) return null; // A city name alone is not a venue.
@@ -156,7 +157,7 @@ export async function geocodeCached(
       const url =
         `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(query)}.json` +
         `?limit=5&language=en&proximity=${city.lng},${city.lat}` +
-        `&bbox=32.2,34.3,34.7,35.8&access_token=${accessToken}`;
+        `&bbox=${(city.bounds ?? [32.2, 34.3, 34.7, 35.8]).join(",")}&access_token=${accessToken}`;
       const json = await fetchJson<{ features?: GeocodeFeature[] }>(url);
       point = bestTrustedGeocodePoint(json.features ?? [], city, query);
     } catch (error) {

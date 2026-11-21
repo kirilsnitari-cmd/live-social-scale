@@ -24,6 +24,7 @@ export const EXTERNAL_SOURCES = [
   "rialto",
   "soldout_tickets",
   "cyprus_sailing",
+  "kudago",
 ] as const;
 
 export type ExternalSource = (typeof EXTERNAL_SOURCES)[number];
@@ -46,6 +47,7 @@ export const SOURCE_AUTHORITY: Record<ExternalSource, number> = {
   rialto: 7,
   soldout_tickets: 2,
   cyprus_sailing: 7,
+  kudago: 2,
 };
 
 /** Human attribution shown on cards and detail views ("Source: …"). */
@@ -63,6 +65,7 @@ export const SOURCE_LABEL: Record<ExternalSource, string> = {
   rialto: "Rialto Theatre",
   soldout_tickets: "SoldOut Tickets",
   cyprus_sailing: "Cyprus International Sailing Club",
+  kudago: "KudaGo",
 };
 
 /** Cyprus event times are always local wall-clock in this zone. */
@@ -75,6 +78,11 @@ export const CYPRUS_TZ = "Europe/Nicosia";
 export type ExternalEventCandidate = {
   source: ExternalSource;
   sourceEventId: string;
+  /** Original provider identity when sourceEventId encodes listing + occurrence. */
+  nativeSourceEventId?: string;
+  sourceOccurrenceId?: string | null;
+  /** Snapshot observation time; prevents replay of an older collected schedule. */
+  observedAt?: string;
   sourceUrl: string;
   title: string;
   description: string | null;
@@ -107,6 +115,8 @@ export type AdapterResult = {
   candidates: ExternalEventCandidate[];
   /** Rows the adapter itself refused (broken structure, missing title/date). */
   skipped: number;
+  /** False for truncated or invalid snapshots; never authorize retirement. */
+  complete?: boolean;
   /** Present when the adapter could not fetch/parse at all. */
   error?: string;
 };

@@ -27,6 +27,11 @@ type CityGroup = {
  */
 const groups: CityGroup[] = [
   {
+    canonical: "Moscow",
+    synonyms: ["moscow", "москва", "moskva", "мск"],
+    neighborhoods: [],
+  },
+  {
     canonical: "Limassol",
     synonyms: [
       "limassol",

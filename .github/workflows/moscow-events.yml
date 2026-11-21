@@ -1,0 +1,60 @@
+name: Moscow event ingestion
+on:
+  pull_request:
+    paths:
+      - 'scripts/events/**'
+      - '.github/workflows/moscow-events.yml'
+      - 'src/lib/ingest/**'
+      - 'src/lib/event-time.ts'
+      - 'src/lib/event-end.ts'
+      - 'src/lib/agenda.ts'
+      - 'src/components/map/LiveMap.tsx'
+      - 'src/routes/api/public/ingest-external-events.ts'
+  schedule:
+    - cron: '0 1 * * *' # 04:00 Moscow (UTC+3)
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: moscow-events-collection-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Unit tests
+        run: PYTHONPATH=scripts/events python -m unittest discover -s scripts/events -p 'test_*.py'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Shared ingestion and isolated staging tests
+        run: node --experimental-strip-types --import ./scripts/events/register-ts.mjs --test scripts/events/test_*.mjs
+      - name: Collect and validate authorized feeds
+        if: ${{ github.event_name != 'pull_request' }}
+        env:
+          MOSCOW_EVENT_FEEDS: ${{ secrets.MOSCOW_EVENT_FEEDS }}
+          MMDM_ENABLED: ${{ vars.MMDM_ENABLED }}
+          KUDAGO_ENABLED: ${{ vars.KUDAGO_ENABLED }}
+        run: python scripts/events/collect_moscow.py
+      - name: Build House of Music test map
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && vars.MMDM_ENABLED == 'true' }}
+        run: |
+          python scripts/events/mmdm_map.py data/moscow-events.pending.json data/LiveSocial-Moscow.html
+          python scripts/events/mmdm_map.py data/moscow-events.pending.json data/mmdm.json
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && github.event_name != 'pull_request' }}
+        with:
+          name: moscow-events-pending-review
+          path: |
+            data/moscow-events.pending.json
+            data/LiveSocial-Moscow.html
+            data/mmdm.json
+          retention-days: 7
+          if-no-files-found: error

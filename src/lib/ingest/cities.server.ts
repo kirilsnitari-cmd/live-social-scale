@@ -20,6 +20,9 @@ export type SupportedCity = {
   lat: number;
   lng: number;
   aliases: string[];
+  country?: string;
+  bounds?: [number, number, number, number];
+  radiusKm?: number;
 };
 
 export const SUPPORTED_CITIES: SupportedCity[] = [

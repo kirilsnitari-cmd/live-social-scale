@@ -13,16 +13,6 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
-import { limassolMunicipalityAdapter } from "./adapters/limassol-municipality.server";
-import { visitCyprusAdapter } from "./adapters/visit-cyprus.server";
-import { ayiaNapaMunicipalityAdapter } from "./adapters/ayia-napa-municipality.server";
-import { ticketmasterAdapter } from "./adapters/ticketmaster.server";
-import { limassolMarinaAdapter } from "./adapters/limassol-marina.server";
-import { limassolAgoraAdapter } from "./adapters/limassol-agora.server";
-import { keshLimassolAdapter } from "./adapters/kesh-limassol.server";
-import { venueCalendarAdapters } from "./adapters/venue-calendars.server";
-import { etkoAdapter } from "./adapters/etko.server";
-import { cityOfDreamsAdapter } from "./adapters/city-of-dreams.server";
 import {
   fingerprintOf,
   isLikelyDuplicate,
@@ -31,9 +21,14 @@ import {
 import { geocodeCached, geocodeQuery } from "./geocode.server";
 import { isValidCyprusCoordinate, resolveSupportedCity } from "./cities.server";
 import { verifiedVenue } from "./venues.server";
+import type { SupportedCity } from "./cities.server";
+import { coordinateInScope, scopeMatches, occurrenceFingerprint } from "./moscow-scope.server";
+import { storeExternalGroup } from "./store.server";
+import { reconcileScopedEvents } from "./lifecycle.server";
 import {
   SOURCE_AUTHORITY,
   type ExternalEventAdapter,
+  type AdapterResult,
   type ExternalEventCandidate,
   type ExternalSource,
 } from "./types";
@@ -43,18 +38,31 @@ type Admin = SupabaseClient<Database>;
 /** Rolling discovery window: nothing older than today, nothing beyond 90 days. */
 export const WINDOW_DAYS = 90;
 
-const ADAPTERS: ExternalEventAdapter[] = [
-  limassolMunicipalityAdapter,
-  visitCyprusAdapter,
-  ayiaNapaMunicipalityAdapter,
-  ticketmasterAdapter,
-  limassolMarinaAdapter,
-  limassolAgoraAdapter,
-  keshLimassolAdapter,
-  etkoAdapter,
-  cityOfDreamsAdapter,
-  ...venueCalendarAdapters,
-];
+async function defaultAdapters(): Promise<ExternalEventAdapter[]> {
+  const [
+    { limassolMunicipalityAdapter }, { visitCyprusAdapter }, { ayiaNapaMunicipalityAdapter },
+    { ticketmasterAdapter }, { limassolMarinaAdapter }, { limassolAgoraAdapter },
+    { keshLimassolAdapter }, { etkoAdapter }, { cityOfDreamsAdapter }, { venueCalendarAdapters },
+  ] = await Promise.all([
+    import("./adapters/limassol-municipality.server"), import("./adapters/visit-cyprus.server"),
+    import("./adapters/ayia-napa-municipality.server"), import("./adapters/ticketmaster.server"),
+    import("./adapters/limassol-marina.server"), import("./adapters/limassol-agora.server"),
+    import("./adapters/kesh-limassol.server"), import("./adapters/etko.server"),
+    import("./adapters/city-of-dreams.server"), import("./adapters/venue-calendars.server"),
+  ]);
+  return [
+    limassolMunicipalityAdapter,
+    visitCyprusAdapter,
+    ayiaNapaMunicipalityAdapter,
+    ticketmasterAdapter,
+    limassolMarinaAdapter,
+    limassolAgoraAdapter,
+    keshLimassolAdapter,
+    etkoAdapter,
+    cityOfDreamsAdapter,
+    ...venueCalendarAdapters,
+  ];
+}
 
 export type SourceReport = {
   source: ExternalSource;
@@ -100,7 +108,7 @@ type Group = {
 };
 
 /** Deterministic grouping: exact fingerprint first, then a conservative fuzzy pass. */
-export function groupCandidates(candidates: ExternalEventCandidate[]): Group[] {
+export function groupCandidates(candidates: ExternalEventCandidate[], occurrenceSafe = false): Group[] {
   const sorted = [...candidates].sort((a, b) => {
     const authority = SOURCE_AUTHORITY[b.source] - SOURCE_AUTHORITY[a.source];
     if (authority) return authority;
@@ -110,11 +118,15 @@ export function groupCandidates(candidates: ExternalEventCandidate[]): Group[] {
 
   const groups: Group[] = [];
   for (const candidate of sorted) {
-    const fingerprint = fingerprintOf(candidate);
+    const fingerprint = occurrenceSafe ? occurrenceFingerprint(candidate) : fingerprintOf(candidate);
     const exact = groups.find((group) => group.fingerprint === fingerprint);
+    if (occurrenceSafe && exact?.refs.some((ref) => ref.source === candidate.source
+        && ref.sourceEventId !== candidate.sourceEventId)) {
+      throw new Error("Ambiguous native sessions require review");
+    }
     const fuzzy =
       exact ??
-      groups.find((group) =>
+      (occurrenceSafe ? undefined : groups.find((group) =>
         isLikelyDuplicate(
           {
             title: group.primary.title,
@@ -131,7 +143,7 @@ export function groupCandidates(candidates: ExternalEventCandidate[]): Group[] {
             longitude: candidate.longitude,
           },
         ),
-      );
+      ));
 
     if (fuzzy) {
       fuzzy.refs.push(candidate);
@@ -159,16 +171,33 @@ export type IngestionResult = {
   retired: number;
 };
 
-export async function runIngestion(admin: Admin): Promise<IngestionResult> {
-  const startedAt = new Date();
-  const fromIso = startedAt.toISOString();
-  const toIso = new Date(startedAt.getTime() + WINDOW_DAYS * 86_400_000).toISOString();
+export type IngestionOptions = {
+  adapters?: ExternalEventAdapter[];
+  scope?: SupportedCity;
+  window?: { fromIso: string; toIso: string };
+  publish?: boolean;
+  reconcile?: boolean;
+  now?: Date;
+  geocode?: typeof geocodeCached;
+};
+
+export async function runIngestion(admin: Admin, options: IngestionOptions = {}): Promise<IngestionResult> {
+  const startedAt = options.now ?? new Date();
+  const deadline = Date.now() + 120_000;
+  const fromIso = options.window?.fromIso ?? startedAt.toISOString();
+  const toIso = options.window?.toIso ?? new Date(startedAt.getTime() + WINDOW_DAYS * 86_400_000).toISOString();
   const window = { fromIso, toIso };
+  const adapters = options.adapters ?? await defaultAdapters();
+  const resolveCity = (candidate: ExternalEventCandidate) => options.scope
+    ? (scopeMatches(candidate.city, options.scope) ? options.scope : null)
+    : resolveSupportedCity(candidate.city, candidate.venueName, candidate.address);
+  const validCoordinate = (lat: number | null, lng: number | null) => options.scope
+    ? coordinateInScope(lat, lng, options.scope) : isValidCyprusCoordinate(lat, lng);
 
   // Source isolation: one adapter throwing (network, parser, provider outage)
   // must never abort the run for the other sources.
   const results = await Promise.all(
-    ADAPTERS.map(async (adapter) => {
+    adapters.map(async (adapter): Promise<AdapterResult> => {
       try {
         return await adapter.run(window);
       } catch (error) {
@@ -239,7 +268,7 @@ export async function runIngestion(admin: Admin): Promise<IngestionResult> {
       // cities before the candidate can enter dedupe/geocoding. Municipality and
       // venue adapters already provide their city explicitly; national feeds are
       // classified from city, venue and address text.
-      if (!resolveSupportedCity(candidate.city, candidate.venueName, candidate.address)) {
+      if (!resolveCity(candidate)) {
         reject(candidate, "outside_city", candidate.city ?? candidate.venueName ?? candidate.address ?? null);
         continue;
       }
@@ -247,9 +276,10 @@ export async function runIngestion(admin: Admin): Promise<IngestionResult> {
     }
   }
 
-  const groups = groupCandidates(accepted);
+  const groups = groupCandidates(accepted, Boolean(options.scope));
 
   for (const group of groups) {
+    if (options.scope && Date.now() > deadline) throw new Error("Staging run budget exceeded");
     const report = reports.get(group.primary.source);
     if (report) report.deduped += group.refs.length - 1;
 
@@ -258,7 +288,7 @@ export async function runIngestion(admin: Admin): Promise<IngestionResult> {
 
     // Resolve the city before geocoding: it determines the Mapbox proximity and
     // prevents an address in Nicosia/Larnaca/Paphos being pulled toward Limassol.
-    const city = resolveSupportedCity(candidate.city, candidate.venueName, candidate.address);
+    const city = resolveCity(candidate);
     if (!city) {
       reject(candidate, "unsupported_city", candidate.city ?? candidate.address ?? null);
       continue;
@@ -268,7 +298,7 @@ export async function runIngestion(admin: Admin): Promise<IngestionResult> {
     // precise-looking coordinate for a similarly named street or suburb. A pin
     // must come from the reviewed venue registry or from a geocoder result whose
     // returned label matches the requested venue/address.
-    const known = verifiedVenue(candidate.venueName);
+    const known = options.scope ? null : verifiedVenue(candidate.venueName);
     if (known) {
       candidate.latitude = known.lat;
       candidate.longitude = known.lng;
@@ -281,9 +311,9 @@ export async function runIngestion(admin: Admin): Promise<IngestionResult> {
         venueName: candidate.venueName,
         address: candidate.address,
         city: candidate.city,
-      });
+      }, city);
       if (query) {
-        const point = await geocodeCached(admin, query, city);
+        const point = await (options.geocode ?? geocodeCached)(admin, query, city);
         if (point) {
           candidate.latitude = point.lat;
           candidate.longitude = point.lng;
@@ -294,17 +324,17 @@ export async function runIngestion(admin: Admin): Promise<IngestionResult> {
 
     // Last resort: keep the listing discoverable with an explicitly approximate
     // city centre. The client excludes coord_precision = "city" from the Map.
-    if (!isValidCyprusCoordinate(candidate.latitude, candidate.longitude)) {
+    if (!validCoordinate(candidate.latitude, candidate.longitude)) {
       candidate.latitude = city.lat;
       candidate.longitude = city.lng;
       precision = "city";
     }
-    if (!isValidCyprusCoordinate(candidate.latitude, candidate.longitude)) {
+    if (!validCoordinate(candidate.latitude, candidate.longitude)) {
       reject(candidate, "invalid_coordinates", `${candidate.latitude},${candidate.longitude}`);
       continue;
     }
 
-    const nowIso = new Date().toISOString();
+    const nowIso = startedAt.toISOString();
     const row = {
       source: candidate.source,
       source_event_id: candidate.sourceEventId,
@@ -333,55 +363,30 @@ export async function runIngestion(admin: Admin): Promise<IngestionResult> {
         source: ref.source,
         sourceEventId: ref.sourceEventId,
         sourceUrl: ref.sourceUrl,
+        ...(ref.observedAt ? { observedAt: ref.observedAt } : {}),
+        ...(ref.nativeSourceEventId ? { nativeSourceEventId: ref.nativeSourceEventId, occurrenceId: ref.sourceOccurrenceId ?? null } : {}),
       })),
       last_seen_at: nowIso,
       source_updated_at: candidate.sourceUpdatedAt,
       import_confidence: confidenceOf(candidate, precision !== "city"),
-      is_published: !candidate.cancelled,
+      is_published: options.publish !== false && !candidate.cancelled,
       updated_at: nowIso,
     };
 
-    // Identity is (source, source_event_id) — the stable key the source itself
-    // owns. The fingerprint is only the cross-source dedupe fallback, so a
-    // source that edits a title or a date updates its row instead of forking it.
-    const { data: bySourceKey } = await admin
-      .from("external_events")
-      .select("id")
-      .eq("source", candidate.source)
-      .eq("source_event_id", candidate.sourceEventId)
-      .maybeSingle();
-    let existing = bySourceKey;
-    if (!existing) {
-      const { data: byFingerprint } = await admin
-        .from("external_events")
-        .select("id")
-        .eq("fingerprint", group.fingerprint)
-        .maybeSingle();
-      existing = byFingerprint;
-    }
-
-    if (existing) {
-      const { error } = await admin.from("external_events").update(row).eq("id", existing.id);
-      if (error) {
-        console.error("[ingest] update failed", error.message);
-        if (report) report.errors += 1;
-      } else if (report) {
-        report.updated += 1;
-        if (row.is_published) report.published += 1;
+    try {
+      const saved = await storeExternalGroup(admin, row, Boolean(options.scope));
+      if (report) {
+        report[saved.action] += 1;
+        if (saved.published) report.published += 1;
       }
-    } else {
-      const { error } = await admin
-        .from("external_events")
-        .insert({ ...row, first_seen_at: nowIso });
-      if (error) {
-        console.error("[ingest] insert failed", error.message);
-        if (report) report.errors += 1;
-      } else if (report) {
-        report.inserted += 1;
-        if (row.is_published) report.published += 1;
+    } catch (error) {
+      console.error("[ingest] persistence failed", error instanceof Error ? error.message : "unknown error");
+      if (report) {
+        report.errors += 1;
+        report.status = "partial";
+        report.error = "External event persistence failed; reconciliation blocked";
       }
     }
-
   }
 
   // Rejected candidates are logged, never silently dropped. Only source-provided
@@ -391,36 +396,60 @@ export async function runIngestion(admin: Admin): Promise<IngestionResult> {
     if (error) console.error("[ingest] rejection log failed", error.message);
   }
 
-  // Lifecycle: an upcoming row a healthy source stopped listing is retired,
-  // never silently left on the Map. Failed sources are excluded so a fetch
-  // outage cannot wipe their events.
-  const healthySources = [...reports.values()]
-    .filter((report) => report.status === "ok")
-    .map((report) => report.source);
   let retired = 0;
-  if (healthySources.length) {
-    const { data } = await admin
-      .from("external_events")
-      // "stale" is the allowed retired state; the row is kept, just unpublished.
-      .update({ status: "stale", is_published: false, updated_at: new Date().toISOString() })
-      .in("source", healthySources)
-      .eq("status", "active")
-      .gt("starts_at", fromIso)
-      .lt("last_seen_at", startedAt.toISOString())
-      .select("id");
-    retired = data?.length ?? 0;
-  }
+  if (options.scope) {
+    for (const adapter of adapters) {
+      const report = reports.get(adapter.source);
+      const snapshot = results.find((result) => result.source === adapter.source);
+      try {
+        const lifecycle = await reconcileScopedEvents(admin, {
+          city: options.scope.name, source: adapter.source, fromIso, toIso,
+          startedAt: startedAt.toISOString(), now: startedAt.toISOString(),
+          complete: snapshot?.complete === true && report?.status === "ok" && report.errors === 0 && report.rejected === 0,
+          nonempty: Boolean(snapshot?.candidates.length),
+          reconcile: options.reconcile === true,
+        });
+        retired += lifecycle.retired;
+      } catch {
+        if (report) {
+          report.errors += 1;
+          report.status = "partial";
+          report.error = "Scoped lifecycle failed or anomaly detected; inspect staging before retry";
+        }
+      }
+    }
+  } else {
+    // Lifecycle: an upcoming row a healthy source stopped listing is retired,
+    // never silently left on the Map. Failed sources are excluded so a fetch
+    // outage cannot wipe their events.
+    const healthySources = [...reports.values()]
+      .filter((report) => report.status === "ok")
+      .map((report) => report.source);
+    if (healthySources.length) {
+      const { data } = await admin
+        .from("external_events")
+        // "stale" is the allowed retired state; the row is kept, just unpublished.
+        .update({ status: "stale", is_published: false, updated_at: new Date().toISOString() })
+        .in("source", healthySources)
+        .eq("status", "active")
+        .gt("starts_at", fromIso)
+        .lt("last_seen_at", startedAt.toISOString())
+        .select("id");
+      retired = data?.length ?? 0;
+    }
 
-  // Anything already over is marked ended so queries stay cheap.
-  await admin
-    .from("external_events")
-    .update({ status: "ended", is_published: false, updated_at: new Date().toISOString() })
-    .eq("status", "active")
-    .lt("starts_at", new Date(startedAt.getTime() - 2 * 86_400_000).toISOString());
+    // Anything already over is marked ended so queries stay cheap.
+    await admin
+      .from("external_events")
+      .update({ status: "ended", is_published: false, updated_at: new Date().toISOString() })
+      .eq("status", "active")
+      .lt("starts_at", new Date(startedAt.getTime() - 2 * 86_400_000).toISOString());
+
+  }
 
   const finishedAt = new Date();
   const sources = [...reports.values()];
-  await admin.from("external_ingestion_runs").insert(
+  const audit = await admin.from("external_ingestion_runs").insert(
     sources.map((report) => ({
       source: report.source,
       started_at: startedAt.toISOString(),
@@ -437,6 +466,8 @@ export async function runIngestion(admin: Admin): Promise<IngestionResult> {
       error_summary: report.error ?? null,
     })),
   );
+
+  if (options.scope && audit.error) throw new Error("Staging audit write failed");
 
   return {
     startedAt: startedAt.toISOString(),
