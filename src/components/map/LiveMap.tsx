@@ -7,6 +7,7 @@ import { BrandMark } from "@/components/brand/BrandMark";
 import { NotificationBell } from "@/components/layout/NotificationBell";
 
 import { MmdmVenueSheet, useMmdmProgramme, venueMarker } from "@/components/map/MmdmVenuePreview";
+import { VdnhListingSheet, vdnhMarkers } from "@/components/map/VdnhListings";
 import { MarkerSheet } from "@/components/map/MarkerSheet";
 import { GlobalSearchSheet } from "@/components/map/GlobalSearchSheet";
 import type { SearchHit } from "@/lib/global-search";
@@ -426,6 +427,7 @@ export function LiveMap({
     const demo = demoMode ? makeDemoMarkers(center) : [];
     const real = [...live, ...spots, ...happenings, ...imported];
     if (venueSessions.length) real.push(venueMarker);
+    if (cityLabel === "Moscow" && !communityId) real.push(...vdnhMarkers(nowTick));
     // Geographic scoping: only entities that really sit in the current city view.
     // Community mode is scoped by community_id, so it is not limited by the city.
     // Without a known city the map is still fully browsable: everything the
@@ -440,7 +442,7 @@ export function LiveMap({
     // `nowTick` is a dependency on purpose: it re-derives event phases on time.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data.data, externalEvents.data, focusId, center, city, communityId, demoMode, nowTick, venueSessions]);
+  }, [data.data, externalEvents.data, focusId, center, city, communityId, demoMode, nowTick, venueSessions, cityLabel]);
 
   const visible = useMemo(() => {
     const kindByLayer: Record<"people" | "places" | "events" | "communities", MapMarker["kind"]> = {
@@ -514,7 +516,7 @@ export function LiveMap({
     [markers],
   );
 
-  const importedOnMap = markers.filter((marker) => marker.kind === "external" && marker.id !== venueMarker.id).length;
+  const importedOnMap = markers.filter((marker) => marker.kind === "external" && marker.id !== venueMarker.id && !marker.id.startsWith("vdnh:")).length;
   const importedTotal = externalEvents.data?.length ?? 0;
 
   return (
@@ -766,8 +768,11 @@ export function LiveMap({
       {selected?.id === venueMarker.id && programme.data && venueSessions.length > 0 && (
         <MmdmVenueSheet sessions={venueSessions} updated={programme.data.updated} onClose={() => setSelected(null)} />
       )}
+      {selected?.id.startsWith("vdnh:") && (
+        <VdnhListingSheet marker={selected} onClose={() => setSelected(null)} />
+      )}
       <MarkerSheet
-        marker={selected?.id === venueMarker.id ? null : selected}
+        marker={selected?.id === venueMarker.id || selected?.id.startsWith("vdnh:") ? null : selected}
         origin={origin ?? center}
         onOpenChange={(open) => !open && setSelected(null)}
       />
