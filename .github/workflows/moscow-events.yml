@@ -43,6 +43,9 @@ jobs:
           MMDM_ENABLED: ${{ vars.MMDM_ENABLED }}
           KUDAGO_ENABLED: ${{ vars.KUDAGO_ENABLED }}
         run: python scripts/events/collect_moscow.py
+      - name: Collect the VDNH programme
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+        run: python scripts/events/vdnh.py
       - name: Build House of Music test map
         if: ${{ !cancelled() && github.event_name != 'pull_request' && vars.MMDM_ENABLED == 'true' }}
         run: |
@@ -54,6 +57,7 @@ jobs:
           name: moscow-events-pending-review
           path: |
             data/moscow-events.pending.json
+            data/moscow-vdnh-events.json
             data/LiveSocial-Moscow.html
             data/mmdm.json
           retention-days: 7
