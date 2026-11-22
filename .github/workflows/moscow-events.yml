@@ -44,8 +44,27 @@ jobs:
           KUDAGO_ENABLED: ${{ vars.KUDAGO_ENABLED }}
         run: python scripts/events/collect_moscow.py
       - name: Collect the VDNH programme
-        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
-        run: python scripts/events/vdnh.py
+        if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.head_ref == 'feature/vdnh-moscow-collector' && github.event.pull_request.head.repo.full_name == github.repository) }}
+        run: |
+          python scripts/events/vdnh.py
+          python - <<'PY'
+          import json
+          from collections import Counter
+          from pathlib import Path
+
+          events = json.loads(Path("data/moscow-vdnh-events.json").read_text())["events"]
+          status = Counter(e["detail_status"] for e in events)
+          located = sum(any("latitude" in v for v in e.get("venues", [])) for e in events)
+          scheduled = sum(any(s["rules"] for s in e.get("source_schedules", [])) for e in events)
+          print(f"Detail status: {dict(status)}; with coordinates: {located}; with schedule rules: {scheduled}")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && github.head_ref == 'feature/vdnh-moscow-collector' && github.event.pull_request.head.repo.full_name == github.repository }}
+        with:
+          name: vdnh-live-check
+          path: data/moscow-vdnh-events.json
+          retention-days: 7
+          if-no-files-found: error
       - name: Build House of Music test map
         if: ${{ !cancelled() && github.event_name != 'pull_request' && vars.MMDM_ENABLED == 'true' }}
         run: |
