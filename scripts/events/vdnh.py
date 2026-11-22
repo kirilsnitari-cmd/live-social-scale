@@ -1,6 +1,7 @@
 """Collect the public VDNH programme as a review inventory."""
 import datetime as dt
 import json
+import time
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 from pathlib import Path
@@ -148,7 +149,16 @@ def enrich_listing(event):
 
 
 def main():
-    events = parse_programme(fetch_bytes(SOURCE_URL, "text/html"))
+    for attempt in range(3):
+        try:
+            body = fetch_bytes(SOURCE_URL, "text/html", timeout=25)
+            break
+        except TimeoutError:
+            if attempt == 2:
+                raise
+            print("VDNH programme request timed out; retrying", flush=True)
+            time.sleep(2 ** attempt)
+    events = parse_programme(body)
     with ThreadPoolExecutor(max_workers=4) as pool:
         events = list(pool.map(enrich_listing, events))
     detailed = sum(event["detail_status"] == "parsed" for event in events)
