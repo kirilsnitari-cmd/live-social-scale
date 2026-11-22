@@ -1,6 +1,7 @@
 """Collect the public VDNH programme as a review inventory."""
 import datetime as dt
 import json
+from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
@@ -30,7 +31,7 @@ class ProgrammePayload(HTMLParser):
             self.chunks.append(data)
 
 
-def parse_programme(body):
+def programme_data(body):
     parser = ProgrammePayload()
     parser.feed(body.decode("utf-8"))
     payload = json.loads("".join(parser.chunks))
@@ -46,7 +47,11 @@ def parse_programme(body):
             entry = resolve(entry[1])
         return entry
 
-    data = unwrap(unwrap(0)["data"])
+    return unwrap(unwrap(0)["data"]), resolve
+
+
+def parse_programme(body):
+    data, resolve = programme_data(body)
     page = resolve(data["page//events//"])
     config = resolve(page["config"])
     cards = resolve(config["events"])
@@ -84,18 +89,80 @@ def parse_programme(body):
     return list(events.values())
 
 
+def parse_detail(body, expected_title):
+    data, resolve = programme_data(body)
+    details = [resolve(ref) for key, ref in data.items() if key.startswith("modules/events/")]
+    if len(details) != 1:
+        raise ValueError("Expected one VDNH event detail")
+    detail = details[0]
+    if " ".join(resolve(detail["name"]).split()) != " ".join(expected_title.split()):
+        raise ValueError("VDNH event detail title differs from the listing")
+
+    venues = []
+    for ref in resolve(detail.get("places", -1)) or []:
+        place = resolve(ref)
+        point = resolve(place.get("point", -1)) or {}
+        lat = resolve(point.get("lat", -1))
+        lng = resolve(point.get("lng", -1))
+        venue = {"name": resolve(place["name"])}
+        if lat is not None and lng is not None:
+            lat, lng = float(lat), float(lng)
+            if 55.0 <= lat <= 56.2 and 36.4 <= lng <= 38.4:
+                venue.update(latitude=lat, longitude=lng)
+        venues.append(venue)
+
+    schedules = []
+    for ref in resolve(detail.get("constructors", -1)) or []:
+        block = resolve(ref)
+        if resolve(block.get("type", -1)) != 2:
+            continue
+        schedule = resolve(block["content"])
+        if not isinstance(schedule, dict) or "items" not in schedule:
+            continue
+        rules = []
+        for rule_ref in resolve(schedule["items"]) or []:
+            rule = resolve(rule_ref)
+            rules.append({
+                "type": resolve(rule.get("type", -1)),
+                "week_days": [resolve(day) for day in resolve(rule.get("week_days", -1)) or []],
+                "dates": [resolve(date) for date in resolve(rule.get("date", -1)) or []],
+                "work_time": resolve(rule.get("work_time", -1)),
+            })
+        schedules.append({
+            "programme_start": resolve(schedule.get("action_start_date", -1)),
+            "programme_end": resolve(schedule.get("action_end_date", -1)),
+            "rules": rules,
+        })
+    return {"venues": venues, "source_schedules": schedules}
+
+
+def enrich_listing(event):
+    parts = urlsplit(event["url"])
+    if parts.netloc != "vdnh.ru" or not parts.path.startswith("/events/"):
+        return {**event, "detail_status": "unsupported_url"}
+    try:
+        detail = parse_detail(fetch_bytes(event["url"], "text/html", timeout=8), event["title"])
+    except (OSError, ValueError, KeyError, TypeError, IndexError):
+        return {**event, "detail_status": "unavailable"}
+    return {**event, "detail_status": "parsed", **detail}
+
+
 def main():
     events = parse_programme(fetch_bytes(SOURCE_URL, "text/html"))
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        events = list(pool.map(enrich_listing, events))
+    detailed = sum(event["detail_status"] == "parsed" for event in events)
     export = {
         "source_url": SOURCE_URL,
         "collected_at": dt.datetime.now(TZ).isoformat(),
         "event_count": len(events),
+        "detail_count": detailed,
         "events": events,
     }
     TARGET.parent.mkdir(parents=True, exist_ok=True)
     TARGET.write_text(json.dumps(export, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     dated = sum(event["programme_start_date"] is not None for event in events)
-    print(f"VDNH: {len(events)} unique listings, {dated} with programme start dates")
+    print(f"VDNH: {len(events)} listings, {detailed} detail pages parsed, {dated} programme start dates")
 
 
 if __name__ == "__main__":
