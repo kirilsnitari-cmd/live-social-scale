@@ -44,23 +44,17 @@ import {
   proposeCommunitySchedule,
   type AssistantProposal,
 } from "@/lib/community-assistant.functions";
+import {
+  buildSeriesOccurrences,
+  emptyRecurrence,
+  keyProposal,
+  occurrenceDates,
+  spliceSeries,
+  type KeyedProposal,
+  type RecurrenceDraft,
+} from "@/lib/assistant-series";
 
 type Step = "input" | "analysis" | "results";
-type RecurrenceDraft = {
-  firstDate: string;
-  lastDate: string;
-  weeks: string;
-  startTime: string;
-  endTime: string;
-};
-
-const emptyRecurrence = (proposal: AssistantProposal): RecurrenceDraft => ({
-  firstDate: proposal.date,
-  lastDate: "",
-  weeks: "4",
-  startTime: proposal.startTime,
-  endTime: proposal.endTime,
-});
 
 function copy() {
   const ru = getLocale().startsWith("ru");
@@ -183,26 +177,6 @@ function proposalFromPoster(draft: ImportedEventDraft): AssistantProposal {
   };
 }
 
-function occurrenceDates(config: RecurrenceDraft, weekdays: number[]) {
-  if (!config.firstDate || !weekdays.length) return [];
-  const first = new Date(`${config.firstDate}T12:00:00`);
-  const last = config.lastDate
-    ? new Date(`${config.lastDate}T12:00:00`)
-    : new Date(
-        first.getTime() + Math.max(1, Number(config.weeks) || 1) * 7 * 86_400_000 - 86_400_000,
-      );
-  const dates: string[] = [];
-  for (
-    const day = new Date(first);
-    day <= last && dates.length < 52;
-    day.setDate(day.getDate() + 1)
-  ) {
-    const isoDay = day.getDay() === 0 ? 7 : day.getDay();
-    if (weekdays.includes(isoDay)) dates.push(day.toISOString().slice(0, 10));
-  }
-  return dates;
-}
-
 export function CommunityScheduleAssistant({
   communityId,
   communityName,
@@ -221,9 +195,9 @@ export function CommunityScheduleAssistant({
   const [analysisLine, setAnalysisLine] = useState(0);
   const [notes, setNotes] = useState("");
   const [showPoster, setShowPoster] = useState(false);
-  const [proposals, setProposals] = useState<AssistantProposal[]>([]);
-  const [expanded, setExpanded] = useState<number | null>(null);
-  const [recurrence, setRecurrence] = useState<Record<number, RecurrenceDraft>>({});
+  const [proposals, setProposals] = useState<KeyedProposal[]>([]);
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const [recurrence, setRecurrence] = useState<Record<string, RecurrenceDraft>>({});
 
   useEffect(() => {
     if (step !== "analysis") return;
@@ -243,8 +217,11 @@ export function CommunityScheduleAssistant({
         toast.message(text.empty);
         return;
       }
-      setProposals(result.proposals);
-      setRecurrence(Object.fromEntries(result.proposals.map((p, i) => [i, emptyRecurrence(p)])));
+      const keyed = result.proposals.map(keyProposal);
+      setProposals(keyed);
+      setRecurrence(
+        Object.fromEntries(keyed.map((p) => [p.key, emptyRecurrence(p)])),
+      );
       setStep("results");
     },
     onError: (error: Error) => {
@@ -339,8 +316,12 @@ export function CommunityScheduleAssistant({
 
   const generateSeries = (index: number) => {
     const source = proposals[index];
-    const config = recurrence[index];
-    if (!source || !config?.startTime) {
+    if (!source) {
+      toast.error(text.needFields);
+      return;
+    }
+    const config = recurrence[source.key] ?? emptyRecurrence(source);
+    if (!config.startTime) {
       toast.error(text.needFields);
       return;
     }
@@ -349,23 +330,9 @@ export function CommunityScheduleAssistant({
       toast.error(text.needFields);
       return;
     }
-    const generated = dates.map((date) => ({
-      ...source,
-      date,
-      startTime: config.startTime,
-      endTime: config.endTime,
-      recurrenceWeekdays: [],
-      recurrenceLabel: source.recurrenceLabel,
-      needsConfirmation: source.needsConfirmation.filter(
-        (f) => f !== "date" && f !== "start_time" && f !== "recurrence_range",
-      ),
-    }));
-    setProposals((current) => [
-      ...current.slice(0, index),
-      ...generated,
-      ...current.slice(index + 1),
-    ]);
-    setExpanded(index);
+    const generated = buildSeriesOccurrences(source, config, dates);
+    setProposals((current) => spliceSeries(current, index, generated));
+    setExpanded(generated[0]?.key ?? null);
   };
 
   const saveAllDrafts = async () => {
@@ -451,7 +418,9 @@ export function CommunityScheduleAssistant({
                   </div>
                   <PosterImportForm
                     onDraft={(draft) => {
-                      setProposals([proposalFromPoster(draft)]);
+                      const keyed = keyProposal(proposalFromPoster(draft));
+                      setProposals([keyed]);
+                      setRecurrence({ [keyed.key]: emptyRecurrence(keyed) });
                       setStep("results");
                       setShowPoster(false);
                     }}
@@ -500,18 +469,18 @@ export function CommunityScheduleAssistant({
               </div>
 
               {proposals.map((proposal, index) => {
-                const isOpen = expanded === index;
+                const isOpen = expanded === proposal.key;
                 const recurring = proposal.recurrenceWeekdays.length > 0;
                 const ready = isReady(proposal);
-                const config = recurrence[index] ?? emptyRecurrence(proposal);
+                const config = recurrence[proposal.key] ?? emptyRecurrence(proposal);
                 return (
                   <article
-                    key={`${proposal.name}-${proposal.date}-${index}`}
+                    key={proposal.key}
                     className="cream-card overflow-hidden rounded-2xl shadow-[var(--shadow-card)]"
                   >
                     <button
                       type="button"
-                      onClick={() => setExpanded(isOpen ? null : index)}
+                      onClick={() => setExpanded(isOpen ? null : proposal.key)}
                       className="flex w-full items-start gap-3 p-3 text-left"
                     >
                       <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-coral/10 text-coral">
@@ -567,7 +536,7 @@ export function CommunityScheduleAssistant({
                                   onChange={(e) =>
                                     setRecurrence((r) => ({
                                       ...r,
-                                      [index]: { ...config, firstDate: e.target.value },
+                                      [proposal.key]: { ...config, firstDate: e.target.value },
                                     }))
                                   }
                                 />
@@ -579,7 +548,7 @@ export function CommunityScheduleAssistant({
                                   onChange={(e) =>
                                     setRecurrence((r) => ({
                                       ...r,
-                                      [index]: { ...config, lastDate: e.target.value },
+                                      [proposal.key]: { ...config, lastDate: e.target.value },
                                     }))
                                   }
                                 />
@@ -593,7 +562,7 @@ export function CommunityScheduleAssistant({
                                   onChange={(e) =>
                                     setRecurrence((r) => ({
                                       ...r,
-                                      [index]: { ...config, weeks: e.target.value },
+                                      [proposal.key]: { ...config, weeks: e.target.value },
                                     }))
                                   }
                                 />
@@ -605,7 +574,7 @@ export function CommunityScheduleAssistant({
                                   onChange={(e) =>
                                     setRecurrence((r) => ({
                                       ...r,
-                                      [index]: { ...config, startTime: e.target.value },
+                                      [proposal.key]: { ...config, startTime: e.target.value },
                                     }))
                                   }
                                 />
@@ -617,7 +586,7 @@ export function CommunityScheduleAssistant({
                                   onChange={(e) =>
                                     setRecurrence((r) => ({
                                       ...r,
-                                      [index]: { ...config, endTime: e.target.value },
+                                      [proposal.key]: { ...config, endTime: e.target.value },
                                     }))
                                   }
                                 />
@@ -711,7 +680,9 @@ export function CommunityScheduleAssistant({
                             size="sm"
                             aria-label={text.discard}
                             onClick={() =>
-                              setProposals((items) => items.filter((_, i) => i !== index))
+                              setProposals((items) =>
+                                items.filter((item) => item.key !== proposal.key),
+                              )
                             }
                           >
                             <Trash2 />
@@ -731,7 +702,7 @@ export function CommunityScheduleAssistant({
             <Button
               className="bg-gradient-copilot min-w-0 text-primary-foreground"
               onClick={() => {
-                setExpanded(0);
+                setExpanded(proposals[0]?.key ?? null);
                 contentRef.current?.scrollTo({ top: 0, behavior: "smooth" });
               }}
             >
