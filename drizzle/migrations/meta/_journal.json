@@ -36,6 +36,13 @@
       "when": 1795425436040,
       "tag": "0004_restrict_demo_personas_and_avatars",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795425497625,
+      "tag": "0005_weekly_classes",
+      "breakpoints": true
     }
   ]
 }

@@ -1766,6 +1766,17 @@ export type Database = {
         Returns: undefined
       }
       create_pro_order: { Args: never; Returns: string }
+      create_weekly_classes: {
+        Args: {
+          p_days: number[]
+          p_request: string
+          p_revision: string
+          p_source: string
+          p_weeks: number
+          p_zone: string
+        }
+        Returns: string[]
+      }
       demo_action: { Args: { _action: string; _demo: string }; Returns: string }
       demo_happy_path: { Args: { _demo: string }; Returns: string }
       demo_reset: { Args: never; Returns: number }
@@ -1827,6 +1838,15 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      preview_weekly_classes: {
+        Args: {
+          p_days: number[]
+          p_source: string
+          p_weeks: number
+          p_zone: string
+        }
+        Returns: Json
       }
       propose_meeting: {
         Args: {
