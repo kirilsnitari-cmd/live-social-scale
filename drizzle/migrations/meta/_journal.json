@@ -29,6 +29,13 @@
       "when": 1791727458268,
       "tag": "0003_manual_pro",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795425436040,
+      "tag": "0004_restrict_demo_personas_and_avatars",
+      "breakpoints": true
     }
   ]
 }
