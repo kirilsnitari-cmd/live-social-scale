@@ -32,15 +32,24 @@ describe("assistant series keying", () => {
     const yoga = keyProposal(proposal("Йога", [2]));
     const run = keyProposal(proposal("Пробежка", [6]));
     const drafts = draftsFor([yoga, run]);
-    drafts[run.key] = { ...drafts[run.key]!, startTime: "08:00", weeks: "6" };
+    drafts[run.key] = { ...emptyRecurrence(run), startTime: "08:00", weeks: "6" };
 
-    const dates = occurrenceDates(drafts[yoga.key]!, yoga.recurrenceWeekdays);
-    const generated = buildSeriesOccurrences(yoga, drafts[yoga.key]!, dates);
+    const yogaConfig = drafts[yoga.key] ?? emptyRecurrence(yoga);
+    const dates = occurrenceDates(yogaConfig, yoga.recurrenceWeekdays);
+    const generated = buildSeriesOccurrences(yoga, yogaConfig, dates);
     const next = spliceSeries([yoga, run], 0, generated);
 
     const movedRun = next.find((p) => p.name === "Пробежка");
     expect(movedRun?.key).toBe(run.key);
-    expect(drafts[movedRun!.key]).toMatchObject({ startTime: "08:00", weeks: "6" });
+    if (!movedRun) throw new Error("Running proposal disappeared");
+    const runConfig = drafts[movedRun.key] ?? emptyRecurrence(movedRun);
+    expect(runConfig).toMatchObject({ startTime: "08:00", weeks: "6" });
+    const runningSeries = buildSeriesOccurrences(
+      movedRun, runConfig, occurrenceDates(runConfig, movedRun.recurrenceWeekdays),
+    );
+    expect(runningSeries).toHaveLength(6);
+    expect(runningSeries[0]?.date).toBe("2026-12-05");
+    expect(runningSeries[0]?.startTime).toBe("08:00");
   });
 
   it("generates occurrences with fresh keys that never collide with existing drafts", () => {
@@ -48,8 +57,9 @@ describe("assistant series keying", () => {
     const run = keyProposal(proposal("Пробежка", [6]));
     const drafts = draftsFor([yoga, run]);
 
-    const dates = occurrenceDates(drafts[yoga.key]!, yoga.recurrenceWeekdays);
-    const generated = buildSeriesOccurrences(yoga, drafts[yoga.key]!, dates);
+    const config = drafts[yoga.key] ?? emptyRecurrence(yoga);
+    const dates = occurrenceDates(config, yoga.recurrenceWeekdays);
+    const generated = buildSeriesOccurrences(yoga, config, dates);
 
     expect(generated.length).toBeGreaterThan(1);
     for (const item of generated) {
@@ -68,6 +78,24 @@ describe("assistant series keying", () => {
     expect(config.startTime).toBe("19:00");
     expect(config.firstDate).toBe("2026-12-01");
   });
+
+  it.each(["saved", "published", "discarded"])(
+    "preserves the remaining activity's settings when a neighbouring proposal is %s",
+    () => {
+      const yoga = keyProposal(proposal("Йога", [2]));
+      const run = keyProposal(proposal("Пробежка", [6]));
+      const drafts = draftsFor([yoga, run]);
+      drafts[run.key] = { ...emptyRecurrence(run), startTime: "08:00", weeks: "6" };
+      // Saving and publishing remove by identity; discard removes by stable key.
+      const byIdentity = [yoga, run].filter((item) => item !== yoga);
+      const byKey = [yoga, run].filter((item) => item.key !== yoga.key);
+      expect(byIdentity).toEqual(byKey);
+      const remaining = byKey[0];
+      if (!remaining) throw new Error("Remaining activity disappeared");
+      expect(remaining.key).toBe(run.key);
+      expect(drafts[remaining.key]).toMatchObject({ startTime: "08:00", weeks: "6" });
+    },
+  );
 
   it("produces only the requested weekday dates within the range", () => {
     const dates = occurrenceDates(

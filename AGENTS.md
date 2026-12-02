@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Copilot proposal-local recurrence drafts and expanded cards use stable proposal keys, never list positions; series expansion and removal must preserve neighbouring drafts. Keep series utilities browser-safe in `src/lib/assistant-series.ts` so regression tests can run without server imports.
