@@ -40,6 +40,13 @@ export type MapMarker = {
   hostId?: string | null;
   /** Pretty URL slug for community markers (/c/<slug>). */
   slug?: string | null;
+  // Court-specific
+  phone?: string | null;
+  courtCount?: number | null;
+  surface?: string | null;
+  indoor?: boolean | null;
+  outdoor?: boolean | null;
+  notes?: string | null;
 };
 
 const EARTH_RADIUS_M = 6_371_000;
