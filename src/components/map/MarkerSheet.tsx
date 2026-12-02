@@ -37,6 +37,7 @@ import { InteractionActions } from "@/components/social/InteractionActions";
 import { EventActions } from "@/components/social/EventActions";
 import { CommunityActions } from "@/components/social/CommunityActions";
 import { PlaceDetails } from "@/components/business/PlaceDetails";
+import { CourtDetails } from "@/components/map/CourtDetails";
 import { DemoBadge } from "@/components/dev/DemoBadge";
 import { ExternalEventDetails } from "@/components/social/ExternalEventDetails";
 import { useExternalEvent } from "@/lib/external-events";
@@ -57,6 +58,7 @@ const kindLabel = (t: TranslateFn): Record<MapMarker["kind"], string> => ({
   community: t("createSheet.k6"),
   event: t("createSheet.k3"),
   external: t("external.badge"),
+  court: "Корт",
 });
 
 /** How many interest chips fit before the compact "+N" summary. */
@@ -277,6 +279,9 @@ export function MarkerSheet({
                 ) : null}
               </div>
             ) : null}
+
+            {/* Court details: count + phone for booking */}
+            {marker.kind === "court" ? <CourtDetails marker={marker} /> : null}
 
             {/* Own live status: manage it, never "say hi" or moderate yourself. */}
             {isSelf ? (
