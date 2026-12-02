@@ -13,6 +13,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { SocialActivityPeek } from "@/components/social/SocialActivityPeek";
+import { TenantThemeProvider } from "@/components/tenant/TenantThemeProvider";
 import { LocationConsentDialog } from "@/lib/location-consent";
 import { registerServiceWorker } from "@/lib/pwa";
 import { captureReferralFromUrl, claimStoredReferral } from "@/lib/referral";
@@ -176,13 +177,15 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
-      {/* Contextual explanation shown before the first browser location prompt. */}
-      <LocationConsentDialog />
-      {/* One session-level contextual surface for incoming Hi / meeting activity. */}
-      <SocialActivityPeek />
-      <Toaster position="top-center" />
+      <TenantThemeProvider>
+        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        <Outlet />
+        {/* Contextual explanation shown before the first browser location prompt. */}
+        <LocationConsentDialog />
+        {/* One session-level contextual surface for incoming Hi / meeting activity. */}
+        <SocialActivityPeek />
+        <Toaster position="top-center" />
+      </TenantThemeProvider>
     </QueryClientProvider>
   );
 }
