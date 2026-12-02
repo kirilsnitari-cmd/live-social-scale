@@ -36,6 +36,58 @@ export type Database = {
         }
         Relationships: []
       }
+      booking_requests: {
+        Row: {
+          court_id: string | null
+          court_name: string | null
+          created_at: string | null
+          id: string
+          note: string | null
+          requested_date: string | null
+          requested_time: string
+          status: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          court_id?: string | null
+          court_name?: string | null
+          created_at?: string | null
+          id?: string
+          note?: string | null
+          requested_date?: string | null
+          requested_time: string
+          status?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          court_id?: string | null
+          court_name?: string | null
+          created_at?: string | null
+          id?: string
+          note?: string | null
+          requested_date?: string | null
+          requested_time?: string
+          status?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_requests_court_id_fkey"
+            columns: ["court_id"]
+            isOneToOne: false
+            referencedRelation: "courts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "booking_requests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       communities: {
         Row: {
           category: string | null
@@ -421,6 +473,67 @@ export type Database = {
           updated_at?: string
           user_a?: string
           user_b?: string
+        }
+        Relationships: []
+      }
+      courts: {
+        Row: {
+          address: string | null
+          city: string | null
+          created_at: string
+          district: string | null
+          id: string
+          indoor: boolean | null
+          lat: number | null
+          lng: number | null
+          name: string
+          notes: string | null
+          outdoor: boolean | null
+          phone: string | null
+          sport: string | null
+          status: string | null
+          surface: string | null
+          updated_at: string
+          website: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string | null
+          city?: string | null
+          created_at?: string
+          district?: string | null
+          id?: string
+          indoor?: boolean | null
+          lat?: number | null
+          lng?: number | null
+          name: string
+          notes?: string | null
+          outdoor?: boolean | null
+          phone?: string | null
+          sport?: string | null
+          status?: string | null
+          surface?: string | null
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          address?: string | null
+          city?: string | null
+          created_at?: string
+          district?: string | null
+          id?: string
+          indoor?: boolean | null
+          lat?: number | null
+          lng?: number | null
+          name?: string
+          notes?: string | null
+          outdoor?: boolean | null
+          phone?: string | null
+          sport?: string | null
+          status?: string | null
+          surface?: string | null
+          updated_at?: string
+          website?: string | null
         }
         Relationships: []
       }

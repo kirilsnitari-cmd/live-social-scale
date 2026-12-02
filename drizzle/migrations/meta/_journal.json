@@ -50,6 +50,20 @@
       "when": 1796200000000,
       "tag": "0006_sports_courts",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796229942672,
+      "tag": "0007_complete_court_booking_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796230013583,
+      "tag": "0008_limit_booking_request_grants",
+      "breakpoints": true
     }
   ]
 }
