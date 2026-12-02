@@ -1,10 +1,23 @@
-import { Phone, MapPin, Layers } from "lucide-react";
+import { useState } from "react";
+import { Phone, MapPin, Layers, Clock } from "lucide-react";
 import type { MapMarker } from "@/lib/geo";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+
+const TIME_SLOTS = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00"];
 
 export function CourtDetails({ marker }: { marker: MapMarker }) {
+  const [selectedTime, setSelectedTime] = useState<string | null>(null);
+  const [requested, setRequested] = useState(false);
   const count = marker.courtCount;
   const phone = marker.phone;
+
+  const handleRequest = () => {
+    if (!selectedTime) return;
+    setRequested(true);
+    // Later: send booking request to club / create intent
+    console.log("Booking request", { court: marker.title, time: selectedTime });
+  };
 
   return (
     <div className="space-y-3 rounded-2xl bg-muted/30 p-3">
@@ -30,6 +43,42 @@ export function CourtDetails({ marker }: { marker: MapMarker }) {
             .join(" · ")}
         </div>
       )}
+
+      {/* Time selection */}
+      <div className="space-y-2">
+        <div className="flex items-center gap-2 text-sm">
+          <Clock className="size-4 text-social" />
+          <span className="font-medium">Выберите время</span>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {TIME_SLOTS.map((slot) => (
+            <button
+              key={slot}
+              type="button"
+              onClick={() => {
+                setSelectedTime(slot);
+                setRequested(false);
+              }}
+              className={cn(
+                "rounded-full px-2.5 py-1 text-xs transition-colors",
+                selectedTime === slot
+                  ? "bg-social text-white"
+                  : "bg-background/60 text-muted-foreground hover:bg-background",
+              )}
+            >
+              {slot}
+            </button>
+          ))}
+        </div>
+        {selectedTime && !requested && (
+          <Button size="sm" className="w-full" onClick={handleRequest}>
+            Запросить {selectedTime}
+          </Button>
+        )}
+        {requested && (
+          <p className="text-xs text-social">Запрос на {selectedTime} отправлен в клуб</p>
+        )}
+      </div>
 
       {/* Phone for booking — prominent */}
       {phone ? (
