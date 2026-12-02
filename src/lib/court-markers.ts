@@ -2,7 +2,15 @@ import { useQuery } from "@tanstack/react-query";
 import { fetchCourts } from "@/lib/courts";
 import type { MapMarker } from "@/lib/geo";
 
-/** Load active courts and turn them into map markers. */
+function parseCourtCount(notes: string | null | undefined): number | null {
+  if (!notes) return null;
+  const match = notes.match(/(\d+)\s*(indoor|outdoor|court|hard|clay)/i);
+  if (match) return parseInt(match[1], 10);
+  const simple = notes.match(/(\d+)/);
+  return simple ? parseInt(simple[1], 10) : null;
+}
+
+/** Load active courts and turn them into map markers with booking info. */
 export function useCourtMarkers(cityName?: string | null) {
   return useQuery({
     queryKey: ["courts", "markers", cityName ?? "all"],
@@ -20,6 +28,12 @@ export function useCourtMarkers(cityName?: string | null) {
           accent: "social" as const,
           lat: c.lat as number,
           lng: c.lng as number,
+          phone: c.phone,
+          courtCount: parseCourtCount(c.notes),
+          surface: c.surface,
+          indoor: c.indoor,
+          outdoor: c.outdoor,
+          notes: c.notes,
         })),
   });
 }
