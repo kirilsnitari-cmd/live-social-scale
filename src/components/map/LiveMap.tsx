@@ -24,10 +24,10 @@ export function LiveMap({
   const [selected, setSelected] = useState<MapMarker | null>(null);
 
   return (
-    <div className="relative h-full w-full bg-background">
-      <ClientOnly fallback={<div className="flex h-full items-center justify-center"><Loader2 className="size-6 animate-spin" /></div>}>
+    <div className="relative h-screen w-full bg-[#11152E]">
+      <ClientOnly fallback={<div className="flex h-full items-center justify-center text-white"><Loader2 className="size-6 animate-spin" /></div>}>
         {() => (
-          <Suspense fallback={<div className="flex h-full items-center justify-center"><Loader2 className="size-6 animate-spin" /></div>}>
+          <Suspense fallback={<div className="flex h-full items-center justify-center text-white"><Loader2 className="size-6 animate-spin" /></div>}>
             <MapCanvas
               markers={[]}
               onSelect={setSelected}
