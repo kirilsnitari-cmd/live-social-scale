@@ -1,7 +1,7 @@
 /** Geography helpers shared by the map canvas, the overlay UI and the Live flow. */
 import { getLocale, translate } from "@/i18n";
 
-export type MarkerKind = "person" | "event" | "community" | "place" | "external";
+export type MarkerKind = "person" | "event" | "community" | "place" | "external" | "court";
 
 export type MapMarker = {
   id: string;
