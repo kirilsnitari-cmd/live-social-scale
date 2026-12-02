@@ -43,6 +43,13 @@
       "when": 1795425497625,
       "tag": "0005_weekly_classes",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796200000000,
+      "tag": "0006_sports_courts",
+      "breakpoints": true
     }
   ]
 }
