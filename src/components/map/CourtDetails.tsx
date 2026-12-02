@@ -3,25 +3,41 @@ import { Phone, MapPin, Layers, Clock } from "lucide-react";
 import type { MapMarker } from "@/lib/geo";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
 
 const TIME_SLOTS = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00"];
 
 export function CourtDetails({ marker }: { marker: MapMarker }) {
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
   const [requested, setRequested] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const { user } = useAuth();
   const count = marker.courtCount;
   const phone = marker.phone;
 
-  const handleRequest = () => {
+  const handleRequest = async () => {
     if (!selectedTime) return;
-    setRequested(true);
-    // Later: send booking request to club / create intent
-    console.log("Booking request", { court: marker.title, time: selectedTime });
+    setLoading(true);
+    try {
+      const { error } = await supabase.from("booking_requests").insert({
+        court_name: marker.title,
+        requested_time: selectedTime,
+        user_id: user?.id ?? null,
+        note: marker.intention ?? null,
+      });
+      if (error) throw error;
+      setRequested(true);
+    } catch (e) {
+      console.error(e);
+      alert("Не удалось отправить запрос");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <div className="space-y-3 rounded-2xl bg-muted/30 p-3">
-      {/* Court count — primary info */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2 text-sm">
           <Layers className="size-4 text-social" />
@@ -32,7 +48,6 @@ export function CourtDetails({ marker }: { marker: MapMarker }) {
         </span>
       </div>
 
-      {/* Surface / type */}
       {(marker.surface || marker.indoor != null) && (
         <div className="text-xs text-muted-foreground">
           {[
@@ -44,7 +59,6 @@ export function CourtDetails({ marker }: { marker: MapMarker }) {
         </div>
       )}
 
-      {/* Time selection */}
       <div className="space-y-2">
         <div className="flex items-center gap-2 text-sm">
           <Clock className="size-4 text-social" />
@@ -71,8 +85,8 @@ export function CourtDetails({ marker }: { marker: MapMarker }) {
           ))}
         </div>
         {selectedTime && !requested && (
-          <Button size="sm" className="w-full" onClick={handleRequest}>
-            Запросить {selectedTime}
+          <Button size="sm" className="w-full" onClick={handleRequest} disabled={loading}>
+            {loading ? "Отправка…" : `Запросить ${selectedTime}`}
           </Button>
         )}
         {requested && (
@@ -80,7 +94,6 @@ export function CourtDetails({ marker }: { marker: MapMarker }) {
         )}
       </div>
 
-      {/* Phone for booking — prominent */}
       {phone ? (
         <a
           href={`tel:${phone.replace(/[^\d+]/g, "")}`}
