@@ -7,7 +7,19 @@ import { MarkerSheet } from "@/components/map/MarkerSheet";
 
 const MapCanvas = lazy(() => import("@/components/map/MapCanvas"));
 
-export function LiveMap() {
+type LayerId = "all" | "now" | "people" | "events" | "communities" | "places";
+
+export function LiveMap({
+  focusId,
+  communityId = null,
+  communityName = null,
+  initialLayer = "all",
+}: {
+  focusId?: string | null;
+  communityId?: string | null;
+  communityName?: string | null;
+  initialLayer?: LayerId;
+}) {
   const { center, zoom } = useCity();
   const [selected, setSelected] = useState<MapMarker | null>(null);
 
@@ -21,6 +33,7 @@ export function LiveMap() {
               onSelect={setSelected}
               initialCenter={center}
               initialZoom={zoom ?? 12}
+              focusId={focusId}
             />
           </Suspense>
         )}
