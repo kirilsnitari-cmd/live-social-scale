@@ -3,10 +3,6 @@ import { ClientOnly, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronDown, Locate, Loader2, Minus, Plus, Radio, Search } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
-import { filterMapMarkers, type LayerId } from "@/lib/map-layers";
-import { useCourtMarkers } from "@/lib/court-markers";
-
 import { BrandMark } from "@/components/brand/BrandMark";
 import { NotificationBell } from "@/components/layout/NotificationBell";
 
@@ -56,7 +52,7 @@ const MapCanvas = lazy(() => import("@/components/map/MapCanvas"));
  * discovery lives in Overview; communities still appear here as attribution on
  * their events and on their members' live intents.
  */
-
+type LayerId = "all" | "now" | "people" | "events" | "communities" | "places";
 
 /**
  * Category colour language. A selected filter carries its own meaning through a
@@ -145,8 +141,6 @@ export function LiveMap({
   // Imported public city events (municipality, tourism board, ticketing).
   // Community mode is member activity only, so they are city-scope only.
   const externalEvents = useCityExternalEvents(cityScope(city?.name), !communityId);
-  const courtMarkersQuery = useCourtMarkers(city?.name);
-  const courtMarkers = courtMarkersQuery.data ?? [];
   const [origin, setOrigin] = useState<{ lat: number; lng: number } | null>(null);
   const apiRef = useRef<MapApi | null>(null);
   const { user } = useAuth();
@@ -177,7 +171,7 @@ export function LiveMap({
     () =>
       browseList
         .filter((row) => row.lat != null && row.lng != null)
-        .filter((row) => row.lat != null && row.lng != null && (!city || isWithinCityView({ lat: row.lat, lng: row.lng }, center)))
+        .filter((row) => (city ? isWithinCityView({ lat: row.lat!, lng: row.lng! }, center) : true))
         .map((row) => ({
           id: row.id,
           kind: "community" as const,
@@ -431,7 +425,7 @@ export function LiveMap({
 
     // The demo layer only exists in demo mode; a real empty city must look empty.
     const demo = demoMode ? makeDemoMarkers(center) : [];
-    const real = [...live, ...spots, ...happenings, ...imported, ...(!communityId ? courtMarkers : [])];
+    const real = [...live, ...spots, ...happenings, ...imported];
     if (venueSessions.length) real.push(venueMarker);
     if (cityLabel === "Moscow" && !communityId) real.push(...vdnhMarkers(nowTick));
     // Geographic scoping: only entities that really sit in the current city view.
@@ -448,12 +442,43 @@ export function LiveMap({
     // `nowTick` is a dependency on purpose: it re-derives event phases on time.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data.data, externalEvents.data, focusId, center, city, communityId, demoMode, nowTick, venueSessions, cityLabel, courtMarkers, t]);
+  }, [data.data, externalEvents.data, focusId, center, city, communityId, demoMode, nowTick, venueSessions, cityLabel]);
 
-  const visible = useMemo(
-    () => filterMapMarkers(layer === "communities" ? communityMarkers : markers, layer, eventStatus, nowTick),
-    [layer, eventStatus, markers, communityMarkers, nowTick],
-  );
+  const visible = useMemo(() => {
+    const kindByLayer: Record<"people" | "places" | "events" | "communities", MapMarker["kind"]> = {
+      people: "person",
+      places: "place",
+      events: "event",
+      communities: "community",
+    };
+    const now = Date.now();
+
+    const pool = layer === "communities" ? communityMarkers : markers;
+    return pool.filter((m) => {
+      // The Events layer is "things happening", regardless of who published
+      // them: member events and imported public events share it.
+      const layerKinds =
+        layer === "events" ? ["event", "external"] : [kindByLayer[layer as "people"]];
+      if (layer !== "all" && layer !== "now" && !layerKinds.includes(m.kind)) return false;
+      // "Now" is the live cut of the map: people in the air and events running
+      // or about to start. Static venues are never "now".
+      if (layer === "now") {
+        if (m.kind === "person") {
+          if (!m.expiresAt || new Date(m.expiresAt).getTime() < now) return false;
+        } else if (m.kind === "event" || m.kind === "external") {
+          if (m.emphasis !== "live" && m.emphasis !== "soon") return false;
+        } else {
+          return false;
+        }
+      }
+      // Event status filter (past events are already excluded upstream).
+      if (layer === "events" && eventStatus !== "all") {
+        const phase = m.emphasis ?? "upcoming";
+        if (phase !== eventStatus) return false;
+      }
+      return true;
+    });
+  }, [layer, eventStatus, markers, communityMarkers]);
 
   // No automatic geolocation: the app is fully browsable without permission.
   // The city comes from a manual pick or from an explicit "use my location".
@@ -528,9 +553,9 @@ export function LiveMap({
       >
         <div className="map-glass pointer-events-auto flex items-center gap-2.5 rounded-3xl px-3.5 py-2.5 transition-all duration-200">
           <BrandMark className="size-8" glow alt="" />
-          <Button variant="ghost"
+          <button
             type="button"
-            className="block h-auto min-w-0 flex-1 rounded-none p-0 text-left hover:bg-transparent"
+            className="min-w-0 flex-1 text-left"
             aria-label={t("city.changeCity")}
             onClick={() => setCityPickerOpen(true)}
           >
@@ -552,7 +577,7 @@ export function LiveMap({
               {t("map.activePoints", { count: visible.length })}
               {demoMode ? ` · ${t("map.demoCity")}` : ""}
             </p>
-          </Button>
+          </button>
           <span className="text-live flex items-center gap-2 text-[0.68rem] font-bold tracking-wide uppercase">
             <span className="live-status-dot bg-live size-2.5 rounded-full" aria-hidden />
             live
@@ -560,14 +585,14 @@ export function LiveMap({
           {/* One global bell — shared component, shared unread state. */}
           <NotificationBell indicator="dot" className="size-8" />
           {/* One global search for the whole product (see GlobalSearchSheet). */}
-          <Button variant="ghost"
+          <button
             type="button"
             aria-label={t("common.search")}
-            className="press grid p-0 size-9 shrink-0 place-items-center rounded-2xl text-night-foreground"
+            className="press grid size-9 shrink-0 place-items-center rounded-2xl text-night-foreground"
             onClick={() => setSearchOpen(true)}
           >
             <Search className="size-5" strokeWidth={2} aria-hidden />
-          </Button>
+          </button>
         </div>
 
 
@@ -595,8 +620,8 @@ export function LiveMap({
         ) : null}
 
         {demoMode ? (
-          <div className="surface-float pointer-events-auto flex items-center gap-2 rounded-2xl border-warning/40 px-3 py-1.5 text-[0.65rem] font-semibold tracking-wide text-warning uppercase">
-            <span className="size-1.5 animate-pulse rounded-full bg-warning" aria-hidden />
+          <div className="surface-float pointer-events-auto flex items-center gap-2 rounded-2xl border-amber-400/40 px-3 py-1.5 text-[0.65rem] font-semibold tracking-wide text-amber-300 uppercase">
+            <span className="size-1.5 animate-pulse rounded-full bg-amber-300" aria-hidden />
             {t("map.demoMode")}
           </div>
         ) : null}
@@ -605,18 +630,18 @@ export function LiveMap({
           {layers
             .filter((item) => !communityId || communityLayers.includes(item.id))
             .map((item) => (
-              <Button variant="ghost"
+              <button
                 key={item.id}
                 type="button"
                 aria-pressed={layer === item.id}
                 onClick={() => setLayer(item.id)}
                 className={cn(
-                  "press h-auto shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-200",
+                  "press shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-200",
                   layer === item.id ? layerChip[item.id] : layerChipIdle[item.id],
                 )}
               >
                 {t(item.labelKey)}
-              </Button>
+              </button>
             ))}
         </div>
 
@@ -630,13 +655,13 @@ export function LiveMap({
                 { id: "upcoming", label: t("liveMap.k13") },
               ] as const
             ).map((item) => (
-              <Button variant="ghost"
+              <button
                 key={item.id}
                 type="button"
                 aria-pressed={eventStatus === item.id}
                 onClick={() => setEventStatus(item.id)}
                 className={cn(
-                  "press h-auto shrink-0 rounded-full px-3 py-1 text-[0.7rem] font-semibold transition-all duration-200",
+                  "press shrink-0 rounded-full px-3 py-1 text-[0.7rem] font-semibold transition-all duration-200",
                   eventStatus === item.id
                     ? item.id === "live" || item.id === "soon"
                       ? "chip-live"
@@ -647,7 +672,7 @@ export function LiveMap({
                 )}
               >
                 {item.label}
-              </Button>
+              </button>
             ))}
           </div>
         ) : null}
@@ -688,25 +713,25 @@ export function LiveMap({
         )}
       >
         <div className="map-zoom-control grid overflow-hidden rounded-2xl" role="group" aria-label={t("map.zoomControls")}>
-          <Button variant="ghost" className="rounded-none p-0 text-night-foreground" type="button" aria-label={t("map.zoomIn")} onClick={() => apiRef.current?.zoomIn()}>
+          <button type="button" aria-label={t("map.zoomIn")} onClick={() => apiRef.current?.zoomIn()}>
             <Plus className="size-4" aria-hidden />
-          </Button>
-          <Button variant="ghost" className="rounded-none p-0 text-night-foreground" type="button" aria-label={t("map.zoomOut")} onClick={() => apiRef.current?.zoomOut()}>
+          </button>
+          <button type="button" aria-label={t("map.zoomOut")} onClick={() => apiRef.current?.zoomOut()}>
             <Minus className="size-4" aria-hidden />
-          </Button>
+          </button>
         </div>
-        <Button variant="ghost"
+        <button
           type="button"
           aria-label={t("map.recenter")}
           aria-pressed={Boolean(origin)}
           onClick={() => void recenter()}
-          className="map-location-control grid p-0 size-[3.375rem] place-items-center rounded-full text-night-foreground transition-transform duration-200 active:scale-95"
+          className="map-location-control grid size-[3.375rem] place-items-center rounded-full text-night-foreground transition-transform duration-200 active:scale-95"
         >
           <Locate
             className={cn("size-5", origin ? "text-soft-blue" : "text-night-muted")}
             aria-hidden
           />
-        </Button>
+        </button>
       </div>
 
       {/* Live/meeting activity surfaces here while the map is the visible screen. */}
@@ -756,4 +781,3 @@ export function LiveMap({
     </div>
   );
 }
-
