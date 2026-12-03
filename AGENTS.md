@@ -10,3 +10,5 @@
 <!-- LOVABLE:END -->
 
 - Copilot proposal-local recurrence drafts and expanded cards use stable proposal keys, never list positions; series expansion and removal must preserve neighbouring drafts. Keep series utilities browser-safe in `src/lib/assistant-series.ts` so regression tests can run without server imports.
+
+- Keep the complete city/community map orchestration in LiveMap and layer rules browser-safe in `src/lib/map-layers.ts`; add court markers to the places pool instead of replacing social/event sources.

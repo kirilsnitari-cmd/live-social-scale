@@ -99,7 +99,7 @@ export function SimulatorPanel() {
         onClick={() => setOpen(true)}
         aria-label="Симулятор живого города (dev)"
         className={cn(
-          "glass fixed right-3 bottom-56 z-50 grid size-11 place-items-center rounded-2xl",
+          "glass fixed left-3 bottom-56 z-50 grid size-11 place-items-center rounded-2xl",
           enabled ? "text-live border-live/40" : "text-muted-foreground",
         )}
       >
