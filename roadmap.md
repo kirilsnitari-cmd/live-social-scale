@@ -1,6 +1,6 @@
 # Roadmap
 
-- [x] Create the clean 1200×630 After Dark social sharing preview
-- [x] Preserve the original LiveSocial pin and exact approved wording
-- [x] Update root, public event, and public community sharing metadata
-- [x] Verify live metadata and mobile-preview rendering
+- [x] Проверить создание запроса авторизованным гостем: backend принимает и возвращает запрос со статусом `pending`
+- [x] Проверить путь через интерфейс: площадки не подключены к текущей карте, поэтому создать запрос из приложения нельзя
+- [x] Проверить обработку владельцем: владелец у площадки не задан, экран обработки и право обновления отсутствуют
+- [x] Удалить тестовый запрос после проверки
