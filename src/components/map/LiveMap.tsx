@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from "react";
 import { ClientOnly } from "@tanstack/react-router";
-import { ChevronDown, Search } from "lucide-react";
+import { ChevronDown, MapPin, Search } from "lucide-react";
 
 import { NotificationBell } from "@/components/layout/NotificationBell";
 import { MarkerSheet } from "@/components/map/MarkerSheet";
@@ -35,9 +35,11 @@ export function LiveMap({
 
   const layers = [
     { id: "all", label: "Все" },
+    { id: "now", label: "Сейчас" },
+    { id: "people", label: "Люди" },
     { id: "events", label: "События" },
-    { id: "courts", label: "Корты" },
     { id: "communities", label: "Сообщества" },
+    { id: "courts", label: "Корты" },
     { id: "places", label: "Места" },
   ] as const;
 
@@ -46,19 +48,40 @@ export function LiveMap({
       {/* ===== ВЕРХНЯЯ ПАНЕЛЬ ===== */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-30 px-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <div className="pointer-events-auto space-y-2">
-          {/* Строка: Город + Поиск + Уведомления */}
+          {/* Основная строка */}
           <div className="surface-float flex items-center gap-2 rounded-2xl px-3 py-2.5">
+            {/* Город */}
             <button
               type="button"
               onClick={() => setCityPickerOpen(true)}
-              className="flex min-w-0 flex-1 items-center gap-1.5 text-left"
+              className="flex min-w-0 flex-1 items-center gap-2 text-left"
             >
-              <span className="truncate text-sm font-semibold">
-                {city?.name ?? "Выбрать город"}
+              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500">
+                <MapPin className="size-4 text-white" />
               </span>
-              <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
+              <span className="min-w-0">
+                <span className="flex items-center gap-1">
+                  <span className="truncate text-sm font-semibold">
+                    {city?.name ?? "Выбрать город"}
+                  </span>
+                  <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
+                </span>
+                <span className="block truncate text-[0.65rem] text-muted-foreground">
+                  Весь город · {courtMarkers.length} активных точек
+                </span>
+              </span>
             </button>
 
+            {/* LIVE */}
+            <span className="flex shrink-0 items-center gap-1 text-[0.65rem] font-semibold text-live">
+              <span className="size-1.5 rounded-full bg-live" />
+              LIVE
+            </span>
+
+            {/* Уведомления */}
+            <NotificationBell indicator="dot" />
+
+            {/* Поиск */}
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
@@ -67,11 +90,9 @@ export function LiveMap({
             >
               <Search className="size-4" />
             </button>
-
-            <NotificationBell indicator="dot" />
           </div>
 
-          {/* Чипы категорий */}
+          {/* Чипы */}
           <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-none">
             {layers.map((item) => (
               <button
@@ -81,7 +102,7 @@ export function LiveMap({
                 className={cn(
                   "shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all",
                   layer === item.id
-                    ? "chip-selected bg-foreground text-background"
+                    ? "chip-selected"
                     : "bg-muted/60 text-muted-foreground"
                 )}
               >
@@ -106,14 +127,12 @@ export function LiveMap({
         </Suspense>
       </ClientOnly>
 
-      {/* Шит маркера */}
       <MarkerSheet
         marker={selected}
         origin={center}
         onOpenChange={(open) => !open && setSelected(null)}
       />
 
-      {/* Диалоги */}
       <CityPicker open={cityPickerOpen} onOpenChange={setCityPickerOpen} />
 
       <GlobalSearchSheet
