@@ -6,6 +6,13 @@ import { NotificationBell } from "@/components/layout/NotificationBell";
 import { MarkerSheet } from "@/components/map/MarkerSheet";
 import { GlobalSearchSheet } from "@/components/map/GlobalSearchSheet";
 import { CityPicker } from "@/components/city/CityPicker";
+import { CommunityBrowseSheet } from "@/components/map/CommunityBrowseSheet";
+import {
+  useCityCommunityBrowse,
+  useMyCommunityBrowse,
+  type BrowseCommunity,
+} from "@/lib/community-browse";
+import { useAuth } from "@/hooks/useAuth";
 import { useCity } from "@/lib/city";
 import { cn } from "@/lib/utils";
 import type { MapMarker } from "@/lib/geo";
@@ -25,13 +32,23 @@ export function LiveMap({
   communityName?: string | null;
 }) {
   const { city, center, zoom } = useCity();
+  const { user } = useAuth();
   const [selected, setSelected] = useState<MapMarker | null>(null);
   const [cityPickerOpen, setCityPickerOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [layer, setLayer] = useState(initialLayer ?? "all");
+  const [communityScope, setCommunityScope] = useState<"mine" | "city">("city");
 
   const courtMarkersQuery = useCourtMarkers(city?.name);
   const courtMarkers = courtMarkersQuery.data ?? [];
+
+  const cityCommunities = useCityCommunityBrowse(city?.name, layer === "communities");
+  const myCommunities = useMyCommunityBrowse(user?.id, layer === "communities" && communityScope === "mine");
+
+  const browseCommunities =
+    communityScope === "mine" ? myCommunities.list : (cityCommunities.data ?? []);
+  const browseLoading =
+    communityScope === "mine" ? myCommunities.isLoading : cityCommunities.isLoading;
 
   const layers = [
     { id: "all", label: "Все" },
@@ -132,6 +149,18 @@ export function LiveMap({
         origin={center}
         onOpenChange={(open) => !open && setSelected(null)}
       />
+
+      {/* Карточки клубов / сообществ */}
+      {layer === "communities" ? (
+        <CommunityBrowseSheet
+          scope={communityScope}
+          onScopeChange={setCommunityScope}
+          communities={browseCommunities}
+          loading={browseLoading}
+          selectedId={null}
+          onFocus={() => {}}
+        />
+      ) : null}
 
       <CityPicker open={cityPickerOpen} onOpenChange={setCityPickerOpen} />
 
