@@ -1,0 +1,43 @@
+name: Temporary dependency remediation
+
+on:
+  push:
+    branches:
+      - fix/restore-universal-map-with-courts
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  remediate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/restore-universal-map-with-courts
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Refresh vulnerable transitive dependencies
+        run: |
+          bun install --frozen-lockfile
+          bun audit fix
+          bun install --frozen-lockfile
+          bun audit --audit-level=high
+      - name: Validate map tests and production build
+        run: |
+          bunx vitest run src/lib/map-layers.test.ts
+          bun run build
+      - name: Commit generated lockfile and trigger full security workflow
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm .github/workflows/dependency-remediation-temp.yml
+          git add package.json bun.lock
+          git commit -m "fix: update vulnerable transitive dependencies"
+          git push origin HEAD:fix/restore-universal-map-with-courts
+          gh workflow run security.yml --ref fix/restore-universal-map-with-courts
