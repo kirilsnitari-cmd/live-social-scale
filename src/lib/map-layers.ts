@@ -1,13 +1,14 @@
 import type { MapMarker } from "@/lib/geo";
 
-export type LayerId = "all" | "now" | "people" | "events" | "communities" | "places";
+export type LayerId = "all" | "now" | "people" | "events" | "communities" | "places" | "courts";
 export type EventStatus = "all" | "live" | "soon" | "upcoming";
 
 /** Shared browser-safe layer rules; courts are physical places, not live events. */
 export function filterMapMarkers(markers: MapMarker[], layer: LayerId, eventStatus: EventStatus, now: number): MapMarker[] {
   return markers.filter((marker) => {
     if (layer === "people" && marker.kind !== "person") return false;
-    if (layer === "places" && marker.kind !== "place" && marker.kind !== "court") return false;
+    if (layer === "places" && marker.kind !== "place") return false;
+    if (layer === "courts" && marker.kind !== "court") return false;
     if (layer === "communities" && marker.kind !== "community") return false;
     if (layer === "events" && marker.kind !== "event" && marker.kind !== "external") return false;
     if (layer === "now") {
