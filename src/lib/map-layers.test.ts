@@ -12,8 +12,9 @@ describe("map layers after restoring LiveMap", () => {
   it("retains every source on the all layer, not just courts", () => {
     expect(filterMapMarkers(markers, "all", "all", now).map(m => m.id)).toEqual(["court", "place", "person", "event", "external", "community"]);
   });
-  it("includes both courts and venues in places", () => {
-    expect(filterMapMarkers(markers, "places", "all", now).map(m => m.id)).toEqual(["court", "place"]);
+  it("keeps venues and courts in distinct discovery layers", () => {
+    expect(filterMapMarkers(markers, "places", "all", now).map(m => m.id)).toEqual(["place"]);
+    expect(filterMapMarkers(markers, "courts", "all", now).map(m => m.id)).toEqual(["court"]);
   });
   it("includes imported events alongside community events", () => {
     expect(filterMapMarkers(markers, "events", "all", now).map(m => m.id)).toEqual(["event", "external"]);
