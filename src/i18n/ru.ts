@@ -388,6 +388,7 @@ export const ru: Translations<Dictionary> = {
     layerNow: "Сейчас",
     layerPeople: "Люди",
     layerPlaces: "Места",
+    layerCourts: "Корты",
     layerCommunities: "Сообщества",
     layerEvents: "События",
     liveOnly: "LIVE",
