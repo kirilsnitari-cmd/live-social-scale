@@ -77,7 +77,7 @@ function MapHome() {
   }, [deepLink, navigate]);
 
   const initialLayer = (
-    ["all", "now", "people", "events", "communities", "places"] as const
+    ["all", "now", "people", "events", "communities", "places", "courts"] as const
   ).includes(layer as "all")
     ? (layer as "all")
     : "all";
