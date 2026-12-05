@@ -50,7 +50,7 @@ jobs:
         run: bun audit --audit-level=high
 
   build:
-    name: Production build
+    name: Production build and map regression tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -58,4 +58,7 @@ jobs:
         with:
           bun-version: latest
       - run: bun install --frozen-lockfile
-      - run: bun run build
+      - name: Map layer regression tests
+        run: bunx vitest run src/lib/map-layers.test.ts
+      - name: Production build
+        run: bun run build
