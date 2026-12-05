@@ -1671,6 +1671,48 @@ export type Database = {
           },
         ]
       }
+      sports_profiles: {
+        Row: {
+          id: string
+          user_id: string
+          role: string
+          sports: string[]
+          skill_level: string | null
+          city: string | null
+          hourly_rate: number | null
+          bio: string | null
+          is_available: boolean
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          role: string
+          sports?: string[]
+          skill_level?: string | null
+          city?: string | null
+          hourly_rate?: number | null
+          bio?: string | null
+          is_available?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          role?: string
+          sports?: string[]
+          skill_level?: string | null
+          city?: string | null
+          hourly_rate?: number | null
+          bio?: string | null
+          is_available?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           account_type: Database["public"]["Enums"]["account_type"]
