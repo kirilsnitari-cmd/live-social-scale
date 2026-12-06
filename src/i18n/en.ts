@@ -1266,6 +1266,7 @@ export const en = {
   },
   sportsProfile: {
     title: "Sports profile",
+    pingTitle: "Ping requests",
     subtitle: "Create a player or coach profile for tennis and padel opportunities.",
     loading: "Loading your sports profile…",
     role: "I am",
