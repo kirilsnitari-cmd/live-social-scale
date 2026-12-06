@@ -1272,6 +1272,7 @@ export const ru: Translations<Dictionary> = {
   },
   sportsProfile: {
     title: "Спортивный профиль",
+    pingTitle: "Запросы Ping",
     subtitle: "Создайте профиль игрока или тренера для тенниса и падела.",
     loading: "Загружаем спортивный профиль…",
     role: "Моя роль",
