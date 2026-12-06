@@ -34,7 +34,8 @@ ALTER TABLE public.sports_requests ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.sports_request_recipients ENABLE ROW LEVEL SECURITY;
 
 GRANT SELECT, UPDATE ON public.sports_requests TO authenticated;
-GRANT SELECT, UPDATE ON public.sports_request_recipients TO authenticated;
+GRANT SELECT ON public.sports_request_recipients TO authenticated;
+GRANT UPDATE (status, message, responded_at) ON public.sports_request_recipients TO authenticated;
 GRANT ALL ON public.sports_requests, public.sports_request_recipients TO service_role;
 
 CREATE POLICY sports_requests_read_participants ON public.sports_requests
@@ -53,13 +54,7 @@ CREATE POLICY sports_requests_update_owner ON public.sports_requests
 
 CREATE POLICY sports_recipients_read_participants ON public.sports_request_recipients
   FOR SELECT TO authenticated
-  USING (
-    provider_user_id = (SELECT auth.uid())
-    OR EXISTS (
-      SELECT 1 FROM public.sports_requests q
-      WHERE q.id = sports_request_recipients.request_id AND q.requester_id = (SELECT auth.uid())
-    )
-  );
+  USING (provider_user_id = (SELECT auth.uid()));
 CREATE POLICY sports_recipients_update_provider ON public.sports_request_recipients
   FOR UPDATE TO authenticated
   USING (provider_user_id = (SELECT auth.uid()))
