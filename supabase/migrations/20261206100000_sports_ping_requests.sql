@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS public.sports_request_recipients (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   request_id uuid NOT NULL REFERENCES public.sports_requests(id) ON DELETE CASCADE,
   provider_user_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
-  status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'accepted', 'declined')),
+  status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'accepted', 'declined', 'selected')),
   message text,
   responded_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
@@ -38,6 +38,23 @@ GRANT SELECT ON public.sports_request_recipients TO authenticated;
 GRANT UPDATE (status, message, responded_at) ON public.sports_request_recipients TO authenticated;
 GRANT ALL ON public.sports_requests, public.sports_request_recipients TO service_role;
 
+-- SECURITY DEFINER helper avoids a recursive RLS policy when request owners
+-- read the responses attached to their own requests.
+CREATE OR REPLACE FUNCTION public.sports_request_is_owner(p_request_id uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.sports_requests sr
+    WHERE sr.id = p_request_id AND sr.requester_id = (SELECT auth.uid())
+  );
+$$;
+REVOKE ALL ON FUNCTION public.sports_request_is_owner(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.sports_request_is_owner(uuid) TO authenticated;
+
 CREATE POLICY sports_requests_read_participants ON public.sports_requests
   FOR SELECT TO authenticated
   USING (
@@ -54,14 +71,17 @@ CREATE POLICY sports_requests_update_owner ON public.sports_requests
 
 CREATE POLICY sports_recipients_read_participants ON public.sports_request_recipients
   FOR SELECT TO authenticated
-  USING (provider_user_id = (SELECT auth.uid()));
+  USING (
+    provider_user_id = (SELECT auth.uid())
+    OR public.sports_request_is_owner(request_id)
+  );
 CREATE POLICY sports_recipients_update_provider ON public.sports_request_recipients
   FOR UPDATE TO authenticated
   USING (provider_user_id = (SELECT auth.uid()))
   WITH CHECK (provider_user_id = (SELECT auth.uid()));
 
--- Matching and creation happen atomically on the server. The request is never
--- broadcast publicly: only the requester and matched recipients can read it.
+-- Matching and creation happen atomically on the server. Requests are private:
+-- only the requester and matched recipients can read them.
 CREATE OR REPLACE FUNCTION public.create_sports_ping(
   p_sport text,
   p_request_type text,
@@ -87,6 +107,7 @@ BEGIN
   IF length(trim(coalesce(p_city, ''))) = 0 OR length(p_city) > 80 THEN RAISE EXCEPTION 'Invalid city'; END IF;
   IF p_preferred_at IS NULL OR p_preferred_at < now() THEN RAISE EXCEPTION 'Choose a future date and time'; END IF;
   IF p_budget IS NOT NULL AND p_budget < 0 THEN RAISE EXCEPTION 'Invalid budget'; END IF;
+  IF length(coalesce(p_notes, '')) > 500 THEN RAISE EXCEPTION 'Notes are too long'; END IF;
   v_role := CASE WHEN p_request_type = 'training' THEN 'coach' ELSE 'player' END;
 
   INSERT INTO public.sports_requests
@@ -109,9 +130,45 @@ BEGIN
   RETURN QUERY SELECT v_request_id, v_count;
 END;
 $$;
-
 REVOKE ALL ON FUNCTION public.create_sports_ping(text, text, text, timestamptz, text, numeric, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.create_sports_ping(text, text, text, timestamptz, text, numeric, text) TO authenticated;
+
+-- The requester chooses one provider after reviewing their response.
+CREATE OR REPLACE FUNCTION public.select_sports_ping_provider(
+  p_request_id uuid,
+  p_recipient_id uuid
+)
+RETURNS uuid
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_provider_id uuid;
+BEGIN
+  IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Authentication required'; END IF;
+
+  PERFORM 1 FROM public.sports_requests
+  WHERE id = p_request_id AND requester_id = auth.uid() AND status IN ('open', 'matched')
+  FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Request not found or no longer selectable'; END IF;
+
+  SELECT provider_user_id INTO v_provider_id
+  FROM public.sports_request_recipients
+  WHERE id = p_recipient_id AND request_id = p_request_id AND status = 'accepted';
+  IF v_provider_id IS NULL THEN RAISE EXCEPTION 'Provider has not accepted this request'; END IF;
+
+  UPDATE public.sports_request_recipients
+  SET status = CASE WHEN id = p_recipient_id THEN 'selected' ELSE 'declined' END,
+      responded_at = now()
+  WHERE request_id = p_request_id;
+
+  UPDATE public.sports_requests SET status = 'matched' WHERE id = p_request_id;
+  RETURN v_provider_id;
+END;
+$$;
+REVOKE ALL ON FUNCTION public.select_sports_ping_provider(uuid, uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.select_sports_ping_provider(uuid, uuid) TO authenticated;
 
 CREATE OR REPLACE FUNCTION public.set_sports_requests_updated_at()
 RETURNS trigger LANGUAGE plpgsql SET search_path = public AS $$
