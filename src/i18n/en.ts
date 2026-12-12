@@ -386,6 +386,7 @@ export const en = {
     layerNow: "Now",
     layerPeople: "People",
     layerPlaces: "Places",
+    layerCourts: "Courts",
     layerCommunities: "Communities",
     layerEvents: "Events",
     liveOnly: "LIVE",

@@ -76,10 +76,9 @@ function MapHome() {
     void navigate({ to: "/welcome", replace: true });
   }, [deepLink, navigate]);
 
-  const initialLayer = (
-    ["all", "now", "people", "events", "communities", "places"] as const
-  ).includes(layer as "all")
-    ? (layer as "all")
+  const validLayers = ["all", "now", "people", "events", "communities", "places", "courts"] as const;
+  const initialLayer = validLayers.includes(layer as (typeof validLayers)[number])
+    ? (layer as (typeof validLayers)[number])
     : "all";
   return (
     <div className="relative mx-auto w-full max-w-lg">
