@@ -1190,6 +1190,8 @@ export const en = {
   },
   notify: {
     newPlace: "a new place",
+    sports_ping_received: { title: "New sports request", body: "{actor} sent you a training or sparring request.", someone: "Someone" },
+    sports_ping_response: { title: "Your request got a response", body: "{actor} is available for your request.", someone: "A provider" },
     connection_hi: { title: "Hi", body: "{actor} says Hi." },
     meeting_proposed: { title: "Meeting invitation", body: "{actor} wants to meet." },
     meeting_change_proposed: {
