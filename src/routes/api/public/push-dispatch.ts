@@ -51,6 +51,8 @@ type SubscriptionRow = {
 
 const copy: Record<Locale, Record<string, { title: string; body: (n: Names) => string }>> = {
   en: {
+    sports_ping_received: { title: "LiveSocial", body: (n) => `${n.actor ?? "Someone"} sent you a sports request` },
+    sports_ping_response: { title: "LiveSocial", body: (n) => `${n.actor ?? "Someone"} accepted your sports request` },
     connection_hi: { title: "LiveSocial", body: (n) => `${n.actor ?? "Someone"} says Hi 👋` },
     meeting_proposed: { title: "LiveSocial", body: (n) => `${n.actor ?? "Someone"} wants to meet` },
     meeting_change_proposed: {
