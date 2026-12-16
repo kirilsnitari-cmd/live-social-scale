@@ -1196,6 +1196,8 @@ export const ru: Translations<Dictionary> = {
   },
   notify: {
     newPlace: "новое место",
+    sports_ping_received: { title: "Новый спортивный запрос", body: "{actor} отправил вам запрос на тренировку или спарринг.", someone: "Кто-то" },
+    sports_ping_response: { title: "Есть отклик на ваш запрос", body: "{actor} готов принять ваш запрос.", someone: "Исполнитель" },
     connection_hi: { title: "Привет", body: "{actor} говорит «Привет»." },
     meeting_proposed: { title: "Приглашение на встречу", body: "{actor} предлагает встретиться." },
     meeting_change_proposed: {
