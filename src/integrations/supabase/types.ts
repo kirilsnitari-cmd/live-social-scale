@@ -2490,6 +2490,8 @@ export const Constants = {
         "meeting_change_proposed",
         "community_event_approved",
         "community_event_rejected",
+        "sports_ping_received",
+        "sports_ping_response",
       ],
       notification_priority: ["critical", "reminder", "discovery"],
       offer_kind: ["offer", "promo"],
