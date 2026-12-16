@@ -117,6 +117,7 @@ const copy: Record<Locale, Record<string, { title: string; body: (n: Names) => s
 type Names = { actor?: string; event?: string; community?: string };
 
 function deepLink(row: NotificationRow, slug: string | undefined): string {
+  if (row.kind === "sports_ping_received" || row.kind === "sports_ping_response") return "/profile";
   if (row.dedupe_key?.startsWith("weekly-classes:") && row.community_id)
     return `/c/${encodeURIComponent(slug ?? row.community_id)}?view=schedule`;
   const focus = announcementId(row.dedupe_key);
