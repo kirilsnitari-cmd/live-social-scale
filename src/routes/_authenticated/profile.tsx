@@ -50,6 +50,8 @@ import { openCreate } from "@/components/create/create-store";
 import { useAuth } from "@/hooks/useAuth";
 import { useI18n, translate, getLocale, systemIntlLocale, memberCountLabel } from "@/i18n";
 import { LiveStatusCard } from "@/components/settings/LiveStatusCard";
+import { SportsProfileSection } from "@/components/profile/SportsProfileSection";
+import { SportsPingSection } from "@/components/profile/SportsPingSection";
 
 import { shareApp } from "@/lib/share";
 import { toast } from "sonner";
@@ -160,6 +162,14 @@ function ProfilePage() {
 
       <Section title={t("profile.k9")}>
         <MyEvents userId={user?.id} />
+      </Section>
+
+      <Section title={t("sportsProfile.title")}>
+        <SportsProfileSection userId={user?.id} defaultCity={profile?.city} />
+      </Section>
+
+      <Section title={t("sportsProfile.pingTitle")}>
+        <SportsPingSection userId={user?.id} defaultCity={profile?.city} />
       </Section>
 
       {/* Venue inventory is a business capability — never shown to a person. */}

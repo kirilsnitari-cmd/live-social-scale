@@ -1671,6 +1671,48 @@ export type Database = {
           },
         ]
       }
+      sports_profiles: {
+        Row: {
+          id: string
+          user_id: string
+          role: string
+          sports: string[]
+          skill_level: string | null
+          city: string | null
+          hourly_rate: number | null
+          bio: string | null
+          is_available: boolean
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          role: string
+          sports?: string[]
+          skill_level?: string | null
+          city?: string | null
+          hourly_rate?: number | null
+          bio?: string | null
+          is_available?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          role?: string
+          sports?: string[]
+          skill_level?: string | null
+          city?: string | null
+          hourly_rate?: number | null
+          bio?: string | null
+          is_available?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           account_type: Database["public"]["Enums"]["account_type"]
@@ -2448,6 +2490,8 @@ export const Constants = {
         "meeting_change_proposed",
         "community_event_approved",
         "community_event_rejected",
+        "sports_ping_received",
+        "sports_ping_response",
       ],
       notification_priority: ["critical", "reminder", "discovery"],
       offer_kind: ["offer", "promo"],

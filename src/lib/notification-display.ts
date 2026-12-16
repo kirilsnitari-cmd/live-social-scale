@@ -107,6 +107,10 @@ export function getNotificationDisplay(
   const community = item.community_id ? data.communities[item.community_id] : undefined;
 
   switch (item.kind) {
+    case "sports_ping_received":
+      return { title: t("notify.sports_ping_received.title"), body: t("notify.sports_ping_received.body", { actor: actor ?? t("notify.sports_ping_received.someone") }) };
+    case "sports_ping_response":
+      return { title: t("notify.sports_ping_response.title"), body: t("notify.sports_ping_response.body", { actor: actor ?? t("notify.sports_ping_response.someone") }) };
     case "connection_hi":
       if (!actor) return stored;
       return {

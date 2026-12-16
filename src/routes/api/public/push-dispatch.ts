@@ -51,6 +51,8 @@ type SubscriptionRow = {
 
 const copy: Record<Locale, Record<string, { title: string; body: (n: Names) => string }>> = {
   en: {
+    sports_ping_received: { title: "LiveSocial", body: (n) => `${n.actor ?? "Someone"} sent you a sports request` },
+    sports_ping_response: { title: "LiveSocial", body: (n) => `${n.actor ?? "Someone"} accepted your sports request` },
     connection_hi: { title: "LiveSocial", body: (n) => `${n.actor ?? "Someone"} says Hi 👋` },
     meeting_proposed: { title: "LiveSocial", body: (n) => `${n.actor ?? "Someone"} wants to meet` },
     meeting_change_proposed: {
@@ -115,6 +117,7 @@ const copy: Record<Locale, Record<string, { title: string; body: (n: Names) => s
 type Names = { actor?: string; event?: string; community?: string };
 
 function deepLink(row: NotificationRow, slug: string | undefined): string {
+  if (row.kind === "sports_ping_received" || row.kind === "sports_ping_response") return "/profile";
   if (row.dedupe_key?.startsWith("weekly-classes:") && row.community_id)
     return `/c/${encodeURIComponent(slug ?? row.community_id)}?view=schedule`;
   const focus = announcementId(row.dedupe_key);
