@@ -1,0 +1,32 @@
+name: Cloudflare Workers preview
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/cloudflare-preview.yml'
+      - 'src/**'
+      - 'vite.config.ts'
+      - 'package.json'
+      - 'bun.lock'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dry-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - name: Validate the Workers deployment bundle
+        run: npx --yes wrangler@4 deploy --dry-run --outdir "${RUNNER_TEMP}/worker-bundle"
