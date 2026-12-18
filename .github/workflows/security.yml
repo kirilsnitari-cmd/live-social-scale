@@ -26,6 +26,8 @@ jobs:
 
       - name: Статический аудит миграций (RLS, GRANT, политики)
         run: bun run security:migrations
+      - name: Проверка журнала Drizzle и неучтённых SQL-миграций
+        run: bun run security:drizzle-migrations
 
       - name: Проверка утечки серверных ключей в клиентский код
         run: bun run security:secrets
