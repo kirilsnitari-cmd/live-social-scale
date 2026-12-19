@@ -23,15 +23,14 @@ class VdnhTransportFailureTests(unittest.TestCase):
             self.assertEqual(artifact["events"], [])
             self.assertIn("bounded retries", artifact["error"])
 
-    def test_successful_fetch_is_not_marked_unavailable(self):
-        with patch.object(vdnh, "fetch_bytes", side_effect=TimeoutError("timeout")) as fetch, \
-             patch.object(vdnh.time, "sleep"):
-            with tempfile.TemporaryDirectory() as directory:
-                target = Path(directory) / "moscow-vdnh-events.json"
-                with patch.object(vdnh, "TARGET", target):
-                    self.assertEqual(vdnh.main(), 0)
-                self.assertTrue(target.exists())
-            self.assertEqual(fetch.call_count, 3)
+    def test_invalid_payload_is_not_misreported_as_transport_outage(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "moscow-vdnh-events.json"
+            with patch.object(vdnh, "TARGET", target), \
+                 patch.object(vdnh, "fetch_bytes", return_value=b"<html></html>"):
+                with self.assertRaises(json.JSONDecodeError):
+                    vdnh.main()
+            self.assertFalse(target.exists())
 
 
 if __name__ == "__main__":
