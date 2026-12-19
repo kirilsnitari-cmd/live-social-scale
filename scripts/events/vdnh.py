@@ -2,6 +2,7 @@
 import datetime as dt
 import json
 import time
+import urllib.error
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 from pathlib import Path
@@ -148,16 +149,35 @@ def enrich_listing(event):
     return {**event, "detail_status": "parsed", **detail}
 
 
+def unavailable_export():
+    return {
+        "source_url": SOURCE_URL,
+        "collected_at": dt.datetime.now(TZ).isoformat(),
+        "status": "unavailable",
+        "complete": False,
+        "error": "VDNH programme transport failed after bounded retries",
+        "event_count": 0,
+        "detail_count": 0,
+        "events": [],
+    }
+
+
 def main():
+    body = None
     for attempt in range(3):
         try:
             body = fetch_bytes(SOURCE_URL, "text/html", timeout=25)
             break
-        except TimeoutError:
+        except (OSError, urllib.error.URLError):
             if attempt == 2:
-                raise
-            print("VDNH programme request timed out; retrying", flush=True)
+                export = unavailable_export()
+                TARGET.parent.mkdir(parents=True, exist_ok=True)
+                TARGET.write_text(json.dumps(export, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                print("VDNH: source unavailable after 3 attempts; wrote an explicitly incomplete review artifact", flush=True)
+                return 0
+            print("VDNH programme request failed; retrying", flush=True)
             time.sleep(2 ** attempt)
+
     events = parse_programme(body)
     with ThreadPoolExecutor(max_workers=4) as pool:
         events = list(pool.map(enrich_listing, events))
@@ -165,6 +185,8 @@ def main():
     export = {
         "source_url": SOURCE_URL,
         "collected_at": dt.datetime.now(TZ).isoformat(),
+        "status": "ok",
+        "complete": True,
         "event_count": len(events),
         "detail_count": detailed,
         "events": events,
