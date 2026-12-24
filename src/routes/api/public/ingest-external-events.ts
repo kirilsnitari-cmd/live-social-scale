@@ -48,7 +48,12 @@ async function handle(request: Request) {
     _ttl_seconds: 900,
   });
   if (leaseError) {
-    console.error("[ingest] lease error", leaseError.message);
+    // PostgREST's stable error code distinguishes missing functions, permission
+    // failures, and database errors without logging request tokens or payloads.
+    console.error("[ingest] lease RPC failed", {
+      code: leaseError.code ?? "unknown",
+      message: leaseError.message,
+    });
     return Response.json({ error: "Ingestion unavailable" }, { status: 500 });
   }
   if (!acquired) {
