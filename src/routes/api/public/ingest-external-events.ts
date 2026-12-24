@@ -18,7 +18,7 @@ async function handle(request: Request) {
   }
   const secret = process.env["EXTERNAL_INGEST_SECRET"];
   const authorization = request.headers.get("authorization") ?? "";
-  const bearer = authorization.replace(/^Bearer\\s+/i, "");
+  const bearer = authorization.replace(/^Bearer\s+/i, "");
   const providedSecret = request.headers.get("x-ingest-secret");
 
   let authenticated = false;
