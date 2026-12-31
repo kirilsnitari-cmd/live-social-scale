@@ -9,6 +9,7 @@ import os
 import re
 import urllib.parse
 import urllib.request
+import unicodedata
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -172,6 +173,35 @@ def collect_source(name, fetch, now):
     return list(events.values()), report
 
 
+
+def cross_source_duplicate_candidates(events):
+    """Return conservative review candidates; never merge or retire source rows."""
+    groups = {}
+    for event in events:
+        title = " ".join(
+            "".join(ch if ch.isalnum() else " " for ch in unicodedata.normalize("NFKC", event["title"]).casefold()).split()
+        )
+        address = " ".join(
+            "".join(ch if ch.isalnum() else " " for ch in unicodedata.normalize("NFKC", event["address"]).casefold()).split()
+        )
+        # normalize() already converts all instants to Europe/Moscow.
+        key = (title, event["start_at"], address)
+        groups.setdefault(key, []).append(event)
+    candidates = []
+    for (title, starts_at, address), rows in groups.items():
+        sources = sorted({row["source"] for row in rows})
+        if len(sources) < 2:
+            continue
+        candidates.append({
+            "title": rows[0]["title"],
+            "starts_at": starts_at,
+            "address": rows[0]["address"],
+            "sources": sources,
+            "external_ids": sorted({row["external_id"] for row in rows}),
+        })
+    return sorted(candidates, key=lambda item: (item["starts_at"], item["title"].casefold(), item["address"].casefold()))
+
+
 def main():
     now = dt.datetime.now(TZ)
     events, reports = [], []
@@ -208,6 +238,7 @@ def main():
         "schema_version": 2, "generated_at": now.isoformat(), "city": "Moscow",
         "window": {"from": now.isoformat(), "to": (now + dt.timedelta(days=WINDOW_DAYS)).isoformat()},
         "publishable": False, "sources": reports, "events": events,
+        "cross_source_duplicate_candidates": cross_source_duplicate_candidates(events),
     }
     target.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     print(f"Collection only: {len(events)} events, {len(reports)} source reports; no database writes")
