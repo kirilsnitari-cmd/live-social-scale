@@ -96,6 +96,26 @@ class NormalizeTests(unittest.TestCase):
 
 
 class SnapshotTests(unittest.TestCase):
+
+    def test_cross_source_exact_matches_are_review_candidates_not_merged(self):
+        first = normalize(raw(), "feed_a", now=NOW)
+        second = normalize(raw(title="  ТЕННИСНЫЙ   ТУРНИР "), "feed_b", now=NOW)
+        candidates = cross_source_duplicate_candidates([first, second])
+        self.assertEqual(len(candidates), 1)
+        self.assertEqual(candidates[0]["sources"], ["feed_a", "feed_b"])
+        self.assertEqual(len(candidates[0]["external_ids"]), 2)
+
+    def test_same_source_rows_are_not_cross_source_candidates(self):
+        first = normalize(raw(), "feed_a", now=NOW)
+        second = normalize(raw(source_event_id="event-2"), "feed_a", now=NOW)
+        self.assertEqual(cross_source_duplicate_candidates([first, second]), [])
+
+    def test_different_time_or_address_is_not_flagged(self):
+        first = normalize(raw(), "feed_a", now=NOW)
+        later = normalize(raw(start_at="2026-10-29T15:00:00+03:00"), "feed_b", now=NOW)
+        elsewhere = normalize(raw(address="Москва, другой клуб"), "feed_c", now=NOW)
+        self.assertEqual(cross_source_duplicate_candidates([first, later, elsewhere]), [])
+
     def test_identical_duplicates_collapse(self):
         events, report = collect_source("feed", lambda: [raw(), raw()], NOW)
         self.assertEqual(len(events), 1)
