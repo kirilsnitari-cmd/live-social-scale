@@ -11,7 +11,7 @@ from unittest.mock import patch, MagicMock
 
 from collect_moscow import (
     MAX_BYTES, MAX_EVENTS, TZ, SameHostRedirect, collect_source,
-    configured_feeds, fetch_json, https_url, main, normalize,
+    configured_feeds, cross_source_duplicate_candidates, fetch_json, https_url, main, normalize,
 )
 from kudago import API, adapt_event, fetch_kudago
 
