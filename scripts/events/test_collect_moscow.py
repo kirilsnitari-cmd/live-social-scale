@@ -182,6 +182,33 @@ class SnapshotTests(unittest.TestCase):
         self.assertEqual(len(snapshot["events"]), 1)
         self.assertEqual([s["status"] for s in snapshot["sources"]], ["failed", "ok"])
 
+    def test_snapshot_includes_cross_source_candidates_without_merging_events(self):
+        feeds = json.dumps([
+            {"name": "feed_a", "url": "https://a.example.org/feed"},
+            {"name": "feed_b", "url": "https://b.example.org/feed"},
+        ])
+        future = (dt.datetime.now(TZ) + dt.timedelta(days=1)).isoformat()
+        event_a = raw(source_event_id="a-1", start_at=future)
+        event_b = raw(source_event_id="b-9", title=" ТЕННИСНЫЙ   ТУРНИР ", start_at=future)
+        def fetch(url):
+            return [event_a] if "a.example.org" in url else [event_b]
+        with tempfile.TemporaryDirectory() as directory:
+            previous = os.getcwd()
+            try:
+                os.chdir(directory)
+                with patch.dict(os.environ, {"MOSCOW_EVENT_FEEDS": feeds, "KUDAGO_ENABLED": "false", "MMDM_ENABLED": "false"}), patch("collect_moscow.fetch_json", side_effect=fetch):
+                    self.assertEqual(main(), 0)
+                snapshot = json.loads(Path("data/moscow-events.pending.json").read_text())
+            finally:
+                os.chdir(previous)
+        self.assertFalse(snapshot["publishable"])
+        self.assertEqual(len(snapshot["events"]), 2)
+        self.assertEqual(len(snapshot["cross_source_duplicate_candidates"]), 1)
+        candidate = snapshot["cross_source_duplicate_candidates"][0]
+        self.assertEqual(candidate["sources"], ["feed_a", "feed_b"])
+        self.assertEqual(len(candidate["external_ids"]), 2)
+        self.assertEqual({event["source_event_id"] for event in snapshot["events"]}, {"a-1", "b-9"})
+
     def test_no_config_creates_empty_review_artifact(self):
         with tempfile.TemporaryDirectory() as directory:
             previous = os.getcwd()
